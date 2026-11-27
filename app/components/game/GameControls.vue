@@ -1,55 +1,85 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useGameStore } from '~/stores/game'
 import { useGameEngine } from '~/composables/useGameEngine'
+import { useLocalize, useSafeI18n } from '~/composables/useLocalize'
+import { useGameStore } from '~/stores/game'
 
 const store = useGameStore()
 const engine = useGameEngine()
+const { localize } = useLocalize()
+
+const FR_FALLBACK: Record<string, string> = {
+  'controls.execution': 'Exécution',
+  'controls.speedSlow': 'Lent',
+  'controls.speedNormal': 'Normal',
+  'controls.speedFast': 'Rapide',
+  'controls.winTitle': 'Niveau terminé !',
+  'controls.winDesc': 'Toutes les balises ont été activées avec succès.',
+  'controls.failTitle': 'Oups !',
+  'controls.failDesc': 'Le robot n\'a pas atteint tous les objectifs.',
+  'common.execute': 'Exécuter',
+  'common.reset': 'Réinitialiser',
+  'common.next': 'Suivant',
+  'common.retry': 'Réessayer',
+}
+
+const { t: tLabel } = useSafeI18n(FR_FALLBACK)
 
 const level = computed(() => store.currentLevel)
+const levelTitle = computed(() => localize(level.value?.title))
+const levelDescription = computed(() => localize(level.value?.description))
+
 const status = computed(() => store.status)
 const canExecute = computed(() => store.canExecute)
-const isWin = computed(() => store.isWin)
 const hasNextLevel = computed(() => store.hasNextLevel)
 
-// Vitesses disponibles
-const speeds = [
-  { value: 1000, label: 'LENT', icon: 'i-ph-turtle-bold' },
-  { value: 500, label: 'NORMAL', icon: 'i-ph-clock-bold' },
-  { value: 250, label: 'RAPIDE', icon: 'i-ph-lightning-bold' }
-]
+const speeds = computed(() => [
+  {
+    value: 1000,
+    label: tLabel('controls.speedSlow'),
+    icon: 'i-ph-turtle-bold',
+  },
+  {
+    value: 500,
+    label: tLabel('controls.speedNormal'),
+    icon: 'i-ph-clock-bold',
+  },
+  {
+    value: 250,
+    label: tLabel('controls.speedFast'),
+    icon: 'i-ph-lightning-bold',
+  },
+])
 
 const currentSpeedIndex = computed(() => {
-  const index = speeds.findIndex(s => s.value === store.executionSpeed)
-  return index >= 0 ? index : 1
+  const index = speeds.value.findIndex(s => s.value === store.executionSpeed)
+  return index >= 0
+    ? index
+    : 1
 })
 
-const currentSpeed = computed(() => speeds[currentSpeedIndex.value] || speeds[1])
+const currentSpeed = computed(() => speeds.value[currentSpeedIndex.value] || speeds.value[1])
 
-// Change la vitesse
-const toggleSpeed = () => {
-  const nextIndex = (currentSpeedIndex.value + 1) % speeds.length
-  const nextSpeed = speeds[nextIndex]
+function toggleSpeed() {
+  const nextIndex = (currentSpeedIndex.value + 1) % speeds.value.length
+  const nextSpeed = speeds.value[nextIndex]
   if (nextSpeed && engine) {
     engine.setSpeed(nextSpeed.value)
   }
 }
 
-// Lance l'exécution
-const handlePlay = async () => {
+async function handlePlay() {
   if (canExecute.value && engine) {
     await engine.execute()
   }
 }
 
-// Reset
-const handleReset = () => {
+function handleReset() {
   engine?.stop()
   store.reset()
 }
 
-// Niveau suivant
-const handleNextLevel = () => {
+function handleNextLevel() {
   store.nextLevel()
 }
 </script>
@@ -57,108 +87,149 @@ const handleNextLevel = () => {
 <template>
   <div v-if="level" class="flex flex-col gap-3">
     <!-- Level Context Card (Title & Description) -->
-    <div class="relative group">
-      <div class="absolute -inset-1 bg-primary/20 blur opacity-40 group-hover:opacity-100 transition duration-1000">
-      </div>
-      <div class="relative p-3.5 bg-cyber-900 border border-cyber-800 rounded-xl overflow-hidden shadow-2xl">
-        <div class="flex items-start justify-between mb-2">
-          <h2 class="text-xl font-black text-primary uppercase tracking-tight italic glow-cyan">{{ level.title }}</h2>
-          <div
-            class="text-[9px] font-mono font-bold text-cyber-500 uppercase tracking-widest bg-cyber-950 px-1.5 py-0.5 rounded border border-cyber-800">
-            LVL {{ level.id }}
-          </div>
+    <div class="p-3.5 bg-[#181D2E] border border-[#252E4C] rounded-xl shadow-[0_8px_24px_-10px_rgba(7,9,15,0.8)]">
+      <div class="flex items-start justify-between gap-2 mb-2">
+        <h2 class="text-lg sm:text-xl font-display font-bold text-mint-300 tracking-tight leading-snug">
+          {{ levelTitle }}
+        </h2>
+        <div
+          class="shrink-0 text-[10px] font-mono font-bold text-stone-300 uppercase tracking-widest bg-[#0E111B] px-2 py-0.5 rounded-md border border-[#252E4C] tabular-nums"
+        >
+          {{ level.id >= 90 ? 'CUSTOM' : `LVL ${level.id} / ${store.campaignLevels.length}` }}
         </div>
-        <p class="text-[11px] text-cyber-200 font-medium leading-tight italic border-l-2 border-magenta-500/50 pl-3 py-0.5">
-          {{ level.description }}
-        </p>
       </div>
+      <p class="text-xs text-stone-200 font-medium leading-relaxed border-l-2 border-violet-400/60 pl-3 py-0.5">
+        {{ levelDescription }}
+      </p>
     </div>
 
     <!-- Execution Controls (Play, Reset, Speed) -->
     <div class="flex flex-col gap-2">
       <div class="flex items-center gap-2 mb-0.5 px-1">
-        <UIcon name="i-ph-play-bold" class="text-primary w-3 h-3" />
-        <span class="text-[10px] font-black text-cyber-400 uppercase tracking-[0.2em]">Exécution</span>
+        <UIcon name="i-ph-play-bold" class="text-mint-300 w-3.5 h-3.5" />
+        <span class="text-[10px] font-display font-bold text-stone-300 uppercase tracking-[0.18em]">
+          {{ tLabel('controls.execution') }}
+        </span>
       </div>
 
       <div class="flex flex-col sm:flex-row gap-2">
         <!-- Main Run Button -->
-        <UButton size="lg" :disabled="!canExecute" @click="handlePlay"
-          class="flex-2 py-3 font-black uppercase tracking-[0.2em] transition-all hover:scale-[1.02] active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed shadow-lg hover:shadow-cyan-500/50"
-          :class="canExecute ? 'bg-linear-to-r from-cyan-600 to-cyan-500 text-white glow-cyan hover:shadow-[0_0_20px_rgba(0,212,255,0.6)]' : 'bg-cyber-800 text-cyber-600'">
+        <UButton
+          size="lg"
+          :disabled="!canExecute"
+          class="flex-2 py-2.5 font-display font-bold uppercase tracking-[0.15em] transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          :class="canExecute
+            ? 'bg-mint-300 hover:bg-mint-200 text-[#0E111B] border-b-[3px] border-mint-500'
+            : 'bg-[#252E4C] text-stone-400'"
+          @click="handlePlay"
+        >
           <template #leading>
-            <UIcon name="i-ph-play-fill" class="w-5 h-5" />
+            <UIcon name="i-ph-play-fill" class="w-4 h-4" />
           </template>
-          EXÉCUTER
+          {{ tLabel('common.execute') }}
         </UButton>
 
         <!-- Action Buttons Row -->
         <div class="flex flex-1 gap-2">
           <!-- Reset Sub-button -->
-          <UButton icon="i-ph-arrow-clockwise-bold" color="neutral" variant="outline" size="lg" @click="handleReset"
-            class="flex-1 border-2 border-magenta-500/50 hover:border-magenta-400 hover:bg-magenta-500/10 text-magenta-400 hover:text-magenta-300 transition-all font-black uppercase tracking-widest text-[10px] shadow-md">
-            RESET
+          <UButton
+            icon="i-ph-arrow-clockwise-bold"
+            color="neutral"
+            variant="outline"
+            size="lg"
+            class="flex-1 border border-[#3E4C6E] bg-[#181D2E] hover:border-violet-400 hover:bg-[#252E4C] text-stone-200 transition-all font-mono font-bold uppercase tracking-wider text-[10px] cursor-pointer"
+            @click="handleReset"
+          >
+            {{ tLabel('common.reset') }}
           </UButton>
 
           <!-- Speed Toggle -->
-          <UButton :icon="currentSpeed?.icon" color="secondary" variant="outline" size="lg" @click="toggleSpeed"
-            class="flex-1 border-2 border-magenta-500/50 hover:border-magenta-400 hover:bg-magenta-500/10 text-magenta-400 hover:text-magenta-300 font-black uppercase tracking-widest text-[10px] min-w-[90px] transition-all shadow-md">
+          <UButton
+            :icon="currentSpeed?.icon"
+            color="secondary"
+            variant="outline"
+            size="lg"
+            class="flex-1 border border-[#3E4C6E] bg-[#181D2E] hover:border-mint-300 hover:bg-[#252E4C] text-violet-300 font-mono font-bold uppercase tracking-wider text-[10px] min-w-[90px] transition-all cursor-pointer"
+            @click="toggleSpeed"
+          >
             {{ currentSpeed?.label }}
           </UButton>
         </div>
       </div>
     </div>
 
-    <!-- Success/Failure Feedback Overlay -->
-    <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="transform scale-95 opacity-0"
-      enter-to-class="transform scale-100 opacity-100" leave-active-class="transition duration-200 ease-in"
-      leave-from-class="transform scale-100 opacity-100" leave-to-class="transform scale-95 opacity-0">
-      <div v-if="status === 'WIN' || status === 'FAIL'" class="mt-4 flex flex-col gap-4">
+    <!-- Success/Failure Feedback Banner -->
+    <Transition
+      enter-active-class="transition duration-200 ease-out"
+      enter-from-class="transform scale-95 opacity-0"
+      enter-to-class="transform scale-100 opacity-100"
+      leave-active-class="transition duration-150 ease-in"
+      leave-from-class="transform scale-100 opacity-100"
+      leave-to-class="transform scale-95 opacity-0"
+    >
+      <div v-if="status === 'WIN' || status === 'FAIL'" class="mt-2 flex flex-col gap-3">
         <!-- Success Banner -->
-        <div v-if="status === 'WIN'"
-          class="p-3 border-2 border-neon-cyan bg-cyber-900/90 rounded-2xl shadow-[0_0_30px_rgba(0,212,255,0.3)] relative overflow-hidden">
-          <div class="absolute inset-0 bg-linear-to-br from-primary/5 via-transparent to-transparent animate-pulse">
-          </div>
-
-          <div class="relative z-10 flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3 flex-1">
-              <div class="p-2 bg-primary/20 rounded-lg glow-cyan flex-shrink-0">
-                <UIcon name="i-ph-trophy-bold" class="w-5 h-5 text-primary" />
+        <div
+          v-if="status === 'WIN'"
+          class="p-3.5 border-rune-mint bg-[#181D2E] rounded-xl relative overflow-hidden"
+        >
+          <div class="relative z-10 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 flex-1 min-w-0">
+              <div class="p-2 bg-mint-300/15 border border-mint-300/35 rounded-lg shrink-0">
+                <UIcon name="i-ph-trophy-bold" class="w-5 h-5 text-mint-300" />
               </div>
               <div class="flex-1 min-w-0">
-                <h3 class="text-base font-black text-primary uppercase italic tracking-tighter glow-cyan leading-tight mb-0.5">Mission Réussie</h3>
-                <p class="text-[10px] text-cyber-300 font-bold uppercase tracking-widest leading-tight">Systèmes opérationnels.</p>
+                <h3 class="text-sm font-display font-bold text-mint-300 uppercase tracking-wide leading-tight mb-0.5">
+                  {{ tLabel('controls.winTitle') }}
+                </h3>
+                <p class="text-[11px] text-stone-300 leading-snug">
+                  {{ tLabel('controls.winDesc') }}
+                </p>
               </div>
             </div>
 
-            <UButton v-if="hasNextLevel" icon="i-ph-arrow-right-bold" size="md" variant="solid" color="primary"
+            <UButton
+              v-if="hasNextLevel"
+              icon="i-ph-arrow-right-bold"
+              size="md"
+              variant="solid"
+              color="primary"
+              class="font-display font-bold uppercase tracking-wider py-2 px-4 bg-mint-300 hover:bg-mint-200 text-[#0E111B] shrink-0 cursor-pointer"
               @click="handleNextLevel"
-              class="font-black uppercase tracking-[0.2em] py-2 px-4 glow-cyan hover:scale-[1.02] active:scale-95 transition-all flex-shrink-0">
-              Suivant
+            >
+              {{ tLabel('common.next') }}
             </UButton>
           </div>
         </div>
 
         <!-- Failure Banner -->
-        <div v-if="status === 'FAIL'"
-          class="p-3 border border-neon-magenta bg-cyber-900/90 rounded-xl shadow-[0_0_20px_rgba(255,0,157,0.2)] relative overflow-hidden flex items-center justify-between gap-4">
-          <div class="absolute inset-0 bg-linear-to-r from-secondary/5 via-transparent to-transparent animate-pulse">
+        <div
+          v-if="status === 'FAIL'"
+          class="p-3.5 border-rune-violet bg-[#181D2E] rounded-xl relative overflow-hidden flex items-center justify-between gap-3"
+        >
+          <div class="relative z-10 flex items-center gap-3 min-w-0">
+            <div class="p-2 bg-violet-400/15 border border-violet-400/35 rounded-lg shrink-0">
+              <UIcon name="i-ph-warning-bold" class="w-5 h-5 text-violet-300" />
+            </div>
+            <div class="min-w-0">
+              <h3 class="text-sm font-display font-bold text-violet-300 uppercase tracking-wide leading-tight mb-0.5">
+                {{ tLabel('controls.failTitle') }}
+              </h3>
+              <p class="text-[11px] text-stone-300 leading-snug">
+                {{ tLabel('controls.failDesc') }}
+              </p>
+            </div>
           </div>
 
-          <div class="relative z-10 flex items-center gap-3">
-            <div class="p-1.5 bg-secondary/20 rounded-lg glow-magenta">
-              <UIcon name="i-ph-warning-bold" class="w-5 h-5 text-secondary" />
-            </div>
-            <div>
-              <h3 class="text-xs font-black text-secondary uppercase italic tracking-tighter glow-magenta leading-none mb-0.5">Échec Système</h3>
-              <p class="text-[9px] text-cyber-300 font-bold uppercase tracking-widest leading-none opacity-70">Erreur de séquence détectée.</p>
-            </div>
-          </div>
-
-          <UButton icon="i-ph-arrow-clockwise-bold" size="sm" variant="solid" color="secondary"
+          <UButton
+            icon="i-ph-arrow-clockwise-bold"
+            size="sm"
+            variant="solid"
+            color="secondary"
+            class="relative z-10 font-display font-bold uppercase tracking-wider py-2 px-3.5 bg-violet-400 hover:bg-violet-300 text-[#0E111B] text-xs shrink-0 cursor-pointer"
             @click="handleReset"
-            class="relative z-10 font-black uppercase tracking-widest py-2 px-4 glow-magenta hover:scale-[1.05] active:scale-95 transition-all text-[10px]">
-            Réessayer
+          >
+            {{ tLabel('common.retry') }}
           </UButton>
         </div>
       </div>

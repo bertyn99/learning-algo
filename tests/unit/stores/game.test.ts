@@ -34,8 +34,8 @@ describe('Game Store', () => {
             store.addCommand('MOVE')
 
             expect(store.program.length).toBe(1)
-            expect(store.program[0].type).toBe('COMMAND')
-            expect(store.program[0].command).toBe('MOVE')
+            expect(store.program[0]?.type).toBe('COMMAND')
+            expect(store.program[0]?.command).toBe('MOVE')
         })
 
         it('should not add command if limit reached', () => {
@@ -63,11 +63,11 @@ describe('Game Store', () => {
             store.addCommand('TURN_L')
             store.addCommand('LIGHT')
 
-            const idToRemove = store.program[1].id
+            const idToRemove = store.program[1]!.id
             expect(store.program.length).toBe(3)
             store.removeCommand(idToRemove)
             expect(store.program.length).toBe(2)
-            expect(store.program[1].command).toBe('LIGHT')
+            expect(store.program[1]?.command).toBe('LIGHT')
         })
 
         it('should set program', () => {
@@ -128,7 +128,7 @@ describe('Game Store', () => {
             const level = store.currentLevel
 
             if (level && level.goals.length > 0) {
-                const goal = level.goals[0]
+                const goal = level.goals[0]!
                 store.moveRobot(goal.x, goal.y)
                 store.lightCell()
 
@@ -153,7 +153,7 @@ describe('Game Store', () => {
             const level = store.currentLevel
 
             if (level && level.goals.length > 0) {
-                const goal = level.goals[0]
+                const goal = level.goals[0]!
                 store.moveRobot(goal.x, goal.y)
 
                 store.lightCell()
@@ -272,6 +272,25 @@ describe('Game Store', () => {
 
             store.setStatus('RUNNING')
             expect(store.canExecute).toBe(false)
+
+            store.setStatus('WIN')
+            expect(store.canExecute).toBe(true)
+
+            store.setStatus('FAIL')
+            expect(store.canExecute).toBe(true)
+        })
+
+        it('should reset levelLoadedAt when loadLevel is called', () => {
+            vi.useFakeTimers()
+            vi.setSystemTime(new Date('2026-11-27T10:00:00Z'))
+            const store = useGameStore()
+            store.loadLevel(1)
+            const firstLoadedAt = store.levelLoadedAt
+
+            vi.advanceTimersByTime(5000)
+            store.loadLevel(2)
+            expect(store.levelLoadedAt).toBeGreaterThan(firstLoadedAt)
+            vi.useRealTimers()
         })
 
         it('should check for next level', () => {
@@ -303,6 +322,51 @@ describe('Game Store', () => {
             expect(store.executionSpeed).toBe(300)
             store.setSpeed(1000)
             expect(store.executionSpeed).toBe(1000)
+        })
+    })
+
+    describe('Runes, Procedures, and Custom Level Guards', () => {
+        it('supports IF_RUNE and normalizes IF_COLOR to IF_RUNE', () => {
+            const store = useGameStore()
+            store.loadLevel(3)
+
+            store.addCommand('IF_RUNE')
+            store.addCommand('IF_COLOR')
+
+            expect(store.program[0]?.type).toBe('IF_RUNE')
+            expect(store.program[0]?.conditionRune).toBe('circle')
+            expect(store.program[1]?.type).toBe('IF_RUNE')
+            expect(store.program[1]?.conditionRune).toBe('circle')
+        })
+
+        it('keeps hasNextLevel false on last campaign level even when a custom level 99 is loaded', () => {
+            const store = useGameStore()
+            const baseLevel = store.levels[0]!
+            store.loadCustomLevel({
+                ...baseLevel,
+                id: 99,
+                title: 'Custom Test',
+            })
+
+            expect(store.hasNextLevel).toBe(false)
+
+            store.loadLevel(4)
+            expect(store.hasNextLevel).toBe(false)
+        })
+
+        it('manages proc1, activeBlockId, and trace frames', () => {
+            const store = useGameStore()
+            store.loadLevel(1)
+
+            store.setProc1([{ id: 'p1_1', type: 'COMMAND', command: 'MOVE' }])
+            expect(store.proc1.length).toBe(1)
+            expect(store.programLength).toBe(1)
+
+            store.setActiveBlockId('p1_1')
+            expect(store.activeBlockId).toBe('p1_1')
+
+            store.setTrace([], 0)
+            expect(store.traceCursor).toBe(0)
         })
     })
 })

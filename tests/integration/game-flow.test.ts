@@ -111,7 +111,7 @@ describe('Game Flow Integration Tests', () => {
             expect(store.program).toEqual(blocks)
 
             // Reorder
-            const reordered = [blocks[1], blocks[0]]
+            const reordered: ProgramBlock[] = [blocks[1]!, blocks[0]!]
             store.setProgram(reordered)
 
             expect(store.program).toEqual(reordered)
@@ -127,7 +127,7 @@ describe('Game Flow Integration Tests', () => {
             store.addCommand('MOVE')
             store.addCommand('LIGHT')
 
-            const idToRemove = store.program[1].id
+            const idToRemove = store.program[1]!.id
             // Reorder by removing middle and re-adding
             store.removeCommand(idToRemove)
             expect(store.program.length).toBe(2)

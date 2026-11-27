@@ -64,7 +64,7 @@ describe('Game Engine Logic', () => {
             const level = store.currentLevel
 
             if (level && level.goals.length > 0) {
-                const goal = level.goals[0]
+                const goal = level.goals[0]!
                 store.moveRobot(goal.x, goal.y)
 
                 const isGoal = level.goals.some(g => g.x === store.robot.x && g.y === store.robot.y)
@@ -114,7 +114,7 @@ describe('Game Engine Logic', () => {
 
             if (level && level.goals.length > 1) {
                 // Light only first goal
-                store.litGoals.push(level.goals[0])
+                store.litGoals.push(level.goals[0]!)
 
                 expect(store.isWin).toBe(false)
             }
@@ -172,7 +172,7 @@ describe('Game Engine Logic', () => {
             expect(store.canExecute).toBe(false)
 
             store.setStatus('WIN')
-            expect(store.canExecute).toBe(false)
+            expect(store.canExecute).toBe(true)
         })
     })
 

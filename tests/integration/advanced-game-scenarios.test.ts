@@ -18,7 +18,7 @@ describe('Advanced Game Scenarios Integration Tests', () => {
             const solution: Command[] = ['MOVE', 'MOVE', 'LIGHT']
             solution.forEach(cmd => store.addCommand(cmd))
 
-            expect(store.program).toEqual(solution)
+            expect(store.program.map(b => b.command)).toEqual(solution)
             expect(store.programLength).toBeLessThanOrEqual(level.maxCommands)
         })
 
@@ -200,9 +200,9 @@ describe('Advanced Game Scenarios Integration Tests', () => {
                     const index = y * level.gridSize + x
                     const cellType = level.layout[index]
 
-                    if (cellType === 0) {
-                        // Empty cell - should not be valid
-                        expect(cellType).toBe(0)
+                    if (cellType?.type === 'void') {
+                        // Void cell - should not be walkable
+                        expect(cellType.type).toBe('void')
                     }
                 }
             }
@@ -218,7 +218,7 @@ describe('Advanced Game Scenarios Integration Tests', () => {
             if (level.goals.length > 1) {
                 // Light goals in reverse order
                 for (let i = level.goals.length - 1; i >= 0; i--) {
-                    const goal = level.goals[i]
+                    const goal = level.goals[i]!
                     store.moveRobot(goal.x, goal.y)
                     store.lightCell()
                 }
@@ -234,7 +234,7 @@ describe('Advanced Game Scenarios Integration Tests', () => {
             const level = store.currentLevel!
 
             if (level.goals.length > 0) {
-                const goal = level.goals[0]
+                const goal = level.goals[0]!
 
                 // Light goal multiple times
                 store.moveRobot(goal.x, goal.y)
@@ -259,7 +259,7 @@ describe('Advanced Game Scenarios Integration Tests', () => {
 
             if (level.goals.length > 1) {
                 // Light only first goal
-                const goal = level.goals[0]
+                const goal = level.goals[0]!
                 store.moveRobot(goal.x, goal.y)
                 store.lightCell()
 
@@ -320,10 +320,10 @@ describe('Advanced Game Scenarios Integration Tests', () => {
             store.addCommand('MOVE')
 
             // Modify it
-            store.removeCommand(1)
+            store.removeCommand(store.program[1]!.id)
             store.addCommand('LIGHT')
 
-            expect(store.program).toEqual(['MOVE', 'MOVE', 'LIGHT'])
+            expect(store.program.map(b => b.command)).toEqual(['MOVE', 'MOVE', 'LIGHT'])
         })
     })
 
@@ -463,7 +463,7 @@ describe('Advanced Game Scenarios Integration Tests', () => {
             const states: ('IDLE' | 'RUNNING' | 'WIN' | 'FAIL')[] = ['IDLE', 'RUNNING', 'WIN', 'FAIL']
 
             for (let i = 0; i < 100; i++) {
-                const state = states[i % states.length]
+                const state = states[i % states.length]!
                 store.setStatus(state)
                 expect(store.status).toBe(state)
             }

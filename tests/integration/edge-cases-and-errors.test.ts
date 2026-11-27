@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { setActivePinia, createPinia } from 'pinia'
 import { useGameStore } from '~/stores/game'
-import type { Command } from '~/types/game'
+import type { Command, ProgramBlock } from '~/types/game'
 
 describe('Edge Cases and Error Handling Tests', () => {
     beforeEach(() => {
@@ -94,22 +94,22 @@ describe('Edge Cases and Error Handling Tests', () => {
             expect(store.canExecute).toBe(false)
         })
 
-        it('should handle execution during WIN state', () => {
+        it('should allow re-execution during WIN state', () => {
             const store = useGameStore()
             store.loadLevel(1)
             store.addCommand('MOVE')
 
             store.setStatus('WIN')
-            expect(store.canExecute).toBe(false)
+            expect(store.canExecute).toBe(true)
         })
 
-        it('should handle execution during FAIL state', () => {
+        it('should allow re-execution during FAIL state', () => {
             const store = useGameStore()
             store.loadLevel(1)
             store.addCommand('MOVE')
 
             store.setStatus('FAIL')
-            expect(store.canExecute).toBe(false)
+            expect(store.canExecute).toBe(true)
         })
 
         it('should allow reset from any state', () => {
@@ -229,7 +229,7 @@ describe('Edge Cases and Error Handling Tests', () => {
             const level = store.currentLevel!
 
             if (level.goals.length > 0) {
-                const goal = level.goals[0]
+                const goal = level.goals[0]!
                 store.moveRobot(goal.x, goal.y)
 
                 // Light multiple times
@@ -249,12 +249,12 @@ describe('Edge Cases and Error Handling Tests', () => {
 
             if (level.goals.length > 1) {
                 // Light last goal first
-                const lastGoal = level.goals[level.goals.length - 1]
+                const lastGoal = level.goals[level.goals.length - 1]!
                 store.moveRobot(lastGoal.x, lastGoal.y)
                 store.lightCell()
 
                 // Light first goal
-                const firstGoal = level.goals[0]
+                const firstGoal = level.goals[0]!
                 store.moveRobot(firstGoal.x, firstGoal.y)
                 store.lightCell()
 
@@ -285,7 +285,7 @@ describe('Edge Cases and Error Handling Tests', () => {
 
             expect(store.program.length).toBe(0)
 
-            store.removeCommand(0)
+            store.removeCommand('non-existent')
 
             expect(store.program.length).toBe(0)
         })
@@ -299,7 +299,7 @@ describe('Edge Cases and Error Handling Tests', () => {
 
             const initialLength = store.program.length
 
-            store.removeCommand(999)
+            store.removeCommand('999')
 
             expect(store.program.length).toBe(initialLength)
         })
@@ -311,10 +311,10 @@ describe('Edge Cases and Error Handling Tests', () => {
             store.addCommand('MOVE')
             const initialLength = store.program.length
 
-            store.removeCommand(-1)
+            store.removeCommand('-1')
 
             // Behavior depends on implementation
-            expect(store.program.length).toBeGreaterThanOrEqual(0)
+            expect(store.program.length).toBe(initialLength)
         })
 
         it('should handle setting program with empty array', () => {
@@ -332,7 +332,11 @@ describe('Edge Cases and Error Handling Tests', () => {
             const store = useGameStore()
             store.loadLevel(1)
 
-            const largeProgram: Command[] = Array(1000).fill('MOVE') as Command[]
+            const largeProgram: ProgramBlock[] = Array.from({ length: 1000 }, (_, idx) => ({
+                id: `large_${idx}`,
+                type: 'COMMAND',
+                command: 'MOVE',
+            }))
             store.setProgram(largeProgram)
 
             expect(store.program.length).toBe(1000)
@@ -464,7 +468,7 @@ describe('Edge Cases and Error Handling Tests', () => {
             for (let i = 0; i < 50; i++) {
                 store.addCommand('MOVE')
                 if (store.program.length > 0) {
-                    store.removeCommand(0)
+                    store.removeCommand(store.program[0]!.id)
                 }
             }
 
@@ -479,7 +483,7 @@ describe('Edge Cases and Error Handling Tests', () => {
 
             const operations = [
                 () => store.addCommand('MOVE'),
-                () => store.removeCommand(0),
+                () => store.removeCommand('0'),
                 () => store.moveRobot(1, 1),
                 () => store.turnRobot('E'),
                 () => store.setStatus('RUNNING'),
@@ -488,7 +492,7 @@ describe('Edge Cases and Error Handling Tests', () => {
 
             for (let i = 0; i < 100; i++) {
                 const op = operations[i % operations.length]
-                op()
+                op?.()
                 await new Promise(resolve => setTimeout(resolve, 1))
             }
 
@@ -532,7 +536,7 @@ describe('Edge Cases and Error Handling Tests', () => {
             commands.forEach(cmd => {
                 store.clearProgram()
                 store.addCommand(cmd)
-                expect(store.program[0]).toBe(cmd)
+                expect(store.program[0]?.command).toBe(cmd)
             })
         })
 
@@ -555,7 +559,7 @@ describe('Edge Cases and Error Handling Tests', () => {
 
             // Verify only valid cell types
             level.layout.forEach(cell => {
-                expect([0, 1, 2]).toContain(cell)
+                expect(['ground', 'void', 'switch', 'door', 'teleport', 'cracked']).toContain(cell.type)
             })
         })
     })
@@ -577,7 +581,11 @@ describe('Edge Cases and Error Handling Tests', () => {
             const store = useGameStore()
             store.loadLevel(1)
 
-            const commands: Command[] = Array(10000).fill('MOVE') as Command[]
+            const commands: ProgramBlock[] = Array.from({ length: 10000 }, (_, idx) => ({
+                id: `cmd_${idx}`,
+                type: 'COMMAND',
+                command: 'MOVE',
+            }))
             store.setProgram(commands)
 
             expect(store.program.length).toBe(10000)

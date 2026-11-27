@@ -1,129 +1,224 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+@import 'tailwindcss';
+@import '@nuxt/ui';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/jetbrains-mono';
 
 @theme static {
-  --font-sans: 'Public Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
 
-  /* Neon Cyan (Primary) */
-  --color-cyan-50: #e0faff;
-  --color-cyan-100: #b3f2ff;
-  --color-cyan-200: #80e9ff;
-  --color-cyan-300: #4ddfff;
-  --color-cyan-400: #1ad6ff;
-  --color-cyan-500: #00d4ff;
-  --color-cyan-600: #00b8e6;
-  --color-cyan-700: #0099bf;
-  --color-cyan-800: #007a99;
-  --color-cyan-900: #005c73;
-  --color-cyan-950: #003d4d;
+  /* Seafoam Mint (Primary Bioluminescent Glow) */
+  --color-mint-50: #f0fdf8;
+  --color-mint-100: #ccfbee;
+  --color-mint-200: #b2f2dd;
+  --color-mint-300: #8ce5c6;
+  --color-mint-400: #5fd4ae;
+  --color-mint-500: #38b891;
+  --color-mint-600: #249474;
+  --color-mint-700: #1d755d;
+  --color-mint-800: #195d4c;
+  --color-mint-900: #164c3f;
+  --color-mint-950: #092b24;
 
-  /* Neon Magenta (Secondary) */
-  --color-magenta-50: #ffe6f5;
-  --color-magenta-100: #ffb3e0;
-  --color-magenta-200: #ff80cc;
-  --color-magenta-300: #ff4db8;
-  --color-magenta-400: #ff1aa3;
-  --color-magenta-500: #ff009d;
-  --color-magenta-600: #e6008d;
-  --color-magenta-700: #bf0076;
-  --color-magenta-800: #99005e;
-  --color-magenta-900: #730047;
-  --color-magenta-950: #4d002f;
+  /* Arcane Violet (Secondary Rune Accent) */
+  --color-violet-50: #faf5ff;
+  --color-violet-100: #f3e8ff;
+  --color-violet-200: #e9d5ff;
+  --color-violet-300: #d8b4fe;
+  --color-violet-400: #c084fc;
+  --color-violet-500: #a855f7;
+  --color-violet-600: #9333ea;
+  --color-violet-700: #7e22ce;
+  --color-violet-800: #6b21a8;
+  --color-violet-900: #581c87;
+  --color-violet-950: #2b2046;
 
-  /* Deep Cyber Neutral */
-  --color-cyber-50: #f2f2f5;
-  --color-cyber-100: #e6e6ec;
-  --color-cyber-200: #cccce0;
-  --color-cyber-300: #b3b3d4;
-  --color-cyber-400: #9999c8;
-  --color-cyber-500: #8080bc;
-  --color-cyber-600: #6666af;
-  --color-cyber-700: #4d4da3;
-  --color-cyber-800: #333397;
-  --color-cyber-900: #1a1a2e;
-  /* The core dark purple/blue */
-  --color-cyber-950: #0d0d17;
+  /* Ember Amber (Loop / Beacon Accent) */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
 
-  /* Neon Green (Success) */
-  --color-neon-green-500: #39ff14;
+  /* Jade Emerald (Procedure Accent) */
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #0b1613;
+
+  /* Monolith Slate Stone (Matte Neutral Surface Scale) */
+  --color-stone-50: #f4f7fb;
+  --color-stone-100: #e6ecf5;
+  --color-stone-200: #ced6e8;
+  --color-stone-300: #b0bcd6;
+  --color-stone-400: #8d9cbe;
+  --color-stone-500: #6b7ca3;
+  --color-stone-600: #516189;
+  --color-stone-700: #3e4c6e;
+  --color-stone-800: #252e4c;
+  --color-stone-900: #181d2e;
+  --color-stone-950: #0e111b;
+
+  /* Remapped Legacy Cyan -> Seafoam Mint */
+  --color-cyan-50: #f0fdf8;
+  --color-cyan-100: #ccfbee;
+  --color-cyan-200: #b2f2dd;
+  --color-cyan-300: #8ce5c6;
+  --color-cyan-400: #8ce5c6;
+  --color-cyan-500: #5fd4ae;
+  --color-cyan-600: #38b891;
+  --color-cyan-700: #249474;
+  --color-cyan-800: #1d755d;
+  --color-cyan-900: #195d4c;
+  --color-cyan-950: #092b24;
+
+  /* Remapped Legacy Magenta -> Arcane Violet */
+  --color-magenta-50: #faf5ff;
+  --color-magenta-100: #f3e8ff;
+  --color-magenta-200: #e9d5ff;
+  --color-magenta-300: #d8b4fe;
+  --color-magenta-400: #c084fc;
+  --color-magenta-500: #c084fc;
+  --color-magenta-600: #a855f7;
+  --color-magenta-700: #9333ea;
+  --color-magenta-800: #7e22ce;
+  --color-magenta-900: #581c87;
+  --color-magenta-950: #2b2046;
+
+  /* Remapped Legacy Cyber -> Monolith Slate Stone */
+  --color-cyber-50: #f4f7fb;
+  --color-cyber-100: #e6ecf5;
+  --color-cyber-200: #ced6e8;
+  --color-cyber-300: #b0bcd6;
+  --color-cyber-400: #8d9cbe;
+  --color-cyber-500: #6b7ca3;
+  --color-cyber-600: #516189;
+  --color-cyber-700: #3e4c6e;
+  --color-cyber-800: #252e4c;
+  --color-cyber-900: #181d2e;
+  --color-cyber-950: #0e111b;
 }
 
 :root {
-  --ui-primary: var(--ui-color-cyan-500);
-  --ui-secondary: var(--ui-color-magenta-500);
-  --ui-neutral: var(--ui-color-cyber-900);
+  --ui-primary: var(--color-mint-300);
+  --ui-secondary: var(--color-violet-400);
+  --ui-neutral: var(--color-stone-800);
 
-  --ui-radius: 0.5rem;
+  --ui-radius: 0.625rem;
 
   /* Background and Text defaults */
-  --ui-bg: var(--ui-color-cyber-950);
-  --ui-text: var(--ui-color-cyber-100);
-}
-
-.dark {
-  --ui-primary: var(--ui-color-cyan-400);
-  --ui-secondary: var(--ui-color-magenta-400);
-}
-
-/* Nuxt UI Component Overrides */
-:root {
-  --ui-card-bg: var(--ui-color-cyber-900);
-  --ui-card-border: var(--ui-color-cyber-800);
+  --ui-bg: #0e111b;
+  --ui-text: #e6ecf5;
+  --ui-card-bg: #181d2e;
+  --ui-card-border: #252e4c;
 
   --ui-button-font-weight: 600;
   --ui-button-padding-x: 1.25rem;
 }
 
-/* Custom Neon Glow Utilities */
-.glow-cyan {
-  text-shadow: 0 0 10px var(--color-cyan-500), 0 0 20px var(--color-cyan-500);
+.dark {
+  --ui-primary: var(--color-mint-300);
+  --ui-secondary: var(--color-violet-400);
+  --ui-bg: #0e111b;
+  --ui-text: #e6ecf5;
 }
 
+/* Carved Stone Surfaces & Matte Bioluminescent Accents */
+.stone-card {
+  background-color: #181d2e;
+  border: 1px solid #252e4c;
+  box-shadow:
+    0 12px 30px -12px rgba(7, 9, 15, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.ruin-glow-mint,
+.glow-cyan {
+  text-shadow: 0 0 14px rgba(140, 229, 198, 0.25);
+}
+
+.ruin-glow-violet,
 .glow-magenta {
-  text-shadow: 0 0 10px var(--color-magenta-500), 0 0 20px var(--color-magenta-500);
+  text-shadow: 0 0 14px rgba(192, 132, 252, 0.25);
 }
 
 .glow-box-cyan {
-  box-shadow: 0 0 15px var(--color-cyan-500), 0 0 30px var(--color-cyan-800);
+  box-shadow:
+    0 10px 28px -8px rgba(140, 229, 198, 0.16),
+    0 0 0 1px rgba(140, 229, 198, 0.22);
 }
 
 .glow-box-magenta {
-  box-shadow: 0 0 15px var(--color-magenta-500), 0 0 30px var(--color-magenta-800);
+  box-shadow:
+    0 10px 28px -8px rgba(192, 132, 252, 0.16),
+    0 0 0 1px rgba(192, 132, 252, 0.22);
 }
 
+.border-rune-mint,
 .border-neon-cyan {
-  border: 2px solid var(--color-cyan-500);
-  box-shadow: inset 0 0 10px var(--color-cyan-500), 0 0 20px var(--color-cyan-500);
+  border: 1.5px solid rgba(140, 229, 198, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(140, 229, 198, 0.14),
+    0 4px 16px rgba(11, 14, 23, 0.5);
 }
 
+.border-rune-violet,
 .border-neon-magenta {
-  border: 2px solid var(--color-magenta-500);
-  box-shadow: inset 0 0 10px var(--color-magenta-500), 0 0 20px var(--color-magenta-500);
+  border: 1.5px solid rgba(192, 132, 252, 0.45);
+  box-shadow:
+    inset 0 1px 0 rgba(192, 132, 252, 0.14),
+    0 4px 16px rgba(11, 14, 23, 0.5);
 }
 
-.text-stroke-cyan {
-  -webkit-text-stroke: 1px var(--color-cyan-500);
-  color: transparent;
+.border-rune-amber,
+.border-neon-orange {
+  border: 1.5px solid rgba(245, 158, 11, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 158, 11, 0.14),
+    0 4px 14px rgba(11, 14, 23, 0.45);
+}
+
+.border-rune-emerald,
+.border-neon-yellow {
+  border: 1.5px solid rgba(52, 211, 153, 0.5);
+  box-shadow:
+    inset 0 1px 0 rgba(52, 211, 153, 0.14),
+    0 4px 14px rgba(11, 14, 23, 0.45);
 }
 
 .text-neon-cyan {
-  color: var(--color-cyan-500);
-  filter: drop-shadow(0 0 8px var(--color-cyan-500));
+  color: #8ce5c6;
 }
 
 .text-neon-magenta {
-  color: var(--color-magenta-500);
-  filter: drop-shadow(0 0 8px var(--color-magenta-500));
+  color: #c084fc;
+}
+
+.font-display {
+  font-family: var(--font-display);
 }
 
 body {
-  @apply antialiased text-default bg-default selection:bg-primary selection:text-inverted;
+  @apply antialiased text-default bg-default selection:bg-mint-300 selection:text-stone-950;
+  font-family: var(--font-sans);
+  background-color: #0e111b;
   background-image:
-    linear-gradient(rgba(13, 13, 23, 0.85), rgba(13, 13, 23, 0.85)),
-    url('/background_neon_circuit.webp');
-  background-size: cover;
-  background-position: center;
+    radial-gradient(ellipse 80% 55% at 50% 0%, rgba(37, 46, 76, 0.42), transparent 70%),
+    radial-gradient(circle at 18% 82%, rgba(20, 25, 40, 0.9), #0e111b 65%);
   background-attachment: fixed;
-  background-repeat: no-repeat;
 }

@@ -1,0 +1,386 @@
+import type {
+  BlockType,
+  Command,
+  Direction,
+  Level,
+  Position,
+  RuneGlyph,
+  Tile,
+  TileType,
+  WorldId,
+} from '~/types/game'
+import { computed, reactive, ref } from 'vue'
+import { LEGACY_COLOR_TO_RUNE, LevelSchema } from '#shared/schemas/level.zod'
+import { LEGACY_WORLD_ID_MAP } from '#shared/schemas/world.zod'
+
+export type BuilderTool
+  = | TileType
+    | 'goal'
+    | 'start'
+    | 'height_up'
+    | 'height_down'
+    | 'rune'
+    | 'color'
+    | 'select'
+
+function createEmptyLayout(size: number): Tile[] {
+  const layout: Tile[] = []
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      layout.push({
+        x,
+        y,
+        type: 'ground',
+        height: 0,
+      })
+    }
+  }
+  return layout
+}
+
+export function useLevelBuilder() {
+  const level = reactive<Level>({
+    id: 99,
+    title: 'Nouveau Niveau',
+    description: 'Programmez LogicBot pour allumer tous les objectifs !',
+    worldId: 'abyssal-sanctum',
+    gridSize: 5,
+    layout: createEmptyLayout(5),
+    start: { x: 0, y: 0, dir: 'E' },
+    goals: [
+      { x: 4, y: 0 },
+    ],
+    availableBlocks: [
+      'MOVE',
+      'TURN_L',
+      'TURN_R',
+      'JUMP',
+      'LIGHT',
+      'LOOP',
+      'IF_RUNE',
+    ],
+    maxCommands: 12,
+  })
+
+  const selectedTool = ref<BuilderTool>('ground')
+  const selectedRune = ref<RuneGlyph>('circle')
+  const selectedColor = ref<string>('red')
+  const selectedTilePos = ref<Position | null>(null)
+  let idCounter = 0
+
+  const nextUniqueId = (prefix: string): string => {
+    do {
+      idCounter += 1
+    } while (level.layout.some(t => t.id === `${prefix}_${idCounter}`))
+    return `${prefix}_${idCounter}`
+  }
+
+  const selectedTile = computed<Tile | undefined>(() => {
+    if (!selectedTilePos.value) {
+      return undefined
+    }
+    return level.layout.find(
+      t => t.x === selectedTilePos.value!.x && t.y === selectedTilePos.value!.y,
+    )
+  })
+
+  const setWorld = (worldId: WorldId | string) => {
+    if (worldId in LEGACY_WORLD_ID_MAP) {
+      level.worldId = LEGACY_WORLD_ID_MAP[worldId as keyof typeof LEGACY_WORLD_ID_MAP]
+      return
+    }
+    level.worldId = worldId as WorldId
+  }
+
+  const resizeGrid = (newSize: number) => {
+    const clamped = Math.max(3, Math.min(8, newSize))
+    const newLayout: Tile[] = []
+
+    for (let y = 0; y < clamped; y++) {
+      for (let x = 0; x < clamped; x++) {
+        const existing = level.layout.find(t => t.x === x && t.y === y)
+        if (existing) {
+          newLayout.push(existing)
+        }
+        else {
+          newLayout.push({ x, y, type: 'ground', height: 0 })
+        }
+      }
+    }
+
+    level.gridSize = clamped
+    level.layout = newLayout
+    level.start.x = Math.min(level.start.x, clamped - 1)
+    level.start.y = Math.min(level.start.y, clamped - 1)
+    level.goals = level.goals.filter(g => g.x < clamped && g.y < clamped)
+    if (selectedTilePos.value && (selectedTilePos.value.x >= clamped || selectedTilePos.value.y >= clamped)) {
+      selectedTilePos.value = null
+    }
+  }
+
+  const nextDirection = (dir: Direction): Direction => {
+    const order: Direction[] = ['N', 'E', 'S', 'W']
+    return order[(order.indexOf(dir) + 1) % 4] ?? 'N'
+  }
+
+  const applyToolToTile = (clickedTile: Tile) => {
+    const tile = level.layout.find(t => t.x === clickedTile.x && t.y === clickedTile.y)
+    if (!tile) {
+      return
+    }
+
+    selectedTilePos.value = { x: tile.x, y: tile.y }
+
+    switch (selectedTool.value) {
+      case 'select':
+        break
+
+      case 'goal': {
+        const idx = level.goals.findIndex(g => g.x === tile.x && g.y === tile.y)
+        if (idx !== -1) {
+          level.goals.splice(idx, 1)
+        }
+        else {
+          if (tile.type === 'void') {
+            tile.type = 'ground'
+          }
+          level.goals.push({ x: tile.x, y: tile.y })
+        }
+        break
+      }
+
+      case 'start': {
+        if (tile.type === 'void') {
+          tile.type = 'ground'
+        }
+        if (level.start.x === tile.x && level.start.y === tile.y) {
+          level.start.dir = nextDirection(level.start.dir)
+        }
+        else {
+          level.start.x = tile.x
+          level.start.y = tile.y
+        }
+        break
+      }
+
+      case 'height_up': {
+        if (tile.type !== 'void') {
+          tile.height = Math.min(4, tile.height + 1)
+        }
+        break
+      }
+
+      case 'height_down': {
+        if (tile.type !== 'void') {
+          tile.height = Math.max(0, tile.height - 1)
+        }
+        break
+      }
+
+      case 'rune': {
+        if (tile.type !== 'void') {
+          tile.sensorRune = tile.sensorRune === selectedRune.value
+            ? undefined
+            : selectedRune.value
+          tile.color = undefined
+        }
+        break
+      }
+
+      case 'color': {
+        if (tile.type !== 'void') {
+          const mappedRune = LEGACY_COLOR_TO_RUNE[selectedColor.value] ?? selectedRune.value
+          tile.sensorRune = tile.sensorRune === mappedRune
+            ? undefined
+            : mappedRune
+          tile.color = tile.sensorRune
+            ? (selectedColor.value || undefined)
+            : undefined
+        }
+        break
+      }
+
+      case 'ground':
+      case 'void': {
+        const isStartTile = tile.x === level.start.x && tile.y === level.start.y
+        const targetType: TileType = selectedTool.value === 'void' && isStartTile
+          ? 'ground'
+          : selectedTool.value
+        tile.type = targetType
+        tile.id = undefined
+        tile.targetId = undefined
+        tile.state = undefined
+        tile.linkRune = undefined
+        if (targetType === 'void') {
+          tile.height = 0
+          tile.sensorRune = undefined
+          tile.color = undefined
+          level.goals = level.goals.filter(g => !(g.x === tile.x && g.y === tile.y))
+        }
+        break
+      }
+
+      case 'switch': {
+        tile.type = 'switch'
+        if (!tile.id) {
+          tile.id = nextUniqueId('switch')
+        }
+        if (!tile.targetId) {
+          tile.targetId = level.layout.find(t => t.type === 'door')?.id ?? 'door_1'
+        }
+        if (!tile.linkRune) {
+          tile.linkRune = selectedRune.value
+        }
+        tile.state = undefined
+        break
+      }
+
+      case 'door': {
+        tile.type = 'door'
+        if (!tile.id) {
+          tile.id = nextUniqueId('door')
+        }
+        tile.state = false
+        tile.targetId = undefined
+        if (!tile.linkRune) {
+          tile.linkRune = selectedRune.value
+        }
+        break
+      }
+
+      case 'teleport': {
+        tile.type = 'teleport'
+        if (!tile.id) {
+          tile.id = nextUniqueId('tp')
+        }
+        if (!tile.targetId) {
+          const otherTeleports = level.layout.filter(
+            t => t.type === 'teleport' && t.id && t.id !== tile.id,
+          )
+          const unpaired = otherTeleports.find(
+            t => !t.targetId || !level.layout.some(o => o.id === t.targetId),
+          )
+          if (unpaired?.id) {
+            tile.targetId = unpaired.id
+            unpaired.targetId = tile.id
+            const sharedRune = unpaired.linkRune ?? selectedRune.value
+            tile.linkRune = sharedRune
+            unpaired.linkRune = sharedRune
+          }
+          else {
+            const suffix = Number(tile.id.split('_').pop() ?? '1')
+            tile.targetId = `tp_${Number.isFinite(suffix)
+              ? suffix + 1
+              : 2}`
+          }
+        }
+        if (!tile.linkRune) {
+          tile.linkRune = selectedRune.value
+        }
+        tile.state = undefined
+        break
+      }
+
+      case 'cracked': {
+        tile.type = 'cracked'
+        if (!tile.id) {
+          tile.id = nextUniqueId('cracked')
+        }
+        tile.state = true
+        tile.targetId = undefined
+        tile.linkRune = undefined
+        break
+      }
+    }
+  }
+
+  const toggleAvailableBlock = (block: Command | BlockType) => {
+    const idx = level.availableBlocks.indexOf(block)
+    if (idx !== -1) {
+      if (level.availableBlocks.length > 1) {
+        level.availableBlocks.splice(idx, 1)
+      }
+    }
+    else {
+      level.availableBlocks.push(block)
+    }
+  }
+
+  const validateLevel = () => {
+    const result = LevelSchema.safeParse(level)
+    if (!result.success) {
+      return {
+        valid: false,
+        errors: result.error.issues.map(i => `${i.path.join('.')}: ${i.message}`),
+      }
+    }
+    if (level.goals.length === 0) {
+      return {
+        valid: false,
+        errors: ['Ajoutez au moins un objectif (Goal) sur la grille.'],
+      }
+    }
+    return { valid: true, errors: [] as string[] }
+  }
+
+  const exportJson = (): string => {
+    return JSON.stringify(level, null, 4)
+  }
+
+  const importJson = (raw: string): { ok: boolean, error?: string } => {
+    try {
+      const parsed: unknown = JSON.parse(raw)
+      const result = LevelSchema.safeParse(parsed)
+      if (!result.success) {
+        return {
+          ok: false,
+          error: result.error.issues.map(i => i.message).join(', '),
+        }
+      }
+
+      const normalizedLayout: Tile[] = result.data.layout.map((tile) => {
+        if (!tile.sensorRune && tile.color) {
+          const mapped = LEGACY_COLOR_TO_RUNE[tile.color]
+          if (mapped) {
+            return {
+              ...tile,
+              sensorRune: mapped,
+            }
+          }
+        }
+        return tile
+      })
+
+      Object.assign(level, {
+        ...result.data,
+        layout: normalizedLayout,
+      })
+      selectedTilePos.value = null
+      return { ok: true }
+    }
+    catch (e) {
+      return {
+        ok: false,
+        error: e instanceof Error
+          ? e.message
+          : 'JSON invalide',
+      }
+    }
+  }
+
+  return {
+    level,
+    selectedTool,
+    selectedRune,
+    selectedColor,
+    selectedTilePos,
+    selectedTile,
+    setWorld,
+    resizeGrid,
+    applyToolToTile,
+    toggleAvailableBlock,
+    validateLevel,
+    exportJson,
+    importJson,
+  }
+}

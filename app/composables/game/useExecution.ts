@@ -1,245 +1,309 @@
-import { ref } from 'vue'
-import { useGameStore } from '~/stores/game'
+import type { FailReason, SimulationState } from '#shared/engine/vm'
 import type { Command, ProgramBlock } from '~/types/game'
-import { useGrid } from './useGrid'
-import { useRobot } from './useRobot'
+import { ref } from 'vue'
+import { collectUsedBlockTypes } from '#shared/engine/ast'
+import { evaluateScore } from '#shared/engine/scoring'
+import { applyCommand, runProgram } from '#shared/engine/vm'
+import { useSafeI18n } from '~/composables/useLocalize'
+import { useGameStore } from '~/stores/game'
+import { useProgressStore } from '~/stores/progress'
 
-export const useExecution = () => {
-    const store = useGameStore()
-    const toast = useToast()
-    const grid = useGrid()
-    const robot = useRobot()
+const TOAST_FALLBACKS: Record<string, string> = {
+  'toasts.emptyProgramTitle': 'Programme vide',
+  'toasts.emptyProgramDesc': 'Ajoute des blocs avant de lancer le programme !',
+  'toasts.winTitle': '🎉 Bravo !',
+  'toasts.winDesc': 'Tu as réussi le niveau !',
+  'toasts.failInvalidJumpTitle': 'Saut impossible !',
+  'toasts.failInvalidJumpDesc': 'C\'est trop haut ou trop bas...',
+  'toasts.failInvalidMoveTitle': 'Oups !',
+  'toasts.failInvalidMoveDesc': 'Le robot ne peut pas aller par là...',
+  'toasts.failStepLimitTitle': 'Limite d\'étapes atteinte',
+  'toasts.failStepLimitDesc': 'Ton programme boucle trop longtemps.',
+  'toasts.failRecursionLimitTitle': 'Récursion infinie',
+  'toasts.failRecursionLimitDesc': 'La procédure P1 s\'appelle trop de fois.',
+  'toasts.failIncompleteGoalsTitle': 'Pas tout à fait...',
+  'toasts.failIncompleteGoalsDesc': 'Tu n\'as pas allumé toutes les lumières. Réessaie !',
+}
 
-    const isExecuting = ref(false)
-    let shouldStop = false
+function safeUseToast() {
+  if (typeof useToast === 'function') {
+    try {
+      return useToast()
+    }
+    catch {
+      // Fallback when called outside Nuxt UI context
+    }
+  }
+  return {
+    add: (_payload: Record<string, unknown>) => {},
+  }
+}
 
-    /**
-     * Helper to wait for a specific duration
-     */
-    const wait = (ms: number): Promise<void> => {
-        return new Promise(resolve => setTimeout(resolve, ms))
+function normalizeBlocksForVm(blocks: readonly ProgramBlock[]): ProgramBlock[] {
+  return blocks.map(block => ({
+    ...block,
+    type: (block.type as string) === 'IF_COLOR'
+      ? 'IF_RUNE'
+      : block.type,
+    children: block.children
+      ? normalizeBlocksForVm(block.children)
+      : undefined,
+  }))
+}
+
+function getFailToastContent(
+  reason: FailReason | undefined,
+  t: (key: string, params?: Record<string, unknown>) => string,
+): {
+  title: string
+  description: string
+  color: 'error' | 'warning'
+  icon: string
+} {
+  switch (reason) {
+    case 'INVALID_JUMP':
+      return {
+        title: t('toasts.failInvalidJumpTitle'),
+        description: t('toasts.failInvalidJumpDesc'),
+        color: 'error',
+        icon: 'i-ph-warning',
+      }
+    case 'INVALID_MOVE':
+      return {
+        title: t('toasts.failInvalidMoveTitle'),
+        description: t('toasts.failInvalidMoveDesc'),
+        color: 'error',
+        icon: 'i-ph-warning',
+      }
+    case 'STEP_LIMIT':
+      return {
+        title: t('toasts.failStepLimitTitle'),
+        description: t('toasts.failStepLimitDesc'),
+        color: 'error',
+        icon: 'i-ph-warning-octagon',
+      }
+    case 'RECURSION_LIMIT':
+      return {
+        title: t('toasts.failRecursionLimitTitle'),
+        description: t('toasts.failRecursionLimitDesc'),
+        color: 'error',
+        icon: 'i-ph-infinity',
+      }
+    case 'INCOMPLETE_GOALS':
+    default:
+      return {
+        title: t('toasts.failIncompleteGoalsTitle'),
+        description: t('toasts.failIncompleteGoalsDesc'),
+        color: 'warning',
+        icon: 'i-ph-lightbulb',
+      }
+  }
+}
+
+export function useExecution() {
+  const store = useGameStore()
+  const progressStore = useProgressStore()
+  const toast = safeUseToast()
+  const { t } = useSafeI18n(TOAST_FALLBACKS)
+
+  const isExecuting = ref(false)
+  let activeRunId = 0
+
+  /**
+   * Helper to wait for a specific duration
+   */
+  const wait = (ms: number): Promise<void> => {
+    return new Promise(resolve => setTimeout(resolve, ms))
+  }
+
+  /**
+   * Executes a single command directly against the shared VM
+   */
+  const executeCommand = async (command: Command): Promise<boolean> => {
+    const level = store.currentLevel
+    if (!level) {
+      return false
     }
 
-    /**
-     * Executes a single command
-     */
-    const executeCommand = async (command: Command): Promise<boolean> => {
-        console.log(`⚡ Executing command: ${command}`)
-        store.setActiveAction(command)
+    store.setActiveAction(command)
 
-        let success = true
-        switch (command) {
-            case 'MOVE': {
-                const delta = robot.getDirectionDelta(store.robot.dir)
-                const newX = store.robot.x + delta.dx
-                const newY = store.robot.y + delta.dy
+    const currentSimState: SimulationState = {
+      robot: { ...store.robot },
+      litGoals: store.litGoals.map(g => ({ ...g })),
+      interactiveState: { ...store.interactiveState },
+    }
 
-                const oldX = store.robot.x
-                const oldY = store.robot.y
+    const result = applyCommand(level, currentSimState, command)
+    store.robot = { ...result.state.robot }
+    store.litGoals = result.state.litGoals.map(g => ({ ...g }))
+    store.interactiveState = { ...result.state.interactiveState }
 
-                const currentTile = grid.getTileAt(oldX, oldY)
-                const targetTile = grid.getTileAt(newX, newY)
+    if (!result.ok) {
+      toast.add(getFailToastContent(result.reason, t))
+    }
 
-                if (grid.isValidPosition(newX, newY) && targetTile && currentTile) {
-                    if (targetTile.height === currentTile.height) {
-                        store.moveRobot(newX, newY)
-                        checkTileTriggers(newX, newY, 'enter')
-                        checkTileTriggers(oldX, oldY, 'leave')
-                        success = true
-                        break
-                    }
-                }
+    if (store.executionSpeed > 0) {
+      await wait(store.executionSpeed)
+    }
 
-                toast.add({
-                    title: 'Oups !',
-                    description: 'Le robot ne peut pas aller par là...',
-                    color: 'error',
-                    icon: 'i-ph-warning'
-                })
-                success = false
-                break
-            }
+    store.setActiveAction(null)
+    return result.ok
+  }
 
-            case 'JUMP': {
-                const delta = robot.getDirectionDelta(store.robot.dir)
-                const newX = store.robot.x + delta.dx
-                const newY = store.robot.y + delta.dy
+  /**
+   * Runs the program sequence via deterministic VM simulation and animates the trace
+   */
+  const execute = async () => {
+    if (isExecuting.value) {
+      return
+    }
 
-                const oldX = store.robot.x
-                const oldY = store.robot.y
+    const level = store.currentLevel
+    if (!level) {
+      return
+    }
 
-                const currentTile = grid.getTileAt(oldX, oldY)
-                const targetTile = grid.getTileAt(newX, newY)
+    if (store.program.length === 0) {
+      toast.add({
+        title: t('toasts.emptyProgramTitle'),
+        description: t('toasts.emptyProgramDesc'),
+        color: 'warning',
+        icon: 'i-ph-warning-circle',
+      })
+      return
+    }
 
-                if (grid.isValidPosition(newX, newY) && targetTile && currentTile) {
-                    const heightDelta = targetTile.height - currentTile.height
-                    if (Math.abs(heightDelta) <= 1) {
-                        store.moveRobot(newX, newY)
-                        checkTileTriggers(newX, newY, 'enter')
-                        checkTileTriggers(oldX, oldY, 'leave')
-                        success = true
-                        break
-                    }
-                }
+    // Auto-reset cleanly if re-running after a previous WIN or FAIL
+    if (store.status === 'FAIL' || store.status === 'WIN') {
+      store.reset()
+    }
 
-                toast.add({
-                    title: 'Saut impossible !',
-                    description: 'C\'est trop haut ou trop bas...',
-                    color: 'error',
-                    icon: 'i-ph-warning'
-                })
-                success = false
-                break
-            }
+    const runId = ++activeRunId
+    isExecuting.value = true
+    store.setStatus('RUNNING')
+    store.resetPosition()
 
-            case 'TURN_L': {
-                const newDir = robot.getTurnLeftDirection(store.robot.dir)
-                store.turnRobot(newDir)
-                success = true
-                break
-            }
+    void progressStore.trackEvent({
+      type: 'level_start',
+      levelId: level.id,
+      worldId: level.worldId,
+    }).catch(() => {})
 
-            case 'TURN_R': {
-                const newDir = robot.getTurnRightDirection(store.robot.dir)
-                store.turnRobot(newDir)
-                success = true
-                break
-            }
+    const normalizedMain = normalizeBlocksForVm(store.program)
+    const normalizedProc1 = normalizeBlocksForVm(store.proc1)
+    const simResult = runProgram(level, normalizedMain, normalizedProc1)
 
-            case 'LIGHT': {
-                store.lightCell()
-                success = true
-                break
-            }
+    store.setTrace(simResult.traceFrames, -1)
 
-            default:
-                success = true
-                break
+    for (let i = 0; i < simResult.traceFrames.length; i++) {
+      if (runId !== activeRunId) {
+        return
+      }
+
+      const frame = simResult.traceFrames[i]
+      if (!frame) {
+        continue
+      }
+
+      const topIndex = frame.blockId
+        ? store.program.findIndex(b => b.id === frame.blockId)
+        : -1
+
+      store.setCurrentCommandIndex(topIndex >= 0
+        ? topIndex
+        : -1)
+      store.setActiveBlockId(frame.blockId)
+      store.setActiveAction(frame.command ?? null)
+      store.robot = { ...frame.robot }
+      store.litGoals = frame.litGoals.map(g => ({ ...g }))
+      store.interactiveState = { ...frame.interactiveState }
+      store.setTrace(simResult.traceFrames, i)
+
+      if (store.executionSpeed > 0) {
+        await wait(store.executionSpeed)
+        if (runId !== activeRunId) {
+          return
         }
+      }
 
-        // Wait for animation to finish before clearing action
-        await wait(store.executionSpeed * 0.8)
-        store.setActiveAction(null)
-        return success
+      store.setActiveAction(null)
     }
 
-    const checkTileTriggers = (x: number, y: number, event: 'enter' | 'leave') => {
-        const tile = grid.getTileAt(x, y)
-        if (!tile) return
-
-        if (event === 'enter') {
-            if (tile.type === 'switch' && tile.targetId) {
-                const currentState = store.interactiveState[tile.targetId] || false
-                store.setInteractiveState(tile.targetId, !currentState)
-            } else if (tile.type === 'teleport' && tile.targetId) {
-                const targetTeleporter = store.currentLevel?.layout.find(t => t.id === tile.targetId)
-                if (targetTeleporter) {
-                    store.moveRobot(targetTeleporter.x, targetTeleporter.y)
-                }
-            }
-        } else if (event === 'leave') {
-            if (tile.type === 'cracked' && tile.id) {
-                store.setInteractiveState(tile.id, false)
-            }
-        }
+    if (runId !== activeRunId) {
+      return
     }
 
-    const executeBlockList = async (blocks: ProgramBlock[]): Promise<boolean> => {
-        for (let i = 0; i < blocks.length; i++) {
-            if (shouldStop) return false
+    store.setCurrentCommandIndex(-1)
+    store.setActiveBlockId(null)
+    store.setActiveAction(null)
 
-            const block = blocks[i]
-            store.setCurrentCommandIndex(i)
+    if (simResult.status === 'WIN' && store.isWin) {
+      store.setStatus('WIN')
 
-            let success = true
-            if (block.type === 'LOOP' && block.children) {
-                for (let j = 0; j < (block.iterations || 0); j++) {
-                    if (shouldStop) break
-                    success = await executeBlockList(block.children)
-                    if (!success) break
-                }
-            } else if (block.type === 'IF_COLOR' && block.children) {
-                const currentTile = grid.getTileAt(store.robot.x, store.robot.y)
-                if (currentTile?.color === block.conditionColor) {
-                    success = await executeBlockList(block.children)
-                }
-            } else if (block.type === 'COMMAND' && block.command) {
-                success = await executeCommand(block.command)
-            }
+      const elapsedSec = Math.max(1, Math.round((Date.now() - store.levelLoadedAt) / 1000))
+      const evaluation = evaluateScore(level, {
+        blocks: store.programLength,
+        steps: simResult.steps,
+        timeSec: elapsedSec,
+        usedBlocks: collectUsedBlockTypes(normalizedMain, normalizedProc1),
+      })
 
-            if (!success) return false
-            await wait(store.executionSpeed)
-        }
-        return true
+      void progressStore.recordCompletion({
+        levelId: level.id,
+        worldId: level.worldId,
+        stars: evaluation.stars,
+        score: evaluation.totalScore,
+        commands: store.programLength,
+        steps: simResult.steps,
+        timeSec: elapsedSec,
+        sealEarned: evaluation.earnedSeal,
+      }).catch(() => {})
+
+      void progressStore.trackEvent({
+        type: 'level_complete',
+        levelId: level.id,
+        worldId: level.worldId,
+        stars: evaluation.stars,
+        score: evaluation.totalScore,
+      }).catch(() => {})
+
+      toast.add({
+        title: t('toasts.winTitle'),
+        description: t('toasts.winDesc'),
+        color: 'success',
+        icon: 'i-ph-trophy',
+      })
+    }
+    else {
+      store.setStatus('FAIL')
+      toast.add(getFailToastContent(simResult.failReason, t))
+
+      void progressStore.trackEvent({
+        type: 'level_fail',
+        levelId: level.id,
+        worldId: level.worldId,
+        reason: simResult.failReason,
+      }).catch(() => {})
     }
 
-    /**
-     * Runs the program sequence
-     */
-    const execute = async () => {
-        if (isExecuting.value) return
-        if (store.program.length === 0) {
-            toast.add({
-                title: 'Programme vide',
-                description: 'Ajoute des blocs avant de lancer le programme !',
-                color: 'warning',
-                icon: 'i-ph-warning-circle'
-            })
-            return
-        }
-
-        isExecuting.value = true
-        shouldStop = false
-        store.setStatus('RUNNING')
-
-        store.resetPosition()
-
-        const success = await executeBlockList(store.program)
-
-        if (shouldStop) {
-            isExecuting.value = false
-            return
-        }
-
-        store.setCurrentCommandIndex(-1)
-
-        if (success && store.isWin) {
-            store.setStatus('WIN')
-            await wait(300)
-            toast.add({
-                title: '🎉 Bravo !',
-                description: 'Tu as réussi le niveau !',
-                color: 'success',
-                icon: 'i-ph-trophy'
-            })
-        } else {
-            store.setStatus('FAIL')
-            if (success) {
-                toast.add({
-                    title: 'Pas tout à fait...',
-                    description: "Tu n'as pas allumé toutes les lumières. Réessaie !",
-                    color: 'warning',
-                    icon: 'i-ph-lightbulb'
-                })
-            }
-        }
-
-        isExecuting.value = false
+    if (runId === activeRunId) {
+      isExecuting.value = false
     }
+  }
 
-    /**
-     * Stops the current execution
-     */
-    const stop = () => {
-        shouldStop = true
-        isExecuting.value = false
-        store.reset()
-    }
+  /**
+   * Stops the current execution
+   */
+  const stop = () => {
+    activeRunId += 1
+    isExecuting.value = false
+    store.reset()
+  }
 
-    return {
-        execute,
-        stop,
-        isExecuting,
-        executeCommand
-    }
+  return {
+    execute,
+    stop,
+    isExecuting,
+    executeCommand,
+  }
 }

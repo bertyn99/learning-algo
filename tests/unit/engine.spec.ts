@@ -122,17 +122,17 @@ describe('Game Engine v2.0', () => {
             expect(store.robot.x).toBe(3)
         })
 
-        it('should execute IF_COLOR commands correctly', async () => {
+        it('should execute IF_RUNE commands correctly (and normalize legacy color tiles)', async () => {
             const store = useGameStore()
             store.loadLevel(1)
             const currentTile = store.currentLevel?.layout.find(t => t.x === 0 && t.y === 0)
             if (currentTile) currentTile.color = 'red'
 
-            // IF red THEN MOVE
+            // IF circle (normalized from red) THEN MOVE
             store.program = [{
                 id: '1',
-                type: 'IF_COLOR',
-                conditionColor: 'red',
+                type: 'IF_RUNE',
+                conditionRune: 'circle',
                 children: [{
                     id: '2',
                     type: 'COMMAND',

@@ -1,142 +1,222 @@
 <script setup lang="ts">
-import { VueDraggable } from 'vue-draggable-plus'
 import type { SortableEvent } from 'sortablejs'
-import { computed, ref, watch } from 'vue'
-import type { Command, ProgramBlock, BlockType } from '~/types/game'
+import type { BlockType, Command, ProgramBlock } from '#shared/schemas/level.zod'
+import { computed, ref } from 'vue'
+import { VueDraggable } from 'vue-draggable-plus'
+import { createProgramBlock } from '#shared/engine/ast'
+import { useSafeI18n } from '~/composables/useLocalize'
 import { useGameStore } from '~/stores/game'
 import ProgramBlockComponent from './ProgramBlock.vue'
 
+type ToolboxEntry = Command | BlockType | 'IF_COLOR'
+
 const store = useGameStore()
 
+// Safe i18n access (falls back to FR defaults in isolated unit tests without vue-i18n)
+const FR_FALLBACK: Record<string, string> = {
+  'editor.mainProgram': 'Programme Principal',
+  'editor.toolbox': 'Boîte à outils',
+  'editor.emptyHint': 'Glissez des blocs ici pour programmer le robot',
+  'editor.limitReached': 'Limite atteinte',
+  'editor.limitDesc': 'Nombre maximum d\'instructions atteint pour ce niveau.',
+  'editor.blocks.MOVE': 'Avancer',
+  'editor.blocks.TURN_L': 'Tourner à gauche',
+  'editor.blocks.TURN_R': 'Tourner à droite',
+  'editor.blocks.JUMP': 'Sauter',
+  'editor.blocks.LIGHT': 'Allumer',
+  'editor.blocks.P1': 'Procédure P1',
+  'editor.blocks.LOOP': 'Répéter',
+  'editor.blocks.IF_RUNE': 'Si Rune',
+}
+
+const { t: tLabel } = useSafeI18n(FR_FALLBACK)
+
 const level = computed(() => store.currentLevel)
-const program = computed({
+const program = computed<ProgramBlock[]>({
   get: () => store.program,
-  set: (value) => store.setProgram(value)
+  set: value => store.setProgram(value),
 })
 
-// Dragging state for visual feedback
+const activeBlockId = computed<string | null>(() => {
+  if ('activeBlockId' in store) {
+    return (store as { activeBlockId?: string | null }).activeBlockId ?? null
+  }
+  return null
+})
+
+function updateBlockChildren(index: number, val: ProgramBlock[]) {
+  const next = [...program.value]
+  const current = next[index]
+  if (current) {
+    next[index] = { ...current, children: val }
+    program.value = next
+  }
+}
+
+function updateBlockItem(index: number, val: ProgramBlock) {
+  const next = [...program.value]
+  next[index] = val
+  program.value = next
+}
 const isDragging = ref(false)
 const draggedIndex = ref<number | null>(null)
 
-// Force re-render when program changes
-const programKey = ref(0)
-watch(program, () => {
-  programKey.value++
-}, { deep: true })
-
-// Configuration des blocs de commande
-const commandConfig: Record<Command, { label: string; icon: string; color: string; neon: string; bgGradient: string }> = {
+const commandConfig = computed<Record<Command, { label: string, icon: string, color: string, neon: string, bgGradient: string }>>(() => ({
   MOVE: {
-    label: 'AVANCER',
+    label: tLabel('editor.blocks.MOVE'),
     icon: 'i-ph-arrow-up-bold',
-    color: 'cyan',
-    neon: 'border-neon-cyan',
-    bgGradient: 'from-cyan-900/30 to-cyan-800/20'
+    color: 'mint',
+    neon: 'border-rune-mint',
+    bgGradient: 'from-[#182B2B] to-[#131C28]',
   },
   TURN_L: {
-    label: 'GAUCHE',
+    label: tLabel('editor.blocks.TURN_L'),
     icon: 'i-ph-arrow-counter-clockwise-bold',
-    color: 'magenta',
-    neon: 'border-neon-magenta',
-    bgGradient: 'from-magenta-900/30 to-magenta-800/20'
+    color: 'mint',
+    neon: 'border-rune-mint',
+    bgGradient: 'from-[#1B253A] to-[#141A29]',
   },
   TURN_R: {
-    label: 'DROITE',
+    label: tLabel('editor.blocks.TURN_R'),
     icon: 'i-ph-arrow-clockwise-bold',
-    color: 'magenta',
-    neon: 'border-neon-magenta',
-    bgGradient: 'from-magenta-900/30 to-magenta-800/20'
+    color: 'mint',
+    neon: 'border-rune-mint',
+    bgGradient: 'from-[#1B253A] to-[#141A29]',
   },
   JUMP: {
-    label: 'SAUTER',
+    label: tLabel('editor.blocks.JUMP'),
     icon: 'i-ph-unite-bold',
-    color: 'cyan',
-    neon: 'border-neon-cyan',
-    bgGradient: 'from-cyan-900/30 to-cyan-800/20'
+    color: 'mint',
+    neon: 'border-rune-mint',
+    bgGradient: 'from-[#182B2B] to-[#131C28]',
   },
   LIGHT: {
-    label: 'ALLUMER',
+    label: tLabel('editor.blocks.LIGHT'),
     icon: 'i-ph-lightbulb-fill',
-    color: 'cyan',
-    neon: 'border-neon-cyan',
-    bgGradient: 'from-cyan-900/30 to-cyan-800/20'
+    color: 'mint',
+    neon: 'border-rune-mint',
+    bgGradient: 'from-[#1E2E2B] to-[#151D26]',
   },
   P1: {
-    label: 'PROC 1',
+    label: tLabel('editor.blocks.P1'),
     icon: 'i-ph-function-bold',
-    color: 'yellow',
-    neon: 'border-neon-yellow',
-    bgGradient: 'from-yellow-900/30 to-yellow-800/20'
-  }
+    color: 'emerald',
+    neon: 'border-rune-emerald',
+    bgGradient: 'from-[#142D25] to-[#111C1B]',
+  },
+}))
+
+// Normalize legacy IF_COLOR to IF_RUNE cleanly
+function normalizeToolboxEntry(entry: ToolboxEntry): Command | BlockType {
+  return entry === 'IF_COLOR'
+    ? 'IF_RUNE'
+    : entry
 }
 
-// Blocs disponibles pour le niveau actuel
-const availableBlocks = computed(() => {
-  if (!level.value) return []
-  return level.value.availableBlocks
+const availableBlocks = computed<(Command | BlockType)[]>(() => {
+  if (!level.value)
+    return []
+  return level.value.availableBlocks.map(b => normalizeToolboxEntry(b as ToolboxEntry))
 })
 
-// Compteur de commandes
 const commandCount = computed(() => store.programLength)
 const maxCommands = computed(() => level.value?.maxCommands ?? 0)
 const canAddMore = computed(() => commandCount.value < maxCommands.value)
-const progress = computed(() => (commandCount.value / maxCommands.value) * 100)
+const progress = computed(() => {
+  if (maxCommands.value <= 0)
+    return 0
+  return Math.min(100, (commandCount.value / maxCommands.value) * 100)
+})
 
-// Gestion du drag and drop
-const onAdd = (evt: SortableEvent) => {
-  if (!canAddMore.value && evt.newIndex !== undefined) {
+function showLimitToast() {
+  try {
     const toast = useToast()
     toast.add({
-      title: 'Limite atteinte',
-      description: `Tu ne peux utiliser que ${maxCommands.value} commandes maximum !`,
+      title: tLabel('editor.limitReached'),
+      description: tLabel('editor.limitDesc'),
       color: 'warning',
-      icon: 'i-ph-warning-circle'
+      icon: 'i-ph-warning-circle',
     })
-    program.value.splice(evt.newIndex, 1)
+  }
+  catch {
+    // Toast is unavailable in standalone unit tests
   }
 }
 
-const onDragStart = (index: number) => {
-  isDragging.value = true
-  draggedIndex.value = index
+function onAdd(evt: SortableEvent) {
+  if (store.programLength > maxCommands.value && evt.newIndex !== undefined) {
+    showLimitToast()
+    const next = [...program.value]
+    next.splice(evt.newIndex, 1)
+    program.value = next
+  }
 }
 
-const onDragEnd = () => {
+function onDragStart(evt: SortableEvent) {
+  isDragging.value = true
+  draggedIndex.value = evt.oldIndex ?? null
+}
+
+function onDragEnd() {
   isDragging.value = false
   draggedIndex.value = null
 }
 
-// Supprime un bloc
-const removeBlock = (id: string) => {
+function removeBlock(id: string) {
   store.removeCommand(id)
 }
 
-// Ajoute un bloc depuis la barre d'outils
-const addBlock = (command: Command | BlockType) => {
-  if (!canAddMore.value) {
-    const toast = useToast()
-    toast.add({
-      title: 'Limite atteinte',
-      description: `Tu ne peux utiliser que ${maxCommands.value} commandes maximum !`,
-      color: 'warning',
-      icon: 'i-ph-warning-circle'
-    })
-    return
-  }
-  store.addCommand(command)
+function cloneBlock(rawBlock: ToolboxEntry): ProgramBlock {
+  return createProgramBlock(rawBlock)
 }
 
-// Handle clones from toolbox
-const cloneBlock = (block: Command | BlockType) => {
-  const isContainer = ['LOOP', 'IF_COLOR'].includes(block)
-  return {
-    id: Math.random().toString(36).substring(2, 9),
-    type: isContainer ? block as BlockType : 'COMMAND',
-    command: !isContainer ? block as Command : undefined,
-    children: isContainer ? [] : undefined,
-    iterations: block === 'LOOP' ? 2 : undefined,
-    conditionColor: block === 'IF_COLOR' ? 'red' : undefined
+function addBlock(command: ToolboxEntry) {
+  if (!canAddMore.value) {
+    showLimitToast()
+    return
   }
+  const cloned = cloneBlock(command)
+  program.value = [...program.value, cloned]
+}
+
+function getToolboxIcon(entry: Command | BlockType): string {
+  if (entry === 'LOOP')
+    return 'i-ph-repeat-bold'
+  if (entry === 'IF_RUNE')
+    return 'i-ph-git-fork-bold'
+  return commandConfig.value[entry as Command]?.icon || 'i-ph-cube'
+}
+
+function getToolboxLabel(entry: Command | BlockType): string {
+  if (entry === 'LOOP')
+    return tLabel('editor.blocks.LOOP')
+  if (entry === 'IF_RUNE')
+    return tLabel('editor.blocks.IF_RUNE')
+  return commandConfig.value[entry as Command]?.label || entry
+}
+
+function getToolboxSurfaceClass(entry: Command | BlockType): string {
+  if (entry === 'LOOP') {
+    return 'border-rune-amber bg-gradient-to-b from-[#2E2114]/90 to-[#1A1512]/95'
+  }
+  if (entry === 'IF_RUNE') {
+    return 'border-rune-violet bg-gradient-to-b from-[#2B2046]/90 to-[#181529]/95'
+  }
+  const cfg = commandConfig.value[entry as Command]
+  if (cfg) {
+    return `${cfg.neon} bg-gradient-to-b ${cfg.bgGradient}`
+  }
+  return 'border-stone-700 bg-stone-800'
+}
+
+function getMedallionClass(entry: Command | BlockType): string {
+  if (entry === 'LOOP')
+    return 'bg-amber-400'
+  if (entry === 'IF_RUNE')
+    return 'bg-violet-400'
+  if (entry === 'P1')
+    return 'bg-emerald-400'
+  return 'bg-mint-300'
 }
 </script>
 
@@ -144,78 +224,83 @@ const cloneBlock = (block: Command | BlockType) => {
   <div v-if="level" class="flex flex-col gap-3 h-full min-h-0">
     <!-- Zone Programme Principal Header -->
     <div class="flex items-center justify-between">
-      <h3 class="text-[11px] font-black uppercase tracking-[0.2em] text-magenta-500 italic flex items-center gap-2">
-        <UIcon name="i-ph-terminal-window-fill" />
-        PROGRAMME PRINCIPAL
+      <h3 class="text-[11px] font-display font-bold uppercase tracking-[0.18em] text-violet-300 flex items-center gap-2">
+        <UIcon name="i-ph-terminal-window-fill" class="text-mint-300" />
+        {{ tLabel('editor.mainProgram') }}
       </h3>
       <!-- Progress indicator -->
       <div class="flex items-center gap-3">
-        <div class="text-xs font-mono font-bold text-cyber-400">
-          <span :class="canAddMore ? 'text-primary font-bold' : 'text-error'">{{ commandCount }}</span>
-          <span class="text-cyber-600">/</span>
+        <div class="text-xs font-mono font-bold text-stone-300 tabular-nums">
+          <span :class="canAddMore ? 'text-mint-300 font-bold' : 'text-amber-400'">{{ commandCount }}</span>
+          <span class="text-stone-500">/</span>
           <span>{{ maxCommands }}</span>
         </div>
-        <div class="w-20 h-1.5 bg-cyber-900 rounded-full overflow-hidden border border-cyber-700">
-          <div class="h-full bg-linear-to-r from-cyan-500 to-magenta-500 transition-all duration-300"
-            :style="{ width: `${progress}%` }"></div>
+        <div class="w-20 h-1.5 bg-[#0E111B] rounded-full overflow-hidden border border-[#252E4C]">
+          <div
+            class="h-full bg-gradient-to-r from-mint-300 to-violet-400 transition-all duration-300"
+            :style="{ width: `${progress}%` }"
+          />
         </div>
       </div>
     </div>
 
     <!-- Programme area -->
     <div
-      class="flex-1 min-h-[250px] p-2 bg-cyber-950/60 border-2 border-magenta-500/30 rounded-2xl overflow-y-auto custom-scrollbar relative transition-all duration-300"
-      :class="isDragging && 'border-magenta-500/60 bg-cyber-950/80 shadow-[0_0_30px_rgba(255,0,157,0.2)]'">
-
-      <VueDraggable 
-        :key="programKey" 
-        v-model="program" 
+      class="flex-1 min-h-[240px] p-2.5 bg-[#0E111B]/80 border border-[#252E4C] rounded-2xl overflow-y-auto custom-scrollbar relative transition-colors duration-200"
+      :class="isDragging && 'border-mint-300/60 bg-[#0E111B]'"
+    >
+      <VueDraggable
+        v-model="program"
         group="program"
-        :animation="200" 
-        handle=".drag-handle" 
-        @add="onAdd"
-        @dragstart="onDragStart" 
-        @dragend="onDragEnd"
+        :animation="200"
+        handle=".drag-handle"
         class="flex flex-col gap-2 min-h-full"
+        @add="onAdd"
+        @start="onDragStart"
+        @end="onDragEnd"
       >
         <!-- Command blocks -->
         <ProgramBlockComponent
-          v-for="(block, index) in program" 
+          v-for="(block, index) in program"
           :key="block.id"
           :block="block"
           :index="index"
           :is-dragging="isDragging"
           :dragged-index="draggedIndex"
           :current-command-index="store.currentCommandIndex"
+          :active-block-id="activeBlockId"
+          :max-commands="maxCommands"
           :command-config="commandConfig"
           @remove="removeBlock"
-          @update:children="(val) => block.children = val"
+          @update:children="updateBlockChildren(index, $event)"
+          @update:block="updateBlockItem(index, $event)"
         />
 
         <!-- Empty state -->
-        <div v-if="program.length === 0"
-          class="flex-1 flex flex-col items-center justify-center py-8 text-cyber-500">
-          <div class="relative mb-3">
-            <div class="absolute inset-0 bg-magenta-500/5 blur-xl rounded-full animate-pulse"></div>
-            <UIcon name="i-ph-code-block-duotone" class="w-14 h-14 relative z-10 opacity-30" />
+        <div
+          v-if="program.length === 0"
+          class="flex-1 flex flex-col items-center justify-center py-8 text-stone-400"
+        >
+          <div class="mb-2.5 p-3 rounded-2xl bg-[#181D2E]/70 border border-[#252E4C]">
+            <UIcon name="i-ph-code-block-duotone" class="w-10 h-10 text-mint-300/60" />
           </div>
-          <p class="text-[10px] font-mono uppercase tracking-[0.15em] text-center italic opacity-50 px-4">
-            Glisse des blocs ici pour commencer
+          <p class="text-[11px] font-mono tracking-wide text-center text-stone-400 px-4">
+            {{ tLabel('editor.emptyHint') }}
           </p>
         </div>
       </VueDraggable>
     </div>
 
     <!-- Divider -->
-    <div class="h-px bg-linear-to-r from-transparent via-cyber-700 to-transparent"></div>
+    <div class="h-px bg-gradient-to-r from-transparent via-[#252E4C] to-transparent" />
 
-    <!-- Barre d'outils - Blocs disponibles -->
+    <!-- Toolbox - Available Algorithmic Runes -->
     <div>
-      <h3 class="text-[10px] font-black uppercase tracking-[0.2em] text-cyan-400 mb-2 px-1 flex items-center gap-2 italic">
+      <h3 class="text-[10px] font-display font-bold uppercase tracking-[0.18em] text-mint-300 mb-2 px-1 flex items-center gap-2">
         <UIcon name="i-ph-stack-fill" />
-        BIBLIOTHÈQUE DE BLOCS
+        {{ tLabel('editor.toolbox') }}
       </h3>
-      
+
       <VueDraggable
         :model-value="availableBlocks"
         :group="{ name: 'program', pull: 'clone', put: false }"
@@ -223,22 +308,31 @@ const cloneBlock = (block: Command | BlockType) => {
         :clone="cloneBlock"
         class="flex flex-wrap gap-1.5"
       >
-        <div v-for="command in (availableBlocks as (Command | BlockType)[])" :key="command"
-          class="flex flex-col items-center gap-0.5 p-1.5 min-w-[65px] border-2 rounded-lg transition-all shadow-lg font-black uppercase text-[7px] tracking-widest"
+        <button
+          v-for="command in availableBlocks"
+          :key="command"
+          type="button"
+          class="flex flex-col items-center gap-1 px-2.5 py-2 min-w-[70px] rounded-xl border-b-[3px] transition-all font-mono font-bold uppercase text-[9px] tracking-wider relative"
           :class="[
-            ['LOOP', 'IF_COLOR'].includes(command) ? 'border-neon-orange' : (commandConfig[command as Command]?.neon || 'border-cyber-700'),
-            ['LOOP', 'IF_COLOR'].includes(command) ? 'bg-linear-to-b from-orange-900/30 to-orange-800/20' : (commandConfig[command as Command] ? `bg-linear-to-b ${commandConfig[command as Command].bgGradient}` : 'bg-cyber-800'),
+            getToolboxSurfaceClass(command),
             !canAddMore
-              ? 'opacity-40 cursor-not-allowed border-cyber-700 grayscale'
-              : 'hover:scale-105 hover:shadow-[0_0_10px] active:scale-95 group cursor-pointer'
+              ? 'opacity-40 cursor-not-allowed grayscale'
+              : 'hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 group cursor-pointer',
           ]"
-          @click="addBlock(command)">
-          <UIcon :name="['LOOP', 'IF_COLOR'].includes(command) ? (command === 'LOOP' ? 'i-ph-repeat-bold' : 'i-ph-question-bold') : (commandConfig[command as Command]?.icon || 'i-ph-cube')"
-            class="w-4 h-4 text-white transition-transform group-hover:scale-110" />
-          <span class="text-cyber-300 group-hover:text-white transition-colors">
-            {{ ['LOOP', 'IF_COLOR'].includes(command) ? command : (commandConfig[command as Command]?.label || command) }}
+          @click="addBlock(command)"
+        >
+          <span
+            class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
+            :class="getMedallionClass(command)"
+          />
+          <UIcon
+            :name="getToolboxIcon(command)"
+            class="w-4 h-4 text-stone-100 transition-transform group-hover:scale-110"
+          />
+          <span class="text-stone-200 group-hover:text-white transition-colors leading-tight text-center">
+            {{ getToolboxLabel(command) }}
           </span>
-        </div>
+        </button>
       </VueDraggable>
     </div>
   </div>

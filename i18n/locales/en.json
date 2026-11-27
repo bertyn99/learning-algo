@@ -1,0 +1,99 @@
+{
+  "app": {
+    "title": "LogicBot"
+  },
+  "common": {
+    "play": "Play",
+    "quit": "Quit",
+    "editor": "Editor",
+    "builder": "Builder",
+    "reset": "Reset",
+    "next": "Next",
+    "retry": "Retry",
+    "execute": "Run",
+    "langToggle": "FR"
+  },
+  "nav": {
+    "home": "Home",
+    "playNow": "Play Now",
+    "worlds": "Worlds",
+    "builder": "Builder"
+  },
+  "editor": {
+    "mainProgram": "Main Program",
+    "proc1": "Procedure P1",
+    "toolbox": "Toolbox",
+    "emptyHint": "Drag blocks here to program the robot",
+    "limitReached": "Limit reached",
+    "limitDesc": "Maximum number of instructions reached for this level.",
+    "blocks": {
+      "MOVE": "Move",
+      "TURN_L": "Turn Left",
+      "TURN_R": "Turn Right",
+      "JUMP": "Jump",
+      "LIGHT": "Light",
+      "P1": "Procedure P1",
+      "LOOP": "Repeat",
+      "IF_RUNE": "If Rune"
+    }
+  },
+  "controls": {
+    "execution": "Execution",
+    "speedSlow": "Slow",
+    "speedNormal": "Normal",
+    "speedFast": "Fast",
+    "winTitle": "Level Complete!",
+    "winDesc": "All beacons have been activated successfully.",
+    "failTitle": "Oops!",
+    "failDesc": "The robot did not reach all objectives."
+  },
+  "toasts": {
+    "emptyProgramTitle": "Empty program",
+    "emptyProgramDesc": "Add blocks before running the program!",
+    "winTitle": "🎉 Well done!",
+    "winDesc": "You completed the level!",
+    "failInvalidJumpTitle": "Impossible jump!",
+    "failInvalidJumpDesc": "It's too high or too low...",
+    "failInvalidMoveTitle": "Oops!",
+    "failInvalidMoveDesc": "The robot cannot go that way...",
+    "failStepLimitTitle": "Step limit reached",
+    "failStepLimitDesc": "Your program loops for too long.",
+    "failRecursionLimitTitle": "Infinite recursion",
+    "failRecursionLimitDesc": "Procedure P1 calls itself too many times.",
+    "failIncompleteGoalsTitle": "Not quite...",
+    "failIncompleteGoalsDesc": "You haven't lit all the beacons. Try again!",
+    "limitReachedTitle": "Limit reached",
+    "limitReachedDesc": "You can only use up to {limit} commands!"
+  },
+  "builder": {
+    "title": "Level Builder",
+    "settings": "Settings",
+    "save": "Save",
+    "test": "Test",
+    "exportJson": "Export JSON",
+    "importJson": "Import JSON",
+    "runes": "Runes"
+  },
+  "worlds": {
+    "abyssal-sanctum": {
+      "name": "Abyssal Sanctum",
+      "subtitle": "World 01 // Sunken Ruins",
+      "description": "Submerged temples and runic slabs bathed in bioluminescent light."
+    },
+    "ember-forge": {
+      "name": "Ember Forge",
+      "subtitle": "World 02 // Volcanic Foundry",
+      "description": "Obsidian walkways and conduits of molten magma."
+    },
+    "astral-observatory": {
+      "name": "Astral Observatory",
+      "subtitle": "World 03 // Celestial Chamber",
+      "description": "Suspended stellar nodes and astral teleportation portals."
+    },
+    "sunken-jade": {
+      "name": "Sunken Jade",
+      "subtitle": "World 04 // Jade Sanctuary",
+      "description": "Ancient stone gardens, jade mechanisms, and fragile bridges."
+    }
+  }
+}

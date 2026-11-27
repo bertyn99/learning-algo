@@ -1,198 +1,277 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { Level, Robot, Position, Tile } from '~/types/game'
-import { useGameStore } from '~/stores/game'
+import type { StageEvents, StageProps } from '#shared/ports/stage.port'
+import type { Tile } from '#shared/schemas/level.zod'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import IsometricRobot from '~/components/game/assets/IsometricRobot.vue'
+import IsometricTile from '~/components/game/assets/IsometricTile.vue'
+import { useSafeI18n } from '~/composables/useLocalize'
+import { getWorldTheme } from '~/data/worlds'
 
-const props = defineProps<{
-  level?: Level
-  robot: Robot
-  litGoals: Position[]
-}>()
+const props = withDefaults(defineProps<StageProps>(), {
+  level: undefined,
+  interactiveState: () => ({}),
+  activeAction: null,
+  stepDurationMs: 300,
+  interactive: false,
+  showVoidGrid: false,
+  selectedTilePos: null,
+})
 
-const store = useGameStore()
+const emit = defineEmits<StageEvents>()
+
+const { t } = useSafeI18n()
+
 const level = computed(() => props.level)
+
+const theme = computed(() => getWorldTheme(level.value?.worldId))
+
+const worldName = computed(() => {
+  const key = `worlds.${theme.value.id}.name`
+  const translated = t(key)
+  return translated === key
+    ? theme.value.name
+    : translated
+})
 
 // Constants for isometric rendering
 const TILE_WIDTH = 64
 const TILE_HEIGHT = 32
 const HEIGHT_STEP = 16
 
-const getIsoPos = (x: number, y: number, z: number = 0) => {
+const viewportRef = ref<HTMLElement | null>(null)
+const containerWidth = ref(0)
+const containerHeight = ref(0)
+let resizeObserver: ResizeObserver | null = null
+
+onMounted(() => {
+  if (!viewportRef.value)
+    return
+
+  const updateSize = () => {
+    if (!viewportRef.value)
+      return
+    containerWidth.value = viewportRef.value.clientWidth
+    containerHeight.value = viewportRef.value.clientHeight
+  }
+
+  updateSize()
+
+  if (typeof ResizeObserver !== 'undefined') {
+    resizeObserver = new ResizeObserver((entries) => {
+      const entry = entries[0]
+      if (entry) {
+        containerWidth.value = entry.contentRect.width
+        containerHeight.value = entry.contentRect.height
+      }
+    })
+    resizeObserver.observe(viewportRef.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
+})
+
+function getIsoPos(x: number, y: number, z = 0) {
   const isoX = (x - y) * (TILE_WIDTH / 2)
   const isoY = (x + y) * (TILE_HEIGHT / 2) - (z * HEIGHT_STEP)
   return { isoX, isoY }
 }
 
-// Check if a cell is a goal
-const isGoalCell = (x: number, y: number): boolean => {
-  if (!level.value) return false
+function isGoalCell(x: number, y: number): boolean {
+  if (!level.value)
+    return false
   return level.value.goals.some(goal => goal.x === x && goal.y === y)
 }
 
-// Check if a goal is lit
-const isGoalLit = (x: number, y: number): boolean => {
-  if (!level.value) return false
+function isGoalLit(x: number, y: number): boolean {
+  if (!level.value)
+    return false
   return props.litGoals.some(goal => goal.x === x && goal.y === y)
 }
 
-// Get tile state from store
-const getTileState = (tile: Tile) => {
-  if (!tile.id) return true
-  return store.interactiveState[tile.id] !== false
+function getTileState(tile: Tile): boolean {
+  if (tile.type === 'switch') {
+    return tile.targetId
+      ? Boolean(props.interactiveState[tile.targetId])
+      : false
+  }
+  if (tile.type === 'door') {
+    return tile.id
+      ? Boolean(props.interactiveState[tile.id])
+      : (tile.state ?? false)
+  }
+  if (tile.type === 'cracked') {
+    return tile.id
+      ? props.interactiveState[tile.id] !== false
+      : (tile.state ?? true)
+  }
+  return true
+}
+
+function isStartCell(x: number, y: number): boolean {
+  if (!props.showVoidGrid || !level.value)
+    return false
+  return level.value.start.x === x && level.value.start.y === y
+}
+
+function isSelectedCell(x: number, y: number): boolean {
+  if (!props.selectedTilePos)
+    return false
+  return props.selectedTilePos.x === x && props.selectedTilePos.y === y
 }
 
 const sortedTiles = computed(() => {
-  if (!level.value) return []
-  // Sort by y, then x to ensure correct painter's order
+  if (!level.value)
+    return []
   return [...level.value.layout].sort((a, b) => {
-    if (a.y !== b.y) return a.y - b.y
+    if (a.y !== b.y)
+      return a.y - b.y
     return a.x - b.x
   })
 })
 
-const getTileStyle = (tile: Tile) => {
-  const { isoX, isoY } = getIsoPos(tile.x, tile.y, tile.height)
+const maxTileHeight = computed(() => {
+  if (!level.value || level.value.layout.length === 0)
+    return 0
+  return level.value.layout.reduce((max, tile) => Math.max(max, tile.height || 0), 0)
+})
+
+const fitScale = computed(() => {
+  const size = level.value?.gridSize || 5
+  const sceneWidth = size * TILE_WIDTH + 28
+  const sceneHeight = size * TILE_HEIGHT + maxTileHeight.value * HEIGHT_STEP + 68
+
+  if (containerWidth.value <= 0 || containerHeight.value <= 0) {
+    return Math.min(1, Math.max(0.48, 340 / sceneWidth))
+  }
+
+  const availW = Math.max(120, containerWidth.value - 24)
+  const availH = Math.max(120, containerHeight.value - 24)
+  return Math.min(1.25, Math.max(0.42, Math.min(availW / sceneWidth, availH / sceneHeight)))
+})
+
+const stepAnimMs = computed(() => {
+  return Math.min(260, Math.round(props.stepDurationMs * 0.75))
+})
+
+const rootStyle = computed(() => ({
+  '--step-duration': `${stepAnimMs.value}ms`,
+}))
+
+function handleTileSelect(tile: Tile): void {
+  // StageEvents contract mandates kebab-case 'tile-click'
+  // eslint-disable-next-line vue/custom-event-name-casing
+  emit('tile-click', tile)
+}
+
+function getTileStyle(tile: Tile) {
+  const { isoX, isoY } = getIsoPos(tile.x, tile.y, 0)
   return {
     transform: `translate(${isoX}px, ${isoY}px)`,
-    zIndex: tile.x + tile.y + (tile.height * 0.1)
+    zIndex: Math.round((tile.x + tile.y) * 10 + tile.height),
   }
 }
 
 const robotStyle = computed(() => {
-  if (!level.value) return {}
-  
-  // Find current tile to get height
+  if (!level.value)
+    return {}
+
   const currentTile = level.value.layout.find(t => t.x === props.robot.x && t.y === props.robot.y)
   const height = currentTile?.height || 0
-  
+
   const { isoX, isoY } = getIsoPos(props.robot.x, props.robot.y, height)
-  
-  // Center robot on tile (add half width/height) and lift it slightly
+
   return {
     transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2}px)`,
-    zIndex: props.robot.x + props.robot.y + 0.5 + (height * 0.1),
-    transition: 'all 0.3s ease-in-out'
+    zIndex: Math.round((props.robot.x + props.robot.y) * 10 + height + 5),
+    transition: `transform ${stepAnimMs.value}ms ease-in-out`,
   }
 })
 
-const robotRotationClass = computed(() => {
-  switch (props.robot.dir) {
-    case 'N': return 'robot-n'
-    case 'E': return 'robot-e'
-    case 'S': return 'robot-s'
-    case 'W': return 'robot-w'
-    default: return ''
-  }
-})
-
-const actionClass = computed(() => {
-  if (!store.activeAction) return ''
-  return `action-${store.activeAction.toLowerCase()}`
-})
-
-const viewportStyle = computed(() => {
-  if (!level.value) return {}
-  // Center the grid in the viewport
+const gridSceneStyle = computed(() => {
+  if (!level.value)
+    return {}
+  const size = level.value.gridSize || 5
+  const midpointY = (size * TILE_HEIGHT - maxTileHeight.value * HEIGHT_STEP - 8) / 2
   return {
-    transform: 'translate(50%, 20%)'
+    transform: `scale(${fitScale.value}) translate(-${TILE_WIDTH / 2}px, -${midpointY}px)`,
+    transformOrigin: 'center center',
   }
 })
+
+const stoneGridStyle = computed(() => ({
+  backgroundImage: `radial-gradient(${theme.value.accentColor}22 1px, transparent 1px)`,
+  backgroundSize: '24px 24px',
+  maskImage: 'radial-gradient(circle at 50% 50%, black 35%, transparent 82%)',
+}))
 </script>
 
 <template>
   <div
     v-if="level"
-    class="relative w-full aspect-square bg-cyber-950/40 rounded-xl overflow-hidden shadow-[inset_0_0_100px_rgba(0,0,0,0.9)] border border-cyber-800"
+    ref="viewportRef"
+    :style="rootStyle"
+    class="relative w-full h-full aspect-square bg-[#0E111B]/90 rounded-2xl overflow-hidden shadow-[inset_0_0_60px_rgba(7,9,15,0.85)] border border-[#252E4C]"
   >
-    <!-- Cyber Grid Background -->
-    <div class="absolute inset-0 opacity-10 pointer-events-none cyber-grid-bg"></div>
-    
+    <!-- Subtle Monolith Stone Radial Atmosphere -->
+    <div
+      class="absolute inset-0 pointer-events-none"
+      :style="{
+        background: `radial-gradient(circle at 50% 45%, ${theme.accentColor}12 0%, rgba(14, 17, 27, 0.92) 72%)`,
+      }"
+    />
+
+    <!-- Carved Stone Dot Matrix -->
+    <div class="absolute inset-0 pointer-events-none" :style="stoneGridStyle" />
+
+    <!-- World Badge -->
+    <div
+      class="absolute top-3 left-3 z-30 flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#181D2E]/90 border pointer-events-none"
+      :style="{ borderColor: `${theme.accentColor}44` }"
+    >
+      <span
+        class="w-2 h-2 rounded-full"
+        :style="{ backgroundColor: theme.accentColor }"
+      />
+      <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-100">
+        {{ worldName }}
+      </span>
+    </div>
+
     <!-- Scene container -->
-    <div class="absolute inset-0 flex items-center justify-center overflow-auto custom-scrollbar">
-      <div class="relative transition-transform duration-500" :style="viewportStyle">
-        
+    <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
+      <div class="relative transition-transform duration-300 ease-out" :style="gridSceneStyle">
         <!-- Tiles -->
         <div
           v-for="tile in sortedTiles"
           :key="`${tile.x}-${tile.y}`"
-          class="absolute tile-container"
+          class="absolute tile-container pointer-events-none"
           :style="getTileStyle(tile)"
         >
-          <!-- The 3D Block -->
-          <div v-if="tile.type !== 'void'" class="relative block-3d" :class="[
-            tile.color ? `color-${tile.color}` : '',
-            tile.type === 'switch' ? 'type-switch' : '',
-            tile.type === 'door' && !getTileState(tile) ? 'type-door-closed' : '',
-            tile.type === 'door' && getTileState(tile) ? 'type-door-open' : '',
-            tile.type === 'cracked' && !getTileState(tile) ? 'type-cracked-broken' : '',
-            isGoalCell(tile.x, tile.y) ? 'is-goal' : '',
-            isGoalLit(tile.x, tile.y) ? 'is-lit' : '',
-            robot.x === tile.x && robot.y === tile.y ? 'is-active-tile' : ''
-          ]">
-            <!-- Top Face -->
-            <div class="face top" :style="{ transform: `translateY(-${tile.height * HEIGHT_STEP}px)` }">
-              <!-- Goal indicator on top face -->
-              <div v-if="isGoalCell(tile.x, tile.y)" class="goal-indicator" :class="{ 'lit': isGoalLit(tile.x, tile.y) }">
-                <div class="goal-ring"></div>
-                <div class="goal-core"></div>
-                <UIcon 
-                  v-if="isGoalLit(tile.x, tile.y)" 
-                  name="i-ph-check-bold" 
-                  class="absolute text-white text-[10px] z-10" 
-                />
-              </div>
-              
-              <!-- Color indicator -->
-              <div v-if="tile.color" class="absolute inset-x-4 inset-y-2 rounded-sm border-2 rotate-45" :style="{ borderColor: tile.color, backgroundColor: `${tile.color}44` }"></div>
-              
-              <!-- Switch indicator -->
-              <div v-if="tile.type === 'switch'" class="absolute inset-0 flex items-center justify-center">
-                <div class="w-4 h-4 bg-red-500 rounded-full shadow-[0_0_15px_red] animate-pulse"></div>
-              </div>
-
-              <!-- Cracked indicator -->
-              <div v-if="tile.type === 'cracked'" class="absolute inset-0 flex items-center justify-center">
-                <div class="w-full h-full opacity-40 overflow-hidden" style="clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)">
-                  <div class="absolute inset-0 border-2 border-dashed border-red-900/50"></div>
-                  <UIcon name="i-ph-warning-octagon-bold" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-6 h-6 text-red-500/30" />
-                </div>
-              </div>
-            </div>
-            
-            <!-- Side Faces (only if height > 0) -->
-            <div v-for="h in tile.height" :key="h" class="side-faces" :style="{ transform: `translateY(-${(h-1) * HEIGHT_STEP}px)` }">
-               <div class="face left"></div>
-               <div class="face right"></div>
-            </div>
-            
-            <!-- Base Side Faces (always present if not void) -->
-            <div class="face left"></div>
-            <div class="face right"></div>
-          </div>
+          <IsometricTile
+            :tile="tile"
+            :theme="theme"
+            :is-goal="isGoalCell(tile.x, tile.y)"
+            :is-lit="isGoalLit(tile.x, tile.y)"
+            :is-active="robot.x === tile.x && robot.y === tile.y"
+            :is-selected="isSelectedCell(tile.x, tile.y)"
+            :is-interactive-on="getTileState(tile)"
+            :show-void-grid="showVoidGrid"
+            :interactive="interactive"
+            :start-dir="isStartCell(tile.x, tile.y) ? level.start.dir : null"
+            @select="handleTileSelect"
+          />
         </div>
 
         <!-- Robot -->
-        <div class="absolute z-20 pointer-events-none robot-container" :style="robotStyle">
-          <div 
-            class="relative w-16 h-16 -translate-x-1/2 -translate-y-[70%] flex items-center justify-center transition-all duration-300"
-            :class="[actionClass]"
-          >
-             <!-- Robot shadow/base -->
-             <div class="absolute bottom-4 w-8 h-4 bg-black/40 blur-sm rounded-full scale-x-[1.2] robot-shadow" />
-             
-             <!-- Robot glow -->
-             <div class="absolute inset-0 bg-primary/10 blur-xl rounded-full animate-pulse-slow robot-glow-area" />
-             
-             <!-- Robot body -->
-             <div class="relative robot-body animate-float" :class="robotRotationClass">
-               <UIcon 
-                 name="i-ph-robot-fill" 
-                 class="w-12 h-12 text-white drop-shadow-[0_0_15px_rgba(0,212,255,0.8)]" 
-               />
-               <!-- Robot "eye" glow -->
-               <div class="absolute top-[35%] left-[25%] w-[50%] h-[10%] bg-cyan-400 blur-[2px] opacity-80 rounded-full animate-pulse" />
-             </div>
-          </div>
+        <div class="absolute pointer-events-none robot-container" :style="robotStyle">
+          <IsometricRobot
+            :dir="robot.dir"
+            :active-action="props.activeAction"
+            :accent-color="theme.accentColor"
+          />
         </div>
       </div>
     </div>
@@ -203,223 +282,5 @@ const viewportStyle = computed(() => {
 .tile-container {
   width: 64px;
   height: 32px;
-}
-
-.block-3d {
-  position: relative;
-  width: 64px;
-  height: 32px;
-  transition: transform 0.3s ease;
-}
-
-.block-3d:hover {
-  filter: brightness(1.2);
-}
-
-.face {
-  position: absolute;
-  width: 64px;
-  height: 32px;
-  transition: all 0.3s ease;
-}
-
-.face.top {
-  background: linear-gradient(135deg, #334155 0%, #1e293b 100%);
-  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
-}
-
-.face.left {
-  background: #1e293b;
-  width: 32px;
-  height: 16px;
-  top: 24px;
-  left: 0;
-  transform: skewY(26.5deg);
-  border-left: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.face.right {
-  background: #0f172a;
-  width: 32px;
-  height: 16px;
-  top: 24px;
-  left: 32px;
-  transform: skewY(-26.5deg);
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-/* Types styles */
-.is-goal .face.top {
-  background: linear-gradient(135deg, #422006 0%, #78350f 100%);
-  border-color: rgba(251, 191, 36, 0.3);
-}
-
-.is-lit .face.top {
-  background: linear-gradient(135deg, #083344 0%, #155e75 100%);
-  border-color: rgba(34, 211, 238, 0.5);
-  box-shadow: inset 0 0 15px rgba(34, 211, 238, 0.3), 0 0 20px rgba(34, 211, 238, 0.2);
-}
-
-.is-active-tile .face.top {
-  border-color: rgba(0, 255, 255, 0.5);
-  box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.2);
-}
-
-.type-door-closed .face.top {
-  background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 100%);
-  border-color: rgba(239, 68, 68, 0.3);
-}
-
-.type-door-open .face.top {
-  background: linear-gradient(135deg, #064e3b 0%, #065f46 100%);
-  border-color: rgba(16, 185, 129, 0.3);
-}
-
-.type-cracked-broken .face.top {
-  opacity: 0.1;
-  transform: translateY(10px) rotateX(20deg) scale(0.8);
-  filter: blur(2px) grayscale(1);
-}
-
-.type-cracked-broken .side-faces, 
-.type-cracked-broken .face.left, 
-.type-cracked-broken .face.right {
-  opacity: 0.2;
-}
-
-.goal-indicator {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 24px;
-  height: 24px;
-  display: flex;
-  items-center: center;
-  justify-content: center;
-}
-
-.goal-ring {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border: 2px solid #fbbf24;
-  border-radius: 50%;
-  opacity: 0.6;
-  transform: rotateX(60deg);
-  animation: ring-pulse 2s infinite;
-}
-
-.goal-core {
-  width: 8px;
-  height: 8px;
-  background: #fbbf24;
-  border-radius: 50%;
-  box-shadow: 0 0 10px #fbbf24;
-}
-
-.lit .goal-ring {
-  border-color: #22d3ee;
-  box-shadow: 0 0 10px #22d3ee;
-}
-
-.lit .goal-core {
-  background: #22d3ee;
-  box-shadow: 0 0 15px #22d3ee;
-}
-
-@keyframes ring-pulse {
-  0% { transform: rotateX(60deg) scale(0.8); opacity: 0.8; }
-  100% { transform: rotateX(60deg) scale(1.4); opacity: 0; }
-}
-
-/* Robot animations and directions */
-.robot-body {
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.robot-n { transform: rotateY(0deg); }
-.robot-e { transform: rotateY(180deg); }
-.robot-s { transform: rotateY(180deg) translateY(2px); }
-.robot-w { transform: rotateY(0deg) translateY(2px); }
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
-}
-
-.animate-float {
-  animation: float 3s ease-in-out infinite;
-}
-
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.3; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(1.2); }
-}
-
-.animate-pulse-slow {
-  animation: pulse-slow 4s ease-in-out infinite;
-}
-
-/* Action Animations */
-.action-jump {
-  animation: robot-jump 0.5s cubic-bezier(0.45, 0.05, 0.55, 0.95);
-}
-
-.action-light .robot-glow-area {
-  animation: robot-light-flash 0.5s ease-out;
-  background-color: rgba(0, 255, 255, 0.4);
-}
-
-.action-turn_l, .action-turn_r {
-  animation: robot-turn-bounce 0.4s ease-out;
-}
-
-@keyframes robot-jump {
-  0%, 100% { transform: translate(-50%, -70%); }
-  50% { transform: translate(-50%, -120%); }
-}
-
-@keyframes robot-light-flash {
-  0% { transform: scale(1); opacity: 0.2; }
-  50% { transform: scale(2.5); opacity: 0.8; }
-  100% { transform: scale(1); opacity: 0.2; }
-}
-
-@keyframes robot-turn-bounce {
-  0% { transform: translate(-50%, -70%) scale(1); }
-  30% { transform: translate(-50%, -60%) scale(1.2, 0.8); }
-  100% { transform: translate(-50%, -70%) scale(1); }
-}
-
-.cyber-grid-bg {
-  background-image: 
-    linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: radial-gradient(circle at 50% 50%, black, transparent 80%);
-}
-
-.custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
-  height: 4px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 2px;
-}
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
 }
 </style>

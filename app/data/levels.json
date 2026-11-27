@@ -1,696 +1,276 @@
 [
     {
         "id": 1,
-        "title": "Bienvenue en 3D Maze!",
-        "description": "Avance et allume la lumière. Attention à la marche !",
+        "title": {
+            "fr": "Bienvenue dans le Sanctuaire",
+            "en": "Welcome to the Sanctum"
+        },
+        "description": {
+            "fr": "Avance et allume la balise de cristal.",
+            "en": "Move forward and light up the crystal beacon."
+        },
+        "worldId": "abyssal-sanctum",
         "gridSize": 5,
         "layout": [
-            {
-                "x": 0,
-                "y": 0,
-                "type": "ground",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 0,
-                "type": "ground",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 0,
-                "type": "ground",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 0,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 0,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            }
+            { "x": 0, "y": 0, "type": "ground", "height": 0 },
+            { "x": 1, "y": 0, "type": "ground", "height": 0 },
+            { "x": 2, "y": 0, "type": "ground", "height": 0 },
+            { "x": 3, "y": 0, "type": "void", "height": 0 },
+            { "x": 4, "y": 0, "type": "void", "height": 0 },
+            { "x": 0, "y": 1, "type": "void", "height": 0 },
+            { "x": 1, "y": 1, "type": "void", "height": 0 },
+            { "x": 2, "y": 1, "type": "void", "height": 0 },
+            { "x": 3, "y": 1, "type": "void", "height": 0 },
+            { "x": 4, "y": 1, "type": "void", "height": 0 },
+            { "x": 0, "y": 2, "type": "void", "height": 0 },
+            { "x": 1, "y": 2, "type": "void", "height": 0 },
+            { "x": 2, "y": 2, "type": "void", "height": 0 },
+            { "x": 3, "y": 2, "type": "void", "height": 0 },
+            { "x": 4, "y": 2, "type": "void", "height": 0 },
+            { "x": 0, "y": 3, "type": "void", "height": 0 },
+            { "x": 1, "y": 3, "type": "void", "height": 0 },
+            { "x": 2, "y": 3, "type": "void", "height": 0 },
+            { "x": 3, "y": 3, "type": "void", "height": 0 },
+            { "x": 4, "y": 3, "type": "void", "height": 0 },
+            { "x": 0, "y": 4, "type": "void", "height": 0 },
+            { "x": 1, "y": 4, "type": "void", "height": 0 },
+            { "x": 2, "y": 4, "type": "void", "height": 0 },
+            { "x": 3, "y": 4, "type": "void", "height": 0 },
+            { "x": 4, "y": 4, "type": "void", "height": 0 }
         ],
-        "start": {
-            "x": 0,
-            "y": 0,
-            "dir": "E"
+        "start": { "x": 0, "y": 0, "dir": "E" },
+        "goals": [{ "x": 2, "y": 0 }],
+        "availableBlocks": ["MOVE", "LIGHT"],
+        "maxCommands": 5,
+        "parCommands": 3,
+        "parSteps": 3,
+        "parTimeSec": 20,
+        "sealRule": {
+            "targetSeal": "O(1)",
+            "maxCommands": 3,
+            "maxSteps": 3,
+            "tooltip": {
+                "fr": "Chemin direct en temps constant : 3 commandes suffisent.",
+                "en": "Direct constant-time path: 3 commands suffice."
+            }
         },
-        "goals": [
-            {
-                "x": 2,
-                "y": 0
-            }
-        ],
-        "availableBlocks": [
-            "MOVE",
-            "LIGHT"
-        ],
-        "maxCommands": 5
+        "sampleSolution": {
+            "main": [
+                { "id": "l1_1", "type": "COMMAND", "command": "MOVE" },
+                { "id": "l1_2", "type": "COMMAND", "command": "MOVE" },
+                { "id": "l1_3", "type": "COMMAND", "command": "LIGHT" }
+            ]
+        }
     },
     {
         "id": 2,
-        "title": "Le Grand Saut",
-        "description": "Utilise JUMP pour franchir les obstacles de hauteur différente.",
+        "title": {
+            "fr": "Le Grand Saut",
+            "en": "The Great Leap"
+        },
+        "description": {
+            "fr": "Utilise JUMP pour franchir les marches de la Forge de Braise.",
+            "en": "Use JUMP to climb the steps of the Ember Forge."
+        },
+        "worldId": "ember-forge",
         "gridSize": 5,
         "layout": [
-            {
-                "x": 0,
-                "y": 0,
-                "type": "ground",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 0,
-                "type": "ground",
-                "height": 1
-            },
-            {
-                "x": 2,
-                "y": 0,
-                "type": "ground",
-                "height": 2
-            },
-            {
-                "x": 3,
-                "y": 0,
-                "type": "ground",
-                "height": 1
-            },
-            {
-                "x": 4,
-                "y": 0,
-                "type": "ground",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            }
+            { "x": 0, "y": 0, "type": "ground", "height": 0 },
+            { "x": 1, "y": 0, "type": "ground", "height": 1 },
+            { "x": 2, "y": 0, "type": "ground", "height": 2 },
+            { "x": 3, "y": 0, "type": "ground", "height": 1 },
+            { "x": 4, "y": 0, "type": "ground", "height": 0 },
+            { "x": 0, "y": 1, "type": "void", "height": 0 },
+            { "x": 1, "y": 1, "type": "void", "height": 0 },
+            { "x": 2, "y": 1, "type": "void", "height": 0 },
+            { "x": 3, "y": 1, "type": "void", "height": 0 },
+            { "x": 4, "y": 1, "type": "void", "height": 0 },
+            { "x": 0, "y": 2, "type": "void", "height": 0 },
+            { "x": 1, "y": 2, "type": "void", "height": 0 },
+            { "x": 2, "y": 2, "type": "void", "height": 0 },
+            { "x": 3, "y": 2, "type": "void", "height": 0 },
+            { "x": 4, "y": 2, "type": "void", "height": 0 },
+            { "x": 0, "y": 3, "type": "void", "height": 0 },
+            { "x": 1, "y": 3, "type": "void", "height": 0 },
+            { "x": 2, "y": 3, "type": "void", "height": 0 },
+            { "x": 3, "y": 3, "type": "void", "height": 0 },
+            { "x": 4, "y": 3, "type": "void", "height": 0 },
+            { "x": 0, "y": 4, "type": "void", "height": 0 },
+            { "x": 1, "y": 4, "type": "void", "height": 0 },
+            { "x": 2, "y": 4, "type": "void", "height": 0 },
+            { "x": 3, "y": 4, "type": "void", "height": 0 },
+            { "x": 4, "y": 4, "type": "void", "height": 0 }
         ],
-        "start": {
-            "x": 0,
-            "y": 0,
-            "dir": "E"
+        "start": { "x": 0, "y": 0, "dir": "E" },
+        "goals": [{ "x": 4, "y": 0 }],
+        "availableBlocks": ["MOVE", "JUMP", "LIGHT"],
+        "maxCommands": 10,
+        "parCommands": 5,
+        "parSteps": 5,
+        "parTimeSec": 30,
+        "sealRule": {
+            "targetSeal": "O(n)",
+            "maxCommands": 5,
+            "maxSteps": 5,
+            "tooltip": {
+                "fr": "Franchis chaque marche d'un seul saut linéaire.",
+                "en": "Clear every step in one linear sequence of jumps."
+            }
         },
-        "goals": [
-            {
-                "x": 4,
-                "y": 0
-            }
-        ],
-        "availableBlocks": [
-            "MOVE",
-            "JUMP",
-            "LIGHT"
-        ],
-        "maxCommands": 10
+        "sampleSolution": {
+            "main": [
+                { "id": "l2_1", "type": "COMMAND", "command": "JUMP" },
+                { "id": "l2_2", "type": "COMMAND", "command": "JUMP" },
+                { "id": "l2_3", "type": "COMMAND", "command": "JUMP" },
+                { "id": "l2_4", "type": "COMMAND", "command": "JUMP" },
+                { "id": "l2_5", "type": "COMMAND", "command": "LIGHT" }
+            ]
+        }
     },
     {
         "id": 3,
-        "title": "Couleurs et Conditions",
-        "description": "Saute seulement si la case est rouge !",
+        "title": {
+            "fr": "Runes et Conditions",
+            "en": "Runes & Conditions"
+        },
+        "description": {
+            "fr": "Saute seulement si la dalle porte la rune cercle (○) !",
+            "en": "Jump only if the tile bears the circle rune (○)!"
+        },
+        "worldId": "astral-observatory",
         "gridSize": 5,
         "layout": [
-            {
-                "x": 0,
-                "y": 0,
-                "type": "ground",
-                "height": 0,
-                "color": "red"
-            },
-            {
-                "x": 1,
-                "y": 0,
-                "type": "ground",
-                "height": 1
-            },
-            {
-                "x": 2,
-                "y": 0,
-                "type": "ground",
-                "height": 1,
-                "color": "red"
-            },
-            {
-                "x": 3,
-                "y": 0,
-                "type": "ground",
-                "height": 2
-            },
-            {
-                "x": 4,
-                "y": 0,
-                "type": "ground",
-                "height": 2
-            },
-            {
-                "x": 0,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 2,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            }
+            { "x": 0, "y": 0, "type": "ground", "height": 0, "sensorRune": "circle" },
+            { "x": 1, "y": 0, "type": "ground", "height": 1 },
+            { "x": 2, "y": 0, "type": "ground", "height": 1, "sensorRune": "circle" },
+            { "x": 3, "y": 0, "type": "ground", "height": 2 },
+            { "x": 4, "y": 0, "type": "ground", "height": 2 },
+            { "x": 0, "y": 1, "type": "void", "height": 0 },
+            { "x": 1, "y": 1, "type": "void", "height": 0 },
+            { "x": 2, "y": 1, "type": "void", "height": 0 },
+            { "x": 3, "y": 1, "type": "void", "height": 0 },
+            { "x": 4, "y": 1, "type": "void", "height": 0 },
+            { "x": 0, "y": 2, "type": "void", "height": 0 },
+            { "x": 1, "y": 2, "type": "void", "height": 0 },
+            { "x": 2, "y": 2, "type": "void", "height": 0 },
+            { "x": 3, "y": 2, "type": "void", "height": 0 },
+            { "x": 4, "y": 2, "type": "void", "height": 0 },
+            { "x": 0, "y": 3, "type": "void", "height": 0 },
+            { "x": 1, "y": 3, "type": "void", "height": 0 },
+            { "x": 2, "y": 3, "type": "void", "height": 0 },
+            { "x": 3, "y": 3, "type": "void", "height": 0 },
+            { "x": 4, "y": 3, "type": "void", "height": 0 },
+            { "x": 0, "y": 4, "type": "void", "height": 0 },
+            { "x": 1, "y": 4, "type": "void", "height": 0 },
+            { "x": 2, "y": 4, "type": "void", "height": 0 },
+            { "x": 3, "y": 4, "type": "void", "height": 0 },
+            { "x": 4, "y": 4, "type": "void", "height": 0 }
         ],
-        "start": {
-            "x": 0,
-            "y": 0,
-            "dir": "E"
+        "start": { "x": 0, "y": 0, "dir": "E" },
+        "goals": [{ "x": 4, "y": 0 }],
+        "availableBlocks": ["MOVE", "JUMP", "IF_RUNE", "LIGHT"],
+        "maxCommands": 8,
+        "parCommands": 7,
+        "parSteps": 5,
+        "parTimeSec": 40,
+        "sealRule": {
+            "targetSeal": "O(n)",
+            "maxCommands": 7,
+            "maxSteps": 5,
+            "requireBlock": "IF_RUNE",
+            "tooltip": {
+                "fr": "Conditionne chaque saut grâce au capteur de rune (○).",
+                "en": "Gate every jump with the circle rune sensor (○)."
+            }
         },
-        "goals": [
-            {
-                "x": 4,
-                "y": 0
-            }
-        ],
-        "availableBlocks": [
-            "MOVE",
-            "JUMP",
-            "IF_COLOR",
-            "LIGHT"
-        ],
-        "maxCommands": 8
+        "sampleSolution": {
+            "main": [
+                {
+                    "id": "l3_1",
+                    "type": "IF_RUNE",
+                    "conditionRune": "circle",
+                    "children": [
+                        { "id": "l3_2", "type": "COMMAND", "command": "JUMP" }
+                    ]
+                },
+                { "id": "l3_3", "type": "COMMAND", "command": "MOVE" },
+                {
+                    "id": "l3_4",
+                    "type": "IF_RUNE",
+                    "conditionRune": "circle",
+                    "children": [
+                        { "id": "l3_5", "type": "COMMAND", "command": "JUMP" }
+                    ]
+                },
+                { "id": "l3_6", "type": "COMMAND", "command": "MOVE" },
+                { "id": "l3_7", "type": "COMMAND", "command": "LIGHT" }
+            ]
+        }
     },
     {
         "id": 4,
-        "title": "Interactivité",
-        "description": "Marche sur l'interrupteur pour ouvrir la porte.",
+        "title": {
+            "fr": "Interactivité",
+            "en": "Interactivity"
+        },
+        "description": {
+            "fr": "Marche sur l'interrupteur pour ouvrir le portail de jade.",
+            "en": "Step on the switch to open the jade gate."
+        },
+        "worldId": "sunken-jade",
         "gridSize": 5,
         "layout": [
-            {
-                "x": 0,
-                "y": 0,
-                "type": "ground",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 1,
-                "type": "switch",
-                "height": 0,
-                "targetId": "door1"
-            },
-            {
-                "x": 0,
-                "y": 2,
-                "type": "ground",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 2,
-                "type": "door",
-                "height": 0,
-                "id": "door1",
-                "state": false
-            },
-            {
-                "x": 2,
-                "y": 2,
-                "type": "ground",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 0,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 0,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 0,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 0,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 1,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 3,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 0,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 1,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 2,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 3,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            },
-            {
-                "x": 4,
-                "y": 4,
-                "type": "void",
-                "height": 0
-            }
+            { "x": 0, "y": 0, "type": "ground", "height": 0 },
+            { "x": 0, "y": 1, "type": "switch", "height": 0, "id": "switch_1", "targetId": "door1", "linkRune": "circle" },
+            { "x": 0, "y": 2, "type": "ground", "height": 0 },
+            { "x": 1, "y": 2, "type": "door", "height": 0, "id": "door1", "state": false, "linkRune": "circle" },
+            { "x": 2, "y": 2, "type": "ground", "height": 0 },
+            { "x": 3, "y": 2, "type": "void", "height": 0 },
+            { "x": 4, "y": 2, "type": "void", "height": 0 },
+            { "x": 1, "y": 0, "type": "void", "height": 0 },
+            { "x": 2, "y": 0, "type": "void", "height": 0 },
+            { "x": 3, "y": 0, "type": "void", "height": 0 },
+            { "x": 4, "y": 0, "type": "void", "height": 0 },
+            { "x": 1, "y": 1, "type": "void", "height": 0 },
+            { "x": 2, "y": 1, "type": "void", "height": 0 },
+            { "x": 3, "y": 1, "type": "void", "height": 0 },
+            { "x": 4, "y": 1, "type": "void", "height": 0 },
+            { "x": 0, "y": 3, "type": "void", "height": 0 },
+            { "x": 1, "y": 3, "type": "void", "height": 0 },
+            { "x": 2, "y": 3, "type": "void", "height": 0 },
+            { "x": 3, "y": 3, "type": "void", "height": 0 },
+            { "x": 4, "y": 3, "type": "void", "height": 0 },
+            { "x": 0, "y": 4, "type": "void", "height": 0 },
+            { "x": 1, "y": 4, "type": "void", "height": 0 },
+            { "x": 2, "y": 4, "type": "void", "height": 0 },
+            { "x": 3, "y": 4, "type": "void", "height": 0 },
+            { "x": 4, "y": 4, "type": "void", "height": 0 }
         ],
-        "start": {
-            "x": 0,
-            "y": 0,
-            "dir": "S"
+        "start": { "x": 0, "y": 0, "dir": "S" },
+        "goals": [{ "x": 2, "y": 2 }],
+        "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT"],
+        "maxCommands": 10,
+        "parCommands": 6,
+        "parSteps": 6,
+        "parTimeSec": 35,
+        "sealRule": {
+            "targetSeal": "O(1)",
+            "maxCommands": 6,
+            "maxSteps": 6,
+            "tooltip": {
+                "fr": "Active l'interrupteur et traverse le portail sans détour.",
+                "en": "Trigger the switch and pass through the gate without detours."
+            }
         },
-        "goals": [
-            {
-                "x": 2,
-                "y": 2
-            }
-        ],
-        "availableBlocks": [
-            "MOVE",
-            "TURN_L",
-            "TURN_R",
-            "LIGHT"
-        ],
-        "maxCommands": 10
+        "sampleSolution": {
+            "main": [
+                { "id": "l4_1", "type": "COMMAND", "command": "MOVE" },
+                { "id": "l4_2", "type": "COMMAND", "command": "MOVE" },
+                { "id": "l4_3", "type": "COMMAND", "command": "TURN_L" },
+                { "id": "l4_4", "type": "COMMAND", "command": "MOVE" },
+                { "id": "l4_5", "type": "COMMAND", "command": "MOVE" },
+                { "id": "l4_6", "type": "COMMAND", "command": "LIGHT" }
+            ]
+        }
     }
 ]

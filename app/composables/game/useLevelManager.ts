@@ -1,56 +1,61 @@
+import type { Level } from '~/types/game'
 import { computed } from 'vue'
-import { useGameStore } from '~/stores/game'
-import { LevelsSchema } from '~~/shared/schemas/level.zod'
+import { LevelsSchema } from '#shared/schemas/level.zod'
 import levelsData from '~/data/levels.json'
+import { useGameStore } from '~/stores/game'
 
-export const useLevelManager = () => {
-    const store = useGameStore()
+let cachedValidatedLevels: Level[] | null = null
 
-    /**
-     * Validates the external levels data against the schema
-     * Returns the validated data or throws if invalid
-     */
-    const validateLevels = () => {
-        try {
-            const validated = LevelsSchema.parse(levelsData)
-            console.log('✅ Levels data validated successfully')
-            return validated
-        } catch (error) {
-            console.error('❌ Levels data validation failed:', error)
-            throw error
-        }
+export function useLevelManager() {
+  const store = useGameStore()
+
+  /**
+   * Validates the external levels data against the schema once and caches the result.
+   * Returns the validated data or throws if invalid.
+   */
+  const validateLevels = (): Level[] => {
+    if (cachedValidatedLevels) {
+      return cachedValidatedLevels
     }
-
-    /**
-     * Loads a specific level by ID
-     */
-    const loadLevel = (levelId: number) => {
-        validateLevels()
-        store.loadLevel(levelId)
+    try {
+      cachedValidatedLevels = LevelsSchema.parse(levelsData)
+      return cachedValidatedLevels
     }
-
-    /**
-     * Advances to the next available level
-     */
-    const nextLevel = () => {
-        store.nextLevel()
+    catch (error) {
+      console.error('❌ Levels data validation failed:', error)
+      throw error
     }
+  }
 
-    /**
-     * Resets the current level state
-     */
-    const resetLevel = () => {
-        store.reset()
-    }
+  /**
+   * Loads a specific level by ID
+   */
+  const loadLevel = (levelId: number) => {
+    validateLevels()
+    store.loadLevel(levelId)
+  }
 
-    return {
-        validateLevels,
-        loadLevel,
-        nextLevel,
-        resetLevel,
-        currentLevel: computed(() => store.currentLevel),
-        hasNextLevel: computed(() => store.hasNextLevel),
-        currentLevelId: computed(() => store.currentLevelId)
-    }
+  /**
+   * Advances to the next available level
+   */
+  const nextLevel = () => {
+    store.nextLevel()
+  }
+
+  /**
+   * Resets the current level state
+   */
+  const resetLevel = () => {
+    store.reset()
+  }
+
+  return {
+    validateLevels,
+    loadLevel,
+    nextLevel,
+    resetLevel,
+    currentLevel: computed(() => store.currentLevel),
+    hasNextLevel: computed(() => store.hasNextLevel),
+    currentLevelId: computed(() => store.currentLevelId),
+  }
 }
-

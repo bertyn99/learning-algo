@@ -1,0 +1,99 @@
+{
+  "app": {
+    "title": "LogicBot"
+  },
+  "common": {
+    "play": "Jouer",
+    "quit": "Quitter",
+    "editor": "Éditeur",
+    "builder": "Constructeur",
+    "reset": "Réinitialiser",
+    "next": "Suivant",
+    "retry": "Réessayer",
+    "execute": "Exécuter",
+    "langToggle": "EN"
+  },
+  "nav": {
+    "home": "Accueil",
+    "playNow": "Jouer maintenant",
+    "worlds": "Mondes",
+    "builder": "Constructeur"
+  },
+  "editor": {
+    "mainProgram": "Programme Principal",
+    "proc1": "Procédure P1",
+    "toolbox": "Boîte à outils",
+    "emptyHint": "Glissez des blocs ici pour programmer le robot",
+    "limitReached": "Limite atteinte",
+    "limitDesc": "Nombre maximum d'instructions atteint pour ce niveau.",
+    "blocks": {
+      "MOVE": "Avancer",
+      "TURN_L": "Tourner à gauche",
+      "TURN_R": "Tourner à droite",
+      "JUMP": "Sauter",
+      "LIGHT": "Allumer",
+      "P1": "Procédure P1",
+      "LOOP": "Répéter",
+      "IF_RUNE": "Si Rune"
+    }
+  },
+  "controls": {
+    "execution": "Exécution",
+    "speedSlow": "Lent",
+    "speedNormal": "Normal",
+    "speedFast": "Rapide",
+    "winTitle": "Niveau terminé !",
+    "winDesc": "Toutes les balises ont été activées avec succès.",
+    "failTitle": "Oups !",
+    "failDesc": "Le robot n'a pas atteint tous les objectifs."
+  },
+  "toasts": {
+    "emptyProgramTitle": "Programme vide",
+    "emptyProgramDesc": "Ajoute des blocs avant de lancer le programme !",
+    "winTitle": "🎉 Bravo !",
+    "winDesc": "Tu as réussi le niveau !",
+    "failInvalidJumpTitle": "Saut impossible !",
+    "failInvalidJumpDesc": "C'est trop haut ou trop bas...",
+    "failInvalidMoveTitle": "Oups !",
+    "failInvalidMoveDesc": "Le robot ne peut pas aller par là...",
+    "failStepLimitTitle": "Limite d'étapes atteinte",
+    "failStepLimitDesc": "Ton programme boucle trop longtemps.",
+    "failRecursionLimitTitle": "Récursion infinie",
+    "failRecursionLimitDesc": "La procédure P1 s'appelle trop de fois.",
+    "failIncompleteGoalsTitle": "Pas tout à fait...",
+    "failIncompleteGoalsDesc": "Tu n'as pas allumé toutes les lumières. Réessaie !",
+    "limitReachedTitle": "Limite atteinte",
+    "limitReachedDesc": "Tu ne peux utiliser que {limit} commandes maximum !"
+  },
+  "builder": {
+    "title": "Constructeur de niveaux",
+    "settings": "Paramètres",
+    "save": "Sauvegarder",
+    "test": "Tester",
+    "exportJson": "Exporter JSON",
+    "importJson": "Importer JSON",
+    "runes": "Runes"
+  },
+  "worlds": {
+    "abyssal-sanctum": {
+      "name": "Sanctuaire Abyssal",
+      "subtitle": "Monde 01 // Ruines Submergées",
+      "description": "Temples engloutis et dalles runiques baignées d'une lueur bioluminescente."
+    },
+    "ember-forge": {
+      "name": "Forge de Braise",
+      "subtitle": "Monde 02 // Fonderie Volcanique",
+      "description": "Passerelles d'obsidienne et conduits de magma en fusion."
+    },
+    "astral-observatory": {
+      "name": "Observatoire Astral",
+      "subtitle": "Monde 03 // Chambre Céleste",
+      "description": "Nœuds stellaires suspendus et portails de téléportation astrale."
+    },
+    "sunken-jade": {
+      "name": "Jade Englouti",
+      "subtitle": "Monde 04 // Sanctuaire de Jade",
+      "description": "Jardins de pierre ancienne, mécanismes de jade et ponts fragiles."
+    }
+  }
+}

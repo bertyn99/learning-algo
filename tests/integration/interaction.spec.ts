@@ -124,5 +124,43 @@ describe('Interaction Integration', () => {
         store.reset()
         expect(store.interactiveState['door1']).toBe(false) // Should be closed again
     })
+
+    it('should execute P1 procedures, IF_RUNE blocks, and recover from FAIL on re-run', async () => {
+        const store = useGameStore()
+        store.loadLevel(3) // Level 3 has sensorRune: 'circle' at (0,0) and (2,0)
+        store.setSpeed(0)
+
+        const engine = useGameEngine()
+
+        // First run fails intentionally (empty move into wrong height without jump)
+        store.setProgram([
+            { id: 'f1', type: 'COMMAND', command: 'MOVE' },
+        ])
+        await engine.execute()
+        expect(store.status).toBe('FAIL')
+
+        // Second run with P1 + IF_RUNE succeeds without needing manual reset
+        store.setProc1([
+            {
+                id: 'p_if',
+                type: 'IF_RUNE',
+                conditionRune: 'circle',
+                children: [
+                    { id: 'p_jmp', type: 'COMMAND', command: 'JUMP' },
+                ],
+            },
+            { id: 'p_mv', type: 'COMMAND', command: 'MOVE' },
+        ])
+        store.setProgram([
+            { id: 'm_1', type: 'COMMAND', command: 'P1' },
+            { id: 'm_2', type: 'COMMAND', command: 'P1' },
+            { id: 'm_3', type: 'COMMAND', command: 'LIGHT' },
+        ])
+
+        await engine.execute()
+        expect(store.status).toBe('WIN')
+        expect(store.robot.x).toBe(4)
+        expect(store.isWin).toBe(true)
+    })
 })
 

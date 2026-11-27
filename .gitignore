@@ -4,6 +4,8 @@
 .nuxt
 .nitro
 .cache
+.vitehub
+.wrangler
 dist
 
 # Node dependencies
