@@ -146,7 +146,7 @@ function handleInspectTrace(): void {
       @click.self="emit('close')"
     >
       <div
-        class="relative w-full max-w-lg rounded-2xl bg-[#141928] border border-[#2D385B] shadow-[0_24px_60px_-12px_rgba(4,6,12,0.95)] p-5 sm:p-6 text-stone-100 overflow-hidden"
+        class="relative w-full max-w-lg rounded-lg bg-[#141928] border-2 border-[#252E4C] shadow-[0_24px_60px_-12px_rgba(4,6,12,0.95)] p-5 sm:p-6 text-stone-100 overflow-hidden"
       >
         <!-- Carved Corner Brackets -->
         <div class="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-mint-300/45 rounded-tl pointer-events-none" />
@@ -171,7 +171,7 @@ function handleInspectTrace(): void {
           <button
             type="button"
             :aria-label="t('victory.close')"
-            class="p-1.5 rounded-lg border border-[#252E4C] bg-[#0E111B] text-stone-400 hover:text-stone-100 hover:border-mint-300/50 transition-colors cursor-pointer"
+            class="p-1.5 rounded-md border border-[#252E4C] bg-[#0E111B] text-stone-400 hover:text-stone-100 hover:border-[var(--world-accent,#8ce5c6)] transition-colors cursor-pointer"
             @click="emit('close')"
           >
             <UIcon name="i-ph-x-bold" class="w-4 h-4" />
@@ -179,7 +179,7 @@ function handleInspectTrace(): void {
         </div>
 
         <!-- Stars & Rank Medallion Row -->
-        <div class="flex items-center justify-between gap-4 p-3.5 rounded-xl bg-[#0E111B]/90 border border-[#252E4C] mb-4">
+        <div class="flex items-center justify-between gap-4 p-3.5 rounded-lg bg-[#0E111B] border-2 border-[#252E4C] mb-4">
           <div class="flex items-center gap-2.5" :aria-label="`${t('victory.stars')}: ${earnedStars} / 3`">
             <div
               v-for="star in 3"

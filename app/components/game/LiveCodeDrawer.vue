@@ -173,10 +173,10 @@ async function handleCopy(): Promise<void> {
       v-if="open"
       role="region"
       :aria-label="t('codeDrawer.title')"
-      class="w-full lg:w-[360px] xl:w-[400px] shrink-0 border-t lg:border-t-0 lg:border-l border-[#252E4C] bg-[#0E111B]/95 backdrop-blur-md flex flex-col min-h-0 max-h-[45vh] lg:max-h-full z-20"
+      class="w-full lg:w-[360px] xl:w-[400px] shrink-0 border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#0E111B]/95 flex flex-col min-h-0 max-h-[45vh] lg:max-h-full z-20"
     >
       <!-- Header -->
-      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-[#252E4C] bg-[#141928]/90">
+      <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b-2 border-[#252E4C] bg-[#141928]/95">
         <div class="flex items-center gap-2">
           <UIcon name="i-ph-code-bold" class="w-4 h-4 text-mint-300" />
           <h2 class="text-xs font-display font-bold uppercase tracking-wider text-stone-100">
@@ -191,7 +191,7 @@ async function handleCopy(): Promise<void> {
             variant="outline"
             color="neutral"
             data-testid="copy-code-btn"
-            class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono text-[11px] cursor-pointer"
+            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] font-mono text-[11px] cursor-pointer"
             @click="handleCopy"
           >
             {{ copied ? t('codeDrawer.copied') : t('codeDrawer.copy') }}

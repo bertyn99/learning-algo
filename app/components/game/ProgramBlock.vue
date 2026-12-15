@@ -14,7 +14,7 @@ export interface CommandConfigItem {
   icon: string
   color: string
   neon: string
-  bgGradient: string
+  bgGradient?: string
 }
 
 const props = defineProps<{
@@ -126,15 +126,12 @@ const commandMedallionFamily = computed<'sequence' | 'procedure'>(() =>
 const blockSurfaceClass = computed(() => {
   if (props.block.command && props.commandConfig[props.block.command]) {
     const cfg = props.commandConfig[props.block.command]
-    const insetHue = props.block.command === 'P1'
-      ? 'ring-1 ring-inset ring-emerald-400/35'
-      : 'ring-1 ring-inset ring-mint-300/30'
-    return `${insetHue} ${cfg.neon} bg-gradient-to-br ${cfg.bgGradient}`
+    return `bg-[#181D2E] ${cfg.neon}`
   }
   if (props.block.type === 'LOOP') {
-    return 'ring-1 ring-inset ring-amber-400/40 bg-gradient-to-br from-[#2E2114]/95 to-[#171311]/95'
+    return 'bg-[#181D2E] border-rune-amber'
   }
-  return 'ring-1 ring-inset ring-violet-400/40 bg-gradient-to-br from-[#2B2046]/95 to-[#161325]/95'
+  return 'bg-[#181D2E] border-rune-violet'
 })
 
 function showLimitToast(limit: number) {
@@ -222,7 +219,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
 
 <template>
   <div
-    class="stone-chip flex flex-col p-2 rounded-xl border border-[#0B0E17] border-b-[3px] transition-all duration-200 cursor-move group relative min-h-[40px]"
+    class="stone-chip flex flex-col p-2 rounded-md transition-all duration-200 cursor-move group relative min-h-[40px] min-w-0"
     :data-focused-container="isFocusedContainer ? 'true' : undefined"
     :class="[
       blockSurfaceClass,
@@ -257,7 +254,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
     </button>
 
     <!-- Block Content -->
-    <div class="flex flex-col flex-1 pl-1">
+    <div class="flex flex-col flex-1 pl-1 min-w-0">
       <!-- Standard / Procedure Call Command -->
       <template v-if="block.type === 'COMMAND' && block.command && commandConfig[block.command]">
         <div class="flex items-center gap-2 py-0.5 pr-5">
@@ -378,7 +375,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
           </div>
 
           <!-- Interactive 4-rune geometric selector -->
-          <div class="flex items-center gap-1" role="group" aria-label="Condition rune selector">
+          <div class="flex flex-wrap items-center gap-1 min-w-0" role="group" aria-label="Condition rune selector">
             <button
               v-for="rune in RUNE_ORDER"
               :key="rune"

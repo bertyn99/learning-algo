@@ -19,6 +19,15 @@
     "worlds": "Worlds",
     "builder": "Builder"
   },
+  "companion": {
+    "label": "Sanctum Companion",
+    "idleTitle": "Level Objective",
+    "adviceTitle": "Sanctum Advice",
+    "winTitle": "Sanctuary Awakened!",
+    "winDesc": "Every beacon is lit. Check your score and Big-O seal!",
+    "debug": "Debug",
+    "close": "Hide"
+  },
   "editor": {
     "mainProgram": "Main Program",
     "proc1": "Procedure P1",
@@ -63,7 +72,13 @@
     "failTitle": "Oops!",
     "failDesc": "The robot did not reach all objectives.",
     "elapsedTime": "Time",
-    "openVictory": "Score / Seal"
+    "openVictory": "Score / Seal",
+    "fullscreenEnter": "Fullscreen",
+    "fullscreenExit": "Exit fullscreen",
+    "debugToggle": "Debugger",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset zoom"
   },
   "debugger": {
     "title": "Debugger",

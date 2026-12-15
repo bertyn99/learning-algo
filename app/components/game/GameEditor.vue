@@ -17,6 +17,14 @@ import RuneMedallion from './RuneMedallion.vue'
 type ToolboxEntry = Command | BlockType | 'IF_COLOR'
 type RuneFamily = 'sequence' | 'loop' | 'condition' | 'procedure'
 
+const props = withDefaults(defineProps<{
+  layout?: 'vertical' | 'horizontal'
+}>(), {
+  layout: 'vertical',
+})
+
+const isHorizontal = computed(() => props.layout === 'horizontal')
+
 const store = useGameStore()
 
 // Safe i18n access (falls back to FR defaults in isolated unit tests without vue-i18n)
@@ -105,48 +113,42 @@ function updateProc1Item(index: number, val: ProgramBlock) {
   proc1.value = next
 }
 
-const commandConfig = computed<Record<Command, { label: string, icon: string, color: string, neon: string, bgGradient: string }>>(() => ({
+const commandConfig = computed<Record<Command, { label: string, icon: string, color: string, neon: string }>>(() => ({
   MOVE: {
     label: tLabel('editor.blocks.MOVE'),
     icon: 'i-ph-arrow-up-bold',
     color: 'mint',
     neon: 'border-rune-mint',
-    bgGradient: 'from-[#182B2B] to-[#131C28]',
   },
   TURN_L: {
     label: tLabel('editor.blocks.TURN_L'),
     icon: 'i-ph-arrow-counter-clockwise-bold',
     color: 'mint',
     neon: 'border-rune-mint',
-    bgGradient: 'from-[#1B253A] to-[#141A29]',
   },
   TURN_R: {
     label: tLabel('editor.blocks.TURN_R'),
     icon: 'i-ph-arrow-clockwise-bold',
     color: 'mint',
     neon: 'border-rune-mint',
-    bgGradient: 'from-[#1B253A] to-[#141A29]',
   },
   JUMP: {
     label: tLabel('editor.blocks.JUMP'),
     icon: 'i-ph-unite-bold',
     color: 'mint',
     neon: 'border-rune-mint',
-    bgGradient: 'from-[#182B2B] to-[#131C28]',
   },
   LIGHT: {
     label: tLabel('editor.blocks.LIGHT'),
     icon: 'i-ph-lightbulb-fill',
     color: 'mint',
     neon: 'border-rune-mint',
-    bgGradient: 'from-[#1E2E2B] to-[#151D26]',
   },
   P1: {
     label: tLabel('editor.blocks.P1'),
     icon: 'i-ph-function-bold',
     color: 'emerald',
     neon: 'border-rune-emerald',
-    bgGradient: 'from-[#142D25] to-[#111C1B]',
   },
 }))
 
@@ -175,11 +177,14 @@ const isRunning = computed(() => store.status === 'RUNNING')
 const commandCount = computed(() => store.programLength)
 const maxCommands = computed(() => level.value?.maxCommands ?? 0)
 const canAddMore = computed(() => commandCount.value < maxCommands.value)
-const progress = computed(() => {
-  if (maxCommands.value <= 0)
-    return 0
-  return Math.min(100, (commandCount.value / maxCommands.value) * 100)
-})
+
+function hasContainerBlock(blocks: ProgramBlock[]): boolean {
+  return blocks.some(b => b.type === 'LOOP' || b.type === 'IF_RUNE' || (b.children && hasContainerBlock(b.children)))
+}
+
+const showTargetBadge = computed(() =>
+  showProc1.value || hasContainerBlock(program.value) || hasContainerBlock(proc1.value),
+)
 
 const isMainRootFocused = computed(() =>
   focusedRoot.value === 'main' && focusedContainerId.value === null,
@@ -374,19 +379,16 @@ function getToolboxLabel(entry: Command | BlockType): string {
 
 function getToolboxSurfaceClass(entry: Command | BlockType): string {
   if (entry === 'LOOP') {
-    return 'ring-1 ring-inset ring-amber-400/40 bg-gradient-to-b from-[#2E2114]/95 to-[#171311]/95'
+    return 'bg-[#181D2E] border-rune-amber'
   }
   if (entry === 'IF_RUNE') {
-    return 'ring-1 ring-inset ring-violet-400/40 bg-gradient-to-b from-[#2B2046]/95 to-[#161325]/95'
+    return 'bg-[#181D2E] border-rune-violet'
   }
   const cfg = commandConfig.value[entry as Command]
   if (cfg) {
-    const insetHue = entry === 'P1'
-      ? 'ring-1 ring-inset ring-emerald-400/40'
-      : 'ring-1 ring-inset ring-mint-300/35'
-    return `${insetHue} bg-gradient-to-b ${cfg.bgGradient}`
+    return `bg-[#181D2E] ${cfg.neon}`
   }
-  return 'bg-stone-800'
+  return 'bg-[#181D2E]'
 }
 </script>
 
@@ -397,14 +399,14 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
       <button
         type="button"
         data-testid="main-header"
-        class="text-[11px] font-display font-bold uppercase tracking-[0.18em] text-violet-300 flex items-center gap-2 cursor-pointer rounded-md px-1.5 py-0.5 transition-colors hover:bg-[#252E4C]/50"
+        class="text-[11px] font-display font-bold uppercase tracking-[0.16em] text-stone-200 flex items-center gap-1.5 cursor-pointer rounded-md px-1.5 py-0.5 transition-colors hover:bg-[#252E4C]/50"
         @click="focusRoot('main')"
       >
-        <UIcon name="i-ph-terminal-window-fill" class="text-mint-300" />
+        <UIcon name="i-ph-terminal-window-fill" class="text-[var(--world-accent,#8ce5c6)]" />
         <span>{{ tLabel('editor.mainProgram') }}</span>
         <span
-          v-if="isMainRootFocused"
-          class="px-1.5 py-0.5 rounded bg-mint-300/15 border border-mint-300/50 font-mono text-[9px] text-mint-200 tracking-wider"
+          v-if="isMainRootFocused && showTargetBadge"
+          class="px-1.5 py-0.5 rounded-md bg-mint-300/15 border border-mint-300/50 font-mono text-[9px] text-mint-200 tracking-wider"
         >
           {{ tLabel('editor.targetSlot') }}
         </span>
@@ -419,7 +421,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             :aria-label="tLabel('editor.undo')"
             :title="`${tLabel('editor.undo')} (Ctrl+Z)`"
             :disabled="isRunning || !store.canUndo"
-            class="stone-chip min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] px-2 rounded-lg border border-[#0B0E17] border-b-[3px] bg-[#181D2E] text-stone-200 hover:border-mint-300/60 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            class="stone-chip min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
             @click="store.undo()"
           >
             <UIcon name="i-ph-arrow-u-up-left-bold" class="w-3.5 h-3.5" />
@@ -430,7 +432,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             :aria-label="tLabel('editor.redo')"
             :title="`${tLabel('editor.redo')} (Ctrl+Y)`"
             :disabled="isRunning || !store.canRedo"
-            class="stone-chip min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] px-2 rounded-lg border border-[#0B0E17] border-b-[3px] bg-[#181D2E] text-stone-200 hover:border-mint-300/60 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            class="stone-chip min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
             @click="store.redo()"
           >
             <UIcon name="i-ph-arrow-u-up-right-bold" class="w-3.5 h-3.5" />
@@ -441,39 +443,46 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             :aria-label="tLabel('editor.clear')"
             :title="tLabel('editor.clear')"
             :disabled="isRunning || commandCount === 0"
-            class="stone-chip min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] px-2 rounded-lg border border-[#0B0E17] border-b-[3px] bg-[#181D2E] text-stone-300 hover:text-red-300 hover:border-red-400/50 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            class="stone-chip min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-300 hover:text-red-300 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
             @click="store.clearProgram()"
           >
             <UIcon name="i-ph-trash-bold" class="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <!-- Progress indicator -->
-        <div class="flex items-center gap-2 pl-1">
+        <!-- Counter + Par marker -->
+        <div class="flex items-center gap-1.5 pl-1">
+          <span
+            v-if="level.parCommands"
+            data-testid="par-commands-badge"
+            class="text-[10px] font-mono text-stone-400 tabular-nums"
+          >
+            Par {{ level.parCommands }}
+          </span>
           <div class="text-xs font-mono font-bold text-stone-300 tabular-nums">
             <span :class="canAddMore ? 'text-mint-300 font-bold' : 'text-amber-400'">{{ commandCount }}</span>
             <span class="text-stone-500">/</span>
             <span>{{ maxCommands }}</span>
-          </div>
-          <div class="w-16 sm:w-20 h-1.5 bg-[#0E111B] rounded-full overflow-hidden border border-[#252E4C]">
-            <div
-              class="h-full bg-gradient-to-r from-mint-300 to-violet-400 transition-all duration-300"
-              :style="{ width: `${progress}%` }"
-            />
           </div>
         </div>
       </div>
     </div>
 
     <!-- Main Programme & Docked PROC 1 Workspace -->
-    <div class="flex-1 flex flex-col gap-2.5 min-h-0 overflow-y-auto custom-scrollbar pr-0.5">
+    <div
+      class="flex-1 min-h-0 overflow-y-auto custom-scrollbar pr-0.5"
+      :class="isHorizontal
+        ? (showProc1 ? 'grid grid-cols-1 lg:grid-cols-[1.45fr_1fr] gap-2.5' : 'grid grid-cols-1 gap-2.5')
+        : 'flex flex-col gap-2.5'"
+    >
       <!-- Main Programme area -->
       <div
         data-testid="main-panel"
-        class="flex-1 min-h-[160px] p-2.5 bg-[#0E111B]/85 border rounded-2xl overflow-y-auto custom-scrollbar relative transition-all duration-200"
+        class="stone-well p-2 overflow-y-auto custom-scrollbar relative transition-all duration-200"
         :class="[
-          isDragging ? 'border-mint-300/60 bg-[#0E111B]' : 'border-[#252E4C]',
-          isMainRootFocused ? 'ring-1 ring-mint-300/45 shadow-[inset_0_0_18px_rgba(140,229,198,0.06)]' : '',
+          isHorizontal ? 'min-h-[60px] max-h-[112px]' : 'flex-1 min-h-[120px]',
+          isDragging ? 'border-mint-300/60' : '',
+          isMainRootFocused && showTargetBadge ? 'ring-1 ring-mint-300/45' : '',
         ]"
         @click="focusRoot('main')"
       >
@@ -482,7 +491,8 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
           group="program"
           :animation="200"
           handle=".drag-handle"
-          class="flex flex-col gap-2 min-h-full"
+          class="min-h-full"
+          :class="isHorizontal ? 'flex flex-wrap items-start gap-2' : 'flex flex-col gap-2'"
           @add="onAddMain"
           @start="onDragStart"
           @end="onDragEnd"
@@ -507,15 +517,12 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             @ensure-focus-container="ensureContainerFocus('main', $event)"
           />
 
-          <!-- Empty state -->
+          <!-- Empty state (concise 1-line) -->
           <div
             v-if="program.length === 0"
-            class="flex-1 flex flex-col items-center justify-center py-6 text-stone-400"
+            class="flex-1 flex items-center justify-center py-4 text-stone-400"
           >
-            <div class="mb-2 p-2.5 rounded-2xl bg-[#181D2E]/70 border border-[#252E4C]">
-              <UIcon name="i-ph-code-block-duotone" class="w-8 h-8 text-mint-300/60" />
-            </div>
-            <p class="text-[11px] font-mono tracking-wide text-center text-stone-400 px-4">
+            <p class="text-[11px] font-mono tracking-wide text-center text-stone-400 px-3">
               {{ tLabel('editor.emptyHint') }}
             </p>
           </div>
@@ -526,9 +533,9 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
       <section
         v-if="showProc1"
         data-testid="proc1-panel"
-        class="p-2.5 rounded-2xl border bg-[#0C1815]/90 transition-all duration-200 flex flex-col gap-2"
+        class="p-2.5 rounded-lg border-2 bg-[#0C1815]/90 transition-all duration-200 flex flex-col gap-2"
         :class="isProc1RootFocused
-          ? 'border-emerald-400/75 ring-1 ring-emerald-400/50 shadow-[0_0_18px_rgba(52,211,153,0.12)]'
+          ? 'border-emerald-400/75 ring-1 ring-emerald-400/50'
           : 'border-emerald-500/35'"
         @click="focusRoot('proc1')"
       >
@@ -543,16 +550,16 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             <span>{{ tLabel('editor.proc1') }}</span>
             <span
               v-if="isProc1RootFocused"
-              class="px-1.5 py-0.5 rounded bg-emerald-400/20 border border-emerald-400/60 font-mono text-[9px] text-emerald-200 tracking-wider"
+              class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 border border-emerald-400/60 font-mono text-[9px] text-emerald-200 tracking-wider"
             >
               {{ tLabel('editor.targetSlot') }}
             </span>
           </button>
 
-          <!-- Step & Recursion Budget Pill -->
+          <!-- Step & Recursion Budget Badge -->
           <span
             data-testid="step-budget-pill"
-            class="px-2 py-0.5 rounded-full bg-[#0E111B]/90 border border-emerald-500/30 font-mono text-[10px] text-emerald-200/90 tabular-nums"
+            class="px-2 py-0.5 rounded-md bg-[#0E111B] border border-emerald-500/30 font-mono text-[10px] text-emerald-200/90 tabular-nums"
           >
             {{ tLabel('editor.stepBudget', { maxSteps: MAX_STEPS, maxDepth: MAX_DEPTH }) }}
           </span>
@@ -562,7 +569,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
         <div
           v-if="hasUncheckedRecursion"
           data-testid="recursion-warning"
-          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/45 text-amber-200 text-[11px] font-mono"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-500/10 border border-amber-400/45 text-amber-200 text-[11px] font-mono"
         >
           <UIcon name="i-ph-warning-bold" class="w-3.5 h-3.5 text-amber-300 shrink-0" />
           <span>{{ tLabel('editor.recursionWarning') }}</span>
@@ -573,7 +580,8 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
           group="program"
           :animation="200"
           handle=".drag-handle"
-          class="min-h-[68px] p-2 rounded-xl bg-[#0E111B]/80 border border-[#252E4C] border-l-2 border-l-emerald-400/80 flex flex-col gap-2"
+          class="min-h-[60px] p-2 rounded-lg bg-[#0E111B] border-2 border-[#252E4C] border-l-2 border-l-emerald-400/80"
+          :class="isHorizontal ? 'max-h-[112px] overflow-y-auto flex flex-wrap items-start gap-2' : 'flex flex-col gap-2'"
           @add="onAddProc1"
           @start="onDragStart"
           @end="onDragEnd"
@@ -607,18 +615,15 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
     </div>
 
     <!-- Divider -->
-    <div class="h-px bg-gradient-to-r from-transparent via-[#252E4C] to-transparent" />
+    <div class="h-px bg-[#252E4C]" />
 
     <!-- Toolbox - Available Algorithmic Runes -->
     <div>
-      <div class="flex items-center justify-between gap-2 mb-2 px-1">
-        <h3 class="text-[10px] font-display font-bold uppercase tracking-[0.18em] text-mint-300 flex items-center gap-2">
+      <div class="flex items-center justify-between gap-2 mb-2 px-0.5">
+        <h3 class="text-[10px] font-display font-bold uppercase tracking-[0.18em] text-[var(--world-accent,#8ce5c6)] flex items-center gap-1.5">
           <UIcon name="i-ph-stack-fill" />
           {{ tLabel('editor.toolbox') }}
         </h3>
-        <span class="text-[10px] font-mono text-stone-400 hidden sm:inline">
-          {{ tLabel('editor.tapToInsert') }}
-        </span>
       </div>
 
       <VueDraggable
@@ -632,7 +637,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
           v-for="command in availableBlocks"
           :key="command"
           type="button"
-          class="stone-chip flex flex-col items-center justify-center gap-1 px-2.5 py-2 min-h-[44px] min-w-[72px] rounded-xl border border-[#0B0E17] border-b-[3px] transition-all font-mono font-bold uppercase text-[9px] tracking-wider relative"
+          class="stone-chip flex flex-col items-center justify-center gap-1 px-2.5 py-2 min-h-[44px] min-w-[72px] rounded-md transition-all font-mono font-bold uppercase text-[9px] tracking-wider relative"
           :class="[
             getToolboxSurfaceClass(command),
             !canAddMore

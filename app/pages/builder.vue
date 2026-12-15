@@ -5,6 +5,7 @@ import type { BuilderTool } from '~/composables/game/useLevelBuilder'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
+import AssetShowcase from '~/components/builder/AssetShowcase.vue'
 import { useLevelBuilder } from '~/composables/game/useLevelBuilder'
 import { useLocalize } from '~/composables/useLocalize'
 import { useOverlayStack } from '~/composables/useOverlayStack'
@@ -32,6 +33,7 @@ const {
 } = builder
 
 const currentTheme = computed(() => getWorldTheme(level.worldId))
+const builderMode = ref<'level' | 'assets'>('level')
 const showJsonModal = ref(false)
 const jsonBuffer = ref('')
 const overlayStack = useOverlayStack()
@@ -354,9 +356,35 @@ useHead({
 
         <div class="flex items-center gap-2">
           <UIcon name="i-ph-cube-transparent-bold" class="text-mint-300 w-5 h-5" />
-          <h1 class="text-sm md:text-base font-display font-bold tracking-[0.12em] uppercase text-stone-100">
+          <h1 class="text-sm md:text-base font-display font-bold tracking-[0.12em] uppercase text-stone-100 hidden sm:block">
             {{ t('builder.title') }}
           </h1>
+        </div>
+
+        <!-- Mode Switcher: Level Builder vs Asset Sandbox -->
+        <div class="flex items-center gap-1 p-0.5 rounded-lg bg-[#0E111B] border border-[#252E4C]">
+          <button
+            type="button"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            :class="builderMode === 'level'
+              ? 'bg-[#252E4C] text-mint-300'
+              : 'text-stone-400 hover:text-stone-200'"
+            @click="builderMode = 'level'"
+          >
+            <UIcon name="i-ph-map-trifold-bold" class="w-3.5 h-3.5" />
+            <span>{{ locale.startsWith('en') ? 'Level Builder' : 'Éditeur Niveau' }}</span>
+          </button>
+          <button
+            type="button"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            :class="builderMode === 'assets'
+              ? 'bg-[#252E4C] text-mint-300'
+              : 'text-stone-400 hover:text-stone-200'"
+            @click="builderMode = 'assets'"
+          >
+            <UIcon name="i-ph-shapes-bold" class="w-3.5 h-3.5" />
+            <span>{{ locale.startsWith('en') ? 'Assets' : 'Assets' }}</span>
+          </button>
         </div>
       </div>
 
@@ -372,6 +400,7 @@ useHead({
           {{ t('common.langToggle') }}
         </UButton>
         <UButton
+          v-if="builderMode === 'level'"
           icon="i-ph-code-bold"
           variant="outline"
           color="neutral"
@@ -382,6 +411,7 @@ useHead({
           JSON
         </UButton>
         <UButton
+          v-if="builderMode === 'level'"
           icon="i-ph-play-fill"
           size="xs"
           class="font-display font-bold uppercase tracking-wider bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer"
@@ -393,7 +423,8 @@ useHead({
     </header>
 
     <!-- Main Builder Workspace -->
-    <main class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+    <AssetShowcase v-if="builderMode === 'assets'" />
+    <main v-else class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
       <!-- Left: Interactive Isometric Viewport -->
       <section class="flex-[1.2] flex flex-col items-center justify-center p-4 lg:p-6 min-h-0">
         <div class="w-full h-full max-w-[680px] max-h-full aspect-square relative">

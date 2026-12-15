@@ -119,7 +119,12 @@
   --ui-secondary: var(--color-violet-400);
   --ui-neutral: var(--color-stone-800);
 
-  --ui-radius: 0.625rem;
+  --ui-radius: 0.5rem;
+
+  /* World-reactive defaults (Abyssal Sanctum) */
+  --world-accent: #8ce5c6;
+  --world-secondary: #c084fc;
+  --world-glow: rgba(140, 229, 198, 0.2);
 
   /* Background and Text defaults */
   --ui-bg: #0e111b;
@@ -141,13 +146,30 @@
 /* Carved Stone Surfaces & Matte Bioluminescent Accents */
 .stone-card {
   background-color: #181d2e;
-  border: 1px solid #252e4c;
+  border: 2px solid #252e4c;
+  border-radius: 0.5rem;
   box-shadow:
     0 12px 30px -12px rgba(7, 9, 15, 0.75),
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
+.stone-well {
+  background-color: #0e111b;
+  border: 2px solid #252e4c;
+  border-radius: 0.5rem;
+  box-shadow: inset 0 2px 6px rgba(7, 9, 15, 0.7);
+}
+
+.stone-btn-disabled {
+  background-color: #1e253a;
+  color: #6b7ca3;
+  border: 2px solid #252e4c;
+  opacity: 1;
+}
+
 .stone-chip {
+  border-width: 2px;
+  border-style: solid;
   border-color: #0b0e17;
   border-bottom-width: 3px;
   box-shadow:
@@ -194,33 +216,33 @@
 
 .border-rune-mint,
 .border-neon-cyan {
-  border: 1.5px solid rgba(140, 229, 198, 0.45);
   box-shadow:
-    inset 0 1px 0 rgba(140, 229, 198, 0.14),
-    0 4px 16px rgba(11, 14, 23, 0.5);
+    inset 0 2px 0 rgba(140, 229, 198, 0.32),
+    0 0 0 1px rgba(140, 229, 198, 0.32),
+    0 4px 14px rgba(11, 14, 23, 0.5);
 }
 
 .border-rune-violet,
 .border-neon-magenta {
-  border: 1.5px solid rgba(192, 132, 252, 0.45);
   box-shadow:
-    inset 0 1px 0 rgba(192, 132, 252, 0.14),
-    0 4px 16px rgba(11, 14, 23, 0.5);
+    inset 0 2px 0 rgba(192, 132, 252, 0.34),
+    0 0 0 1px rgba(192, 132, 252, 0.32),
+    0 4px 14px rgba(11, 14, 23, 0.5);
 }
 
 .border-rune-amber,
 .border-neon-orange {
-  border: 1.5px solid rgba(245, 158, 11, 0.5);
   box-shadow:
-    inset 0 1px 0 rgba(245, 158, 11, 0.14),
+    inset 0 2px 0 rgba(245, 158, 11, 0.38),
+    0 0 0 1px rgba(245, 158, 11, 0.36),
     0 4px 14px rgba(11, 14, 23, 0.45);
 }
 
 .border-rune-emerald,
 .border-neon-yellow {
-  border: 1.5px solid rgba(52, 211, 153, 0.5);
   box-shadow:
-    inset 0 1px 0 rgba(52, 211, 153, 0.14),
+    inset 0 2px 0 rgba(52, 211, 153, 0.38),
+    0 0 0 1px rgba(52, 211, 153, 0.36),
     0 4px 14px rgba(11, 14, 23, 0.45);
 }
 

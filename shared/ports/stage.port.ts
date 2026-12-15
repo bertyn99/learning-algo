@@ -22,6 +22,9 @@ export interface StageProps {
   interactive?: boolean
   showVoidGrid?: boolean
   selectedTilePos?: Position | null
+  fullBleed?: boolean
+  hideWorldBadge?: boolean
+  zoom?: number
 }
 
 export interface StageEvents {

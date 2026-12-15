@@ -181,20 +181,25 @@ describe('timeTravelBar Component', () => {
     expect(mockEngine.seekTrace).toHaveBeenCalledWith(2)
   })
 
-  it('shows localized failure reason chip when status is FAIL', () => {
+  it('hides redundant header and speed selector in compact mode', () => {
     const store = useGameStore()
     store.loadLevel(1)
-    store.setStatus('FAIL')
-    store.setLastRunResult({
-      status: 'FAIL',
-      failReason: 'INVALID_JUMP',
-      steps: 2,
+    store.setTrace(makeFrames(2), 0)
+
+    const wrapper = mount(TimeTravelBar, {
+      props: { compact: true },
+      global: {
+        plugins: [pinia],
+        stubs: {
+          UIcon: true,
+          UButton: UButtonStub,
+        },
+      },
     })
 
-    const wrapper = mountBar()
-    const chip = wrapper.find('[data-testid="tt-fail-reason"]')
-    expect(chip.exists()).toBe(true)
-    expect(chip.text()).toContain('Saut impossible')
+    expect(wrapper.find('[data-testid="tt-speed"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="tt-scrubber"]').exists()).toBe(true)
+    wrapper.unmount()
   })
 
   it('handles keyboard shortcuts on window and ignores input targets', () => {

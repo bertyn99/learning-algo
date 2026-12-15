@@ -1,22 +1,136 @@
 <script setup lang="ts">
 import type { RobotMood } from '#shared/ports/stage.port'
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import { PLAYBACK_SPEEDS } from '#shared/engine/constants'
 import LiveCodeDrawer from '~/components/game/LiveCodeDrawer.vue'
+import SanctumCompanion from '~/components/game/SanctumCompanion.vue'
+import TimeTravelBar from '~/components/game/TimeTravelBar.vue'
 import VictorySlabModal from '~/components/game/VictorySlabModal.vue'
+import { useElapsedTimer } from '~/composables/game/useElapsedTimer'
+import { useGameShortcuts } from '~/composables/game/useGameShortcuts'
 import { useGameEngine } from '~/composables/useGameEngine'
-import { useOverlayStack } from '~/composables/useOverlayStack'
+import { useLocalize } from '~/composables/useLocalize'
+import { getWorldTheme } from '~/data/worlds'
 import { useGameStore } from '~/stores/game'
 
 const store = useGameStore()
 const engine = useGameEngine()
 const route = useRoute()
 const { locale, setLocale, t } = useI18n()
-const overlayStack = useOverlayStack()
+const { localize } = useLocalize()
+const { formattedElapsed } = useElapsedTimer()
 
 const isCodeDrawerOpen = ref(false)
 const isVictoryOpen = ref(false)
+const isFullscreen = ref(false)
+const isDebuggerExpanded = ref(false)
+const stageZoom = ref(1)
+
+useGameShortcuts({
+  onEscape: () => {
+    if (isFullscreen.value) {
+      isFullscreen.value = false
+    }
+  },
+})
+
+watch(() => store.levelLoadedAt, () => {
+  isDebuggerExpanded.value = false
+  stageZoom.value = 1
+})
+
+watch(() => store.isPaused, (paused) => {
+  if (paused) {
+    isDebuggerExpanded.value = true
+  }
+})
+
+watch(() => store.traceCursor, (cursor) => {
+  if (cursor >= 0 && store.status !== 'RUNNING') {
+    isDebuggerExpanded.value = true
+  }
+})
+
+const theme = computed(() => getWorldTheme(store.currentLevel?.worldId))
+const worldCssVars = computed(() => ({
+  '--world-accent': theme.value.accentColor,
+  '--world-secondary': theme.value.secondaryColor,
+  '--world-glow': theme.value.viewportGlow,
+}))
+const worldName = computed(() => {
+  const key = `worlds.${theme.value.id}.name`
+  const translated = t(key)
+  return translated === key
+    ? theme.value.name
+    : translated
+})
+
+const levelTitle = computed(() => localize(store.currentLevel?.title))
+
+const beaconPips = computed<boolean[]>(() => {
+  const level = store.currentLevel
+  if (!level) {
+    return []
+  }
+  return level.goals.map(goal =>
+    store.litGoals.some(lit => lit.x === goal.x && lit.y === goal.y),
+  )
+})
+
+const currentSpeedIndex = computed<number>(() => {
+  const idx = PLAYBACK_SPEEDS.findIndex(s => s.value === store.executionSpeed)
+  return idx >= 0
+    ? idx
+    : 1
+})
+
+const currentSpeed = computed(() => PLAYBACK_SPEEDS[currentSpeedIndex.value] ?? PLAYBACK_SPEEDS[1])
+
+function cycleSpeed(): void {
+  const nextIndex = (currentSpeedIndex.value + 1) % PLAYBACK_SPEEDS.length
+  const next = PLAYBACK_SPEEDS[nextIndex]
+  if (next) {
+    engine.setSpeed(next.value)
+  }
+}
+
+const showFullscreenDebugger = computed<boolean>(() => isDebuggerExpanded.value)
+
+function handleOpenDebugger(): void {
+  isDebuggerExpanded.value = true
+}
+
+function zoomOut(): void {
+  stageZoom.value = Math.max(0.75, Math.round((stageZoom.value - 0.15) * 100) / 100)
+}
+
+function zoomIn(): void {
+  stageZoom.value = Math.min(1.5, Math.round((stageZoom.value + 0.15) * 100) / 100)
+}
+
+function zoomReset(): void {
+  stageZoom.value = 1
+}
+
+function handleMorphExecute(): void {
+  if (store.status === 'RUNNING' || engine.isExecuting.value) {
+    engine.pause()
+    return
+  }
+  if (store.status === 'WIN') {
+    isVictoryOpen.value = true
+    return
+  }
+  if (store.status === 'FAIL') {
+    engine.stop()
+    return
+  }
+  if (store.canExecute) {
+    void engine.execute()
+  }
+}
 
 const robotMood = computed<RobotMood>(() => {
   if (store.status === 'WIN') {
@@ -63,10 +177,11 @@ function toggleLocale() {
     : 'en')
 }
 
+function toggleFullscreen(): void {
+  isFullscreen.value = !isFullscreen.value
+}
+
 onMounted(() => {
-  if (import.meta.client) {
-    window.addEventListener('keydown', overlayStack.handleKeydown)
-  }
   if (route.query.custom === '1' && import.meta.client) {
     const raw = localStorage.getItem('logicbot_custom_level')
     if (raw) {
@@ -89,12 +204,6 @@ onMounted(() => {
   engine.loadLevel(validLevel)
 })
 
-onBeforeUnmount(() => {
-  if (import.meta.client) {
-    window.removeEventListener('keydown', overlayStack.handleKeydown)
-  }
-})
-
 const pageTitle = computed(() =>
   locale.value.startsWith('en')
     ? `Level ${store.currentLevelId} - LogicBot`
@@ -107,130 +216,453 @@ useHead({
 </script>
 
 <template>
-  <div class="game-page h-screen w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset">
-    <!-- Subtle Monolith Atmospheric Radial Backdrop -->
+  <div
+    :style="worldCssVars"
+    class="game-page h-screen w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset"
+  >
+    <!-- Subtle Monolith Atmospheric Radial Backdrop (World-Reactive) -->
     <div
       class="fixed inset-0 pointer-events-none z-0"
-      style="background: radial-gradient(ellipse 75% 60% at 35% 45%, rgba(37, 46, 76, 0.35), rgba(14, 17, 27, 0.96) 72%)"
+      :style="{
+        background: 'radial-gradient(ellipse 70% 55% at 35% 45%, var(--world-glow), rgba(14, 17, 27, 0.96) 72%)',
+      }"
     />
 
-    <!-- Compact Top Bar -->
-    <header
-      class="relative z-20 h-12 flex items-center justify-between px-4 bg-[#181D2E]/95 backdrop-blur-md border-b border-[#252E4C]"
+    <!-- NORMAL VIEW -->
+    <template v-if="!isFullscreen">
+      <!-- Minimal 3-Slot Carved Top Bar (44px) -->
+      <header
+        class="relative z-20 h-11 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 bg-[#181D2E] border-b-2 border-[#252E4C]"
+      >
+        <!-- Left: Quit + World Dot + LVL + Title -->
+        <div class="flex items-center gap-2 min-w-0 flex-1">
+          <NuxtLink
+            to="/"
+            class="group flex items-center gap-1 text-stone-300 hover:text-[var(--world-accent)] transition-colors font-display font-bold uppercase tracking-wider text-xs shrink-0"
+          >
+            <UIcon name="i-ph-caret-left-bold" class="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+            <span>{{ t('common.quit') }}</span>
+          </NuxtLink>
+
+          <span class="text-stone-600 text-xs shrink-0">·</span>
+
+          <span
+            class="w-2 h-2 rounded-full shrink-0"
+            :style="{ backgroundColor: 'var(--world-accent)' }"
+          />
+
+          <span
+            v-if="store.currentLevel"
+            class="text-[10px] font-mono font-bold text-stone-300 uppercase tracking-wider bg-[#0E111B] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums shrink-0"
+          >
+            {{ store.currentLevel.id >= 90 ? 'CUSTOM' : `LVL ${store.currentLevel.id}/${store.campaignLevels.length}` }}
+          </span>
+
+          <h1 class="hidden sm:block text-xs sm:text-sm font-display font-bold text-stone-100 truncate min-w-0">
+            {{ levelTitle }}
+          </h1>
+        </div>
+
+        <!-- Center: Live Beacon Pips + Muted Timer -->
+        <div class="flex items-center gap-2.5 shrink-0">
+          <div
+            v-if="beaconPips.length > 0"
+            class="flex items-center gap-1"
+            aria-label="Beacons"
+          >
+            <template v-if="beaconPips.length <= 5">
+              <span
+                v-for="(lit, idx) in beaconPips"
+                :key="idx"
+                class="text-xs leading-none transition-colors"
+                :class="lit ? 'text-amber-300' : 'text-stone-500'"
+              >
+                {{ lit ? '◆' : '◇' }}
+              </span>
+            </template>
+            <span
+              v-else
+              class="text-[11px] font-mono font-bold text-amber-300 tabular-nums"
+            >
+              ◆ {{ store.litGoals.length }}/{{ beaconPips.length }}
+            </span>
+          </div>
+
+          <span
+            data-testid="elapsed-timer"
+            class="hidden sm:inline text-[11px] font-mono text-stone-400 tabular-nums"
+          >
+            {{ formattedElapsed }}
+          </span>
+        </div>
+
+        <!-- Right: 3 Uniform Carved-Stone Utility Buttons -->
+        <div class="flex items-center gap-1.5 shrink-0 flex-1 justify-end">
+          <UButton
+            icon="i-ph-code-bold"
+            :variant="isCodeDrawerOpen ? 'soft' : 'outline'"
+            :color="isCodeDrawerOpen ? 'primary' : 'neutral'"
+            size="xs"
+            :aria-expanded="isCodeDrawerOpen"
+            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
+            @click="isCodeDrawerOpen = !isCodeDrawerOpen"
+          >
+            <span class="hidden sm:inline">{{ t('codeDrawer.button') }}</span>
+          </UButton>
+          <UButton
+            icon="i-ph-translate-bold"
+            variant="outline"
+            color="neutral"
+            size="xs"
+            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
+            @click="toggleLocale"
+          >
+            {{ t('common.langToggle') }}
+          </UButton>
+          <UButton
+            data-testid="toggle-fullscreen-btn"
+            icon="i-ph-arrows-out-bold"
+            variant="outline"
+            color="neutral"
+            size="xs"
+            :aria-pressed="isFullscreen"
+            :aria-label="t('controls.fullscreenEnter')"
+            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
+            @click="toggleFullscreen"
+          >
+            <span class="hidden md:inline">{{ t('controls.fullscreenEnter') }}</span>
+          </UButton>
+        </div>
+      </header>
+
+      <!-- Main Normal Layout -->
+      <main class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+        <!-- Left: Unboxed Hero Sanctum Canvas -->
+        <section class="flex-1 min-w-0 min-h-0 flex items-center justify-center p-2.5 sm:p-4">
+          <LogicBotStage
+            :level="store.currentLevel"
+            :robot="store.robot"
+            :lit-goals="store.litGoals"
+            :interactive-state="store.interactiveState"
+            :active-action="store.activeAction"
+            :robot-mood="robotMood"
+            :step-duration-ms="store.executionSpeed"
+            :hide-world-badge="true"
+            class="w-full h-full"
+          />
+        </section>
+
+        <!-- Right: Compact Carved-Stone Console -->
+        <aside class="w-full lg:w-[340px] xl:w-[360px] lg:shrink-0 min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0">
+          <div class="flex-1 flex flex-col min-h-0 p-2.5 gap-2.5 overflow-y-auto overflow-x-hidden custom-scrollbar">
+            <GameControls
+              v-model:debugger-expanded="isDebuggerExpanded"
+              compact
+              @open-victory="isVictoryOpen = true"
+            />
+
+            <div class="flex-1 flex flex-col min-h-[240px] lg:min-h-0 min-w-0 stone-card p-2.5">
+              <GameEditor layout="vertical" />
+            </div>
+          </div>
+        </aside>
+
+        <!-- Collapsible Live Code Drawer -->
+        <LiveCodeDrawer
+          :open="isCodeDrawerOpen"
+          @close="isCodeDrawerOpen = false"
+        />
+      </main>
+    </template>
+
+    <!-- FULLSCREEN VIEW ("Dofus-Inspired Floating HUD") -->
+    <main
+      v-else
+      data-testid="fullscreen-hud"
+      class="relative z-10 flex-1 w-screen h-screen overflow-hidden"
     >
-      <div class="flex items-center gap-3">
-        <NuxtLink
-          to="/"
-          class="group flex items-center gap-1.5 text-stone-300 hover:text-mint-300 transition-colors font-display font-bold uppercase tracking-wider text-xs"
+      <!-- Full-Bleed Plateau -->
+      <div class="absolute inset-0">
+        <LogicBotStage
+          :level="store.currentLevel"
+          :robot="store.robot"
+          :lit-goals="store.litGoals"
+          :interactive-state="store.interactiveState"
+          :active-action="store.activeAction"
+          :robot-mood="robotMood"
+          :step-duration-ms="store.executionSpeed"
+          :full-bleed="true"
+          :zoom="stageZoom"
+        />
+      </div>
+
+      <!-- Subtle Biome-Matched Ambient Motes -->
+      <div class="pointer-events-none absolute inset-0 overflow-hidden">
+        <span
+          class="hud-mote hud-mote-1 absolute w-1.5 h-1.5 rounded-full opacity-35"
+          :style="{ backgroundColor: theme.accentColor, top: '22%', left: '18%' }"
+        />
+        <span
+          class="hud-mote hud-mote-2 absolute w-2 h-2 rounded-full opacity-25"
+          :style="{ backgroundColor: theme.accentColor, top: '34%', right: '22%' }"
+        />
+        <span
+          class="hud-mote hud-mote-3 absolute w-1 h-1 rounded-full opacity-40"
+          :style="{ backgroundColor: theme.accentColor, bottom: '36%', left: '32%' }"
+        />
+      </div>
+
+      <!-- Top-Left Zone Plaque (Carved Stone) -->
+      <div
+        v-if="store.currentLevel"
+        data-testid="hud-zone-pill"
+        class="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#0E111B]/90 border-2 border-[#252E4C] shadow-lg max-w-[calc(100vw-160px)]"
+      >
+        <div class="flex items-center gap-1.5">
+          <span
+            class="w-2 h-2 rounded-full shrink-0"
+            :style="{ backgroundColor: 'var(--world-accent)' }"
+          />
+          <span class="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-300">
+            {{ worldName }}
+          </span>
+        </div>
+
+        <span class="text-stone-600 text-xs">•</span>
+
+        <span class="text-xs font-display font-bold text-stone-100 truncate max-w-[180px] sm:max-w-[260px]">
+          {{ levelTitle }}
+        </span>
+
+        <span class="text-[10px] font-mono font-bold text-stone-300 bg-[#181D2E] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums">
+          {{ store.currentLevel.id >= 90 ? 'CUSTOM' : `LVL ${store.currentLevel.id} / ${store.campaignLevels.length}` }}
+        </span>
+
+        <!-- Live Beacon Pips -->
+        <div
+          class="flex items-center gap-1"
+          aria-label="Beacons"
         >
-          <UIcon name="i-ph-caret-left-bold" class="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-          <span>{{ t('common.quit') }}</span>
+          <template v-if="beaconPips.length <= 5">
+            <span
+              v-for="(lit, idx) in beaconPips"
+              :key="idx"
+              class="text-xs leading-none transition-colors"
+              :class="lit ? 'text-amber-300' : 'text-stone-500'"
+            >
+              {{ lit ? '◆' : '◇' }}
+            </span>
+          </template>
+          <span
+            v-else
+            class="text-[11px] font-mono font-bold text-amber-300 tabular-nums"
+          >
+            ◆ {{ store.litGoals.length }}/{{ beaconPips.length }}
+          </span>
+        </div>
+
+        <!-- Muted Elapsed Timer -->
+        <span
+          data-testid="hud-elapsed-timer"
+          class="text-[11px] font-mono text-stone-400 tabular-nums"
+        >
+          {{ formattedElapsed }}
+        </span>
+      </div>
+
+      <!-- Top-Right Utility Strip -->
+      <div
+        data-testid="hud-top-right"
+        class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-1.5"
+      >
+        <NuxtLink to="/">
+          <UButton
+            icon="i-ph-sign-out-bold"
+            variant="outline"
+            color="neutral"
+            size="xs"
+            :aria-label="t('common.quit')"
+            :title="t('common.quit')"
+            class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
+          />
         </NuxtLink>
-      </div>
-
-      <div class="flex items-center gap-2">
-        <UIcon name="i-ph-compass-bold" class="text-mint-300 w-5 h-5" />
-        <h1 class="text-base sm:text-lg font-display font-bold tracking-[0.14em] text-stone-100 uppercase">
-          {{ locale.startsWith('en') ? 'LEVEL' : 'NIVEAU' }}
-          <span class="text-violet-300 font-mono tabular-nums">{{ store.currentLevelId }}</span>
-        </h1>
-      </div>
-
-      <div class="flex items-center gap-1.5">
         <UButton
           icon="i-ph-code-bold"
           :variant="isCodeDrawerOpen ? 'soft' : 'outline'"
           :color="isCodeDrawerOpen ? 'primary' : 'neutral'"
           size="xs"
-          :aria-expanded="isCodeDrawerOpen"
-          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono font-bold text-xs cursor-pointer"
+          :aria-label="t('codeDrawer.button')"
+          :title="t('codeDrawer.button')"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
           @click="isCodeDrawerOpen = !isCodeDrawerOpen"
-        >
-          {{ t('codeDrawer.button') }}
-        </UButton>
+        />
         <UButton
           icon="i-ph-translate-bold"
           variant="outline"
           color="neutral"
           size="xs"
-          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono font-bold text-xs cursor-pointer"
+          :aria-label="t('common.langToggle')"
+          :title="t('common.langToggle')"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
           @click="toggleLocale"
-        >
-          {{ t('common.langToggle') }}
-        </UButton>
-        <NuxtLink to="/builder">
-          <UButton
-            icon="i-ph-cube-transparent-bold"
-            variant="ghost"
-            color="neutral"
-            size="xs"
-            class="font-display font-bold uppercase tracking-wider text-xs text-stone-200 hover:text-mint-300 cursor-pointer"
-          >
-            {{ t('common.editor') }}
-          </UButton>
-        </NuxtLink>
+        />
         <UButton
-          icon="i-ph-arrow-clockwise-bold"
-          variant="ghost"
-          color="neutral"
+          data-testid="toggle-fullscreen-btn"
+          icon="i-ph-arrows-in-bold"
+          variant="outline"
+          color="primary"
           size="xs"
-          class="font-display font-bold uppercase tracking-wider text-xs text-stone-200 hover:text-violet-300 cursor-pointer"
-          @click="engine.stop()"
-        >
-          {{ t('common.reset') }}
-        </UButton>
+          :aria-label="t('controls.fullscreenExit')"
+          :title="t('controls.fullscreenExit')"
+          :aria-pressed="isFullscreen"
+          class="rounded-md border border-[var(--world-accent)] bg-[#0E111B]/90 text-[var(--world-accent)] cursor-pointer"
+          @click="toggleFullscreen"
+        />
       </div>
-    </header>
 
-    <!-- Main Game Layout - Full Screen -->
-    <main class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
-      <!-- Left: Viewport Area (The 3D Isometric Sanctum) -->
-      <section class="flex-[1.2] flex items-center justify-center p-3 sm:p-4 lg:p-6 min-h-0">
-        <div class="w-full h-full max-w-[700px] max-h-full aspect-square relative">
-          <div
-            class="w-full h-full border border-[#252E4C] rounded-3xl bg-[#181D2E]/85 p-3 sm:p-4 shadow-[0_18px_40px_-14px_rgba(7,9,15,0.85)] flex items-center justify-center relative z-10 overflow-hidden"
-          >
-            <!-- Carved Corner Brackets -->
-            <div class="absolute top-3.5 left-3.5 w-6 h-6 border-t-2 border-l-2 border-mint-300/35 rounded-tl-lg pointer-events-none" />
-            <div class="absolute top-3.5 right-3.5 w-6 h-6 border-t-2 border-r-2 border-mint-300/35 rounded-tr-lg pointer-events-none" />
-            <div class="absolute bottom-3.5 left-3.5 w-6 h-6 border-b-2 border-l-2 border-mint-300/35 rounded-bl-lg pointer-events-none" />
-            <div class="absolute bottom-3.5 right-3.5 w-6 h-6 border-b-2 border-r-2 border-mint-300/35 rounded-br-lg pointer-events-none" />
+      <!-- Bottom-Right Zoom / Recenter Controls -->
+      <div
+        data-testid="hud-zoom-pill"
+        class="hidden sm:flex items-center gap-1 absolute bottom-4 right-4 z-20 px-1.5 py-1 rounded-md bg-[#0E111B]/90 border-2 border-[#252E4C] shadow-lg"
+      >
+        <button
+          type="button"
+          data-testid="zoom-out-btn"
+          :aria-label="t('controls.zoomOut')"
+          class="w-6 h-6 rounded-sm flex items-center justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-[#181D2E] transition-colors cursor-pointer font-mono font-bold text-xs"
+          @click="zoomOut"
+        >
+          −
+        </button>
+        <button
+          type="button"
+          data-testid="zoom-reset-btn"
+          :aria-label="t('controls.zoomReset')"
+          class="px-1.5 text-[11px] font-mono font-bold text-stone-200 hover:text-[var(--world-accent)] tabular-nums cursor-pointer"
+          @click="zoomReset"
+        >
+          {{ Math.round(stageZoom * 100) }}%
+        </button>
+        <button
+          type="button"
+          data-testid="zoom-in-btn"
+          :aria-label="t('controls.zoomIn')"
+          class="w-6 h-6 rounded-sm flex items-center justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-[#181D2E] transition-colors cursor-pointer font-mono font-bold text-xs"
+          @click="zoomIn"
+        >
+          +
+        </button>
+      </div>
 
-            <LogicBotStage
-              :level="store.currentLevel"
-              :robot="store.robot"
-              :lit-goals="store.litGoals"
-              :interactive-state="store.interactiveState"
-              :active-action="store.activeAction"
-              :robot-mood="robotMood"
-              :step-duration-ms="store.executionSpeed"
-            />
+      <!-- Bottom-Center Floating Stone Dock -->
+      <section
+        data-testid="fullscreen-command-dock"
+        class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[min(94vw,820px)] md:max-w-[calc(100vw-11rem)] flex flex-col gap-2"
+      >
+        <!-- Slim Time-Travel Scrubber (revealed above dock only when active) -->
+        <TimeTravelBar
+          v-if="showFullscreenDebugger"
+          compact
+          class="shadow-2xl"
+        />
+
+        <!-- Dock Shell -->
+        <div class="rounded-lg bg-[#141928]/95 border-2 border-[#252E4C] p-2.5 sm:p-3 shadow-[0_20px_50px_-12px_rgba(4,6,12,0.95)] flex flex-col sm:flex-row items-stretch gap-3">
+          <!-- Left Cluster: Morphing Execute Block + Reset + Speed + Debug -->
+          <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 shrink-0 sm:pr-3 sm:border-r-2 border-[#252E4C]">
+            <!-- Morphing Execute Block -->
+            <button
+              type="button"
+              data-testid="morph-execute-btn"
+              :disabled="store.status === 'IDLE' && !store.canExecute"
+              :aria-label="store.status === 'RUNNING' ? t('debugger.pause') : store.status === 'WIN' ? t('controls.openVictory') : store.status === 'FAIL' ? t('common.retry') : t('common.execute')"
+              class="relative w-12 h-12 rounded-lg border-2 border-b-[3px] flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed"
+              :class="store.status === 'RUNNING'
+                ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
+                : store.status === 'WIN'
+                  ? 'bg-amber-300 hover:bg-amber-200 border-amber-500 text-[#0E111B]'
+                  : store.status === 'FAIL'
+                    ? 'bg-violet-400 hover:bg-violet-300 border-violet-600 text-[#0E111B]'
+                    : store.canExecute
+                      ? 'bg-mint-300 hover:bg-mint-200 border-mint-500 text-[#0E111B]'
+                      : 'stone-btn-disabled'"
+              @click="handleMorphExecute"
+            >
+              <UIcon
+                :name="store.status === 'RUNNING'
+                  ? 'i-ph-pause-bold'
+                  : store.status === 'WIN'
+                    ? 'i-ph-trophy-fill'
+                    : store.status === 'FAIL'
+                      ? 'i-ph-arrow-clockwise-bold'
+                      : 'i-ph-play-fill'"
+                class="w-6 h-6"
+              />
+            </button>
+
+            <div class="flex items-center gap-1">
+              <UButton
+                data-testid="dock-reset-btn"
+                icon="i-ph-arrow-clockwise-bold"
+                size="xs"
+                color="neutral"
+                variant="outline"
+                :aria-label="t('common.reset')"
+                :title="t('common.reset')"
+                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
+                @click="engine.stop()"
+              />
+              <UButton
+                data-testid="dock-speed-btn"
+                size="xs"
+                color="neutral"
+                variant="outline"
+                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-[10px] tabular-nums cursor-pointer"
+                @click="cycleSpeed"
+              >
+                {{ currentSpeed?.label }}
+              </UButton>
+              <UButton
+                data-testid="toggle-debugger-btn"
+                icon="i-ph-clock-counter-clockwise-bold"
+                size="xs"
+                :color="showFullscreenDebugger ? 'primary' : 'neutral'"
+                :variant="showFullscreenDebugger ? 'soft' : 'outline'"
+                :aria-expanded="showFullscreenDebugger"
+                :aria-label="t('controls.debugToggle')"
+                :title="t('controls.debugToggle')"
+                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
+                @click="isDebuggerExpanded = !isDebuggerExpanded"
+              />
+            </div>
+          </div>
+
+          <!-- Right Rows: Row 1 Sequence + Row 2 Stacked Toolbox -->
+          <div class="flex-1 min-w-0 flex flex-col">
+            <GameEditor layout="horizontal" />
           </div>
         </div>
       </section>
 
-      <!-- Right: Control Center -->
-      <aside class="flex-1 flex flex-col border-t lg:border-t-0 lg:border-l border-[#252E4C] bg-[#141928]/90 backdrop-blur-md min-h-0">
-        <!-- Scrollable content area -->
-        <div class="flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto custom-scrollbar">
-          <!-- Level Description & Controls Card -->
-          <GameControls @open-victory="isVictoryOpen = true" />
-
-          <!-- Editor Zone -->
-          <div
-            class="flex-1 flex flex-col min-h-[280px] lg:min-h-0 border border-[#252E4C] rounded-2xl bg-[#181D2E]/90 p-3 shadow-[0_12px_30px_-12px_rgba(7,9,15,0.8)]"
-          >
-            <GameEditor />
-          </div>
-        </div>
-      </aside>
-
-      <!-- Collapsible Live Code Drawer -->
-      <LiveCodeDrawer
-        :open="isCodeDrawerOpen"
-        @close="isCodeDrawerOpen = false"
-      />
+      <!-- Collapsible Live Code Drawer (overlay on right in Fullscreen) -->
+      <div
+        v-if="isCodeDrawerOpen"
+        class="fixed top-14 right-3 bottom-4 z-30 flex"
+      >
+        <LiveCodeDrawer
+          :open="isCodeDrawerOpen"
+          class="rounded-lg border-2 border-[#252E4C] shadow-2xl"
+          @close="isCodeDrawerOpen = false"
+        />
+      </div>
     </main>
+
+    <!-- Unified Sanctum Companion (Idle tip / FAIL diagnostic / 2-Fail DDA / WIN celebration) -->
+    <SanctumCompanion
+      :placement="isFullscreen ? (isDebuggerExpanded ? 'above-dock-expanded' : 'above-dock') : 'bottom-left'"
+      @open-victory="isVictoryOpen = true"
+      @open-debugger="handleOpenDebugger"
+    />
 
     <!-- Victory Slab Modal -->
     <VictorySlabModal
@@ -263,5 +695,33 @@ useHead({
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(140, 229, 198, 0.42);
+}
+
+@keyframes hud-mote-float {
+  0%,
+  100% {
+    transform: translateY(0) translateX(0);
+  }
+  50% {
+    transform: translateY(-10px) translateX(6px);
+  }
+}
+
+.hud-mote-1 {
+  animation: hud-mote-float 6s ease-in-out infinite;
+}
+
+.hud-mote-2 {
+  animation: hud-mote-float 7.5s ease-in-out infinite 1s;
+}
+
+.hud-mote-3 {
+  animation: hud-mote-float 5.5s ease-in-out infinite 0.5s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hud-mote {
+    animation: none !important;
+  }
 }
 </style>

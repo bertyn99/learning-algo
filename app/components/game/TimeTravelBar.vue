@@ -1,14 +1,20 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted } from 'vue'
+import { computed } from 'vue'
 import { PLAYBACK_SPEEDS } from '#shared/engine/constants'
+import { useGameShortcuts } from '~/composables/game/useGameShortcuts'
 import { useGameEngine } from '~/composables/useGameEngine'
 import { useSafeI18n } from '~/composables/useLocalize'
-import { useOverlayStack } from '~/composables/useOverlayStack'
 import { useGameStore } from '~/stores/game'
+
+const props = withDefaults(defineProps<{
+  compact?: boolean
+}>(), {
+  compact: false,
+})
 
 const store = useGameStore()
 const engine = useGameEngine()
-const overlayStack = useOverlayStack()
+useGameShortcuts()
 
 const FR_FALLBACK: Record<string, string> = {
   'debugger.title': 'Débogueur',
@@ -76,17 +82,6 @@ const stepCounterLabel = computed<string>(() => {
   })
 })
 
-const failReasonMessage = computed<string | null>(() => {
-  if (store.status !== 'FAIL') {
-    return null
-  }
-  const reason = store.lastRunResult?.failReason
-  if (!reason) {
-    return null
-  }
-  return tLabel(`debugger.failReason.${reason}`)
-})
-
 function handleStepBack() {
   if (!canStepBack.value) {
     return
@@ -130,78 +125,25 @@ function handleScrub(event: Event) {
   }
   engine.seekTrace(Number(target.value))
 }
-
-function isInteractiveOrEditableTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) {
-    return false
-  }
-  const tag = target.tagName
-  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable) {
-    return true
-  }
-  return Boolean(target.closest('button, a, [role="button"], [role="tab"], [role="slider"], [role="menuitem"]'))
-}
-
-function handleKeydown(event: KeyboardEvent) {
-  if (event.metaKey || event.ctrlKey || event.altKey) {
-    return
-  }
-  if (overlayStack.topOverlay.value !== null) {
-    return
-  }
-  if (isInteractiveOrEditableTarget(event.target)) {
-    return
-  }
-
-  if (event.code === 'Space' || event.key === ' ') {
-    if (store.program.length > 0) {
-      event.preventDefault()
-      handlePlayPause()
-    }
-    return
-  }
-
-  if (event.key === 'ArrowLeft') {
-    if (traceFrames.value.length > 0) {
-      event.preventDefault()
-      engine.stepBackward()
-    }
-    return
-  }
-
-  if (event.key === 'ArrowRight') {
-    if (store.program.length > 0) {
-      event.preventDefault()
-      engine.stepForward()
-    }
-  }
-}
-
-onMounted(() => {
-  window.addEventListener('keydown', handleKeydown)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleKeydown)
-})
 </script>
 
 <template>
   <section
     data-testid="time-travel-bar"
     :aria-label="tLabel('debugger.title')"
-    class="p-2.5 bg-[#181D2E] border border-[#252E4C] rounded-xl shadow-[0_6px_18px_-8px_rgba(7,9,15,0.8)] flex flex-col gap-2"
+    class="bg-[#181D2E] border-2 border-[#252E4C] rounded-lg shadow-[0_6px_18px_-8px_rgba(7,9,15,0.8)] flex flex-col min-w-0"
+    :class="props.compact ? 'p-2 gap-1.5' : 'p-2.5 gap-2'"
   >
     <!-- Header & Transport Controls -->
-    <div class="flex items-center justify-between gap-2 flex-wrap">
-      <div class="flex items-center gap-1.5 px-1">
+    <div class="flex items-center justify-between gap-2 flex-wrap min-w-0">
+      <div v-if="!props.compact" class="flex items-center gap-1.5 px-1">
         <UIcon name="i-ph-clock-counter-clockwise-bold" class="w-3.5 h-3.5 text-violet-300" />
         <span class="text-[10px] font-display font-bold text-stone-300 uppercase tracking-[0.16em]">
           {{ tLabel('debugger.title') }}
         </span>
       </div>
 
-      <div class="flex items-center gap-1">
+      <div class="flex items-center gap-1.5 flex-wrap">
         <UButton
           data-testid="tt-step-back"
           icon="i-ph-skip-back-bold"
@@ -211,7 +153,7 @@ onUnmounted(() => {
           :disabled="!canStepBack"
           :aria-label="tLabel('debugger.stepBack')"
           :title="tLabel('debugger.stepBack')"
-          class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-violet-400 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           @click="handleStepBack"
         />
 
@@ -224,7 +166,7 @@ onUnmounted(() => {
           :disabled="!canPlayOrPause"
           :aria-label="isExecuting ? tLabel('debugger.pause') : tLabel('debugger.play')"
           :title="isExecuting ? tLabel('debugger.pause') : tLabel('debugger.play')"
-          class="bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          class="rounded-md bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer disabled:opacity-100 disabled:stone-btn-disabled disabled:cursor-not-allowed"
           @click="handlePlayPause"
         />
 
@@ -237,7 +179,7 @@ onUnmounted(() => {
           :disabled="!canStepForward"
           :aria-label="tLabel('debugger.stepForward')"
           :title="tLabel('debugger.stepForward')"
-          class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-violet-400 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           @click="handleStepForward"
         />
 
@@ -249,11 +191,12 @@ onUnmounted(() => {
           variant="outline"
           :aria-label="tLabel('common.reset')"
           :title="tLabel('common.reset')"
-          class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-violet-400 cursor-pointer"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer"
           @click="handleReset"
         />
 
         <UButton
+          v-if="!props.compact"
           data-testid="tt-speed"
           size="xs"
           color="secondary"
@@ -266,11 +209,19 @@ onUnmounted(() => {
           {{ currentSpeedLabel }}
         </UButton>
       </div>
+
+      <span
+        v-if="props.compact"
+        data-testid="tt-step-counter"
+        class="text-[11px] font-mono text-stone-400 tabular-nums ml-auto"
+      >
+        {{ stepCounterLabel }}
+      </span>
     </div>
 
     <!-- Scrubber & Step Counter -->
-    <div class="flex flex-col gap-1 px-1">
-      <div class="flex items-center gap-2">
+    <div class="flex flex-col gap-1 px-1 min-w-0">
+      <div class="flex items-center gap-2 min-w-0">
         <input
           data-testid="tt-scrubber"
           type="range"
@@ -284,22 +235,12 @@ onUnmounted(() => {
         >
       </div>
       <div
+        v-if="!props.compact"
         data-testid="tt-step-counter"
         class="text-[11px] font-mono text-stone-400 tabular-nums leading-snug"
       >
         {{ stepCounterLabel }}
       </div>
-    </div>
-
-    <!-- Localized Failure Reason Chip -->
-    <div
-      v-if="failReasonMessage"
-      data-testid="tt-fail-reason"
-      role="status"
-      class="px-2.5 py-1.5 rounded-lg bg-violet-400/10 border border-violet-400/35 flex items-start gap-2 text-[11px] text-violet-200 leading-snug"
-    >
-      <UIcon name="i-ph-warning-circle-bold" class="w-3.5 h-3.5 text-violet-300 shrink-0 mt-0.5" />
-      <span>{{ failReasonMessage }}</span>
     </div>
   </section>
 </template>

@@ -525,7 +525,7 @@ describe('gameControls Component', () => {
       wrapper.unmount()
     })
 
-    it('mounts TimeTravelBar below execution controls', () => {
+    it('tucks TimeTravelBar behind toggle by default and auto-expands on toggle or pause', async () => {
       const store = useGameStore()
       store.loadLevel(1)
 
@@ -539,7 +539,20 @@ describe('gameControls Component', () => {
         },
       })
 
+      expect(wrapper.find('[data-testid="time-travel-bar"]').exists()).toBe(false)
+
+      await wrapper.find('[data-testid="toggle-debugger-btn"]').trigger('click')
       expect(wrapper.find('[data-testid="time-travel-bar"]').exists()).toBe(true)
+
+      await wrapper.find('[data-testid="toggle-debugger-btn"]').trigger('click')
+      expect(wrapper.find('[data-testid="time-travel-bar"]').exists()).toBe(false)
+
+      store.setPaused(true)
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('[data-testid="time-travel-bar"]').exists()).toBe(true)
+
+      await wrapper.find('[data-testid="toggle-debugger-btn"]').trigger('click')
+      expect(wrapper.find('[data-testid="time-travel-bar"]').exists()).toBe(false)
     })
 
     it('cycles 4-speed options (800, 450, 225, 110) in sync with store.executionSpeed', async () => {
@@ -565,78 +578,6 @@ describe('gameControls Component', () => {
       expect(mockEngine.setSpeed).toHaveBeenLastCalledWith(225)
     })
 
-    it('shows 2-Fail DDA Safety Net with level hints, cycles hints, and resets on level change', async () => {
-      const store = useGameStore()
-      store.loadLevel(1)
-      if (store.currentLevel) {
-        store.currentLevel.hints = [
-          { fr: 'Indice 1 : avancez tout droit.', en: 'Hint 1: move straight.' },
-          { fr: 'Indice 2 : allumez la balise.', en: 'Hint 2: light the beacon.' },
-        ]
-      }
-
-      const wrapper = mount(GameControls, {
-        global: {
-          plugins: [pinia],
-          stubs: {
-            UIcon: true,
-            UButton: UButtonStub,
-          },
-        },
-      })
-
-      // Not visible before 2 fails
-      expect(wrapper.find('[data-testid="dda-safety-net"]').exists()).toBe(false)
-
-      store.incrementConsecutiveFails()
-      await wrapper.vm.$nextTick()
-      expect(wrapper.find('[data-testid="dda-safety-net"]').exists()).toBe(false)
-
-      store.incrementConsecutiveFails()
-      await wrapper.vm.$nextTick()
-      expect(wrapper.find('[data-testid="dda-safety-net"]').exists()).toBe(true)
-      expect(wrapper.find('[data-testid="dda-hint-text"]').text()).toContain('Indice 1 : avancez tout droit.')
-
-      await wrapper.find('[data-testid="dda-next-hint"]').trigger('click')
-      expect(wrapper.find('[data-testid="dda-hint-text"]').text()).toContain('Indice 2 : allumez la balise.')
-
-      // Changing level resets consecutiveFails and hintIndex
-      store.nextLevel()
-      await wrapper.vm.$nextTick()
-      expect(wrapper.find('[data-testid="dda-safety-net"]').exists()).toBe(false)
-    })
-
-    it('falls back to localized diagnostic tip when level.hints is empty', async () => {
-      const store = useGameStore()
-      store.loadLevel(1)
-      if (store.currentLevel) {
-        store.currentLevel.hints = []
-      }
-      store.incrementConsecutiveFails()
-      store.incrementConsecutiveFails()
-      store.setStatus('FAIL')
-      store.setLastRunResult({
-        status: 'FAIL',
-        failReason: 'STEP_LIMIT',
-        steps: 50,
-      })
-
-      const wrapper = mount(GameControls, {
-        global: {
-          plugins: [pinia],
-          stubs: {
-            UIcon: true,
-            UButton: UButtonStub,
-          },
-        },
-      })
-
-      const dda = wrapper.find('[data-testid="dda-safety-net"]')
-      expect(dda.exists()).toBe(true)
-      expect(dda.find('[data-testid="dda-next-hint"]').exists()).toBe(false)
-      expect(dda.find('[data-testid="dda-hint-text"]').text()).toContain('boucle infinie')
-    })
-
     it('emits open-victory when clicking the Victory Slab reopen button on WIN banner', async () => {
       const store = useGameStore()
       store.loadLevel(1)
@@ -654,6 +595,32 @@ describe('gameControls Component', () => {
 
       await wrapper.find('[data-testid="win-open-victory"]').trigger('click')
       expect(wrapper.emitted('openVictory')).toHaveLength(1)
+    })
+
+    it('hides duplicate objective card and WIN banner in compact mode, and triggers reset via controls-reset', async () => {
+      mockEngine.stop.mockReset()
+      const store = useGameStore()
+      store.loadLevel(1)
+      store.setStatus('WIN')
+
+      const wrapper = mount(GameControls, {
+        props: {
+          compact: true,
+        },
+        global: {
+          plugins: [pinia],
+          stubs: {
+            UIcon: true,
+            UButton: UButtonStub,
+          },
+        },
+      })
+
+      expect(wrapper.text()).not.toContain(localize(store.currentLevel?.description))
+      expect(wrapper.find('[data-testid="win-open-victory"]').exists()).toBe(false)
+
+      await wrapper.find('[data-testid="controls-reset"]').trigger('click')
+      expect(mockEngine.stop).toHaveBeenCalledTimes(1)
     })
   })
 })

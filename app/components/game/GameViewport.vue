@@ -16,6 +16,9 @@ const props = withDefaults(defineProps<StageProps>(), {
   interactive: false,
   showVoidGrid: false,
   selectedTilePos: null,
+  fullBleed: false,
+  hideWorldBadge: false,
+  zoom: 1,
 })
 
 const emit = defineEmits<StageEvents>()
@@ -34,10 +37,11 @@ const worldName = computed(() => {
     : translated
 })
 
-// Constants for isometric rendering
+// Constants for isometric rendering (D1 Bioluminescent Monolith proportions)
 const TILE_WIDTH = 64
 const TILE_HEIGHT = 32
-const HEIGHT_STEP = 16
+const HEIGHT_STEP = 20
+const BASE_THICKNESS = 28
 
 const viewportRef = ref<HTMLElement | null>(null)
 const containerWidth = ref(0)
@@ -142,7 +146,7 @@ const maxTileHeight = computed(() => {
 const fitScale = computed(() => {
   const size = level.value?.gridSize || 5
   const sceneWidth = size * TILE_WIDTH + 28
-  const sceneHeight = size * TILE_HEIGHT + maxTileHeight.value * HEIGHT_STEP + 68
+  const sceneHeight = size * TILE_HEIGHT + maxTileHeight.value * HEIGHT_STEP + BASE_THICKNESS + 56
 
   if (containerWidth.value <= 0 || containerHeight.value <= 0) {
     return Math.min(1, Math.max(0.48, 340 / sceneWidth))
@@ -150,7 +154,7 @@ const fitScale = computed(() => {
 
   const availW = Math.max(120, containerWidth.value - 24)
   const availH = Math.max(120, containerHeight.value - 24)
-  return Math.min(1.25, Math.max(0.42, Math.min(availW / sceneWidth, availH / sceneHeight)))
+  return Math.min(1.65, Math.max(0.42, Math.min(availW / sceneWidth, availH / sceneHeight)))
 })
 
 const stepAnimMs = computed(() => {
@@ -195,9 +199,12 @@ const gridSceneStyle = computed(() => {
   if (!level.value)
     return {}
   const size = level.value.gridSize || 5
-  const midpointY = (size * TILE_HEIGHT - maxTileHeight.value * HEIGHT_STEP - 8) / 2
+  const midpointY = (size * TILE_HEIGHT + BASE_THICKNESS - maxTileHeight.value * HEIGHT_STEP - 8) / 2
+  const zoomFactor = props.zoom && props.zoom > 0
+    ? props.zoom
+    : 1
   return {
-    transform: `scale(${fitScale.value}) translate(-${TILE_WIDTH / 2}px, -${midpointY}px)`,
+    transform: `scale(${fitScale.value * zoomFactor}) translate(-${TILE_WIDTH / 2}px, -${midpointY}px)`,
     transformOrigin: 'center center',
   }
 })
@@ -214,7 +221,10 @@ const stoneGridStyle = computed(() => ({
     v-if="level"
     ref="viewportRef"
     :style="rootStyle"
-    class="relative w-full h-full aspect-square bg-[#0E111B]/90 rounded-2xl overflow-hidden shadow-[inset_0_0_60px_rgba(7,9,15,0.85)] border border-[#252E4C]"
+    class="relative w-full h-full bg-[#0E111B]/90 overflow-hidden"
+    :class="props.fullBleed
+      ? ''
+      : 'rounded-lg shadow-[inset_0_0_60px_rgba(7,9,15,0.85)] border-2 border-[#252E4C]'"
   >
     <!-- Subtle Monolith Stone Radial Atmosphere -->
     <div
@@ -227,9 +237,10 @@ const stoneGridStyle = computed(() => ({
     <!-- Carved Stone Dot Matrix -->
     <div class="absolute inset-0 pointer-events-none" :style="stoneGridStyle" />
 
-    <!-- World Badge -->
+    <!-- World Badge (hidden in full-bleed mode or when Top Bar displays the biome) -->
     <div
-      class="absolute top-3 left-3 z-30 flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#181D2E]/90 border pointer-events-none"
+      v-if="!props.fullBleed && !props.hideWorldBadge"
+      class="absolute top-3 left-3 z-30 flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#181D2E]/90 border-2 pointer-events-none"
       :style="{ borderColor: `${theme.accentColor}44` }"
     >
       <span

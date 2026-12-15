@@ -11,8 +11,7 @@ import type {
   Robot,
   TraceFrame,
 } from '~/types/game'
-import { defineStore } from 'pinia'
-import { markRaw } from 'vue'
+import { defineStore, getActivePinia } from 'pinia'
 import {
   countProgramBlocks,
   createProgramBlock,
@@ -39,6 +38,19 @@ export interface LastRunResult {
 }
 
 const VALIDATED_LEVELS = LevelsSchema.parse(levelsData)
+
+const historyManagers = new WeakMap<object, ProgramHistory>()
+const fallbackHistoryKey = {}
+
+function getHistoryManager(): ProgramHistory {
+  const key = getActivePinia() ?? fallbackHistoryKey
+  let manager = historyManagers.get(key)
+  if (!manager) {
+    manager = new ProgramHistory()
+    historyManagers.set(key, manager)
+  }
+  return manager
+}
 
 function cloneLevels(levels: readonly Level[]): Level[] {
   return JSON.parse(JSON.stringify(levels)) as Level[]
@@ -69,7 +81,6 @@ export const useGameStore = defineStore('game', {
     lastRunResult: null as LastRunResult | null,
     consecutiveFails: 0,
     levelLoadedAt: Date.now(),
-    historyManager: markRaw(new ProgramHistory()),
     historyVersion: 0,
   }),
 
@@ -99,11 +110,11 @@ export const useGameStore = defineStore('game', {
     },
 
     canUndo(state): boolean {
-      return state.historyVersion >= 0 && state.historyManager.canUndo
+      return state.historyVersion >= 0 && getHistoryManager().canUndo
     },
 
     canRedo(state): boolean {
-      return state.historyVersion >= 0 && state.historyManager.canRedo
+      return state.historyVersion >= 0 && getHistoryManager().canRedo
     },
 
     campaignLevels(state): Level[] {
@@ -189,7 +200,7 @@ export const useGameStore = defineStore('game', {
     },
 
     recordHistory() {
-      const pushed = this.historyManager.push({
+      const pushed = getHistoryManager().push({
         program: this.program,
         proc1: this.proc1,
       })
@@ -199,7 +210,7 @@ export const useGameStore = defineStore('game', {
     },
 
     resetHistory() {
-      this.historyManager.reset({
+      getHistoryManager().reset({
         program: this.program,
         proc1: this.proc1,
       })
@@ -207,7 +218,7 @@ export const useGameStore = defineStore('game', {
     },
 
     undo(): boolean {
-      const restored = this.historyManager.undo()
+      const restored = getHistoryManager().undo()
       if (!restored) {
         return false
       }
@@ -219,7 +230,7 @@ export const useGameStore = defineStore('game', {
     },
 
     redo(): boolean {
-      const restored = this.historyManager.redo()
+      const restored = getHistoryManager().redo()
       if (!restored) {
         return false
       }
@@ -231,7 +242,7 @@ export const useGameStore = defineStore('game', {
     },
 
     revertLastHistoryEntry(): boolean {
-      const restored = this.historyManager.discardCurrent()
+      const restored = getHistoryManager().discardCurrent()
       if (!restored) {
         return false
       }

@@ -19,6 +19,15 @@
     "worlds": "Mondes",
     "builder": "Constructeur"
   },
+  "companion": {
+    "label": "Compagnon du Sanctuaire",
+    "idleTitle": "Objectif du niveau",
+    "adviceTitle": "Conseil du Sanctuaire",
+    "winTitle": "Sanctuaire éveillé !",
+    "winDesc": "Toutes les balises brillent. Consulte ton score et ton sceau !",
+    "debug": "Déboguer",
+    "close": "Masquer"
+  },
   "editor": {
     "mainProgram": "Programme Principal",
     "proc1": "Procédure P1",
@@ -63,7 +72,13 @@
     "failTitle": "Oups !",
     "failDesc": "Le robot n'a pas atteint tous les objectifs.",
     "elapsedTime": "Temps",
-    "openVictory": "Score / Sceau"
+    "openVictory": "Score / Sceau",
+    "fullscreenEnter": "Plein écran",
+    "fullscreenExit": "Quitter le plein écran",
+    "debugToggle": "Débogueur",
+    "zoomIn": "Zoomer",
+    "zoomOut": "Dézoomer",
+    "zoomReset": "Recentrer la vue"
   },
   "debugger": {
     "title": "Débogueur",

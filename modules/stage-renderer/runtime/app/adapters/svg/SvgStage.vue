@@ -11,6 +11,9 @@ const props = withDefaults(defineProps<StageProps>(), {
   interactive: false,
   showVoidGrid: false,
   selectedTilePos: null,
+  fullBleed: false,
+  hideWorldBadge: false,
+  zoom: 1,
 })
 
 const emit = defineEmits<StageEvents>()
