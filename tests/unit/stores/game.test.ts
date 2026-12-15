@@ -317,7 +317,7 @@ describe('Game Store', () => {
         it('should set execution speed', () => {
             const store = useGameStore()
 
-            expect(store.executionSpeed).toBe(500)
+            expect(store.executionSpeed).toBe(450)
             store.setSpeed(300)
             expect(store.executionSpeed).toBe(300)
             store.setSpeed(1000)
@@ -466,6 +466,110 @@ describe('Game Store', () => {
         expect(store.proc1[0]?.conditionRune).toBe('circle')
         expect(store.undo()).toBe(true)
         expect(store.program[0]?.iterations).toBe(2)
+      })
+    })
+
+    describe('Trace Playback, clearTraceState, consecutiveFails, and lastRunResult', () => {
+      it('applies trace frames forward/backward and restores initial state when index < 0', () => {
+        const store = useGameStore()
+        store.loadLevel(1)
+        const level = store.currentLevel!
+        store.addCommand('MOVE')
+        const moveId = store.program[0]!.id
+
+        store.setTrace([
+          {
+            step: 0,
+            blockId: moveId,
+            command: 'MOVE',
+            robot: { x: level.start.x + 1, y: level.start.y, dir: level.start.dir },
+            litGoals: [],
+            interactiveState: {},
+            events: [],
+          },
+          {
+            step: 1,
+            blockId: 'other-block',
+            command: 'LIGHT',
+            robot: { x: level.start.x + 1, y: level.start.y, dir: level.start.dir },
+            litGoals: [{ x: level.start.x + 1, y: level.start.y }],
+            interactiveState: { door1: true },
+            events: [],
+          },
+        ])
+
+        store.applyTraceFrame(0)
+        expect(store.traceCursor).toBe(0)
+        expect(store.robot.x).toBe(level.start.x + 1)
+        expect(store.activeBlockId).toBe(moveId)
+        expect(store.activeAction).toBe('MOVE')
+        expect(store.currentCommandIndex).toBe(0)
+
+        store.applyTraceFrame(99)
+        expect(store.traceCursor).toBe(1)
+        expect(store.litGoals).toEqual([{ x: level.start.x + 1, y: level.start.y }])
+        expect(store.interactiveState).toEqual({ door1: true })
+        expect(store.currentCommandIndex).toBe(-1)
+
+        store.applyTraceFrame(-1)
+        expect(store.traceCursor).toBe(-1)
+        expect(store.robot).toEqual(level.start)
+        expect(store.litGoals).toEqual([])
+        expect(store.activeBlockId).toBeNull()
+        expect(store.activeAction).toBeNull()
+        expect(store.currentCommandIndex).toBe(-1)
+      })
+
+      it('clears trace state and resets WIN/FAIL board when program or proc1 is edited', () => {
+        const store = useGameStore()
+        store.loadLevel(1)
+        const level = store.currentLevel!
+        store.addCommand('MOVE')
+        store.setTrace([
+          {
+            step: 0,
+            blockId: store.program[0]!.id,
+            command: 'MOVE',
+            robot: { x: 2, y: 2, dir: 'S' },
+            litGoals: [{ x: 2, y: 2 }],
+            interactiveState: {},
+            events: [],
+          },
+        ], 0)
+        store.setPaused(true)
+        store.setStatus('FAIL')
+        store.setLastRunResult({ status: 'FAIL', failReason: 'INCOMPLETE_GOALS', steps: 1 })
+        store.robot = { x: 2, y: 2, dir: 'S' }
+        store.litGoals = [{ x: 2, y: 2 }]
+
+        store.addCommand('LIGHT')
+
+        expect(store.traceFrames).toEqual([])
+        expect(store.traceCursor).toBe(-1)
+        expect(store.isPaused).toBe(false)
+        expect(store.lastRunResult).toBeNull()
+        expect(store.status).toBe('IDLE')
+        expect(store.robot).toEqual(level.start)
+        expect(store.litGoals).toEqual([])
+      })
+
+      it('tracks consecutiveFails across reset() and resets it on loadLevel() or resetConsecutiveFails()', () => {
+        const store = useGameStore()
+        store.loadLevel(1)
+
+        store.incrementConsecutiveFails()
+        store.incrementConsecutiveFails()
+        expect(store.consecutiveFails).toBe(2)
+
+        store.reset()
+        expect(store.consecutiveFails).toBe(2)
+
+        store.resetConsecutiveFails()
+        expect(store.consecutiveFails).toBe(0)
+
+        store.incrementConsecutiveFails()
+        store.loadLevel(2)
+        expect(store.consecutiveFails).toBe(0)
       })
     })
 })

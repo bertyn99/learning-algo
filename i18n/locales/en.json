@@ -61,7 +61,65 @@
     "winTitle": "Level Complete!",
     "winDesc": "All beacons have been activated successfully.",
     "failTitle": "Oops!",
-    "failDesc": "The robot did not reach all objectives."
+    "failDesc": "The robot did not reach all objectives.",
+    "elapsedTime": "Time",
+    "openVictory": "Score / Seal"
+  },
+  "debugger": {
+    "title": "Debugger",
+    "stepBack": "Step back",
+    "play": "Play",
+    "pause": "Pause",
+    "stepForward": "Step forward",
+    "stepCounter": "Step {current} / {total}",
+    "speedLabel": "Speed",
+    "idleHint": "Run the program or step through to inspect the execution trace.",
+    "failReason": {
+      "INVALID_MOVE": "Invalid move: void tile, closed gate, or incompatible height.",
+      "INVALID_JUMP": "Invalid jump: height difference is too large or target is out of bounds.",
+      "STEP_LIMIT": "Step limit reached: your program loops for too long.",
+      "RECURSION_LIMIT": "Recursion limit reached: procedure P1 calls itself too deeply.",
+      "INCOMPLETE_GOALS": "Not all target beacons have been lit."
+    }
+  },
+  "victory": {
+    "title": "Level Complete!",
+    "subtitle": "All sanctuary beacons are now lit.",
+    "stars": "Stars",
+    "rank": "Rank",
+    "scoreTotal": "Total Score",
+    "baseScore": "Base Score",
+    "blocksBonus": "Blocks Bonus",
+    "stepsBonus": "Steps Bonus",
+    "timeBonus": "Time Bonus",
+    "sealEarned": "Seal Earned",
+    "sealLocked": "Seal Locked",
+    "sealRequirement": "Seal Requirement",
+    "nextLevel": "Next Level",
+    "replay": "Replay",
+    "inspectTrace": "Inspect Trace",
+    "close": "Close"
+  },
+  "codeDrawer": {
+    "button": "Code",
+    "title": "Generated Code",
+    "pseudo": "Pseudocode",
+    "python": "Python",
+    "javascript": "JavaScript",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "copiedToast": "Code copied to clipboard!",
+    "empty": "No blocks in the program."
+  },
+  "dda": {
+    "title": "Adaptive Hint",
+    "subtitle": "Need a nudge after a few attempts?",
+    "nextHint": "Next hint",
+    "fallbackInvalidMove": "Check the tile ahead of the robot: avoid void tiles and make sure the height matches.",
+    "fallbackInvalidJump": "Jumping only lets you climb or drop by a single height level at a time.",
+    "fallbackStepLimit": "Reduce loop iterations or add an If Rune guard to prevent an infinite loop.",
+    "fallbackRecursionLimit": "Guard the P1 call with an If Rune condition so recursion can terminate.",
+    "fallbackIncompleteGoals": "Make sure you run LIGHT on every target beacon."
   },
   "toasts": {
     "emptyProgramTitle": "Empty program",

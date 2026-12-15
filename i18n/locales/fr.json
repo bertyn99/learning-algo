@@ -61,7 +61,65 @@
     "winTitle": "Niveau terminé !",
     "winDesc": "Toutes les balises ont été activées avec succès.",
     "failTitle": "Oups !",
-    "failDesc": "Le robot n'a pas atteint tous les objectifs."
+    "failDesc": "Le robot n'a pas atteint tous les objectifs.",
+    "elapsedTime": "Temps",
+    "openVictory": "Score / Sceau"
+  },
+  "debugger": {
+    "title": "Débogueur",
+    "stepBack": "Étape précédente",
+    "play": "Lecture",
+    "pause": "Pause",
+    "stepForward": "Étape suivante",
+    "stepCounter": "Étape {current} / {total}",
+    "speedLabel": "Vitesse",
+    "idleHint": "Lancez l'exécution ou avancez pas à pas pour inspecter la trace.",
+    "failReason": {
+      "INVALID_MOVE": "Déplacement impossible : vide, obstacle ou hauteur incompatible.",
+      "INVALID_JUMP": "Saut impossible : écart de hauteur trop grand ou cible hors grille.",
+      "STEP_LIMIT": "Limite d'étapes atteinte : votre programme boucle trop longtemps.",
+      "RECURSION_LIMIT": "Limite de récursion atteinte : la procédure P1 s'appelle trop profondément.",
+      "INCOMPLETE_GOALS": "Toutes les balises n'ont pas été allumées."
+    }
+  },
+  "victory": {
+    "title": "Niveau terminé !",
+    "subtitle": "Toutes les balises du sanctuaire sont allumées.",
+    "stars": "Étoiles",
+    "rank": "Rang",
+    "scoreTotal": "Score total",
+    "baseScore": "Score de base",
+    "blocksBonus": "Bonus blocs",
+    "stepsBonus": "Bonus étapes",
+    "timeBonus": "Bonus temps",
+    "sealEarned": "Sceau obtenu",
+    "sealLocked": "Sceau verrouillé",
+    "sealRequirement": "Condition du sceau",
+    "nextLevel": "Niveau suivant",
+    "replay": "Rejouer",
+    "inspectTrace": "Inspecter la trace",
+    "close": "Fermer"
+  },
+  "codeDrawer": {
+    "button": "Code",
+    "title": "Code généré",
+    "pseudo": "Pseudo-code",
+    "python": "Python",
+    "javascript": "JavaScript",
+    "copy": "Copier",
+    "copied": "Copié !",
+    "copiedToast": "Code copié dans le presse-papiers !",
+    "empty": "Aucun bloc dans le programme."
+  },
+  "dda": {
+    "title": "Indice d'assistance",
+    "subtitle": "Besoin d'un coup de pouce après plusieurs essais ?",
+    "nextHint": "Indice suivant",
+    "fallbackInvalidMove": "Vérifie la case devant le robot : évite le vide et assure-toi que la hauteur est identique.",
+    "fallbackInvalidJump": "Le saut ne permet de monter ou descendre que d'un seul niveau de hauteur à la fois.",
+    "fallbackStepLimit": "Réduis le nombre de répétitions ou ajoute une condition Si Rune pour éviter une boucle infinie.",
+    "fallbackRecursionLimit": "Protège l'appel à P1 avec une condition Si Rune pour arrêter la récursion.",
+    "fallbackIncompleteGoals": "Assure-toi d'exécuter ALLUMER (LIGHT) sur chaque balise cible."
   },
   "toasts": {
     "emptyProgramTitle": "Programme vide",

@@ -1,18 +1,25 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import GameControls from '~/components/game/GameControls.vue'
 import { localize } from '~/composables/useLocalize'
 import { useGameStore } from '~/stores/game'
 
+const mockEngine = {
+  execute: vi.fn(),
+  pause: vi.fn(),
+  stop: vi.fn(),
+  stepForward: vi.fn(),
+  stepBackward: vi.fn(),
+  seekTrace: vi.fn(),
+  setSpeed: vi.fn(),
+  isExecuting: ref(false),
+}
+
 // Mock composables
 vi.mock('~/composables/useGameEngine', () => ({
-  useGameEngine: () => ({
-    execute: vi.fn(),
-    stop: vi.fn(),
-    setSpeed: vi.fn(),
-    isExecuting: { value: false },
-  }),
+  useGameEngine: () => mockEngine,
 }))
 
 // Mock useToast composable
@@ -21,6 +28,18 @@ vi.mock('#app', () => ({
     add: vi.fn(),
   }),
 }))
+
+const UButtonStub = {
+  template: '<button :disabled="disabled" @click="$emit(\'click\', $event)"><slot /></button>',
+  props: [
+    'disabled',
+    'icon',
+    'size',
+    'color',
+    'variant',
+  ],
+  emits: ['click'],
+}
 
 describe('gameControls Component', () => {
   let pinia: any
@@ -178,7 +197,7 @@ describe('gameControls Component', () => {
   describe('speed Control', () => {
     it('should initialize with normal speed', () => {
       const store = useGameStore()
-      expect(store.executionSpeed).toBe(500)
+      expect(store.executionSpeed).toBe(450)
     })
 
     it('should cycle through speed levels', () => {
@@ -460,6 +479,181 @@ describe('gameControls Component', () => {
       store.setSpeed(250)
 
       expect(store.executionSpeed).toBe(250)
+    })
+  })
+
+  describe('wave 2A: Timer, TimeTravelBar, DDA Safety Net & Victory Reopen', () => {
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    it('renders soft elapsed timer in mm:ss and freezes on WIN using lastRunResult.elapsedSec', async () => {
+      vi.useFakeTimers()
+      vi.setSystemTime(new Date('2026-01-01T00:00:00Z'))
+
+      const store = useGameStore()
+      store.loadLevel(1)
+
+      const wrapper = mount(GameControls, {
+        global: {
+          plugins: [pinia],
+          stubs: {
+            UIcon: true,
+            UButton: UButtonStub,
+          },
+        },
+      })
+
+      expect(wrapper.find('[data-testid="elapsed-timer"]').text()).toBe('00:00')
+
+      await vi.advanceTimersByTimeAsync(5000)
+      expect(wrapper.find('[data-testid="elapsed-timer"]').text()).toBe('00:05')
+
+      store.setStatus('WIN')
+      store.setLastRunResult({
+        status: 'WIN',
+        steps: 3,
+        elapsedSec: 72,
+      })
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.find('[data-testid="elapsed-timer"]').text()).toBe('01:12')
+
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(wrapper.find('[data-testid="elapsed-timer"]').text()).toBe('01:12')
+
+      wrapper.unmount()
+    })
+
+    it('mounts TimeTravelBar below execution controls', () => {
+      const store = useGameStore()
+      store.loadLevel(1)
+
+      const wrapper = mount(GameControls, {
+        global: {
+          plugins: [pinia],
+          stubs: {
+            UIcon: true,
+            UButton: UButtonStub,
+          },
+        },
+      })
+
+      expect(wrapper.find('[data-testid="time-travel-bar"]').exists()).toBe(true)
+    })
+
+    it('cycles 4-speed options (800, 450, 225, 110) in sync with store.executionSpeed', async () => {
+      mockEngine.setSpeed.mockReset()
+      const store = useGameStore()
+      store.loadLevel(1)
+      store.setSpeed(450)
+
+      const wrapper = mount(GameControls, {
+        global: {
+          plugins: [pinia],
+          stubs: {
+            UIcon: true,
+            UButton: UButtonStub,
+          },
+        },
+      })
+
+      const speedBtn = wrapper.find('[data-testid="controls-speed"]')
+      expect(speedBtn.text()).toContain('1×')
+
+      await speedBtn.trigger('click')
+      expect(mockEngine.setSpeed).toHaveBeenLastCalledWith(225)
+    })
+
+    it('shows 2-Fail DDA Safety Net with level hints, cycles hints, and resets on level change', async () => {
+      const store = useGameStore()
+      store.loadLevel(1)
+      if (store.currentLevel) {
+        store.currentLevel.hints = [
+          { fr: 'Indice 1 : avancez tout droit.', en: 'Hint 1: move straight.' },
+          { fr: 'Indice 2 : allumez la balise.', en: 'Hint 2: light the beacon.' },
+        ]
+      }
+
+      const wrapper = mount(GameControls, {
+        global: {
+          plugins: [pinia],
+          stubs: {
+            UIcon: true,
+            UButton: UButtonStub,
+          },
+        },
+      })
+
+      // Not visible before 2 fails
+      expect(wrapper.find('[data-testid="dda-safety-net"]').exists()).toBe(false)
+
+      store.incrementConsecutiveFails()
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('[data-testid="dda-safety-net"]').exists()).toBe(false)
+
+      store.incrementConsecutiveFails()
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('[data-testid="dda-safety-net"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="dda-hint-text"]').text()).toContain('Indice 1 : avancez tout droit.')
+
+      await wrapper.find('[data-testid="dda-next-hint"]').trigger('click')
+      expect(wrapper.find('[data-testid="dda-hint-text"]').text()).toContain('Indice 2 : allumez la balise.')
+
+      // Changing level resets consecutiveFails and hintIndex
+      store.nextLevel()
+      await wrapper.vm.$nextTick()
+      expect(wrapper.find('[data-testid="dda-safety-net"]').exists()).toBe(false)
+    })
+
+    it('falls back to localized diagnostic tip when level.hints is empty', async () => {
+      const store = useGameStore()
+      store.loadLevel(1)
+      if (store.currentLevel) {
+        store.currentLevel.hints = []
+      }
+      store.incrementConsecutiveFails()
+      store.incrementConsecutiveFails()
+      store.setStatus('FAIL')
+      store.setLastRunResult({
+        status: 'FAIL',
+        failReason: 'STEP_LIMIT',
+        steps: 50,
+      })
+
+      const wrapper = mount(GameControls, {
+        global: {
+          plugins: [pinia],
+          stubs: {
+            UIcon: true,
+            UButton: UButtonStub,
+          },
+        },
+      })
+
+      const dda = wrapper.find('[data-testid="dda-safety-net"]')
+      expect(dda.exists()).toBe(true)
+      expect(dda.find('[data-testid="dda-next-hint"]').exists()).toBe(false)
+      expect(dda.find('[data-testid="dda-hint-text"]').text()).toContain('boucle infinie')
+    })
+
+    it('emits open-victory when clicking the Victory Slab reopen button on WIN banner', async () => {
+      const store = useGameStore()
+      store.loadLevel(1)
+      store.setStatus('WIN')
+
+      const wrapper = mount(GameControls, {
+        global: {
+          plugins: [pinia],
+          stubs: {
+            UIcon: true,
+            UButton: UButtonStub,
+          },
+        },
+      })
+
+      await wrapper.find('[data-testid="win-open-victory"]').trigger('click')
+      expect(wrapper.emitted('openVictory')).toHaveLength(1)
     })
   })
 })

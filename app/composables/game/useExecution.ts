@@ -1,5 +1,6 @@
-import type { FailReason, SimulationState } from '#shared/engine/vm'
-import type { Command, ProgramBlock } from '~/types/game'
+import type { Ref } from 'vue'
+import type { FailReason, SimulationResult, SimulationState } from '#shared/engine/vm'
+import type { Command, Level, ProgramBlock } from '~/types/game'
 import { ref } from 'vue'
 import { collectUsedBlockTypes } from '#shared/engine/ast'
 import { evaluateScore } from '#shared/engine/scoring'
@@ -100,14 +101,41 @@ function getFailToastContent(
   }
 }
 
+interface ExecutionRuntime {
+  isExecuting: Ref<boolean>
+  activeRunId: number
+  lastSimResult: SimulationResult | null
+  lastNormalizedMain: ProgramBlock[]
+  lastNormalizedProc1: ProgramBlock[]
+  hasFinalizedCurrentTrace: boolean
+}
+
+const executionRuntimes = new WeakMap<ReturnType<typeof useGameStore>, ExecutionRuntime>()
+
+function getExecutionRuntime(store: ReturnType<typeof useGameStore>): ExecutionRuntime {
+  let runtime = executionRuntimes.get(store)
+  if (!runtime) {
+    runtime = {
+      isExecuting: ref(false),
+      activeRunId: 0,
+      lastSimResult: null,
+      lastNormalizedMain: [],
+      lastNormalizedProc1: [],
+      hasFinalizedCurrentTrace: false,
+    }
+    executionRuntimes.set(store, runtime)
+  }
+  return runtime
+}
+
 export function useExecution() {
   const store = useGameStore()
   const progressStore = useProgressStore()
   const toast = safeUseToast()
   const { t } = useSafeI18n(TOAST_FALLBACKS)
 
-  const isExecuting = ref(false)
-  let activeRunId = 0
+  const runtime = getExecutionRuntime(store)
+  const { isExecuting } = runtime
 
   /**
    * Helper to wait for a specific duration
@@ -150,95 +178,40 @@ export function useExecution() {
     return result.ok
   }
 
-  /**
-   * Runs the program sequence via deterministic VM simulation and animates the trace
-   */
-  const execute = async () => {
-    if (isExecuting.value) {
-      return
-    }
-
-    const level = store.currentLevel
-    if (!level) {
-      return
-    }
-
-    if (store.program.length === 0) {
-      toast.add({
-        title: t('toasts.emptyProgramTitle'),
-        description: t('toasts.emptyProgramDesc'),
-        color: 'warning',
-        icon: 'i-ph-warning-circle',
-      })
-      return
-    }
-
-    // Auto-reset cleanly if re-running after a previous WIN or FAIL
-    if (store.status === 'FAIL' || store.status === 'WIN') {
-      store.reset()
-    }
-
-    const runId = ++activeRunId
-    isExecuting.value = true
-    store.setStatus('RUNNING')
-    store.resetPosition()
-
-    void progressStore.trackEvent({
-      type: 'level_start',
-      levelId: level.id,
-      worldId: level.worldId,
-    }).catch(() => {})
-
-    const normalizedMain = normalizeBlocksForVm(store.program)
-    const normalizedProc1 = normalizeBlocksForVm(store.proc1)
-    const simResult = runProgram(level, normalizedMain, normalizedProc1)
-
+  const prepareTrace = (level: Level): SimulationResult => {
+    runtime.lastNormalizedMain = normalizeBlocksForVm(store.program)
+    runtime.lastNormalizedProc1 = normalizeBlocksForVm(store.proc1)
+    const simResult = runProgram(level, runtime.lastNormalizedMain, runtime.lastNormalizedProc1)
+    runtime.lastSimResult = simResult
+    runtime.hasFinalizedCurrentTrace = false
     store.setTrace(simResult.traceFrames, -1)
+    return simResult
+  }
 
-    for (let i = 0; i < simResult.traceFrames.length; i++) {
-      if (runId !== activeRunId) {
-        return
-      }
-
-      const frame = simResult.traceFrames[i]
-      if (!frame) {
-        continue
-      }
-
-      const topIndex = frame.blockId
-        ? store.program.findIndex(b => b.id === frame.blockId)
-        : -1
-
-      store.setCurrentCommandIndex(topIndex >= 0
-        ? topIndex
-        : -1)
-      store.setActiveBlockId(frame.blockId)
-      store.setActiveAction(frame.command ?? null)
-      store.robot = { ...frame.robot }
-      store.litGoals = frame.litGoals.map(g => ({ ...g }))
-      store.interactiveState = { ...frame.interactiveState }
-      store.setTrace(simResult.traceFrames, i)
-
-      if (store.executionSpeed > 0) {
-        await wait(store.executionSpeed)
-        if (runId !== activeRunId) {
-          return
-        }
-      }
-
-      store.setActiveAction(null)
-    }
-
-    if (runId !== activeRunId) {
-      return
-    }
-
+  const finalizeRun = (
+    level: Level,
+    simResult: SimulationResult,
+    normalizedMain: ProgramBlock[],
+    normalizedProc1: ProgramBlock[],
+  ) => {
     store.setCurrentCommandIndex(-1)
     store.setActiveBlockId(null)
     store.setActiveAction(null)
+    store.setPaused(false)
 
-    if (simResult.status === 'WIN' && store.isWin) {
-      store.setStatus('WIN')
+    const isWinOutcome = simResult.status === 'WIN' && store.isWin
+
+    if (runtime.hasFinalizedCurrentTrace) {
+      store.setStatus(isWinOutcome
+        ? 'WIN'
+        : 'FAIL')
+      return
+    }
+
+    runtime.hasFinalizedCurrentTrace = true
+
+    if (isWinOutcome) {
+      store.resetConsecutiveFails()
 
       const elapsedSec = Math.max(1, Math.round((Date.now() - store.levelLoadedAt) / 1000))
       const evaluation = evaluateScore(level, {
@@ -247,6 +220,14 @@ export function useExecution() {
         timeSec: elapsedSec,
         usedBlocks: collectUsedBlockTypes(normalizedMain, normalizedProc1),
       })
+
+      store.setLastRunResult({
+        status: 'WIN',
+        steps: simResult.steps,
+        score: evaluation,
+        elapsedSec,
+      })
+      store.setStatus('WIN')
 
       void progressStore.recordCompletion({
         levelId: level.id,
@@ -275,6 +256,12 @@ export function useExecution() {
       })
     }
     else {
+      store.incrementConsecutiveFails()
+      store.setLastRunResult({
+        status: 'FAIL',
+        failReason: simResult.failReason,
+        steps: simResult.steps,
+      })
       store.setStatus('FAIL')
       toast.add(getFailToastContent(simResult.failReason, t))
 
@@ -285,9 +272,198 @@ export function useExecution() {
         reason: simResult.failReason,
       }).catch(() => {})
     }
+  }
 
-    if (runId === activeRunId) {
+  const playFrom = async (
+    startIndex: number,
+    simResult: SimulationResult,
+    level: Level,
+    normalizedMain: ProgramBlock[],
+    normalizedProc1: ProgramBlock[],
+  ) => {
+    const runId = ++runtime.activeRunId
+    isExecuting.value = true
+    store.setPaused(false)
+    store.setStatus('RUNNING')
+
+    for (let i = startIndex; i < simResult.traceFrames.length; i++) {
+      if (runId !== runtime.activeRunId) {
+        return
+      }
+
+      const frame = simResult.traceFrames[i]
+      if (!frame) {
+        continue
+      }
+
+      store.applyTraceFrame(i)
+
+      if (store.executionSpeed > 0) {
+        await wait(store.executionSpeed)
+        if (runId !== runtime.activeRunId) {
+          return
+        }
+      }
+
+      store.setActiveAction(null)
+    }
+
+    if (runId !== runtime.activeRunId) {
+      return
+    }
+
+    finalizeRun(level, simResult, normalizedMain, normalizedProc1)
+
+    if (runId === runtime.activeRunId) {
       isExecuting.value = false
+    }
+  }
+
+  /**
+   * Pauses the current execution, keeping trace state for resume or stepping
+   */
+  const pause = () => {
+    if (!isExecuting.value) {
+      return
+    }
+    runtime.activeRunId += 1
+    isExecuting.value = false
+    store.setPaused(true)
+    store.setStatus('IDLE')
+  }
+
+  /**
+   * Runs the program sequence via deterministic VM simulation and animates the trace
+   */
+  const execute = async () => {
+    if (isExecuting.value) {
+      return
+    }
+
+    const level = store.currentLevel
+    if (!level) {
+      return
+    }
+
+    if (store.program.length === 0) {
+      toast.add({
+        title: t('toasts.emptyProgramTitle'),
+        description: t('toasts.emptyProgramDesc'),
+        color: 'warning',
+        icon: 'i-ph-warning-circle',
+      })
+      return
+    }
+
+    if (
+      store.isPaused
+      && store.traceFrames.length > 0
+      && store.traceCursor < store.traceFrames.length - 1
+      && runtime.lastSimResult
+    ) {
+      await playFrom(
+        store.traceCursor + 1,
+        runtime.lastSimResult,
+        level,
+        runtime.lastNormalizedMain,
+        runtime.lastNormalizedProc1,
+      )
+      return
+    }
+
+    // Auto-reset cleanly if re-running after a previous WIN or FAIL
+    if (store.status === 'FAIL' || store.status === 'WIN') {
+      store.reset()
+    }
+
+    store.resetPosition()
+
+    void progressStore.trackEvent({
+      type: 'level_start',
+      levelId: level.id,
+      worldId: level.worldId,
+    }).catch(() => {})
+
+    const simResult = prepareTrace(level)
+    await playFrom(0, simResult, level, runtime.lastNormalizedMain, runtime.lastNormalizedProc1)
+  }
+
+  /**
+   * Steps forward one trace frame
+   */
+  const stepForward = () => {
+    if (isExecuting.value) {
+      pause()
+    }
+
+    const level = store.currentLevel
+    if (!level) {
+      return
+    }
+
+    if (store.traceFrames.length === 0) {
+      if (store.program.length === 0) {
+        toast.add({
+          title: t('toasts.emptyProgramTitle'),
+          description: t('toasts.emptyProgramDesc'),
+          color: 'warning',
+          icon: 'i-ph-warning-circle',
+        })
+        return
+      }
+      store.resetPosition()
+      prepareTrace(level)
+      store.setPaused(true)
+      store.setStatus('IDLE')
+    }
+
+    const nextIndex = store.traceCursor + 1
+    if (nextIndex < store.traceFrames.length) {
+      store.applyTraceFrame(nextIndex)
+      if (nextIndex === store.traceFrames.length - 1 && runtime.lastSimResult) {
+        finalizeRun(level, runtime.lastSimResult, runtime.lastNormalizedMain, runtime.lastNormalizedProc1)
+      }
+    }
+  }
+
+  /**
+   * Steps backward one trace frame
+   */
+  const stepBackward = () => {
+    if (isExecuting.value) {
+      pause()
+    }
+
+    if (store.traceFrames.length === 0) {
+      return
+    }
+
+    store.setPaused(true)
+    const prevIndex = Math.max(-1, store.traceCursor - 1)
+    store.applyTraceFrame(prevIndex)
+  }
+
+  /**
+   * Seeks directly to a specific trace frame index
+   */
+  const seekTrace = (index: number) => {
+    if (isExecuting.value) {
+      pause()
+    }
+
+    if (store.traceFrames.length === 0) {
+      return
+    }
+
+    const clamped = Math.max(-1, Math.min(index, store.traceFrames.length - 1))
+    store.applyTraceFrame(clamped)
+
+    const level = store.currentLevel
+    if (clamped === store.traceFrames.length - 1 && level && runtime.lastSimResult) {
+      finalizeRun(level, runtime.lastSimResult, runtime.lastNormalizedMain, runtime.lastNormalizedProc1)
+    }
+    else {
+      store.setPaused(true)
     }
   }
 
@@ -295,14 +471,20 @@ export function useExecution() {
    * Stops the current execution
    */
   const stop = () => {
-    activeRunId += 1
+    runtime.activeRunId += 1
     isExecuting.value = false
+    runtime.lastSimResult = null
+    runtime.hasFinalizedCurrentTrace = false
     store.reset()
   }
 
   return {
     execute,
+    pause,
     stop,
+    stepForward,
+    stepBackward,
+    seekTrace,
     isExecuting,
     executeCommand,
   }

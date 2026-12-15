@@ -11,6 +11,7 @@ const props = withDefaults(defineProps<StageProps>(), {
   level: undefined,
   interactiveState: () => ({}),
   activeAction: null,
+  robotMood: 'idle',
   stepDurationMs: 300,
   interactive: false,
   showVoidGrid: false,
@@ -270,6 +271,7 @@ const stoneGridStyle = computed(() => ({
           <IsometricRobot
             :dir="robot.dir"
             :active-action="props.activeAction"
+            :robot-mood="props.robotMood"
             :accent-color="theme.accentColor"
           />
         </div>

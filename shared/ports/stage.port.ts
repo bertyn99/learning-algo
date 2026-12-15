@@ -9,12 +9,15 @@ import type {
 
 export type { GameStatus, Robot }
 
+export type RobotMood = 'idle' | 'win' | 'bonk' | 'dizzy' | 'confused'
+
 export interface StageProps {
   level?: Level
   robot: Robot
   litGoals: Position[]
   interactiveState?: Record<string, boolean>
   activeAction?: Command | null
+  robotMood?: RobotMood
   stepDurationMs?: number
   interactive?: boolean
   showVoidGrid?: boolean

@@ -19,7 +19,11 @@ export function useGameEngine() {
   return {
     // Execution control
     execute: execution.execute,
+    pause: execution.pause,
     stop: execution.stop,
+    stepForward: execution.stepForward,
+    stepBackward: execution.stepBackward,
+    seekTrace: execution.seekTrace,
     isExecuting: execution.isExecuting,
     executeCommand: execution.executeCommand,
 

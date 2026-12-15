@@ -1,3 +1,5 @@
+import type { ScoreEvaluation } from '#shared/engine/scoring'
+import type { FailReason } from '#shared/engine/vm'
 import type {
   BlockType,
   Command,
@@ -28,6 +30,14 @@ export interface InsertTarget {
   containerId?: string | null
 }
 
+export interface LastRunResult {
+  status: 'WIN' | 'FAIL'
+  failReason?: FailReason
+  steps: number
+  score?: ScoreEvaluation
+  elapsedSec?: number
+}
+
 const VALIDATED_LEVELS = LevelsSchema.parse(levelsData)
 
 function cloneLevels(levels: readonly Level[]): Level[] {
@@ -48,13 +58,16 @@ export const useGameStore = defineStore('game', {
     proc1: [] as ProgramBlock[],
     status: 'IDLE' as GameStatus,
     litGoals: [] as Position[],
-    executionSpeed: 500,
+    executionSpeed: 450,
     currentCommandIndex: -1,
     activeAction: null as Command | null,
     activeBlockId: null as string | null,
     interactiveState: {} as Record<string, boolean>,
     traceFrames: [] as TraceFrame[],
     traceCursor: -1,
+    isPaused: false,
+    lastRunResult: null as LastRunResult | null,
+    consecutiveFails: 0,
     levelLoadedAt: Date.now(),
     historyManager: markRaw(new ProgramHistory()),
     historyVersion: 0,
@@ -130,6 +143,9 @@ export const useGameStore = defineStore('game', {
       this.activeBlockId = null
       this.traceFrames = []
       this.traceCursor = -1
+      this.isPaused = false
+      this.lastRunResult = null
+      this.consecutiveFails = 0
       this.levelLoadedAt = Date.now()
       this.initInteractiveState()
       this.resetHistory()
@@ -198,6 +214,7 @@ export const useGameStore = defineStore('game', {
       this.program = restored.program
       this.proc1 = restored.proc1
       this.historyVersion += 1
+      this.clearTraceState()
       return true
     },
 
@@ -209,6 +226,7 @@ export const useGameStore = defineStore('game', {
       this.program = restored.program
       this.proc1 = restored.proc1
       this.historyVersion += 1
+      this.clearTraceState()
       return true
     },
 
@@ -220,17 +238,20 @@ export const useGameStore = defineStore('game', {
       this.program = restored.program
       this.proc1 = restored.proc1
       this.historyVersion += 1
+      this.clearTraceState()
       return true
     },
 
     setProgram(blocks: ProgramBlock[]) {
       this.program = [...blocks]
       this.recordHistory()
+      this.clearTraceState()
     },
 
     setProc1(blocks: ProgramBlock[]) {
       this.proc1 = [...blocks]
       this.recordHistory()
+      this.clearTraceState()
     },
 
     addCommand(command: Command | BlockType | 'IF_COLOR', target: 'main' | 'proc1' = 'main') {
@@ -260,6 +281,7 @@ export const useGameStore = defineStore('game', {
       }
 
       this.recordHistory()
+      this.clearTraceState()
     },
 
     insertBlock(entry: Command | BlockType | 'IF_COLOR', target: InsertTarget = { root: 'main' }): boolean {
@@ -296,6 +318,7 @@ export const useGameStore = defineStore('game', {
       }
 
       this.recordHistory()
+      this.clearTraceState()
       return true
     },
 
@@ -303,18 +326,48 @@ export const useGameStore = defineStore('game', {
       this.program = updateBlockById(this.program, id, () => updated)
       this.proc1 = updateBlockById(this.proc1, id, () => updated)
       this.recordHistory()
+      this.clearTraceState()
     },
 
     removeCommand(id: string) {
       this.program = removeBlockById(this.program, id)
       this.proc1 = removeBlockById(this.proc1, id)
       this.recordHistory()
+      this.clearTraceState()
     },
 
     clearProgram() {
       this.program = []
       this.proc1 = []
       this.recordHistory()
+      this.clearTraceState()
+    },
+
+    clearTraceState() {
+      const hadTraceOrOutcome = this.status === 'WIN'
+        || this.status === 'FAIL'
+        || this.isPaused
+        || this.traceCursor >= 0
+        || this.traceFrames.length > 0
+
+      this.traceFrames = []
+      this.traceCursor = -1
+      this.activeBlockId = null
+      this.activeAction = null
+      this.currentCommandIndex = -1
+      this.isPaused = false
+      this.lastRunResult = null
+      if (hadTraceOrOutcome) {
+        const level = this.currentLevel
+        if (level) {
+          this.robot = { ...level.start }
+          this.initInteractiveState()
+        }
+        this.litGoals = []
+        if (this.status !== 'RUNNING') {
+          this.status = 'IDLE'
+        }
+      }
     },
 
     setStatus(status: GameStatus) {
@@ -336,6 +389,60 @@ export const useGameStore = defineStore('game', {
     setTrace(frames: TraceFrame[], cursor = -1) {
       this.traceFrames = frames
       this.traceCursor = cursor
+    },
+
+    setLastRunResult(result: LastRunResult | null) {
+      this.lastRunResult = result
+    },
+
+    setPaused(paused: boolean) {
+      this.isPaused = paused
+    },
+
+    incrementConsecutiveFails() {
+      this.consecutiveFails += 1
+    },
+
+    resetConsecutiveFails() {
+      this.consecutiveFails = 0
+    },
+
+    applyTraceFrame(index: number) {
+      const level = this.currentLevel
+      if (!level) {
+        return
+      }
+
+      if (index < 0 || this.traceFrames.length === 0) {
+        this.robot = { ...level.start }
+        this.litGoals = []
+        this.initInteractiveState()
+        this.activeBlockId = null
+        this.activeAction = null
+        this.currentCommandIndex = -1
+        this.traceCursor = -1
+        return
+      }
+
+      const clamped = Math.max(0, Math.min(index, this.traceFrames.length - 1))
+      const frame = this.traceFrames[clamped]
+      if (!frame) {
+        return
+      }
+
+      this.robot = { ...frame.robot }
+      this.litGoals = frame.litGoals.map(g => ({ ...g }))
+      this.interactiveState = { ...frame.interactiveState }
+      this.activeBlockId = frame.blockId
+      this.activeAction = frame.command ?? null
+
+      const topIndex = frame.blockId
+        ? this.program.findIndex(b => b.id === frame.blockId)
+        : -1
+      this.currentCommandIndex = topIndex >= 0
+        ? topIndex
+        : -1
+      this.traceCursor = clamped
     },
 
     moveRobot(x: number, y: number) {
@@ -380,6 +487,8 @@ export const useGameStore = defineStore('game', {
       this.activeBlockId = null
       this.traceFrames = []
       this.traceCursor = -1
+      this.isPaused = false
+      this.lastRunResult = null
       this.initInteractiveState()
     },
 

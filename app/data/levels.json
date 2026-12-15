@@ -54,6 +54,16 @@
                 "en": "Direct constant-time path: 3 commands suffice."
             }
         },
+        "hints": [
+            {
+                "fr": "Avance de deux cases vers l'est avec MOVE, puis active la balise avec LIGHT.",
+                "en": "Move two tiles east with MOVE, then activate the beacon with LIGHT."
+            },
+            {
+                "fr": "3 commandes suffisent : MOVE, MOVE, LIGHT.",
+                "en": "3 commands are enough: MOVE, MOVE, LIGHT."
+            }
+        ],
         "sampleSolution": {
             "main": [
                 { "id": "l1_1", "type": "COMMAND", "command": "MOVE" },
@@ -117,6 +127,16 @@
                 "en": "Clear every step in one linear sequence of jumps."
             }
         },
+        "hints": [
+            {
+                "fr": "JUMP permet de monter ou descendre d'un niveau de hauteur (1) tout en avançant.",
+                "en": "JUMP lets you climb or drop by 1 height level while moving forward."
+            },
+            {
+                "fr": "Enchaîne quatre JUMP pour traverser les marches, puis termine par LIGHT.",
+                "en": "Chain four JUMPs to cross the steps, then finish with LIGHT."
+            }
+        ],
         "sampleSolution": {
             "main": [
                 { "id": "l2_1", "type": "COMMAND", "command": "JUMP" },
@@ -183,6 +203,16 @@
                 "en": "Gate every jump with the circle rune sensor (○)."
             }
         },
+        "hints": [
+            {
+                "fr": "Place JUMP à l'intérieur d'un bloc Si Rune (○) pour ne sauter que sur les dalles marquées.",
+                "en": "Place JUMP inside an If Rune (○) block so you only jump on marked tiles."
+            },
+            {
+                "fr": "Alterne condition de saut et MOVE pour atteindre la balise avec 7 commandes.",
+                "en": "Alternate gated jumps and MOVE to reach the beacon in 7 commands."
+            }
+        ],
         "sampleSolution": {
             "main": [
                 {
@@ -262,6 +292,16 @@
                 "en": "Trigger the switch and pass through the gate without detours."
             }
         },
+        "hints": [
+            {
+                "fr": "Passe sur l'interrupteur en (0, 1) pour ouvrir le portail de jade avant de tourner.",
+                "en": "Step onto the switch at (0, 1) to open the jade gate before turning."
+            },
+            {
+                "fr": "Avance jusqu'en (0, 2), tourne à gauche vers l'est, puis traverse jusqu'à la balise.",
+                "en": "Move to (0, 2), turn left toward the east, then cross to the beacon."
+            }
+        ],
         "sampleSolution": {
             "main": [
                 { "id": "l4_1", "type": "COMMAND", "command": "MOVE" },

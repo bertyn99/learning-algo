@@ -1,14 +1,61 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
+import type { RobotMood } from '#shared/ports/stage.port'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
+import LiveCodeDrawer from '~/components/game/LiveCodeDrawer.vue'
+import VictorySlabModal from '~/components/game/VictorySlabModal.vue'
 import { useGameEngine } from '~/composables/useGameEngine'
+import { useOverlayStack } from '~/composables/useOverlayStack'
 import { useGameStore } from '~/stores/game'
 
 const store = useGameStore()
 const engine = useGameEngine()
 const route = useRoute()
 const { locale, setLocale, t } = useI18n()
+const overlayStack = useOverlayStack()
+
+const isCodeDrawerOpen = ref(false)
+const isVictoryOpen = ref(false)
+
+const robotMood = computed<RobotMood>(() => {
+  if (store.status === 'WIN') {
+    return 'win'
+  }
+  if (store.status === 'FAIL') {
+    const reason = store.lastRunResult?.failReason
+    if (reason === 'INVALID_MOVE' || reason === 'INVALID_JUMP') {
+      return 'bonk'
+    }
+    if (reason === 'STEP_LIMIT' || reason === 'RECURSION_LIMIT') {
+      return 'dizzy'
+    }
+    return 'confused'
+  }
+  return 'idle'
+})
+
+watch(
+  () => store.status,
+  (status, prevStatus) => {
+    if (status === 'WIN' && prevStatus !== 'WIN' && store.lastRunResult?.score) {
+      isVictoryOpen.value = true
+    }
+    else if (status === 'IDLE') {
+      isVictoryOpen.value = false
+    }
+  },
+)
+
+function handleVictoryNext(): void {
+  isVictoryOpen.value = false
+  store.nextLevel()
+}
+
+function handleVictoryReplay(): void {
+  engine.stop()
+  isVictoryOpen.value = false
+}
 
 function toggleLocale() {
   setLocale(locale.value.startsWith('en')
@@ -17,6 +64,9 @@ function toggleLocale() {
 }
 
 onMounted(() => {
+  if (import.meta.client) {
+    window.addEventListener('keydown', overlayStack.handleKeydown)
+  }
   if (route.query.custom === '1' && import.meta.client) {
     const raw = localStorage.getItem('logicbot_custom_level')
     if (raw) {
@@ -37,6 +87,12 @@ onMounted(() => {
     ? levelId
     : 1
   engine.loadLevel(validLevel)
+})
+
+onBeforeUnmount(() => {
+  if (import.meta.client) {
+    window.removeEventListener('keydown', overlayStack.handleKeydown)
+  }
 })
 
 const pageTitle = computed(() =>
@@ -81,6 +137,17 @@ useHead({
       </div>
 
       <div class="flex items-center gap-1.5">
+        <UButton
+          icon="i-ph-code-bold"
+          :variant="isCodeDrawerOpen ? 'soft' : 'outline'"
+          :color="isCodeDrawerOpen ? 'primary' : 'neutral'"
+          size="xs"
+          :aria-expanded="isCodeDrawerOpen"
+          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono font-bold text-xs cursor-pointer"
+          @click="isCodeDrawerOpen = !isCodeDrawerOpen"
+        >
+          {{ t('codeDrawer.button') }}
+        </UButton>
         <UButton
           icon="i-ph-translate-bold"
           variant="outline"
@@ -135,6 +202,7 @@ useHead({
               :lit-goals="store.litGoals"
               :interactive-state="store.interactiveState"
               :active-action="store.activeAction"
+              :robot-mood="robotMood"
               :step-duration-ms="store.executionSpeed"
             />
           </div>
@@ -146,7 +214,7 @@ useHead({
         <!-- Scrollable content area -->
         <div class="flex-1 flex flex-col min-h-0 p-3 gap-3 overflow-y-auto custom-scrollbar">
           <!-- Level Description & Controls Card -->
-          <GameControls />
+          <GameControls @open-victory="isVictoryOpen = true" />
 
           <!-- Editor Zone -->
           <div
@@ -156,7 +224,26 @@ useHead({
           </div>
         </div>
       </aside>
+
+      <!-- Collapsible Live Code Drawer -->
+      <LiveCodeDrawer
+        :open="isCodeDrawerOpen"
+        @close="isCodeDrawerOpen = false"
+      />
     </main>
+
+    <!-- Victory Slab Modal -->
+    <VictorySlabModal
+      :open="isVictoryOpen"
+      :level="store.currentLevel"
+      :evaluation="store.lastRunResult?.score"
+      :elapsed-sec="store.lastRunResult?.elapsedSec"
+      :has-next-level="store.hasNextLevel"
+      @close="isVictoryOpen = false"
+      @next="handleVictoryNext"
+      @replay="handleVictoryReplay"
+      @inspect-trace="isVictoryOpen = false"
+    />
   </div>
 </template>
 

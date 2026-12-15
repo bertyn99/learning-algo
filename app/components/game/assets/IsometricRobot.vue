@@ -1,13 +1,16 @@
 <script setup lang="ts">
+import type { RobotMood } from '#shared/ports/stage.port'
 import type { Command, Direction } from '#shared/schemas/level.zod'
 import { computed } from 'vue'
 
 const props = withDefaults(defineProps<{
   dir: Direction
   activeAction?: Command | null
+  robotMood?: RobotMood
   accentColor?: string
 }>(), {
   activeAction: null,
+  robotMood: 'idle',
   accentColor: '#8CE5C6',
 })
 
@@ -34,12 +37,18 @@ const actionClass = computed(() => {
     return ''
   return `action-${props.activeAction.toLowerCase()}`
 })
+
+const moodClass = computed(() => {
+  if (!props.robotMood || props.robotMood === 'idle')
+    return ''
+  return `mood-${props.robotMood}`
+})
 </script>
 
 <template>
   <div
     class="relative w-16 h-16 -translate-x-1/2 -translate-y-[72%] flex items-center justify-center select-none pointer-events-none"
-    :class="[actionClass]"
+    :class="[actionClass, moodClass]"
   >
     <!-- Grounded contact shadow & directional ring (always stays planted on the floor) -->
     <div class="robot-ground absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -291,6 +300,64 @@ const actionClass = computed(() => {
           </template>
         </svg>
       </div>
+
+      <!-- Non-mirrored Mood Indicator Badge / Spark -->
+      <svg
+        v-if="robotMood !== 'idle'"
+        viewBox="0 0 64 72"
+        class="mood-badge absolute inset-0 w-full h-full overflow-visible pointer-events-none"
+      >
+        <g v-if="robotMood === 'win'">
+          <path
+            d="M32 -2 L34.2 3 L39.5 3.5 L35.5 7 L36.8 12.2 L32 9.3 L27.2 12.2 L28.5 7 L24.5 3.5 L29.8 3 Z"
+            fill="#FBBF24"
+            stroke="#0B0E17"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </g>
+        <g v-else-if="robotMood === 'bonk'">
+          <path
+            d="M44 4 L49 1 L47 7 L52 9 L46 11 L47 16 L43 12 L39 14 L41 9 L37 6 L42 6 Z"
+            fill="#F87171"
+            stroke="#0B0E17"
+            stroke-width="1.2"
+            stroke-linejoin="round"
+          />
+        </g>
+        <g v-else-if="robotMood === 'dizzy'">
+          <ellipse
+            cx="32"
+            cy="4"
+            rx="11"
+            ry="3.5"
+            fill="none"
+            stroke="#A78BFA"
+            stroke-width="1.6"
+            stroke-dasharray="4 3"
+          />
+          <circle cx="22" cy="4" r="1.8" fill="#C4B5FD" />
+          <circle cx="42" cy="4" r="1.8" fill="#C4B5FD" />
+        </g>
+        <g v-else-if="robotMood === 'confused'">
+          <circle
+            cx="32"
+            cy="3"
+            r="6"
+            fill="#181D2E"
+            stroke="#FBBF24"
+            stroke-width="1.3"
+          />
+          <text
+            x="32"
+            y="5.8"
+            text-anchor="middle"
+            font-size="8.5"
+            font-weight="700"
+            fill="#FBBF24"
+          >?</text>
+        </g>
+      </svg>
     </div>
   </div>
 </template>
@@ -396,6 +463,69 @@ const actionClass = computed(() => {
   }
 }
 
+.mood-win .robot-motion {
+  animation: mood-win-bounce 0.75s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+}
+
+.mood-bonk .robot-motion {
+  animation: mood-bonk-shake 0.48s ease-out;
+}
+
+.mood-dizzy .robot-motion {
+  animation: mood-dizzy-wobble 1.2s ease-in-out infinite;
+}
+
+.mood-confused .robot-motion {
+  animation: mood-confused-tilt 1.4s ease-in-out infinite;
+}
+
+@keyframes mood-win-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  45% {
+    transform: translateY(-9px) scale(1.06);
+  }
+}
+
+@keyframes mood-bonk-shake {
+  0%,
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+  20% {
+    transform: translateX(-5px) rotate(-6deg);
+  }
+  45% {
+    transform: translateX(5px) rotate(5deg);
+  }
+  70% {
+    transform: translateX(-3px) rotate(-3deg);
+  }
+}
+
+@keyframes mood-dizzy-wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateX(-1.5px);
+  }
+  50% {
+    transform: rotate(4deg) translateX(1.5px);
+  }
+}
+
+@keyframes mood-confused-tilt {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  35%,
+  65% {
+    transform: rotate(-8deg) translateY(-1px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float,
   .animate-pulse-slow,
@@ -403,7 +533,11 @@ const actionClass = computed(() => {
   .action-jump .robot-shadow,
   .action-light .robot-glow-area,
   .action-turn_l .robot-motion,
-  .action-turn_r .robot-motion {
+  .action-turn_r .robot-motion,
+  .mood-win .robot-motion,
+  .mood-bonk .robot-motion,
+  .mood-dizzy .robot-motion,
+  .mood-confused .robot-motion {
     animation: none !important;
   }
 }
