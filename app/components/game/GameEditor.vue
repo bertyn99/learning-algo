@@ -1,24 +1,44 @@
 <script setup lang="ts">
 import type { SortableEvent } from 'sortablejs'
 import type { BlockType, Command, ProgramBlock } from '#shared/schemas/level.zod'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { VueDraggable } from 'vue-draggable-plus'
-import { createProgramBlock } from '#shared/engine/ast'
+import {
+  createProgramBlock,
+  findBlockById,
+  hasDirectRecursionWithoutGuard,
+} from '#shared/engine/ast'
+import { MAX_DEPTH, MAX_STEPS } from '#shared/engine/vm'
 import { useSafeI18n } from '~/composables/useLocalize'
 import { useGameStore } from '~/stores/game'
 import ProgramBlockComponent from './ProgramBlock.vue'
+import RuneMedallion from './RuneMedallion.vue'
 
 type ToolboxEntry = Command | BlockType | 'IF_COLOR'
+type RuneFamily = 'sequence' | 'loop' | 'condition' | 'procedure'
 
 const store = useGameStore()
 
 // Safe i18n access (falls back to FR defaults in isolated unit tests without vue-i18n)
 const FR_FALLBACK: Record<string, string> = {
   'editor.mainProgram': 'Programme Principal',
+  'editor.proc1': 'Procédure P1',
   'editor.toolbox': 'Boîte à outils',
   'editor.emptyHint': 'Glissez des blocs ici pour programmer le robot',
   'editor.limitReached': 'Limite atteinte',
   'editor.limitDesc': 'Nombre maximum d\'instructions atteint pour ce niveau.',
+  'editor.undo': 'Annuler',
+  'editor.redo': 'Rétablir',
+  'editor.clear': 'Effacer',
+  'editor.proc1Hint': 'Glissez des blocs ici pour définir P1',
+  'editor.targetSlot': 'Cible',
+  'editor.tapToInsert': 'Touchez un bloc ci-dessous pour l’ajouter ici',
+  'editor.recursionWarning': 'P1 s’appelle elle-même sans condition : risque de boucle infinie.',
+  'editor.stepBudget': 'Budget : {maxSteps} étapes · prof. {maxDepth}',
+  'editor.runes.circle': 'Cercle',
+  'editor.runes.triangle': 'Triangle',
+  'editor.runes.diamond': 'Diamant',
+  'editor.runes.hexagon': 'Hexagone',
   'editor.blocks.MOVE': 'Avancer',
   'editor.blocks.TURN_L': 'Tourner à gauche',
   'editor.blocks.TURN_R': 'Tourner à droite',
@@ -32,9 +52,15 @@ const FR_FALLBACK: Record<string, string> = {
 const { t: tLabel } = useSafeI18n(FR_FALLBACK)
 
 const level = computed(() => store.currentLevel)
+
 const program = computed<ProgramBlock[]>({
   get: () => store.program,
   set: value => store.setProgram(value),
+})
+
+const proc1 = computed<ProgramBlock[]>({
+  get: () => store.proc1,
+  set: value => store.setProc1(value),
 })
 
 const activeBlockId = computed<string | null>(() => {
@@ -43,6 +69,11 @@ const activeBlockId = computed<string | null>(() => {
   }
   return null
 })
+
+const isDragging = ref(false)
+const draggedIndex = ref<number | null>(null)
+const focusedRoot = ref<'main' | 'proc1'>('main')
+const focusedContainerId = ref<string | null>(null)
 
 function updateBlockChildren(index: number, val: ProgramBlock[]) {
   const next = [...program.value]
@@ -58,8 +89,21 @@ function updateBlockItem(index: number, val: ProgramBlock) {
   next[index] = val
   program.value = next
 }
-const isDragging = ref(false)
-const draggedIndex = ref<number | null>(null)
+
+function updateProc1Children(index: number, val: ProgramBlock[]) {
+  const next = [...proc1.value]
+  const current = next[index]
+  if (current) {
+    next[index] = { ...current, children: val }
+    proc1.value = next
+  }
+}
+
+function updateProc1Item(index: number, val: ProgramBlock) {
+  const next = [...proc1.value]
+  next[index] = val
+  proc1.value = next
+}
 
 const commandConfig = computed<Record<Command, { label: string, icon: string, color: string, neon: string, bgGradient: string }>>(() => ({
   MOVE: {
@@ -119,6 +163,15 @@ const availableBlocks = computed<(Command | BlockType)[]>(() => {
   return level.value.availableBlocks.map(b => normalizeToolboxEntry(b as ToolboxEntry))
 })
 
+const showProc1 = computed(() =>
+  availableBlocks.value.includes('P1') || store.proc1.length > 0,
+)
+
+const hasUncheckedRecursion = computed(() =>
+  hasDirectRecursionWithoutGuard(store.proc1),
+)
+
+const isRunning = computed(() => store.status === 'RUNNING')
 const commandCount = computed(() => store.programLength)
 const maxCommands = computed(() => level.value?.maxCommands ?? 0)
 const canAddMore = computed(() => commandCount.value < maxCommands.value)
@@ -127,6 +180,43 @@ const progress = computed(() => {
     return 0
   return Math.min(100, (commandCount.value / maxCommands.value) * 100)
 })
+
+const isMainRootFocused = computed(() =>
+  focusedRoot.value === 'main' && focusedContainerId.value === null,
+)
+
+const isProc1RootFocused = computed(() =>
+  focusedRoot.value === 'proc1' && focusedContainerId.value === null,
+)
+
+watch(() => store.currentLevelId, () => {
+  focusedRoot.value = 'main'
+  focusedContainerId.value = null
+})
+
+watch(
+  [
+    () => store.program,
+    () => store.proc1,
+    showProc1,
+  ],
+  () => {
+    if (focusedRoot.value === 'proc1' && !showProc1.value) {
+      focusedRoot.value = 'main'
+      focusedContainerId.value = null
+      return
+    }
+    if (focusedContainerId.value) {
+      const targetTree = focusedRoot.value === 'proc1'
+        ? store.proc1
+        : store.program
+      if (!findBlockById(targetTree, focusedContainerId.value)) {
+        focusedContainerId.value = null
+      }
+    }
+  },
+  { deep: true },
+)
 
 function showLimitToast() {
   try {
@@ -143,12 +233,25 @@ function showLimitToast() {
   }
 }
 
-function onAdd(evt: SortableEvent) {
+function onAddMain(evt: SortableEvent) {
   if (store.programLength > maxCommands.value && evt.newIndex !== undefined) {
     showLimitToast()
-    const next = [...program.value]
-    next.splice(evt.newIndex, 1)
-    program.value = next
+    if (!store.revertLastHistoryEntry()) {
+      const next = [...program.value]
+      next.splice(evt.newIndex, 1)
+      program.value = next
+    }
+  }
+}
+
+function onAddProc1(evt: SortableEvent) {
+  if (store.programLength > maxCommands.value && evt.newIndex !== undefined) {
+    showLimitToast()
+    if (!store.revertLastHistoryEntry()) {
+      const next = [...proc1.value]
+      next.splice(evt.newIndex, 1)
+      proc1.value = next
+    }
   }
 }
 
@@ -163,7 +266,29 @@ function onDragEnd() {
 }
 
 function removeBlock(id: string) {
+  if (focusedContainerId.value === id) {
+    focusedContainerId.value = null
+  }
   store.removeCommand(id)
+}
+
+function focusRoot(root: 'main' | 'proc1') {
+  focusedRoot.value = root
+  focusedContainerId.value = null
+}
+
+function focusContainer(root: 'main' | 'proc1', id: string, toggle = true) {
+  if (toggle && focusedRoot.value === root && focusedContainerId.value === id) {
+    focusedContainerId.value = null
+  }
+  else {
+    focusedRoot.value = root
+    focusedContainerId.value = id
+  }
+}
+
+function ensureContainerFocus(root: 'main' | 'proc1', id: string) {
+  focusContainer(root, id, false)
 }
 
 function cloneBlock(rawBlock: ToolboxEntry): ProgramBlock {
@@ -175,9 +300,51 @@ function addBlock(command: ToolboxEntry) {
     showLimitToast()
     return
   }
-  const cloned = cloneBlock(command)
-  program.value = [...program.value, cloned]
+  const inserted = store.insertBlock(command, {
+    root: focusedRoot.value,
+    containerId: focusedContainerId.value,
+  })
+  if (!inserted) {
+    showLimitToast()
+  }
 }
+
+function handleEditorKeydown(event: KeyboardEvent) {
+  if (isRunning.value || (!event.ctrlKey && !event.metaKey) || event.altKey) {
+    return
+  }
+
+  const target = event.target as HTMLElement | null
+  if (
+    target
+    && (
+      target.tagName === 'INPUT'
+      || target.tagName === 'TEXTAREA'
+      || target.tagName === 'SELECT'
+      || target.isContentEditable
+    )
+  ) {
+    return
+  }
+
+  const key = event.key.toLowerCase()
+  if (key === 'z' && !event.shiftKey) {
+    event.preventDefault()
+    store.undo()
+  }
+  else if ((key === 'z' && event.shiftKey) || (key === 'y' && !event.shiftKey)) {
+    event.preventDefault()
+    store.redo()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleEditorKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleEditorKeydown)
+})
 
 function getToolboxIcon(entry: Command | BlockType): string {
   if (entry === 'LOOP')
@@ -185,6 +352,16 @@ function getToolboxIcon(entry: Command | BlockType): string {
   if (entry === 'IF_RUNE')
     return 'i-ph-git-fork-bold'
   return commandConfig.value[entry as Command]?.icon || 'i-ph-cube'
+}
+
+function getToolboxFamily(entry: Command | BlockType): RuneFamily {
+  if (entry === 'LOOP')
+    return 'loop'
+  if (entry === 'IF_RUNE')
+    return 'condition'
+  if (entry === 'P1')
+    return 'procedure'
+  return 'sequence'
 }
 
 function getToolboxLabel(entry: Command | BlockType): string {
@@ -197,98 +374,236 @@ function getToolboxLabel(entry: Command | BlockType): string {
 
 function getToolboxSurfaceClass(entry: Command | BlockType): string {
   if (entry === 'LOOP') {
-    return 'border-rune-amber bg-gradient-to-b from-[#2E2114]/90 to-[#1A1512]/95'
+    return 'ring-1 ring-inset ring-amber-400/40 bg-gradient-to-b from-[#2E2114]/95 to-[#171311]/95'
   }
   if (entry === 'IF_RUNE') {
-    return 'border-rune-violet bg-gradient-to-b from-[#2B2046]/90 to-[#181529]/95'
+    return 'ring-1 ring-inset ring-violet-400/40 bg-gradient-to-b from-[#2B2046]/95 to-[#161325]/95'
   }
   const cfg = commandConfig.value[entry as Command]
   if (cfg) {
-    return `${cfg.neon} bg-gradient-to-b ${cfg.bgGradient}`
+    const insetHue = entry === 'P1'
+      ? 'ring-1 ring-inset ring-emerald-400/40'
+      : 'ring-1 ring-inset ring-mint-300/35'
+    return `${insetHue} bg-gradient-to-b ${cfg.bgGradient}`
   }
-  return 'border-stone-700 bg-stone-800'
-}
-
-function getMedallionClass(entry: Command | BlockType): string {
-  if (entry === 'LOOP')
-    return 'bg-amber-400'
-  if (entry === 'IF_RUNE')
-    return 'bg-violet-400'
-  if (entry === 'P1')
-    return 'bg-emerald-400'
-  return 'bg-mint-300'
+  return 'bg-stone-800'
 }
 </script>
 
 <template>
   <div v-if="level" class="flex flex-col gap-3 h-full min-h-0">
-    <!-- Zone Programme Principal Header -->
-    <div class="flex items-center justify-between">
-      <h3 class="text-[11px] font-display font-bold uppercase tracking-[0.18em] text-violet-300 flex items-center gap-2">
+    <!-- Zone Programme Principal Header & Carved-Stone Toolbar -->
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <button
+        type="button"
+        data-testid="main-header"
+        class="text-[11px] font-display font-bold uppercase tracking-[0.18em] text-violet-300 flex items-center gap-2 cursor-pointer rounded-md px-1.5 py-0.5 transition-colors hover:bg-[#252E4C]/50"
+        @click="focusRoot('main')"
+      >
         <UIcon name="i-ph-terminal-window-fill" class="text-mint-300" />
-        {{ tLabel('editor.mainProgram') }}
-      </h3>
-      <!-- Progress indicator -->
-      <div class="flex items-center gap-3">
-        <div class="text-xs font-mono font-bold text-stone-300 tabular-nums">
-          <span :class="canAddMore ? 'text-mint-300 font-bold' : 'text-amber-400'">{{ commandCount }}</span>
-          <span class="text-stone-500">/</span>
-          <span>{{ maxCommands }}</span>
+        <span>{{ tLabel('editor.mainProgram') }}</span>
+        <span
+          v-if="isMainRootFocused"
+          class="px-1.5 py-0.5 rounded bg-mint-300/15 border border-mint-300/50 font-mono text-[9px] text-mint-200 tracking-wider"
+        >
+          {{ tLabel('editor.targetSlot') }}
+        </span>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <!-- Undo / Redo / Clear Toolbar -->
+        <div class="flex items-center gap-1" role="toolbar" aria-label="Editor history">
+          <button
+            type="button"
+            data-testid="editor-undo"
+            :aria-label="tLabel('editor.undo')"
+            :title="`${tLabel('editor.undo')} (Ctrl+Z)`"
+            :disabled="isRunning || !store.canUndo"
+            class="stone-chip min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] px-2 rounded-lg border border-[#0B0E17] border-b-[3px] bg-[#181D2E] text-stone-200 hover:border-mint-300/60 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            @click="store.undo()"
+          >
+            <UIcon name="i-ph-arrow-u-up-left-bold" class="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            data-testid="editor-redo"
+            :aria-label="tLabel('editor.redo')"
+            :title="`${tLabel('editor.redo')} (Ctrl+Y)`"
+            :disabled="isRunning || !store.canRedo"
+            class="stone-chip min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] px-2 rounded-lg border border-[#0B0E17] border-b-[3px] bg-[#181D2E] text-stone-200 hover:border-mint-300/60 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            @click="store.redo()"
+          >
+            <UIcon name="i-ph-arrow-u-up-right-bold" class="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            data-testid="editor-clear"
+            :aria-label="tLabel('editor.clear')"
+            :title="tLabel('editor.clear')"
+            :disabled="isRunning || commandCount === 0"
+            class="stone-chip min-w-[36px] min-h-[36px] sm:min-w-[30px] sm:min-h-[30px] px-2 rounded-lg border border-[#0B0E17] border-b-[3px] bg-[#181D2E] text-stone-300 hover:text-red-300 hover:border-red-400/50 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            @click="store.clearProgram()"
+          >
+            <UIcon name="i-ph-trash-bold" class="w-3.5 h-3.5" />
+          </button>
         </div>
-        <div class="w-20 h-1.5 bg-[#0E111B] rounded-full overflow-hidden border border-[#252E4C]">
-          <div
-            class="h-full bg-gradient-to-r from-mint-300 to-violet-400 transition-all duration-300"
-            :style="{ width: `${progress}%` }"
-          />
+
+        <!-- Progress indicator -->
+        <div class="flex items-center gap-2 pl-1">
+          <div class="text-xs font-mono font-bold text-stone-300 tabular-nums">
+            <span :class="canAddMore ? 'text-mint-300 font-bold' : 'text-amber-400'">{{ commandCount }}</span>
+            <span class="text-stone-500">/</span>
+            <span>{{ maxCommands }}</span>
+          </div>
+          <div class="w-16 sm:w-20 h-1.5 bg-[#0E111B] rounded-full overflow-hidden border border-[#252E4C]">
+            <div
+              class="h-full bg-gradient-to-r from-mint-300 to-violet-400 transition-all duration-300"
+              :style="{ width: `${progress}%` }"
+            />
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Programme area -->
-    <div
-      class="flex-1 min-h-[240px] p-2.5 bg-[#0E111B]/80 border border-[#252E4C] rounded-2xl overflow-y-auto custom-scrollbar relative transition-colors duration-200"
-      :class="isDragging && 'border-mint-300/60 bg-[#0E111B]'"
-    >
-      <VueDraggable
-        v-model="program"
-        group="program"
-        :animation="200"
-        handle=".drag-handle"
-        class="flex flex-col gap-2 min-h-full"
-        @add="onAdd"
-        @start="onDragStart"
-        @end="onDragEnd"
+    <!-- Main Programme & Docked PROC 1 Workspace -->
+    <div class="flex-1 flex flex-col gap-2.5 min-h-0 overflow-y-auto custom-scrollbar pr-0.5">
+      <!-- Main Programme area -->
+      <div
+        data-testid="main-panel"
+        class="flex-1 min-h-[160px] p-2.5 bg-[#0E111B]/85 border rounded-2xl overflow-y-auto custom-scrollbar relative transition-all duration-200"
+        :class="[
+          isDragging ? 'border-mint-300/60 bg-[#0E111B]' : 'border-[#252E4C]',
+          isMainRootFocused ? 'ring-1 ring-mint-300/45 shadow-[inset_0_0_18px_rgba(140,229,198,0.06)]' : '',
+        ]"
+        @click="focusRoot('main')"
       >
-        <!-- Command blocks -->
-        <ProgramBlockComponent
-          v-for="(block, index) in program"
-          :key="block.id"
-          :block="block"
-          :index="index"
-          :is-dragging="isDragging"
-          :dragged-index="draggedIndex"
-          :current-command-index="store.currentCommandIndex"
-          :active-block-id="activeBlockId"
-          :max-commands="maxCommands"
-          :command-config="commandConfig"
-          @remove="removeBlock"
-          @update:children="updateBlockChildren(index, $event)"
-          @update:block="updateBlockItem(index, $event)"
-        />
-
-        <!-- Empty state -->
-        <div
-          v-if="program.length === 0"
-          class="flex-1 flex flex-col items-center justify-center py-8 text-stone-400"
+        <VueDraggable
+          v-model="program"
+          group="program"
+          :animation="200"
+          handle=".drag-handle"
+          class="flex flex-col gap-2 min-h-full"
+          @add="onAddMain"
+          @start="onDragStart"
+          @end="onDragEnd"
         >
-          <div class="mb-2.5 p-3 rounded-2xl bg-[#181D2E]/70 border border-[#252E4C]">
-            <UIcon name="i-ph-code-block-duotone" class="w-10 h-10 text-mint-300/60" />
+          <!-- Command blocks -->
+          <ProgramBlockComponent
+            v-for="(block, index) in program"
+            :key="block.id"
+            :block="block"
+            :index="index"
+            :is-dragging="isDragging"
+            :dragged-index="draggedIndex"
+            :current-command-index="store.currentCommandIndex"
+            :active-block-id="activeBlockId"
+            :focused-container-id="focusedRoot === 'main' ? focusedContainerId : null"
+            :max-commands="maxCommands"
+            :command-config="commandConfig"
+            @remove="removeBlock"
+            @update:children="updateBlockChildren(index, $event)"
+            @update:block="updateBlockItem(index, $event)"
+            @focus-container="focusContainer('main', $event)"
+            @ensure-focus-container="ensureContainerFocus('main', $event)"
+          />
+
+          <!-- Empty state -->
+          <div
+            v-if="program.length === 0"
+            class="flex-1 flex flex-col items-center justify-center py-6 text-stone-400"
+          >
+            <div class="mb-2 p-2.5 rounded-2xl bg-[#181D2E]/70 border border-[#252E4C]">
+              <UIcon name="i-ph-code-block-duotone" class="w-8 h-8 text-mint-300/60" />
+            </div>
+            <p class="text-[11px] font-mono tracking-wide text-center text-stone-400 px-4">
+              {{ tLabel('editor.emptyHint') }}
+            </p>
           </div>
-          <p class="text-[11px] font-mono tracking-wide text-center text-stone-400 px-4">
-            {{ tLabel('editor.emptyHint') }}
-          </p>
+        </VueDraggable>
+      </div>
+
+      <!-- Docked Procedure P1 (PROC 1) Slot -->
+      <section
+        v-if="showProc1"
+        data-testid="proc1-panel"
+        class="p-2.5 rounded-2xl border bg-[#0C1815]/90 transition-all duration-200 flex flex-col gap-2"
+        :class="isProc1RootFocused
+          ? 'border-emerald-400/75 ring-1 ring-emerald-400/50 shadow-[0_0_18px_rgba(52,211,153,0.12)]'
+          : 'border-emerald-500/35'"
+        @click="focusRoot('proc1')"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            data-testid="proc1-header"
+            class="flex items-center gap-2 text-[11px] font-display font-bold uppercase tracking-[0.16em] text-emerald-300 cursor-pointer"
+            @click.stop="focusRoot('proc1')"
+          >
+            <RuneMedallion family="procedure" size="sm" />
+            <span>{{ tLabel('editor.proc1') }}</span>
+            <span
+              v-if="isProc1RootFocused"
+              class="px-1.5 py-0.5 rounded bg-emerald-400/20 border border-emerald-400/60 font-mono text-[9px] text-emerald-200 tracking-wider"
+            >
+              {{ tLabel('editor.targetSlot') }}
+            </span>
+          </button>
+
+          <!-- Step & Recursion Budget Pill -->
+          <span
+            data-testid="step-budget-pill"
+            class="px-2 py-0.5 rounded-full bg-[#0E111B]/90 border border-emerald-500/30 font-mono text-[10px] text-emerald-200/90 tabular-nums"
+          >
+            {{ tLabel('editor.stepBudget', { maxSteps: MAX_STEPS, maxDepth: MAX_DEPTH }) }}
+          </span>
         </div>
-      </VueDraggable>
+
+        <!-- Direct Unchecked Recursion Warning Badge -->
+        <div
+          v-if="hasUncheckedRecursion"
+          data-testid="recursion-warning"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-500/10 border border-amber-400/45 text-amber-200 text-[11px] font-mono"
+        >
+          <UIcon name="i-ph-warning-bold" class="w-3.5 h-3.5 text-amber-300 shrink-0" />
+          <span>{{ tLabel('editor.recursionWarning') }}</span>
+        </div>
+
+        <VueDraggable
+          v-model="proc1"
+          group="program"
+          :animation="200"
+          handle=".drag-handle"
+          class="min-h-[68px] p-2 rounded-xl bg-[#0E111B]/80 border border-[#252E4C] border-l-2 border-l-emerald-400/80 flex flex-col gap-2"
+          @add="onAddProc1"
+          @start="onDragStart"
+          @end="onDragEnd"
+        >
+          <ProgramBlockComponent
+            v-for="(block, index) in proc1"
+            :key="block.id"
+            :block="block"
+            :index="index"
+            :is-dragging="isDragging"
+            :dragged-index="draggedIndex"
+            :active-block-id="activeBlockId"
+            :focused-container-id="focusedRoot === 'proc1' ? focusedContainerId : null"
+            :max-commands="maxCommands"
+            :command-config="commandConfig"
+            @remove="removeBlock"
+            @update:children="updateProc1Children(index, $event)"
+            @update:block="updateProc1Item(index, $event)"
+            @focus-container="focusContainer('proc1', $event)"
+            @ensure-focus-container="ensureContainerFocus('proc1', $event)"
+          />
+
+          <p
+            v-if="proc1.length === 0"
+            class="text-[11px] font-mono text-emerald-200/60 text-center py-3"
+          >
+            {{ tLabel('editor.proc1Hint') }}
+          </p>
+        </VueDraggable>
+      </section>
     </div>
 
     <!-- Divider -->
@@ -296,10 +611,15 @@ function getMedallionClass(entry: Command | BlockType): string {
 
     <!-- Toolbox - Available Algorithmic Runes -->
     <div>
-      <h3 class="text-[10px] font-display font-bold uppercase tracking-[0.18em] text-mint-300 mb-2 px-1 flex items-center gap-2">
-        <UIcon name="i-ph-stack-fill" />
-        {{ tLabel('editor.toolbox') }}
-      </h3>
+      <div class="flex items-center justify-between gap-2 mb-2 px-1">
+        <h3 class="text-[10px] font-display font-bold uppercase tracking-[0.18em] text-mint-300 flex items-center gap-2">
+          <UIcon name="i-ph-stack-fill" />
+          {{ tLabel('editor.toolbox') }}
+        </h3>
+        <span class="text-[10px] font-mono text-stone-400 hidden sm:inline">
+          {{ tLabel('editor.tapToInsert') }}
+        </span>
+      </div>
 
       <VueDraggable
         :model-value="availableBlocks"
@@ -312,7 +632,7 @@ function getMedallionClass(entry: Command | BlockType): string {
           v-for="command in availableBlocks"
           :key="command"
           type="button"
-          class="flex flex-col items-center gap-1 px-2.5 py-2 min-w-[70px] rounded-xl border-b-[3px] transition-all font-mono font-bold uppercase text-[9px] tracking-wider relative"
+          class="stone-chip flex flex-col items-center justify-center gap-1 px-2.5 py-2 min-h-[44px] min-w-[72px] rounded-xl border border-[#0B0E17] border-b-[3px] transition-all font-mono font-bold uppercase text-[9px] tracking-wider relative"
           :class="[
             getToolboxSurfaceClass(command),
             !canAddMore
@@ -321,14 +641,13 @@ function getMedallionClass(entry: Command | BlockType): string {
           ]"
           @click="addBlock(command)"
         >
-          <span
-            class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
-            :class="getMedallionClass(command)"
-          />
-          <UIcon
-            :name="getToolboxIcon(command)"
-            class="w-4 h-4 text-stone-100 transition-transform group-hover:scale-110"
-          />
+          <div class="flex items-center gap-1">
+            <RuneMedallion :family="getToolboxFamily(command)" size="sm" />
+            <UIcon
+              :name="getToolboxIcon(command)"
+              class="w-3.5 h-3.5 text-stone-100 transition-transform group-hover:scale-110"
+            />
+          </div>
           <span class="text-stone-200 group-hover:text-white transition-colors leading-tight text-center">
             {{ getToolboxLabel(command) }}
           </span>

@@ -173,3 +173,124 @@ export function collectUsedBlockTypes(
   visit(proc1)
   return Array.from(seen)
 }
+
+export function cloneProgramBlock(block: ProgramBlock): ProgramBlock {
+  const copy: ProgramBlock = {
+    id: block.id,
+    type: block.type,
+  }
+  if (block.command !== undefined) {
+    copy.command = block.command
+  }
+  if (block.iterations !== undefined) {
+    copy.iterations = block.iterations
+  }
+  if (block.conditionRune !== undefined) {
+    copy.conditionRune = block.conditionRune
+  }
+  if (block.conditionColor !== undefined) {
+    copy.conditionColor = block.conditionColor
+  }
+  if (block.children !== undefined) {
+    copy.children = block.children.map(cloneProgramBlock)
+  }
+  return copy
+}
+
+/**
+ * Inserts a new block into the container block matching `containerId` (LOOP or IF_RUNE)
+ * without mutating the input array.
+ */
+export function insertBlockIntoContainer(
+  blocks: readonly ProgramBlock[],
+  containerId: string,
+  newBlock: ProgramBlock,
+): { blocks: ProgramBlock[], inserted: boolean } {
+  let inserted = false
+
+  const visit = (items: readonly ProgramBlock[]): ProgramBlock[] => {
+    return items.map((block) => {
+      if (!inserted && block.id === containerId && (block.type === 'LOOP' || block.type === 'IF_RUNE')) {
+        inserted = true
+        const nextChildren = (block.children ?? []).map(cloneProgramBlock)
+        nextChildren.push(cloneProgramBlock(newBlock))
+        return {
+          ...cloneProgramBlock({ ...block, children: undefined }),
+          children: nextChildren,
+        }
+      }
+
+      if (block.children !== undefined) {
+        return {
+          ...cloneProgramBlock({ ...block, children: undefined }),
+          children: visit(block.children),
+        }
+      }
+
+      return cloneProgramBlock(block)
+    })
+  }
+
+  return {
+    blocks: visit(blocks),
+    inserted,
+  }
+}
+
+/**
+ * Returns a new block tree where the block matching `id` is transformed by `updater`,
+ * without mutating the input array.
+ */
+export function updateBlockById(
+  blocks: readonly ProgramBlock[],
+  id: string,
+  updater: (block: ProgramBlock) => ProgramBlock,
+): ProgramBlock[] {
+  return blocks.map((block) => {
+    const clonedChildren = block.children !== undefined
+      ? updateBlockById(block.children, id, updater)
+      : undefined
+    const current = clonedChildren !== undefined
+      ? {
+          ...cloneProgramBlock({ ...block, children: undefined }),
+          children: clonedChildren,
+        }
+      : cloneProgramBlock(block)
+
+    if (block.id === id) {
+      return cloneProgramBlock(updater(current))
+    }
+
+    return current
+  })
+}
+
+/**
+ * Returns true if `proc1` contains a top-level or loop-only `P1` call
+ * without an enclosing `IF_RUNE` guard on that call path.
+ */
+export function hasDirectRecursionWithoutGuard(proc1: readonly ProgramBlock[]): boolean {
+  let hasUnguardedP1 = false
+
+  const visit = (blocks: readonly ProgramBlock[], insideIfRune: boolean): void => {
+    for (const block of blocks) {
+      if (block.type === 'IF_RUNE') {
+        if (block.children && block.children.length > 0) {
+          visit(block.children, true)
+        }
+        continue
+      }
+
+      if (block.type === 'COMMAND' && block.command === 'P1' && !insideIfRune) {
+        hasUnguardedP1 = true
+      }
+
+      if (block.children && block.children.length > 0) {
+        visit(block.children, insideIfRune)
+      }
+    }
+  }
+
+  visit(proc1, false)
+  return hasUnguardedP1
+}

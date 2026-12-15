@@ -369,4 +369,103 @@ describe('Game Store', () => {
             expect(store.traceCursor).toBe(0)
         })
     })
+
+    describe('undo / redo, insertBlock, and updateBlock', () => {
+      it('tracks undo and redo across program mutations and resets on loadLevel', () => {
+        const store = useGameStore()
+        store.loadLevel(1)
+
+        expect(store.canUndo).toBe(false)
+        expect(store.canRedo).toBe(false)
+        expect(store.undo()).toBe(false)
+
+        store.addCommand('MOVE')
+        store.addCommand('LIGHT')
+        expect(store.program.length).toBe(2)
+        expect(store.canUndo).toBe(true)
+        expect(store.canRedo).toBe(false)
+
+        expect(store.undo()).toBe(true)
+        expect(store.program.length).toBe(1)
+        expect(store.program[0]?.command).toBe('MOVE')
+        expect(store.canUndo).toBe(true)
+        expect(store.canRedo).toBe(true)
+
+        expect(store.undo()).toBe(true)
+        expect(store.program).toEqual([])
+        expect(store.canUndo).toBe(false)
+        expect(store.canRedo).toBe(true)
+
+        expect(store.redo()).toBe(true)
+        expect(store.program.length).toBe(1)
+        expect(store.redo()).toBe(true)
+        expect(store.program.length).toBe(2)
+        expect(store.canRedo).toBe(false)
+        expect(store.redo()).toBe(false)
+
+        // Branching mutation after undo clears redo branch
+        store.undo()
+        store.addCommand('TURN_R')
+        expect(store.canRedo).toBe(false)
+        expect(store.program.map(b => b.command)).toEqual(['MOVE', 'TURN_R'])
+
+        // loadLevel resets history
+        store.loadLevel(2)
+        expect(store.canUndo).toBe(false)
+        expect(store.canRedo).toBe(false)
+      })
+
+      it('inserts blocks into nested LOOP containers and proc1 while respecting maxCommands', () => {
+        const store = useGameStore()
+        store.loadLevel(2)
+
+        expect(store.insertBlock('LOOP', { root: 'main' })).toBe(true)
+        const loopId = store.program[0]!.id
+        expect(store.insertBlock('MOVE', { root: 'main', containerId: loopId })).toBe(true)
+        expect(store.program[0]?.children?.length).toBe(1)
+        expect(store.program[0]?.children?.[0]?.command).toBe('MOVE')
+
+        // Insert into proc1 and nested container in proc1
+        expect(store.insertBlock('LOOP', { root: 'proc1' })).toBe(true)
+        const procLoopId = store.proc1[0]!.id
+        expect(store.insertBlock('LIGHT', { root: 'proc1', containerId: procLoopId })).toBe(true)
+        expect(store.proc1[0]?.children?.[0]?.command).toBe('LIGHT')
+
+        // Fallback to root when containerId does not exist
+        expect(store.insertBlock('TURN_L', { root: 'proc1', containerId: 'non_existent' })).toBe(true)
+        expect(store.proc1.length).toBe(2)
+        expect(store.proc1[1]?.command).toBe('TURN_L')
+
+        // Rejects 'COMMAND' placeholder
+        expect(store.insertBlock('COMMAND', { root: 'main' })).toBe(false)
+
+        // Respects maxCommands
+        const level = store.currentLevel!
+        while (store.programLength < level.maxCommands) {
+          expect(store.insertBlock('MOVE', { root: 'main' })).toBe(true)
+        }
+        expect(store.insertBlock('MOVE', { root: 'main' })).toBe(false)
+      })
+
+      it('updates blocks via updateBlock in program and proc1 and records history', () => {
+        const store = useGameStore()
+        store.loadLevel(3)
+
+        store.insertBlock('LOOP', { root: 'main' })
+        const mainLoop = store.program[0]!
+        store.insertBlock('IF_RUNE', { root: 'proc1' })
+        const procIf = store.proc1[0]!
+
+        store.updateBlock(mainLoop.id, { ...mainLoop, iterations: 6 })
+        expect(store.program[0]?.iterations).toBe(6)
+
+        store.updateBlock(procIf.id, { ...procIf, conditionRune: 'hexagon' })
+        expect(store.proc1[0]?.conditionRune).toBe('hexagon')
+
+        expect(store.undo()).toBe(true)
+        expect(store.proc1[0]?.conditionRune).toBe('circle')
+        expect(store.undo()).toBe(true)
+        expect(store.program[0]?.iterations).toBe(2)
+      })
+    })
 })

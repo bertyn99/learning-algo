@@ -26,6 +26,22 @@
     "emptyHint": "Drag blocks here to program the robot",
     "limitReached": "Limit reached",
     "limitDesc": "Maximum number of instructions reached for this level.",
+    "undo": "Undo",
+    "redo": "Redo",
+    "clear": "Clear",
+    "proc1Hint": "Drag or tap blocks to define P1",
+    "targetSlot": "Target",
+    "tapToInsert": "Tap a rune to insert here",
+    "recursionWarning": "Direct recursion detected (no If Rune guard)",
+    "stepBudget": "Budget: {maxSteps} steps · depth {maxDepth}",
+    "decreaseLoop": "Decrease repetitions",
+    "increaseLoop": "Increase repetitions",
+    "runes": {
+      "circle": "Circle",
+      "triangle": "Triangle",
+      "diamond": "Diamond",
+      "hexagon": "Hexagon"
+    },
     "blocks": {
       "MOVE": "Move",
       "TURN_L": "Turn Left",

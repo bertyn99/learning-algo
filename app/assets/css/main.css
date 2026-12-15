@@ -147,6 +147,29 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.04);
 }
 
+.stone-chip {
+  border-color: #0b0e17;
+  border-bottom-width: 3px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 4px 12px rgba(7, 9, 15, 0.6);
+}
+
+.safe-area-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.safe-area-inset {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+}
+
 .ruin-glow-mint,
 .glow-cyan {
   text-shadow: 0 0 14px rgba(140, 229, 198, 0.25);

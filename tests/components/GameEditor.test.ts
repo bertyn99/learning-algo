@@ -111,4 +111,100 @@ describe('gameEditor Component', () => {
       expect(store.program[0]?.command).toBe('LIGHT')
     })
   })
+
+  describe('undo / Redo, PROC 1 & Focused Tap-to-Insert', () => {
+    it('should reflect canUndo/canRedo on toolbar buttons and restore program state', async () => {
+      const { wrapper, store } = createWrapper()
+
+      const undoBtn = wrapper.find('[data-testid="editor-undo"]')
+      const redoBtn = wrapper.find('[data-testid="editor-redo"]')
+
+      expect((undoBtn.element as HTMLButtonElement).disabled).toBe(true)
+      expect((redoBtn.element as HTMLButtonElement).disabled).toBe(true)
+
+      const moveBtn = wrapper.findAll('button').find(b => b.text().includes('Avancer'))
+      expect(moveBtn).toBeDefined()
+      await moveBtn!.trigger('click')
+      await wrapper.vm.$nextTick()
+
+      expect(store.program.length).toBe(1)
+      expect(store.canUndo).toBe(true)
+      expect((undoBtn.element as HTMLButtonElement).disabled).toBe(false)
+
+      await undoBtn.trigger('click')
+      await wrapper.vm.$nextTick()
+      expect(store.program.length).toBe(0)
+      expect(store.canRedo).toBe(true)
+      expect((redoBtn.element as HTMLButtonElement).disabled).toBe(false)
+
+      await redoBtn.trigger('click')
+      await wrapper.vm.$nextTick()
+      expect(store.program.length).toBe(1)
+      expect(store.program[0]?.command).toBe('MOVE')
+    })
+
+    it('should show docked PROC 1 slot only when P1 is in availableBlocks (or proc1 non-empty)', async () => {
+      const { wrapper, store } = createWrapper()
+
+      expect(wrapper.find('[data-testid="proc1-panel"]').exists()).toBe(false)
+
+      if (store.currentLevel) {
+        store.currentLevel.availableBlocks.push('P1')
+      }
+      await wrapper.vm.$nextTick()
+
+      expect(wrapper.find('[data-testid="proc1-panel"]').exists()).toBe(true)
+      expect(wrapper.find('[data-testid="step-budget-pill"]').exists()).toBe(true)
+    })
+
+    it('should insert blocks directly into focused PROC 1 or nested LOOP container', async () => {
+      const pinia = createPinia()
+      setActivePinia(pinia)
+      const store = useGameStore()
+      store.loadLevel(1)
+      if (store.currentLevel) {
+        store.currentLevel.maxCommands = 10
+        store.currentLevel.availableBlocks.push('P1', 'LOOP')
+      }
+
+      const wrapper = mount(GameEditor, {
+        global: {
+          plugins: [pinia],
+          stubs: {
+            VueDraggable: { template: '<div><slot></slot></div>' },
+            UIcon: true,
+          },
+        },
+      })
+
+      // 1. Focus PROC 1 and tap Avancer -> inserts into store.proc1
+      await wrapper.find('[data-testid="proc1-header"]').trigger('click')
+      await wrapper.vm.$nextTick()
+
+      const moveBtn = wrapper.findAll('button').find(b => b.text().includes('Avancer'))
+      expect(moveBtn).toBeDefined()
+      await moveBtn!.trigger('click')
+
+      expect(store.proc1).toHaveLength(1)
+      expect(store.proc1[0]?.command).toBe('MOVE')
+
+      // 2. Focus main, add LOOP, focus that LOOP container, tap Avancer -> inserts inside LOOP children
+      await wrapper.find('[data-testid="main-header"]').trigger('click')
+      const loopBtn = wrapper.findAll('button').find(b => b.text().includes('Répéter'))
+      expect(loopBtn).toBeDefined()
+      await loopBtn!.trigger('click')
+      await wrapper.vm.$nextTick()
+
+      expect(store.program).toHaveLength(1)
+      expect(store.program[0]?.type).toBe('LOOP')
+
+      // Click the LOOP's pip bar / header to focus that LOOP container
+      await wrapper.find('[data-testid="loop-pip"]').trigger('click')
+      await wrapper.vm.$nextTick()
+
+      await moveBtn!.trigger('click')
+      expect(store.program[0]?.children).toHaveLength(1)
+      expect(store.program[0]?.children?.[0]?.command).toBe('MOVE')
+    })
+  })
 })

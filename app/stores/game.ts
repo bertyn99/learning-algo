@@ -10,10 +10,23 @@ import type {
   TraceFrame,
 } from '~/types/game'
 import { defineStore } from 'pinia'
-import { countProgramBlocks, createProgramBlock, removeBlockById } from '#shared/engine/ast'
+import { markRaw } from 'vue'
+import {
+  countProgramBlocks,
+  createProgramBlock,
+  insertBlockIntoContainer,
+  removeBlockById,
+  updateBlockById,
+} from '#shared/engine/ast'
+import { ProgramHistory } from '#shared/engine/history'
 import { initInteractiveState as computeInitialInteractiveState } from '#shared/engine/tiles'
 import { LevelSchema, LevelsSchema } from '#shared/schemas/level.zod'
 import levelsData from '~/data/levels.json'
+
+export interface InsertTarget {
+  root: 'main' | 'proc1'
+  containerId?: string | null
+}
 
 const VALIDATED_LEVELS = LevelsSchema.parse(levelsData)
 
@@ -43,6 +56,8 @@ export const useGameStore = defineStore('game', {
     traceFrames: [] as TraceFrame[],
     traceCursor: -1,
     levelLoadedAt: Date.now(),
+    historyManager: markRaw(new ProgramHistory()),
+    historyVersion: 0,
   }),
 
   getters: {
@@ -68,6 +83,14 @@ export const useGameStore = defineStore('game', {
 
     programLength(state): number {
       return countProgramBlocks(state.program, state.proc1)
+    },
+
+    canUndo(state): boolean {
+      return state.historyVersion >= 0 && state.historyManager.canUndo
+    },
+
+    canRedo(state): boolean {
+      return state.historyVersion >= 0 && state.historyManager.canRedo
     },
 
     campaignLevels(state): Level[] {
@@ -109,6 +132,7 @@ export const useGameStore = defineStore('game', {
       this.traceCursor = -1
       this.levelLoadedAt = Date.now()
       this.initInteractiveState()
+      this.resetHistory()
     },
 
     loadCustomLevel(customLevel: Level) {
@@ -148,12 +172,65 @@ export const useGameStore = defineStore('game', {
       this.interactiveState[id] = state
     },
 
+    recordHistory() {
+      const pushed = this.historyManager.push({
+        program: this.program,
+        proc1: this.proc1,
+      })
+      if (pushed) {
+        this.historyVersion += 1
+      }
+    },
+
+    resetHistory() {
+      this.historyManager.reset({
+        program: this.program,
+        proc1: this.proc1,
+      })
+      this.historyVersion += 1
+    },
+
+    undo(): boolean {
+      const restored = this.historyManager.undo()
+      if (!restored) {
+        return false
+      }
+      this.program = restored.program
+      this.proc1 = restored.proc1
+      this.historyVersion += 1
+      return true
+    },
+
+    redo(): boolean {
+      const restored = this.historyManager.redo()
+      if (!restored) {
+        return false
+      }
+      this.program = restored.program
+      this.proc1 = restored.proc1
+      this.historyVersion += 1
+      return true
+    },
+
+    revertLastHistoryEntry(): boolean {
+      const restored = this.historyManager.discardCurrent()
+      if (!restored) {
+        return false
+      }
+      this.program = restored.program
+      this.proc1 = restored.proc1
+      this.historyVersion += 1
+      return true
+    },
+
     setProgram(blocks: ProgramBlock[]) {
       this.program = [...blocks]
+      this.recordHistory()
     },
 
     setProc1(blocks: ProgramBlock[]) {
       this.proc1 = [...blocks]
+      this.recordHistory()
     },
 
     addCommand(command: Command | BlockType | 'IF_COLOR', target: 'main' | 'proc1' = 'main') {
@@ -181,16 +258,63 @@ export const useGameStore = defineStore('game', {
       else {
         this.program.push(block)
       }
+
+      this.recordHistory()
+    },
+
+    insertBlock(entry: Command | BlockType | 'IF_COLOR', target: InsertTarget = { root: 'main' }): boolean {
+      const level = this.currentLevel
+      if (!level) {
+        return false
+      }
+
+      if (this.programLength >= level.maxCommands || entry === 'COMMAND') {
+        return false
+      }
+
+      const block = createProgramBlock(entry)
+
+      if (target.containerId) {
+        if (target.root === 'proc1') {
+          const result = insertBlockIntoContainer(this.proc1, target.containerId, block)
+          this.proc1 = result.inserted
+            ? result.blocks
+            : [...this.proc1, block]
+        }
+        else {
+          const result = insertBlockIntoContainer(this.program, target.containerId, block)
+          this.program = result.inserted
+            ? result.blocks
+            : [...this.program, block]
+        }
+      }
+      else if (target.root === 'proc1') {
+        this.proc1.push(block)
+      }
+      else {
+        this.program.push(block)
+      }
+
+      this.recordHistory()
+      return true
+    },
+
+    updateBlock(id: string, updated: ProgramBlock) {
+      this.program = updateBlockById(this.program, id, () => updated)
+      this.proc1 = updateBlockById(this.proc1, id, () => updated)
+      this.recordHistory()
     },
 
     removeCommand(id: string) {
       this.program = removeBlockById(this.program, id)
       this.proc1 = removeBlockById(this.proc1, id)
+      this.recordHistory()
     },
 
     clearProgram() {
       this.program = []
       this.proc1 = []
+      this.recordHistory()
     },
 
     setStatus(status: GameStatus) {

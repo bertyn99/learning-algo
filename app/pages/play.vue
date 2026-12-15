@@ -51,7 +51,7 @@ useHead({
 </script>
 
 <template>
-  <div class="game-page h-screen w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none">
+  <div class="game-page h-screen w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset">
     <!-- Subtle Monolith Atmospheric Radial Backdrop -->
     <div
       class="fixed inset-0 pointer-events-none z-0"

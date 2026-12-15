@@ -159,4 +159,112 @@ describe('programBlock Recursive Component', () => {
     const childWrapper = nestedBlocks.find(w => w.props('block').id === 'child2')
     expect(childWrapper?.classes()).toContain('ring-2')
   })
+
+  it('should render glowing iteration pip dots matching iterations and clamp -/+ to 1..9', async () => {
+    const block = {
+      id: 'loop1',
+      type: 'LOOP' as const,
+      iterations: 3,
+      children: [],
+    }
+
+    const wrapper = mount(ProgramBlock, {
+      props: {
+        block,
+        index: 0,
+        commandConfig,
+      },
+      global: {
+        stubs: {
+          UIcon: true,
+          VueDraggable: { template: '<div><slot></slot></div>' },
+        },
+      },
+    })
+
+    expect(wrapper.findAll('[data-testid="loop-pip"]')).toHaveLength(3)
+
+    await wrapper.find('[data-testid="loop-inc"]').trigger('click')
+    const incEvents = wrapper.emitted('update:block')
+    expect(incEvents?.[0]?.[0]).toMatchObject({ id: 'loop1', iterations: 4 })
+
+    await wrapper.setProps({
+      block: { ...block, iterations: 9 },
+    })
+    expect(wrapper.findAll('[data-testid="loop-pip"]')).toHaveLength(9)
+    expect((wrapper.find('[data-testid="loop-inc"]').element as HTMLButtonElement).disabled).toBe(true)
+
+    await wrapper.setProps({
+      block: { ...block, iterations: 1 },
+    })
+    expect(wrapper.findAll('[data-testid="loop-pip"]')).toHaveLength(1)
+    expect((wrapper.find('[data-testid="loop-dec"]').element as HTMLButtonElement).disabled).toBe(true)
+  })
+
+  it('should render all 4 geometric rune buttons on IF_RUNE and emit update:block on click', async () => {
+    const block = {
+      id: 'if1',
+      type: 'IF_RUNE' as const,
+      conditionRune: 'circle' as const,
+      children: [],
+    }
+
+    const wrapper = mount(ProgramBlock, {
+      props: {
+        block,
+        index: 0,
+        commandConfig,
+      },
+      global: {
+        stubs: {
+          UIcon: true,
+          VueDraggable: { template: '<div><slot></slot></div>' },
+        },
+      },
+    })
+
+    expect(wrapper.text()).toContain('○')
+    expect(wrapper.text()).toContain('△')
+    expect(wrapper.text()).toContain('◇')
+    expect(wrapper.text()).toContain('⬡')
+
+    const hexagonBtn = wrapper.find('[data-testid="rune-select-hexagon"]')
+    expect(hexagonBtn.attributes('aria-pressed')).toBe('false')
+    await hexagonBtn.trigger('click')
+
+    const updatedEvents = wrapper.emitted('update:block')
+    expect(updatedEvents?.[0]?.[0]).toMatchObject({
+      id: 'if1',
+      type: 'IF_RUNE',
+      conditionRune: 'hexagon',
+    })
+  })
+
+  it('should emit focus-container with block id when clicking a container header', async () => {
+    const block = {
+      id: 'loop-focus',
+      type: 'LOOP' as const,
+      iterations: 2,
+      children: [],
+    }
+
+    const wrapper = mount(ProgramBlock, {
+      props: {
+        block,
+        index: 0,
+        focusedContainerId: 'loop-focus',
+        commandConfig,
+      },
+      global: {
+        stubs: {
+          UIcon: true,
+          VueDraggable: { template: '<div><slot></slot></div>' },
+        },
+      },
+    })
+
+    expect(wrapper.attributes('data-focused-container')).toBe('true')
+    await wrapper.find('[data-testid="loop-pip"]').trigger('click')
+    expect(wrapper.emitted('focus-container')?.[0]).toEqual(['loop-focus'])
+  })
 })

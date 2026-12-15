@@ -2,11 +2,12 @@
 import type { BlockType, Command, Tile } from '#shared/schemas/level.zod'
 import type { RuneGlyph } from '#shared/schemas/world.zod'
 import type { BuilderTool } from '~/composables/game/useLevelBuilder'
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useLevelBuilder } from '~/composables/game/useLevelBuilder'
 import { useLocalize } from '~/composables/useLocalize'
+import { useOverlayStack } from '~/composables/useOverlayStack'
 import { getWorldTheme, WORLD_LIST } from '~/data/worlds'
 
 const router = useRouter()
@@ -33,6 +34,27 @@ const {
 const currentTheme = computed(() => getWorldTheme(level.worldId))
 const showJsonModal = ref(false)
 const jsonBuffer = ref('')
+const overlayStack = useOverlayStack()
+
+watch(showJsonModal, (isOpen) => {
+  if (isOpen) {
+    overlayStack.push('builder-json-modal', () => {
+      showJsonModal.value = false
+    })
+  }
+  else {
+    overlayStack.pop('builder-json-modal')
+  }
+})
+
+onMounted(() => {
+  window.addEventListener('keydown', overlayStack.handleKeydown)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', overlayStack.handleKeydown)
+  overlayStack.pop('builder-json-modal')
+})
 
 function toggleLocale() {
   setLocale(locale.value.startsWith('en')
@@ -310,7 +332,7 @@ useHead({
 </script>
 
 <template>
-  <div class="h-screen w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none">
+  <div class="h-screen w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset">
     <!-- Subtle Monolith Atmospheric Radial Backdrop -->
     <div
       class="fixed inset-0 pointer-events-none z-0"

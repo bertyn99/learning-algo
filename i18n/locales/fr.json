@@ -26,6 +26,22 @@
     "emptyHint": "Glissez des blocs ici pour programmer le robot",
     "limitReached": "Limite atteinte",
     "limitDesc": "Nombre maximum d'instructions atteint pour ce niveau.",
+    "undo": "Annuler",
+    "redo": "Rétablir",
+    "clear": "Effacer",
+    "proc1Hint": "Glissez ou touchez des blocs pour définir P1",
+    "targetSlot": "Cible",
+    "tapToInsert": "Touchez une rune pour insérer ici",
+    "recursionWarning": "Récursion directe détectée (sans Si Rune)",
+    "stepBudget": "Budget : {maxSteps} étapes · prof. {maxDepth}",
+    "decreaseLoop": "Réduire les répétitions",
+    "increaseLoop": "Augmenter les répétitions",
+    "runes": {
+      "circle": "Cercle",
+      "triangle": "Triangle",
+      "diamond": "Diamant",
+      "hexagon": "Hexagone"
+    },
     "blocks": {
       "MOVE": "Avancer",
       "TURN_L": "Tourner à gauche",
