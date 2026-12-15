@@ -65,7 +65,7 @@ const tierSeams = computed<number[]>(() => computeTierSeams(tileHeight.value))
 const effectiveSensorRune = computed<RuneGlyph | undefined>(() => resolveSensorRune(tile))
 
 const hasCarvedMotif = computed(() => {
-  if (tile.type !== 'ground' || effectiveSensorRune.value || isGoal)
+  if (tile.type !== 'ground' || effectiveSensorRune.value)
     return false
   return tileHeight.value === 1
 })
@@ -73,6 +73,8 @@ const hasCarvedMotif = computed(() => {
 const hasMossTufts = computed(() => {
   return worldId.value === 'sunken-jade'
     && (tile.type === 'ground' || tile.type === 'cracked')
+    && !effectiveSensorRune.value
+    && !isGoal
     && (tileHash.value % 2 === 0 || tileHeight.value >= 1)
 })
 
@@ -401,7 +403,7 @@ function handleSelect() {
       <polyline
         points="3.2,16 32,2.1 60.8,16"
         fill="none"
-        :stroke="isLit ? 'rgba(140, 229, 198, 0.7)' : 'rgba(255, 255, 255, 0.2)'"
+        :stroke="isLit ? visuals.crystalLit : 'rgba(255, 255, 255, 0.2)'"
         stroke-width="1.15"
         stroke-linecap="round"
         stroke-linejoin="round"
@@ -420,7 +422,7 @@ function handleSelect() {
         v-if="isSelected || isActive || isLit"
         points="32,3.4 57.5,16 32,28.6 6.5,16"
         fill="none"
-        :stroke="isSelected ? '#E6ECF5' : (isLit ? '#8CE5C6' : theme.accentColor)"
+        :stroke="isSelected ? '#E6ECF5' : (isLit ? visuals.crystalLit : theme.accentColor)"
         :stroke-width="isSelected ? 1.8 : 1.2"
         stroke-opacity="0.85"
       />
@@ -625,6 +627,8 @@ function handleSelect() {
     >
       <TileSensorRuneOverlay
         v-if="effectiveSensorRune"
+        :world-id="worldId"
+        :visuals="visuals"
         :rune="effectiveSensorRune"
         :color="sensorRuneColor"
       />
