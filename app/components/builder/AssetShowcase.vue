@@ -464,10 +464,10 @@ function inspectMatrixItem(item: MatrixTileEntry) {
             v-for="item in matrixTiles"
             :key="item.labelEn"
             type="button"
-            class="group flex flex-col items-center justify-between p-3 rounded-lg bg-[#181D2E]/90 border-2 border-[#252E4C] hover:border-mint-300/80 hover:bg-[#1E253A]/95 transition-all min-h-[148px] cursor-pointer text-left"
+            class="group flex flex-col items-center justify-between p-3 rounded-lg bg-[#181D2E]/90 border-2 border-[#252E4C] hover:border-mint-300/80 hover:bg-[#1E253A]/95 transition-all min-h-[156px] cursor-pointer text-left"
             @click="inspectMatrixItem(item)"
           >
-            <div class="flex-1 flex items-center justify-center pt-7 pb-2">
+            <div class="flex-1 flex items-center justify-center pt-5 pb-4">
               <div class="relative w-16 h-10 flex items-center justify-center scale-110 transition-transform group-hover:scale-120">
                 <IsometricTile
                   :tile="item.tile"

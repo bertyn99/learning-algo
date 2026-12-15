@@ -1,12 +1,40 @@
 <script setup lang="ts">
 import type { Direction, Tile } from '#shared/schemas/level.zod'
-import type { RuneGlyph, WorldId, WorldTheme } from '#shared/schemas/world.zod'
+import type { RuneGlyph, WorldId } from '#shared/schemas/world.zod'
+import type { IsometricTileTheme, WorldTileVisuals } from './tiles/tileVisuals'
 import { computed } from 'vue'
-import { LEGACY_COLOR_TO_RUNE } from '#shared/schemas/level.zod'
+import TileCarvedMotif from './tiles/TileCarvedMotif.vue'
+import TileCrackedOverlay from './tiles/TileCrackedOverlay.vue'
+import TileGateOverlay from './tiles/TileGateOverlay.vue'
+import TileGoalBeacon from './tiles/TileGoalBeacon.vue'
+import TileLinkRuneBadge from './tiles/TileLinkRuneBadge.vue'
+import TileSensorRuneOverlay from './tiles/TileSensorRuneOverlay.vue'
+import TileSwitchOverlay from './tiles/TileSwitchOverlay.vue'
+import TileTeleportOverlay from './tiles/TileTeleportOverlay.vue'
+import {
+  BASE_THICKNESS,
+  computeTierSeams,
+  computeTileHash,
+  getWorldTileVisuals,
+  HEIGHT_STEP,
+  resolveSensorRune,
+  RUNE_COLORS,
+} from './tiles/tileVisuals'
 
-const props = withDefaults(defineProps<{
+const {
+  tile,
+  theme,
+  isGoal = false,
+  isLit = false,
+  isActive = false,
+  isSelected = false,
+  isInteractiveOn = true,
+  showVoidGrid = false,
+  interactive = false,
+  startDir = null,
+} = defineProps<{
   tile: Tile
-  theme: Pick<WorldTheme, 'accentColor' | 'tilePalette'> & Partial<Pick<WorldTheme, 'id' | 'secondaryColor'>>
+  theme: IsometricTileTheme
   isGoal?: boolean
   isLit?: boolean
   isActive?: boolean
@@ -15,279 +43,150 @@ const props = withDefaults(defineProps<{
   showVoidGrid?: boolean
   interactive?: boolean
   startDir?: Direction | null
-}>(), {
-  isGoal: false,
-  isLit: false,
-  isActive: false,
-  isSelected: false,
-  isInteractiveOn: true,
-  showVoidGrid: false,
-  interactive: false,
-  startDir: null,
-})
-
-const emit = defineEmits<{
-  (e: 'select', tile: Tile): void
 }>()
 
-const worldId = computed<WorldId>(() => props.theme.id ?? 'abyssal-sanctum')
+const emit = defineEmits<{
+  select: [tile: Tile]
+}>()
 
-// D1 Bioluminescent Monolith Ruins proportions
-const HEIGHT_STEP = 20
-const BASE_THICKNESS = 28
+const worldId = computed<WorldId>(() => theme.id ?? 'abyssal-sanctum')
+const visuals = computed<WorldTileVisuals>(() => getWorldTileVisuals(worldId.value))
 
-const RUNE_COLORS: Record<RuneGlyph, string> = {
-  circle: '#F87171',
-  triangle: '#38BDF8',
-  diamond: '#34D399',
-  hexagon: '#FBBF24',
-}
-
-const totalDepth = computed(() => BASE_THICKNESS + (props.tile.height || 0) * HEIGHT_STEP)
+const tileHeight = computed(() => tile.height || 0)
+const totalDepth = computed(() => BASE_THICKNESS + tileHeight.value * HEIGHT_STEP)
 const svgHeight = computed(() => 32 + totalDepth.value + 2)
-const topOffsetY = computed(() => (props.tile.height || 0) * HEIGHT_STEP)
+const topOffsetY = computed(() => tileHeight.value * HEIGHT_STEP)
 
-// 2-tone alternating light/dark slate checkerboard (D1 palette)
-const isLightTile = computed(() => (props.tile.x + props.tile.y) % 2 === 0)
+// 2-tone alternating light/dark stone checkerboard
+const isLightTile = computed(() => (tile.x + tile.y) % 2 === 0)
+const tileHash = computed(() => computeTileHash(tile.x, tile.y, tileHeight.value))
+const tierSeams = computed<number[]>(() => computeTierSeams(tileHeight.value))
 
-// Deterministic per-tile hash for carved slate motifs & hairline stone cracks (SSR-safe)
-const tileHash = computed(() => {
-  const raw = props.tile.x * 37 + props.tile.y * 17 + (props.tile.height || 0) * 13
-  return ((raw % 10) + 10) % 10
-})
-
-const effectiveSensorRune = computed<RuneGlyph | undefined>(() => {
-  if (props.tile.sensorRune)
-    return props.tile.sensorRune
-  if (props.tile.color) {
-    return LEGACY_COLOR_TO_RUNE[props.tile.color]
-  }
-  return undefined
-})
+const effectiveSensorRune = computed<RuneGlyph | undefined>(() => resolveSensorRune(tile))
 
 const hasCarvedMotif = computed(() => {
-  if (props.tile.type !== 'ground' || effectiveSensorRune.value || props.isGoal)
+  if (tile.type !== 'ground' || effectiveSensorRune.value || isGoal)
     return false
-  return (props.tile.height || 0) >= 1 || tileHash.value === 0 || tileHash.value === 4 || tileHash.value === 7
+  return tileHeight.value === 1
 })
 
-const hasStoneCrack = computed(() => {
-  if (props.tile.type !== 'ground' || hasCarvedMotif.value || effectiveSensorRune.value || props.isGoal)
-    return false
-  return tileHash.value === 2 || tileHash.value === 6
+const hasMossTufts = computed(() => {
+  return worldId.value === 'sunken-jade'
+    && (tile.type === 'ground' || tile.type === 'cracked')
+    && (tileHash.value % 2 === 0 || tileHeight.value >= 1)
+})
+
+const hasMarbleTrim = computed(() => {
+  return worldId.value === 'astral-observatory'
+    && tile.type === 'ground'
+    && tileHeight.value === 0
+    && isLightTile.value
+    && !isGoal
+    && !effectiveSensorRune.value
+})
+
+// Deterministic weathering variant for plain H0/H2+ ground tiles (0 = none, 1..3 = fine hairline styles)
+const stoneCrackVariant = computed<0 | 1 | 2 | 3>(() => {
+  if (
+    tile.type !== 'ground'
+    || hasCarvedMotif.value
+    || effectiveSensorRune.value
+    || isGoal
+    || hasMarbleTrim.value
+    || hasMossTufts.value
+  ) {
+    return 0
+  }
+  if (tileHash.value === 0 || tileHash.value === 5)
+    return 1
+  if (tileHash.value === 2 || tileHash.value === 7)
+    return 2
+  if (tileHash.value === 3 || tileHash.value === 8)
+    return 3
+  return 0
 })
 
 const sensorRuneColor = computed<string>(() => {
   if (effectiveSensorRune.value)
     return RUNE_COLORS[effectiveSensorRune.value]
-  return props.tile.color || '#F87171'
+  return tile.color || '#F87171'
 })
 
 const linkRuneColor = computed<string>(() => {
-  if (props.tile.linkRune)
-    return RUNE_COLORS[props.tile.linkRune]
-  return props.theme.accentColor
+  if (tile.linkRune)
+    return RUNE_COLORS[tile.linkRune]
+  return theme.accentColor
 })
 
 const showLinkRune = computed(() => {
   return Boolean(
-    props.tile.linkRune
-    && (props.tile.type === 'switch' || props.tile.type === 'door' || props.tile.type === 'teleport'),
+    tile.linkRune
+    && (tile.type === 'switch' || tile.type === 'door' || tile.type === 'teleport'),
   )
 })
 
 const topFillColor = computed<string>(() => {
-  const p = props.theme.tilePalette
-
-  if (props.isLit)
+  const p = theme.tilePalette
+  if (isLit)
     return p.litFrom
-
-  if (props.isGoal)
+  if (isGoal)
     return p.goalFrom
-
-  if (props.tile.type === 'door') {
-    return props.isInteractiveOn ? p.litFrom : p.topTo
-  }
-
+  if (tile.type === 'door')
+    return isInteractiveOn ? p.litFrom : p.topTo
+  if (hasCarvedMotif.value)
+    return visuals.value.carvedTopFill
   return isLightTile.value ? p.topFrom : p.topTo
 })
 
 const leftFaceFill = computed<string>(() => {
-  const p = props.theme.tilePalette
+  if (hasCarvedMotif.value)
+    return visuals.value.carvedLeftFill
+  const p = theme.tilePalette
+  if (worldId.value === 'ember-forge' && isLightTile.value && tileHeight.value === 0 && !isGoal)
+    return '#7A422B'
   return isLightTile.value ? p.topTo : p.leftFace
 })
 
 const rightFaceFill = computed<string>(() => {
-  const p = props.theme.tilePalette
+  if (hasCarvedMotif.value)
+    return visuals.value.carvedRightFill
+  const p = theme.tilePalette
+  if (worldId.value === 'ember-forge' && isLightTile.value && tileHeight.value === 0 && !isGoal)
+    return '#572D1C'
   return isLightTile.value ? p.leftFace : p.rightFace
 })
 
-interface WorldTileVisuals {
-  pedestalTop: string
-  pedestalLeft: string
-  pedestalRight: string
-  crystalUnlit: string
-  crystalUnlitShadow: string
-  crystalUnlitHighlight: string
-  crystalLit: string
-  crystalLitShadow: string
-  crystalLitHighlight: string
-  switchPlinth: string
-  switchActive: string
-  switchDormant: string
-  gatePillarDark: string
-  gatePillarLight: string
-  gateFieldFill: string
-  gatePrimary: string
-  gateSecondary: string
-  teleportBase: string
-  teleportOuter: string
-  teleportInner: string
-  teleportCore: string
-  crackGlow: string
-  crackStroke: string
+const blockClasses = computed(() => ({
+  'type-cracked-broken': tile.type === 'cracked' && !isInteractiveOn,
+  'is-active-tile': isActive,
+  // Paire clair/sombre lisible sur les blocs sculptés H1
+  'carved-light': hasCarvedMotif.value && isLightTile.value,
+  'carved-dark': hasCarvedMotif.value && !isLightTile.value,
+}))
+
+const monolithSvgStyle = computed(() => ({
+  width: '64px',
+  height: `${svgHeight.value}px`,
+  transform: `translateY(-${topOffsetY.value}px)`,
+}))
+
+const topPlaneStyle = computed(() => ({
+  transform: `translateY(-${topOffsetY.value}px)`,
+}))
+
+function handleSelect() {
+  if (interactive)
+    emit('select', tile)
 }
-
-const WORLD_VISUALS: Record<WorldId, WorldTileVisuals> = {
-  'abyssal-sanctum': {
-    pedestalTop: '#3E4C6E',
-    pedestalLeft: '#252E4C',
-    pedestalRight: '#161C2E',
-    crystalUnlit: '#4C3B73',
-    crystalUnlitShadow: '#2B2046',
-    crystalUnlitHighlight: '#8B8FA8',
-    crystalLit: '#8CE5C6',
-    crystalLitShadow: '#38B891',
-    crystalLitHighlight: '#CCFBAE',
-    switchPlinth: '#252E4C',
-    switchActive: '#8CE5C6',
-    switchDormant: '#F59E0B',
-    gatePillarDark: '#252E4C',
-    gatePillarLight: '#3E4C6E',
-    gateFieldFill: 'rgba(140, 229, 198, 0.22)',
-    gatePrimary: '#8CE5C6',
-    gateSecondary: '#C084FC',
-    teleportBase: 'rgba(23, 29, 49, 0.78)',
-    teleportOuter: '#C084FC',
-    teleportInner: '#8CE5C6',
-    teleportCore: '#CCFBAE',
-    crackGlow: 'rgba(140, 229, 198, 0.12)',
-    crackStroke: '#8CE5C6',
-  },
-  'ember-forge': {
-    pedestalTop: '#6E4B3A',
-    pedestalLeft: '#38251E',
-    pedestalRight: '#241713',
-    crystalUnlit: '#6E4B3A',
-    crystalUnlitShadow: '#38251E',
-    crystalUnlitHighlight: '#9A6B52',
-    crystalLit: '#F59E0B',
-    crystalLitShadow: '#D97706',
-    crystalLitHighlight: '#FDE047',
-    switchPlinth: '#38251E',
-    switchActive: '#FDE047',
-    switchDormant: '#B45309',
-    gatePillarDark: '#241713',
-    gatePillarLight: '#6E4B3A',
-    gateFieldFill: 'rgba(245, 158, 11, 0.26)',
-    gatePrimary: '#F59E0B',
-    gateSecondary: '#FDE047',
-    teleportBase: 'rgba(36, 23, 19, 0.8)',
-    teleportOuter: '#F59E0B',
-    teleportInner: '#FDE047',
-    teleportCore: '#FEF08A',
-    crackGlow: 'rgba(245, 158, 11, 0.2)',
-    crackStroke: '#FDE047',
-  },
-  'astral-observatory': {
-    pedestalTop: '#8B8FA8',
-    pedestalLeft: '#4C3B73',
-    pedestalRight: '#2B2046',
-    crystalUnlit: '#4C3B73',
-    crystalUnlitShadow: '#2B2046',
-    crystalUnlitHighlight: '#A78BFA',
-    crystalLit: '#C084FC',
-    crystalLitShadow: '#7E22CE',
-    crystalLitHighlight: '#38BDF8',
-    switchPlinth: '#2B2046',
-    switchActive: '#38BDF8',
-    switchDormant: '#7E22CE',
-    gatePillarDark: '#4C3B73',
-    gatePillarLight: '#8B8FA8',
-    gateFieldFill: 'rgba(192, 132, 252, 0.24)',
-    gatePrimary: '#C084FC',
-    gateSecondary: '#38BDF8',
-    teleportBase: 'rgba(43, 32, 70, 0.78)',
-    teleportOuter: '#C084FC',
-    teleportInner: '#38BDF8',
-    teleportCore: '#E9D5FF',
-    crackGlow: 'rgba(56, 189, 248, 0.16)',
-    crackStroke: '#38BDF8',
-  },
-  'sunken-jade': {
-    pedestalTop: '#2F5C4E',
-    pedestalLeft: '#19342C',
-    pedestalRight: '#0B1613',
-    crystalUnlit: '#2F5C4E',
-    crystalUnlitShadow: '#19342C',
-    crystalUnlitHighlight: '#4D7C4F',
-    crystalLit: '#34D399',
-    crystalLitShadow: '#059669',
-    crystalLitHighlight: '#A7F3D0',
-    switchPlinth: '#19342C',
-    switchActive: '#34D399',
-    switchDormant: '#2F5C4E',
-    gatePillarDark: '#19342C',
-    gatePillarLight: '#2F5C4E',
-    gateFieldFill: 'rgba(52, 211, 153, 0.24)',
-    gatePrimary: '#34D399',
-    gateSecondary: '#E9C46A',
-    teleportBase: 'rgba(11, 22, 19, 0.8)',
-    teleportOuter: '#E9C46A',
-    teleportInner: '#34D399',
-    teleportCore: '#A7F3D0',
-    crackGlow: 'rgba(233, 196, 106, 0.16)',
-    crackStroke: '#E9C46A',
-  },
-}
-
-const wv = computed<WorldTileVisuals>(() => WORLD_VISUALS[worldId.value])
-
-const hasMossTufts = computed(() => {
-  return worldId.value === 'sunken-jade'
-    && (props.tile.type === 'ground' || props.tile.type === 'cracked')
-    && (tileHash.value % 2 === 0 || (props.tile.height || 0) >= 1)
-})
-
-const hasMarbleTrim = computed(() => {
-  return worldId.value === 'astral-observatory'
-    && props.tile.type === 'ground'
-    && isLightTile.value
-    && !props.isGoal
-    && !effectiveSensorRune.value
-})
-
-// Horizontal tier seam Y offsets for stepped monoliths (height > 0)
-const tierSeams = computed<number[]>(() => {
-  const h = props.tile.height || 0
-  if (h <= 0)
-    return []
-  const seams: number[] = []
-  for (let i = 1; i <= h; i++) {
-    seams.push(i * HEIGHT_STEP)
-  }
-  return seams
-})
 </script>
 
 <template>
   <!-- Void tile (visible and clickable in builder mode) -->
   <div
     v-if="tile.type === 'void'"
-    class="relative w-16 h-8"
+    class="relative w-16 h-8 void-hitbox"
     :class="interactive && showVoidGrid ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'"
-    style="clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%)"
-    @click.stop="interactive && emit('select', tile)"
+    @click.stop="handleSelect"
   >
     <svg
       v-if="showVoidGrid"
@@ -304,26 +203,19 @@ const tierSeams = computed<number[]>(() => {
     </svg>
   </div>
 
-  <!-- Solid 3D Isometric Monolith Block (D1 Carved Slate Style) -->
+  <!-- Solid 3D Isometric Monolith Block (Chiseled Hand-Inked Stone) -->
   <div
     v-else
     class="relative block-3d pointer-events-none"
-    :class="[
-      tile.type === 'cracked' && !isInteractiveOn ? 'type-cracked-broken' : '',
-      isActive ? 'is-active-tile' : '',
-    ]"
+    :class="blockClasses"
   >
-    <!-- Unified Hand-Inked 3D Monolith SVG (Top + Chunky Left & Right Faces) -->
+    <!-- Unified Hand-Inked 3D Monolith SVG (Left & Right Walls + Top Diamond) -->
     <svg
       :viewBox="`0 0 64 ${svgHeight}`"
-      :style="{
-        width: '64px',
-        height: `${svgHeight}px`,
-        transform: `translateY(-${topOffsetY}px)`,
-      }"
+      :style="monolithSvgStyle"
       class="absolute top-0 left-0 pointer-events-none overflow-visible"
     >
-      <!-- Left Vertical Face (Mid-tone shadow) -->
+      <!-- Left Vertical Face (Mid-tone cel-shaded wall) -->
       <polygon
         :points="`1,16 32,31.2 32,${31.2 + totalDepth} 1,${16 + totalDepth}`"
         :fill="leftFaceFill"
@@ -331,14 +223,27 @@ const tierSeams = computed<number[]>(() => {
         stroke-width="1.8"
         stroke-linejoin="round"
       />
-      <!-- Subtle dark tint on dark-tile left face for crisp 2-tone contrast -->
+      <!-- Subtle lower ambient-occlusion grounding band on left face -->
       <polygon
-        v-if="!isLightTile"
+        :points="`1.8,${16 + totalDepth - 4} 31.2,${31.2 + totalDepth - 4} 31.2,${31.2 + totalDepth - 0.8} 1.8,${16 + totalDepth - 0.8}`"
+        fill="rgba(11, 14, 23, 0.22)"
+      />
+      <!-- Subtle dark parity glaze on dark H1 blocks for checkerboard readability -->
+      <polygon
+        v-if="hasCarvedMotif && !isLightTile"
         :points="`1,16 32,31.2 32,${31.2 + totalDepth} 1,${16 + totalDepth}`"
-        fill="rgba(11, 14, 23, 0.16)"
+        fill="rgba(11, 14, 23, 0.14)"
+      />
+      <!-- Subtle upper bevel shade right under top lip -->
+      <polyline
+        points="2.5,18.2 31.2,32.4"
+        fill="none"
+        :stroke="visuals.stoneBevelLight"
+        stroke-width="1"
+        stroke-linecap="round"
       />
 
-      <!-- Right Vertical Face (Deepest shadow) -->
+      <!-- Right Vertical Face (Deep shadow wall) -->
       <polygon
         :points="`63,16 32,31.2 32,${31.2 + totalDepth} 63,${16 + totalDepth}`"
         :fill="rightFaceFill"
@@ -346,14 +251,29 @@ const tierSeams = computed<number[]>(() => {
         stroke-width="1.8"
         stroke-linejoin="round"
       />
+      <!-- Lower ambient-occlusion band on right face -->
       <polygon
-        v-if="!isLightTile"
+        :points="`62.2,${16 + totalDepth - 4} 32.8,${31.2 + totalDepth - 4} 32.8,${31.2 + totalDepth - 0.8} 62.2,${16 + totalDepth - 0.8}`"
+        fill="rgba(11, 14, 23, 0.26)"
+      />
+      <polygon
+        v-if="hasCarvedMotif && !isLightTile"
         :points="`63,16 32,31.2 32,${31.2 + totalDepth} 63,${16 + totalDepth}`"
-        fill="rgba(11, 14, 23, 0.24)"
+        fill="rgba(11, 14, 23, 0.16)"
       />
 
-      <!-- Stepped Monolith horizontal stone seam lines (when height > 0) -->
-      <g v-for="seamY in tierSeams" :key="seamY">
+      <!-- Crisp chiseled vertical ridge catchlight along front corner -->
+      <line
+        x1="30.6"
+        y1="32"
+        x2="30.6"
+        :y2="30 + totalDepth"
+        stroke="rgba(255, 255, 255, 0.1)"
+        stroke-width="0.95"
+      />
+
+      <!-- Stacked Monolith horizontal stone courses & staggered masonry joints (height >= 2) -->
+      <g v-for="(seamY, idx) in tierSeams" :key="seamY">
         <line
           x1="1.5"
           :y1="16 + seamY"
@@ -378,157 +298,72 @@ const tierSeams = computed<number[]>(() => {
           stroke="rgba(255, 255, 255, 0.08)"
           stroke-width="0.9"
         />
+        <line
+          :x1="idx % 2 === 0 ? 14 : 22"
+          :y1="(idx % 2 === 0 ? 22.4 : 26.3) + seamY - HEIGHT_STEP"
+          :x2="idx % 2 === 0 ? 14 : 22"
+          :y2="(idx % 2 === 0 ? 22.4 : 26.3) + seamY"
+          stroke="#0B0E17"
+          stroke-width="1.2"
+          opacity="0.78"
+        />
+        <line
+          :x1="idx % 2 === 0 ? 50 : 42"
+          :y1="(idx % 2 === 0 ? 22.4 : 26.3) + seamY - HEIGHT_STEP"
+          :x2="idx % 2 === 0 ? 50 : 42"
+          :y2="(idx % 2 === 0 ? 22.4 : 26.3) + seamY"
+          stroke="#0B0E17"
+          stroke-width="1.2"
+          opacity="0.78"
+        />
       </g>
 
-      <!-- World-Specific Carved Monolith Side Motifs -->
-      <g v-if="hasCarvedMotif" opacity="0.86">
-        <!-- Left & Right outer carved panel frames -->
+      <!-- World-Specific Carved H1 Side Reliefs -->
+      <TileCarvedMotif
+        v-if="hasCarvedMotif"
+        :world-id="worldId"
+        :visuals="visuals"
+        layer="sides"
+      />
+
+      <!-- Chanfreins biseautés & éclats de pierre (blocs sculptés H1) -->
+      <g v-if="hasCarvedMotif">
+        <!-- Front vertical chamfer strip -->
         <polygon
-          points="5,22 28,33.2 28,53 5,41.8"
+          :points="`30.4,32.4 32,31.2 33.6,32.4 33.6,${29.8 + totalDepth} 32,${31.2 + totalDepth} 30.4,${29.8 + totalDepth}`"
+          :fill="visuals.stoneBevelLight"
+          fill-opacity="0.35"
+          stroke="#0B0E17"
+          stroke-width="0.9"
+          stroke-linejoin="round"
+        />
+        <!-- Outer silhouette corner bevels -->
+        <path
+          :d="`M 1,19.5 L 3.2,17.2 M 63,19.5 L 60.8,17.2 M 1,${12.5 + totalDepth} L 3.4,${15.2 + totalDepth} M 63,${12.5 + totalDepth} L 60.6,${15.2 + totalDepth}`"
           fill="none"
           stroke="#0B0E17"
           stroke-width="1.2"
+          stroke-linecap="round"
+        />
+        <!-- Chipped bottom-front corner -->
+        <path
+          :d="`M 27,${28.8 + totalDepth} L 29,${26.6 + totalDepth} L 31.2,${27.6 + totalDepth} L 32,${31.2 + totalDepth} Z M 36.5,${29 + totalDepth} L 35,${27 + totalDepth} L 33.4,${28.4 + totalDepth}`"
+          fill="rgba(11, 14, 23, 0.45)"
+          stroke="#0B0E17"
+          stroke-width="0.95"
           stroke-linejoin="round"
         />
-        <polygon
-          points="59,22 36,33.2 36,53 59,41.8"
+        <!-- Small edge nicks along top rims -->
+        <path
+          d="M 12,21.6 L 13.4,23.6 L 15.2,22.6 M 50.6,22.6 L 49.2,24.4 L 47.6,23.4"
           fill="none"
           stroke="#0B0E17"
-          stroke-width="1.2"
+          stroke-width="0.9"
           stroke-linejoin="round"
         />
-
-        <!-- World 1: Abyssal Sanctum Diamond Rosette -->
-        <template v-if="worldId === 'abyssal-sanctum'">
-          <path
-            d="M 11,25 Q 16.5,31.5 22,30.2 M 11,44.6 Q 16.5,43 22,50 M 5.5,31.5 Q 11.5,36 5.5,37.5 M 27.5,42.5 Q 21.5,41 27.5,47.5"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.15"
-            stroke-linecap="round"
-          />
-          <polygon
-            points="16.5,33.5 21.5,38.5 16.5,43 11.5,38"
-            fill="rgba(11, 14, 23, 0.34)"
-            stroke="#0B0E17"
-            stroke-width="1.1"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M 53,25 Q 47.5,31.5 42,30.2 M 53,44.6 Q 47.5,43 42,50 M 58.5,31.5 Q 52.5,36 58.5,37.5 M 36.5,42.5 Q 42.5,41 36.5,47.5"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.15"
-            stroke-linecap="round"
-          />
-          <polygon
-            points="47.5,33.5 52.5,38 47.5,43 42.5,38.5"
-            fill="rgba(11, 14, 23, 0.38)"
-            stroke="#0B0E17"
-            stroke-width="1.1"
-            stroke-linejoin="round"
-          />
-        </template>
-
-        <!-- World 2: Ember Forge Concentric Molten Loop Rings -->
-        <template v-else-if="worldId === 'ember-forge'">
-          <ellipse
-            cx="16.5"
-            cy="37.5"
-            rx="7"
-            ry="9"
-            transform="skewY(25) translate(0, -7.5)"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.3"
-          />
-          <ellipse
-            cx="16.5"
-            cy="37.5"
-            rx="4"
-            ry="5"
-            fill="none"
-            stroke="#F59E0B"
-            stroke-width="1"
-            stroke-opacity="0.72"
-          />
-          <ellipse
-            cx="47.5"
-            cy="37.5"
-            rx="7"
-            ry="9"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.3"
-          />
-          <ellipse
-            cx="47.5"
-            cy="37.5"
-            rx="4"
-            ry="5"
-            fill="none"
-            stroke="#F59E0B"
-            stroke-width="1"
-            stroke-opacity="0.65"
-          />
-        </template>
-
-        <!-- World 3: Astral Observatory Crescent & Star Astrolabe -->
-        <template v-else-if="worldId === 'astral-observatory'">
-          <circle
-            cx="16.5"
-            cy="37.5"
-            r="6.2"
-            fill="rgba(11, 14, 23, 0.28)"
-            stroke="#0B0E17"
-            stroke-width="1.2"
-          />
-          <path
-            d="M 15.5,33.5 A 4,4 0 1,0 19.5,40.5 A 3,3 0 1,1 15.5,33.5 Z"
-            fill="#C084FC"
-            fill-opacity="0.45"
-            stroke="#0B0E17"
-            stroke-width="0.9"
-          />
-          <circle
-            cx="47.5"
-            cy="37.5"
-            r="6.2"
-            fill="rgba(11, 14, 23, 0.34)"
-            stroke="#0B0E17"
-            stroke-width="1.2"
-          />
-          <polygon
-            points="47.5,33 49,36.2 52,37.5 49,38.8 47.5,42 46,38.8 43,37.5 46,36.2"
-            fill="#38BDF8"
-            fill-opacity="0.45"
-            stroke="#0B0E17"
-            stroke-width="0.8"
-          />
-        </template>
-
-        <!-- World 4: Sunken Jade Labyrinth Spiral -->
-        <template v-else>
-          <path
-            d="M 9,28 L 24,35.5 L 24,47 L 10,40 L 10,32.5 L 20,37.5 L 20,42.5 L 14,39.5"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-          <path
-            d="M 55,28 L 40,35.5 L 40,47 L 54,40 L 54,32.5 L 44,37.5 L 44,42.5 L 50,39.5"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.3"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </template>
       </g>
 
-      <!-- Top Face Diamond (Matte Cel-Shaded Slate) -->
+      <!-- Top Face Diamond (Matte Cel-Shaded Stone Slab) -->
       <polygon
         points="32,0.8 63,16 32,31.2 1,16"
         :fill="topFillColor"
@@ -536,15 +371,48 @@ const tierSeams = computed<number[]>(() => {
         stroke-width="1.8"
         stroke-linejoin="round"
       />
+      <polygon
+        v-if="hasCarvedMotif && !isLightTile"
+        points="32,0.8 63,16 32,31.2 1,16"
+        fill="rgba(11, 14, 23, 0.14)"
+      />
 
-      <!-- Top Face Upper-Edge Rim Highlight (subtle cel-shaded light catch) -->
+      <path
+        v-if="hasCarvedMotif"
+        d="M 29.4,3.2 L 32,2 L 34.6,3.2 M 5.2,14.6 L 2.6,16 L 5.2,17.4 M 29.4,28.8 L 32,30 L 34.6,28.8"
+        fill="none"
+        :stroke="visuals.stoneTopHighlight"
+        stroke-opacity="0.28"
+        stroke-width="0.8"
+        stroke-linejoin="round"
+      />
+      <!-- Cel-Shaded Chiseled Inner Bevel Band (creates physical bevel thickness) -->
+      <polygon
+        v-if="tile.type === 'ground' && !isGoal && !effectiveSensorRune"
+        points="32,2.6 59.6,16 32,29.4 4.4,16"
+        fill="none"
+        :stroke="isLightTile || hasCarvedMotif ? visuals.stoneTopHighlight : visuals.stoneBevelLight"
+        :stroke-opacity="isLightTile ? 0.34 : 0.24"
+        stroke-width="1.4"
+        stroke-linejoin="round"
+      />
+
+      <!-- Top Face Upper-Edge Rim Catchlight -->
       <polyline
         points="3.2,16 32,2.1 60.8,16"
         fill="none"
-        :stroke="isLit ? 'rgba(140, 229, 198, 0.65)' : 'rgba(255, 255, 255, 0.14)'"
-        stroke-width="1.1"
+        :stroke="isLit ? 'rgba(140, 229, 198, 0.7)' : 'rgba(255, 255, 255, 0.2)'"
+        stroke-width="1.15"
         stroke-linecap="round"
         stroke-linejoin="round"
+      />
+      <!-- Front-Left Lip Subtle Highlight -->
+      <polyline
+        points="4.2,16.9 32,30.1"
+        fill="none"
+        :stroke="visuals.stoneBevelLight"
+        stroke-width="0.9"
+        stroke-linecap="round"
       />
 
       <!-- Active / Selected inner bevel highlight -->
@@ -557,457 +425,177 @@ const tierSeams = computed<number[]>(() => {
         stroke-opacity="0.85"
       />
 
-      <!-- World 3 Frosted Marble Trim on light tiles -->
-      <polygon
-        v-if="hasMarbleTrim"
-        points="32,2.6 59.5,16 32,29.4 4.5,16"
-        fill="none"
-        stroke="#8B8FA8"
-        stroke-width="1.5"
-        stroke-linejoin="round"
-        opacity="0.82"
-      />
-
-      <!-- World-Specific Carved Block Top Motif -->
-      <g v-if="hasCarvedMotif">
+      <!-- World 3 Chunky Frosted Marble Border Frame on Light H0 Tiles -->
+      <g v-if="hasMarbleTrim">
+        <!-- Outer frosted marble bezel -->
         <polygon
-          points="32,4.4 55,16 32,27.6 9,16"
-          fill="none"
-          stroke="#0B0E17"
-          stroke-width="1.35"
-          stroke-linejoin="round"
-          opacity="0.85"
-        />
-        <!-- World 1: Abyssal Sanctum Rosette -->
-        <template v-if="worldId === 'abyssal-sanctum'">
-          <path
-            d="M 22.5,9.2 Q 32,12.6 41.5,9.2"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.25"
-            stroke-linecap="round"
-          />
-          <path
-            d="M 22.5,22.8 Q 32,19.4 41.5,22.8"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.25"
-            stroke-linecap="round"
-          />
-          <path
-            d="M 16.5,12.2 Q 23.2,16 16.5,19.8"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.25"
-            stroke-linecap="round"
-          />
-          <path
-            d="M 47.5,12.2 Q 40.8,16 47.5,19.8"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.25"
-            stroke-linecap="round"
-          />
-          <polygon
-            points="32,11.8 40.5,16 32,20.2 23.5,16"
-            fill="rgba(11, 14, 23, 0.32)"
-            stroke="#0B0E17"
-            stroke-width="1.25"
-            stroke-linejoin="round"
-          />
-        </template>
-
-        <!-- World 2: Ember Forge Concentric Loop-Rune -->
-        <template v-else-if="worldId === 'ember-forge'">
-          <ellipse
-            cx="32"
-            cy="16"
-            rx="15"
-            ry="7.5"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.4"
-          />
-          <ellipse
-            cx="32"
-            cy="16"
-            rx="10.5"
-            ry="5.2"
-            fill="none"
-            stroke="#F59E0B"
-            stroke-width="1.15"
-            stroke-opacity="0.78"
-          />
-          <ellipse
-            cx="32"
-            cy="16"
-            rx="5"
-            ry="2.5"
-            fill="rgba(11, 14, 23, 0.35)"
-            stroke="#0B0E17"
-            stroke-width="1.2"
-          />
-        </template>
-
-        <!-- World 3: Astral Observatory Crescent & Astrolabe -->
-        <template v-else-if="worldId === 'astral-observatory'">
-          <ellipse
-            cx="32"
-            cy="16"
-            rx="13.5"
-            ry="6.8"
-            fill="rgba(11, 14, 23, 0.25)"
-            stroke="#0B0E17"
-            stroke-width="1.25"
-          />
-          <path
-            d="M 29,12.2 A 5.5,3.4 0 1,0 35,19.8 A 4.2,2.6 0 1,1 29,12.2 Z"
-            fill="#C084FC"
-            fill-opacity="0.48"
-            stroke="#0B0E17"
-            stroke-width="1"
-          />
-          <polygon
-            points="36.5,13.2 37.5,15.2 39.8,16 37.5,16.8 36.5,18.8 35.5,16.8 33.2,16 35.5,15.2"
-            fill="#38BDF8"
-            fill-opacity="0.75"
-          />
-        </template>
-
-        <!-- World 4: Sunken Jade Labyrinth Spiral -->
-        <template v-else>
-          <path
-            d="M 20,16 L 32,10 L 44,16 L 32,22 L 24.5,18.2 L 32,14.2 L 36.8,16.5 L 32,18.8"
-            fill="none"
-            stroke="#0B0E17"
-            stroke-width="1.4"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
-        </template>
-      </g>
-
-      <!-- World 4 Overhanging Moss Tufts -->
-      <g v-if="hasMossTufts">
-        <path
-          d="M 4,15 Q 7,12 10,14 Q 12,17 9,19 Q 6,19.5 4,17 Z"
-          fill="#4D7C4F"
-          stroke="#0B0E17"
-          stroke-width="1"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M 52,13 Q 56,11.5 60,15 Q 58,18.5 54,18 Q 51,16.5 52,13 Z"
-          fill="#4D7C4F"
-          stroke="#0B0E17"
-          stroke-width="1"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M 28,28.5 Q 32,26.5 36,28.5 Q 35,33 32,33.8 Q 29,32.5 28,28.5 Z"
-          fill="#3F6A41"
-          stroke="#0B0E17"
-          stroke-width="1"
-          stroke-linejoin="round"
-        />
-      </g>
-
-      <!-- Subtle hand-inked weathered stone crack on select plain tiles -->
-      <path
-        v-else-if="hasStoneCrack"
-        d="M 42,10.5 L 38.5,13 L 40,15.5 M 18,19 L 21.5,18"
-        fill="none"
-        stroke="#0B0E17"
-        stroke-width="1.15"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        opacity="0.72"
-      />
-
-      <!-- CVD-Safe Floor Sensor Rune (for IF_RUNE condition) -->
-      <template v-if="effectiveSensorRune">
-        <polygon
-          points="32,5.5 52,16 32,26.5 12,16"
-          fill="#0E111B"
-          fill-opacity="0.72"
-          :stroke="sensorRuneColor"
-          stroke-width="1.3"
-        />
-        <!-- Corner Chevrons -->
-        <path
-          d="M 28,5.2 L 32,3.2 L 36,5.2 M 28,26.8 L 32,28.8 L 36,26.8 M 10.5,14 L 7,16 L 10.5,18 M 53.5,14 L 57,16 L 53.5,18"
-          fill="none"
-          :stroke="sensorRuneColor"
-          stroke-width="1.15"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          opacity="0.85"
-        />
-        <!-- Circle ○ -->
-        <g v-if="effectiveSensorRune === 'circle'">
-          <ellipse
-            cx="32"
-            cy="16"
-            rx="7.5"
-            ry="4.2"
-            :fill="`${sensorRuneColor}33`"
-            stroke="#0B0E17"
-            stroke-width="2.4"
-          />
-          <ellipse
-            cx="32"
-            cy="16"
-            rx="7.5"
-            ry="4.2"
-            fill="none"
-            :stroke="sensorRuneColor"
-            stroke-width="1.6"
-          />
-          <circle cx="32" cy="16" r="1.6" :fill="sensorRuneColor" />
-        </g>
-        <!-- Triangle △ -->
-        <g v-else-if="effectiveSensorRune === 'triangle'">
-          <polygon
-            points="32,9.5 40,20.5 24,20.5"
-            :fill="`${sensorRuneColor}33`"
-            stroke="#0B0E17"
-            stroke-width="2.4"
-            stroke-linejoin="round"
-          />
-          <polygon
-            points="32,9.5 40,20.5 24,20.5"
-            fill="none"
-            :stroke="sensorRuneColor"
-            stroke-width="1.6"
-            stroke-linejoin="round"
-          />
-        </g>
-        <!-- Diamond ◇ -->
-        <g v-else-if="effectiveSensorRune === 'diamond'">
-          <polygon
-            points="32,9.5 42,16 32,22.5 22,16"
-            :fill="`${sensorRuneColor}33`"
-            stroke="#0B0E17"
-            stroke-width="2.4"
-            stroke-linejoin="round"
-          />
-          <polygon
-            points="32,9.5 42,16 32,22.5 22,16"
-            fill="none"
-            :stroke="sensorRuneColor"
-            stroke-width="1.6"
-            stroke-linejoin="round"
-          />
-        </g>
-        <!-- Hexagon ⬡ -->
-        <g v-else-if="effectiveSensorRune === 'hexagon'">
-          <polygon
-            points="32,9.5 39.5,12.8 39.5,19.2 32,22.5 24.5,19.2 24.5,12.8"
-            :fill="`${sensorRuneColor}33`"
-            stroke="#0B0E17"
-            stroke-width="2.4"
-            stroke-linejoin="round"
-          />
-          <polygon
-            points="32,9.5 39.5,12.8 39.5,19.2 32,22.5 24.5,19.2 24.5,12.8"
-            fill="none"
-            :stroke="sensorRuneColor"
-            stroke-width="1.6"
-            stroke-linejoin="round"
-          />
-        </g>
-      </template>
-
-      <!-- Cracked Stone Slab Fractures (World-Reactive Fissure Glow) -->
-      <template v-if="tile.type === 'cracked'">
-        <polygon
-          points="32,4 56,16 32,28 8,16"
-          :fill="wv.crackGlow"
-          :stroke="wv.crackStroke"
-          stroke-opacity="0.48"
-          stroke-width="1"
-          stroke-dasharray="3 2"
-        />
-        <path
-          d="M18 14 L29 17 L34 11 L45 17 M29 17 L26 24 M34 11 L38 22"
-          fill="none"
-          stroke="#0B0E17"
-          stroke-width="2.4"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M18 14 L29 17 L34 11 L45 17 M29 17 L26 24 M34 11 L38 22"
-          fill="none"
-          :stroke="wv.crackStroke"
-          stroke-width="1.15"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-        />
-      </template>
-
-      <!-- Carved Stone Switch Pressure Plate (World-Reactive Rune Switch) -->
-      <template v-if="tile.type === 'switch'">
-        <!-- 4 Floor Conduit Grooves -->
-        <path
-          d="M 32,2 L 32,7 M 32,25 L 32,30 M 6,16 L 13,16 M 51,16 L 58,16"
-          fill="none"
-          :stroke="isInteractiveOn ? wv.switchActive : wv.switchDormant"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          :opacity="isInteractiveOn ? 0.95 : 0.45"
-        />
-        <polygon
-          points="32,6.5 51,16 32,25.5 13,16"
-          :fill="wv.switchPlinth"
-          stroke="#0B0E17"
-          stroke-width="1.6"
-          stroke-linejoin="round"
-        />
-        <polygon
-          points="32,9.5 45,16 32,22.5 19,16"
-          :fill="isInteractiveOn ? wv.switchActive : wv.switchDormant"
-          fill-opacity="0.28"
-          stroke="#0B0E17"
-          stroke-width="1.2"
-          stroke-linejoin="round"
-          :class="isInteractiveOn ? 'switch-active-glow' : 'switch-dormant-glow'"
-        />
-        <!-- World-specific switch glyph -->
-        <ellipse
-          v-if="worldId === 'ember-forge' || worldId === 'astral-observatory'"
-          cx="32"
-          cy="16"
-          rx="6.2"
-          ry="3.2"
-          fill="none"
-          :stroke="isInteractiveOn ? wv.switchActive : wv.switchDormant"
-          stroke-width="1.4"
-        />
-        <path
-          v-else-if="worldId === 'sunken-jade'"
-          d="M 27.5,16 Q 32,12.5 36.5,16 Q 32,19.5 29.5,16 Q 32,14.5 33.8,16"
-          fill="none"
-          :stroke="isInteractiveOn ? wv.switchActive : wv.switchDormant"
-          stroke-width="1.35"
-          stroke-linecap="round"
-        />
-        <polygon
-          v-else
-          points="32,12.2 39,16 32,19.8 25,16"
-          :fill="isInteractiveOn ? wv.switchActive : wv.switchDormant"
+          points="32,1.6 61.4,16 32,30.4 2.6,16"
+          fill="#9EA3BD"
           fill-opacity="0.88"
-        />
-      </template>
-
-      <!-- World-Reactive Teleporter Portal Pad -->
-      <template v-if="tile.type === 'teleport'">
-        <ellipse
-          cx="32"
-          cy="16"
-          rx="15.5"
-          ry="7.8"
-          :fill="wv.teleportBase"
           stroke="#0B0E17"
-          stroke-width="1.8"
-        />
-        <ellipse
-          cx="32"
-          cy="16"
-          rx="14"
-          ry="7"
-          fill="none"
-          :stroke="wv.teleportOuter"
-          stroke-width="1.25"
-        />
-        <ellipse
-          cx="32"
-          cy="16"
-          rx="9.5"
-          ry="4.8"
-          fill="none"
-          :stroke="wv.teleportInner"
           stroke-width="1.35"
-          stroke-dasharray="4 2"
-          class="teleport-ring"
+          stroke-linejoin="round"
         />
-        <ellipse cx="32" cy="16" rx="4" ry="2" :fill="wv.teleportCore" />
-      </template>
-
-      <!-- Corner Link Rune Glyph on linked switch / door / teleport tiles -->
-      <g v-if="showLinkRune" transform="translate(49, 16)">
-        <circle
-          cx="0"
-          cy="0"
-          r="4.8"
-          fill="#0E111B"
+        <!-- Recessed plum obsidian center inset -->
+        <polygon
+          points="32,5.6 53.2,16 32,26.4 10.8,16"
+          :fill="topFillColor"
           stroke="#0B0E17"
-          stroke-width="1.2"
-        />
-        <circle
-          v-if="tile.linkRune === 'circle'"
-          cx="0"
-          cy="0"
-          r="2.4"
-          fill="none"
-          :stroke="linkRuneColor"
-          stroke-width="1.2"
-        />
-        <polygon
-          v-else-if="tile.linkRune === 'triangle'"
-          points="0,-2.6 2.5,2 -2.5,2"
-          fill="none"
-          :stroke="linkRuneColor"
-          stroke-width="1.2"
+          stroke-width="1.35"
           stroke-linejoin="round"
         />
-        <polygon
-          v-else-if="tile.linkRune === 'diamond'"
-          points="0,-2.8 2.8,0 0,2.8 -2.8,0"
+        <!-- Inner recessed upper shadow along marble wall -->
+        <polyline
+          points="12,16 32,6.4 52,16"
           fill="none"
-          :stroke="linkRuneColor"
-          stroke-width="1.2"
+          stroke="rgba(11, 14, 23, 0.45)"
+          stroke-width="1.1"
           stroke-linejoin="round"
         />
-        <polygon
-          v-else-if="tile.linkRune === 'hexagon'"
-          points="0,-2.7 2.4,-1.3 2.4,1.3 0,2.7 -2.4,1.3 -2.4,-1.3"
-          fill="none"
-          :stroke="linkRuneColor"
-          stroke-width="1.2"
-          stroke-linejoin="round"
+        <!-- Subtle mitered stone seam lines at corners -->
+        <path
+          d="M 32,1.8 L 32,5.6 M 61,16 L 53.2,16 M 32,30.2 L 32,26.4 M 3,16 L 10.8,16"
+          stroke="#0B0E17"
+          stroke-width="0.85"
+          opacity="0.65"
         />
       </g>
 
-      <!-- Open Gate Sockets (World-Reactive) -->
-      <g v-if="tile.type === 'door' && isInteractiveOn">
-        <ellipse
-          cx="14"
-          cy="16"
-          rx="2.6"
-          ry="1.5"
-          :fill="wv.gatePrimary"
+      <!-- World-Specific Carved H1 Top Motif -->
+      <TileCarvedMotif
+        v-if="hasCarvedMotif"
+        :world-id="worldId"
+        :visuals="visuals"
+        layer="top"
+      />
+
+      <!-- Fine hand-inked weathered stone hairlines & corner chips on plain slabs -->
+      <g v-if="stoneCrackVariant === 1">
+        <path
+          d="M 46.5,9 L 43,11.8 L 44.2,14 M 43,11.8 L 40,11.4"
+          fill="none"
           stroke="#0B0E17"
           stroke-width="0.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          opacity="0.6"
         />
-        <ellipse
-          cx="50"
-          cy="16"
-          rx="2.6"
-          ry="1.5"
-          :fill="wv.gatePrimary"
+        <path
+          d="M 18.5,24.4 L 20,23.2 M 18.5,24.4 L 18,28.5"
+          fill="none"
           stroke="#0B0E17"
-          stroke-width="0.9"
+          stroke-width="0.85"
+          stroke-linecap="round"
+          opacity="0.55"
         />
-        <line
-          x1="18"
-          y1="16"
-          x2="46"
-          y2="16"
-          :stroke="wv.gatePrimary"
-          stroke-width="1.2"
-          stroke-dasharray="2 3"
-          stroke-opacity="0.7"
+      </g>
+      <g v-else-if="stoneCrackVariant === 2">
+        <path
+          d="M 18.5,9.5 L 22.2,12.2 L 21.2,14.5 M 47.5,22.8 L 45.8,21.8"
+          fill="none"
+          stroke="#0B0E17"
+          stroke-width="0.88"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          opacity="0.58"
+        />
+      </g>
+      <g v-else-if="stoneCrackVariant === 3">
+        <path
+          d="M 35.5,29 L 34.4,26.8 L 36.8,25.8 M 25.5,7.2 L 27.6,8.8"
+          fill="none"
+          stroke="#0B0E17"
+          stroke-width="0.85"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          opacity="0.55"
+        />
+      </g>
+
+      <!-- World 4 Organic Tufted Overhanging Moss (H1 Lush Cascade vs H0 Tufted Corners) -->
+      <g v-if="hasMossTufts && hasCarvedMotif">
+        <!-- Front-corner cascading leafy moss cluster -->
+        <path
+          d="M 22,25.5 L 25,23.8 L 27.5,25.2 L 30.2,23.4 L 32,25 L 34.2,23.5 L 36.8,25.2 L 39.5,23.8 L 42,26 L 39,28.4 L 36.5,29.5 L 35.2,34.5 L 33.4,37.8 L 32,42.5 L 30.5,37.2 L 29.2,34.8 L 28,29.8 L 24.8,28.2 Z"
+          fill="#4A7A4A"
+          stroke="#0B0E17"
+          stroke-width="1.05"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 25.5,25.2 L 29.5,24.6 L 32,26.4 L 35,24.6 L 38.5,25.5 L 35.8,27.6 L 32,28.2 L 28,27.5 Z"
+          fill="#69A35B"
+        />
+        <!-- Upper-right overhanging leafy moss shoulder -->
+        <path
+          d="M 46,8.2 L 49.5,7.4 L 52.5,8.8 L 56,9.5 L 59.5,12.2 L 62.6,15.5 L 62.6,22 L 59.8,20.2 L 58.2,23.2 L 56.5,18.2 L 53.2,17.2 L 50.8,13.8 L 47.5,11.8 Z"
+          fill="#4A7A4A"
+          stroke="#0B0E17"
+          stroke-width="1.05"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 49,9.2 L 53.5,9.6 L 57.2,12.2 L 55,14.2 L 51.2,12 Z"
+          fill="#69A35B"
+        />
+        <!-- Upper-left creeping moss edge -->
+        <path
+          d="M 1.4,15.5 L 4.8,13.5 L 8.2,15 L 10.2,17.2 L 7.5,19.4 L 5.4,22.8 L 3.4,21.2 L 1.4,25.5 Z"
+          fill="#3E6B40"
+          stroke="#0B0E17"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
+        <!-- Bottom-edge temple moss tufts (matches World 4 H1 catalog) -->
+        <path
+          d="M 1.4,45.5 L 4.5,47.2 L 7.5,51.2 L 4.2,51.4 L 1.4,49.8 Z"
+          fill="#3E6B40"
+          stroke="#0B0E17"
+          stroke-width="0.95"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 62.6,45.5 L 59.2,47.4 L 56.5,51.2 L 59.8,51.4 L 62.6,49.8 Z"
+          fill="#2F5734"
+          stroke="#0B0E17"
+          stroke-width="0.95"
+          stroke-linejoin="round"
+        />
+      </g>
+      <g v-else-if="hasMossTufts">
+        <!-- Tufted irregular moss clinging to H0 slab corners -->
+        <path
+          d="M 2,15.2 L 5.2,12.8 L 8.4,13.8 L 11.4,12.8 L 13,15.5 L 10.2,17.8 L 7.6,19.6 L 5,21.8 L 2,19.2 Z"
+          fill="#4A7A4A"
+          stroke="#0B0E17"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 4.8,14.6 L 8.2,13.8 L 10.6,15.4 L 8.4,16.8 L 5.8,16.4 Z"
+          fill="#69A35B"
+        />
+        <path
+          d="M 51.5,11.6 L 54.8,10.6 L 57.6,12.2 L 60.8,14.2 L 61.5,17.2 L 58.2,18.2 L 55,17.2 L 52.5,14.8 Z"
+          fill="#4A7A4A"
+          stroke="#0B0E17"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 53.8,12.4 L 56.8,12.2 L 58.8,14.4 L 56.2,15.6 L 53.8,14.4 Z"
+          fill="#69A35B"
+        />
+        <path
+          d="M 26.2,27.8 L 29.2,26 L 32,27.6 L 34.8,26.2 L 38,28.2 L 36.2,30.8 L 34,33.6 L 32,35.4 L 30,33.2 L 28,30.5 Z"
+          fill="#3E6B40"
+          stroke="#0B0E17"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 28.8,28 L 32,27.2 L 35.2,28.4 L 33,29.8 L 30.2,29.5 Z"
+          fill="#619956"
         />
       </g>
 
@@ -1026,175 +614,66 @@ const tierSeams = computed<number[]>(() => {
     <div
       class="face top"
       :class="interactive ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'"
-      :style="{ transform: `translateY(-${topOffsetY}px)` }"
-      @click.stop="interactive && emit('select', tile)"
+      :style="topPlaneStyle"
+      @click.stop="handleSelect"
     />
 
-    <!-- Unclipped Floating 3D Overlays (Goal Crystal, Barrier Gate, Teleport Beam) -->
+    <!-- Unclipped Mechanic & 3D Surface Overlays -->
     <div
       class="absolute top-0 left-0 w-16 h-8 pointer-events-none overflow-visible"
-      :style="{ transform: `translateY(-${topOffsetY}px)` }"
+      :style="topPlaneStyle"
     >
-      <!-- Teleporter Soft Astral Column -->
-      <div
-        v-if="tile.type === 'teleport'"
-        class="teleport-beam absolute left-1/2 -top-6 -translate-x-1/2 w-6 h-8 pointer-events-none rounded-full bg-gradient-to-t from-violet-400/40 via-mint-300/15 to-transparent blur-[1.5px]"
+      <TileSensorRuneOverlay
+        v-if="effectiveSensorRune"
+        :rune="effectiveSensorRune"
+        :color="sensorRuneColor"
       />
 
-      <!-- Closed World-Reactive Barrier Gate -->
-      <svg
-        v-if="tile.type === 'door' && !isInteractiveOn"
-        viewBox="0 0 64 48"
-        class="absolute -top-6 left-0 w-16 h-12 pointer-events-none overflow-visible"
-      >
-        <!-- Left & Right Carved Stone Pillars -->
-        <path
-          d="M11 13 L16 11 L17 31 L11 33 Z"
-          :fill="wv.gatePillarDark"
-          stroke="#0B0E17"
-          stroke-width="1.5"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M47 11 L53 13 L53 33 L47 31 Z"
-          :fill="wv.gatePillarLight"
-          stroke="#0B0E17"
-          stroke-width="1.5"
-          stroke-linejoin="round"
-        />
-        <!-- World 4 Tangled Jungle Vines on Pillars -->
-        <path
-          v-if="worldId === 'sunken-jade'"
-          d="M11 18 Q17 20 12 24 Q17 27 12 30 M52 16 Q47 20 52 25 Q47 28 52 31"
-          fill="none"
-          stroke="#4D7C4F"
-          stroke-width="1.6"
-          stroke-linecap="round"
-        />
-        <circle cx="14" cy="14" r="1.4" :fill="wv.gatePrimary" />
-        <circle cx="50" cy="14" r="1.4" :fill="wv.gatePrimary" />
-        <!-- Barrier Veil -->
-        <polygon
-          points="17,15 47,15 47,30 17,30"
-          :fill="wv.gateFieldFill"
-          :stroke="wv.gatePrimary"
-          stroke-width="1.1"
-        />
-        <line
-          x1="17"
-          y1="20"
-          x2="47"
-          y2="20"
-          :stroke="wv.gateSecondary"
-          stroke-width="1.2"
-          stroke-dasharray="4 2"
-        />
-        <line
-          x1="17"
-          y1="25"
-          x2="47"
-          y2="25"
-          :stroke="wv.gatePrimary"
-          stroke-width="1.2"
-        />
-        <polygon
-          points="32,18 36,22.5 32,27 28,22.5"
-          :fill="wv.gatePillarDark"
-          :stroke="wv.gateSecondary"
-          stroke-width="1.2"
-        />
-      </svg>
+      <TileCrackedOverlay
+        v-if="tile.type === 'cracked'"
+        :visuals="visuals"
+      />
 
-      <!-- World-Reactive Crystal Goal on Stepped Stone Pedestal -->
-      <div v-if="isGoal" class="goal-indicator" :class="{ lit: isLit }">
-        <svg viewBox="0 0 36 44" class="w-9 h-11 -mt-4 overflow-visible pointer-events-none">
-          <!-- Stepped Stone Pedestal Base -->
-          <polygon
-            points="18,24 28,29 18,34 8,29"
-            :fill="wv.pedestalTop"
-            stroke="#0B0E17"
-            stroke-width="1.4"
-            stroke-linejoin="round"
-          />
-          <polygon
-            points="8,29 18,34 18,38 8,33"
-            :fill="wv.pedestalLeft"
-            stroke="#0B0E17"
-            stroke-width="1.4"
-            stroke-linejoin="round"
-          />
-          <polygon
-            points="28,29 18,34 18,38 28,33"
-            :fill="wv.pedestalRight"
-            stroke="#0B0E17"
-            stroke-width="1.4"
-            stroke-linejoin="round"
-          />
-          <!-- Lit Pedestal Energy Veins -->
-          <path
-            v-if="isLit"
-            d="M14 32 L14 35.5 M22 32 L22 35.5"
-            fill="none"
-            :stroke="worldId === 'sunken-jade' ? '#E9C46A' : wv.crystalLit"
-            stroke-width="1.2"
-            stroke-linecap="round"
-          />
-          <!-- Pedestal Glow Ring -->
-          <ellipse
-            cx="18"
-            cy="28"
-            rx="6.5"
-            ry="3"
-            fill="none"
-            :stroke="isLit ? wv.crystalLit : wv.crystalUnlitHighlight"
-            stroke-width="1.3"
-            class="goal-ring-svg"
-          />
-          <!-- World 4 Lotus Petal Cup -->
-          <path
-            v-if="worldId === 'sunken-jade'"
-            d="M10.5 23 L14.5 26.5 L18 23.5 L21.5 26.5 L25.5 23 L22 28.5 L14 28.5 Z"
-            :fill="isLit ? '#34D399' : '#2F5C4E'"
-            stroke="#0B0E17"
-            stroke-width="1.1"
-            stroke-linejoin="round"
-          />
-          <!-- Crystal Spire Body (Hand-inked cel-shaded) -->
-          <polygon
-            points="18,5 24.5,17 18,28 11.5,17"
-            :fill="isLit ? wv.crystalLit : wv.crystalUnlit"
-            stroke="#0B0E17"
-            stroke-width="1.7"
-            stroke-linejoin="round"
-          />
-          <!-- Left shadow facet -->
-          <polygon
-            points="18,5 18,28 11.5,17"
-            :fill="isLit ? wv.crystalLitShadow : wv.crystalUnlitShadow"
-          />
-          <!-- Inner highlight -->
-          <polygon
-            points="18,8.5 22,17 18,23.5"
-            :fill="isLit ? wv.crystalLitHighlight : wv.crystalUnlitHighlight"
-            opacity="0.78"
-          />
-          <!-- Lit crown spark -->
-          <circle
-            v-if="isLit"
-            cx="18"
-            cy="2.5"
-            r="2.2"
-            :fill="wv.crystalLit"
-            stroke="#0B0E17"
-            stroke-width="1"
-          />
-        </svg>
-      </div>
+      <TileSwitchOverlay
+        v-if="tile.type === 'switch'"
+        :world-id="worldId"
+        :visuals="visuals"
+        :is-active="isInteractiveOn"
+      />
+
+      <TileTeleportOverlay
+        v-if="tile.type === 'teleport'"
+        :visuals="visuals"
+      />
+
+      <TileGateOverlay
+        v-if="tile.type === 'door'"
+        :world-id="worldId"
+        :visuals="visuals"
+        :is-open="isInteractiveOn"
+      />
+
+      <TileLinkRuneBadge
+        v-if="showLinkRune && tile.linkRune"
+        :rune="tile.linkRune"
+        :color="linkRuneColor"
+      />
+
+      <TileGoalBeacon
+        v-if="isGoal"
+        :world-id="worldId"
+        :visuals="visuals"
+        :is-lit="isLit"
+      />
     </div>
   </div>
 </template>
 
 <style scoped>
+.void-hitbox {
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
 .block-3d {
   position: relative;
   width: 64px;
@@ -1222,59 +701,11 @@ const tierSeams = computed<number[]>(() => {
   transform: translateY(8px) scale(0.88);
   filter: grayscale(1);
 }
-
-.goal-indicator {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.carved-light {
+  filter: brightness(1.12) saturate(1.05);
 }
 
-.goal-ring-svg {
-  animation: goal-pulse 2.2s ease-in-out infinite;
-}
-
-.switch-active-glow {
-  filter: drop-shadow(0 0 4px rgba(140, 229, 198, 0.7));
-}
-
-.switch-dormant-glow {
-  opacity: 0.85;
-}
-
-.teleport-beam {
-  animation: beam-pulse 2.4s ease-in-out infinite;
-}
-
-@keyframes goal-pulse {
-  0%,
-  100% {
-    opacity: 0.7;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes beam-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-    transform: translateX(-50%) scaleY(0.95);
-  }
-  50% {
-    opacity: 0.9;
-    transform: translateX(-50%) scaleY(1.06);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .goal-ring-svg,
-  .teleport-beam {
-    animation: none !important;
-  }
+.carved-dark {
+  filter: brightness(0.68) saturate(0.9);
 }
 </style>
