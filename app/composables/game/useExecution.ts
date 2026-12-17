@@ -1,5 +1,5 @@
 import type { Ref } from 'vue'
-import type { FailReason, SimulationResult, SimulationState } from '#shared/engine/vm'
+import type { SimulationResult, SimulationState } from '#shared/engine/vm'
 import type { Command, Level, ProgramBlock } from '~/types/game'
 import { ref } from 'vue'
 import { collectUsedBlockTypes } from '#shared/engine/ast'
@@ -12,18 +12,6 @@ import { useProgressStore } from '~/stores/progress'
 const TOAST_FALLBACKS: Record<string, string> = {
   'toasts.emptyProgramTitle': 'Programme vide',
   'toasts.emptyProgramDesc': 'Ajoute des blocs avant de lancer le programme !',
-  'toasts.winTitle': '🎉 Bravo !',
-  'toasts.winDesc': 'Tu as réussi le niveau !',
-  'toasts.failInvalidJumpTitle': 'Saut impossible !',
-  'toasts.failInvalidJumpDesc': 'C\'est trop haut ou trop bas...',
-  'toasts.failInvalidMoveTitle': 'Oups !',
-  'toasts.failInvalidMoveDesc': 'Le robot ne peut pas aller par là...',
-  'toasts.failStepLimitTitle': 'Limite d\'étapes atteinte',
-  'toasts.failStepLimitDesc': 'Ton programme boucle trop longtemps.',
-  'toasts.failRecursionLimitTitle': 'Récursion infinie',
-  'toasts.failRecursionLimitDesc': 'La procédure P1 s\'appelle trop de fois.',
-  'toasts.failIncompleteGoalsTitle': 'Pas tout à fait...',
-  'toasts.failIncompleteGoalsDesc': 'Tu n\'as pas allumé toutes les lumières. Réessaie !',
 }
 
 function safeUseToast() {
@@ -50,55 +38,6 @@ function normalizeBlocksForVm(blocks: readonly ProgramBlock[]): ProgramBlock[] {
       ? normalizeBlocksForVm(block.children)
       : undefined,
   }))
-}
-
-function getFailToastContent(
-  reason: FailReason | undefined,
-  t: (key: string, params?: Record<string, unknown>) => string,
-): {
-  title: string
-  description: string
-  color: 'error' | 'warning'
-  icon: string
-} {
-  switch (reason) {
-    case 'INVALID_JUMP':
-      return {
-        title: t('toasts.failInvalidJumpTitle'),
-        description: t('toasts.failInvalidJumpDesc'),
-        color: 'error',
-        icon: 'i-ph-warning',
-      }
-    case 'INVALID_MOVE':
-      return {
-        title: t('toasts.failInvalidMoveTitle'),
-        description: t('toasts.failInvalidMoveDesc'),
-        color: 'error',
-        icon: 'i-ph-warning',
-      }
-    case 'STEP_LIMIT':
-      return {
-        title: t('toasts.failStepLimitTitle'),
-        description: t('toasts.failStepLimitDesc'),
-        color: 'error',
-        icon: 'i-ph-warning-octagon',
-      }
-    case 'RECURSION_LIMIT':
-      return {
-        title: t('toasts.failRecursionLimitTitle'),
-        description: t('toasts.failRecursionLimitDesc'),
-        color: 'error',
-        icon: 'i-ph-infinity',
-      }
-    case 'INCOMPLETE_GOALS':
-    default:
-      return {
-        title: t('toasts.failIncompleteGoalsTitle'),
-        description: t('toasts.failIncompleteGoalsDesc'),
-        color: 'warning',
-        icon: 'i-ph-lightbulb',
-      }
-  }
 }
 
 interface ExecutionRuntime {
@@ -165,10 +104,6 @@ export function useExecution() {
     store.robot = { ...result.state.robot }
     store.litGoals = result.state.litGoals.map(g => ({ ...g }))
     store.interactiveState = { ...result.state.interactiveState }
-
-    if (!result.ok) {
-      toast.add(getFailToastContent(result.reason, t))
-    }
 
     if (store.executionSpeed > 0) {
       await wait(store.executionSpeed)
@@ -247,13 +182,6 @@ export function useExecution() {
         stars: evaluation.stars,
         score: evaluation.totalScore,
       }).catch(() => {})
-
-      toast.add({
-        title: t('toasts.winTitle'),
-        description: t('toasts.winDesc'),
-        color: 'success',
-        icon: 'i-ph-trophy',
-      })
     }
     else {
       store.incrementConsecutiveFails()
@@ -263,7 +191,6 @@ export function useExecution() {
         steps: simResult.steps,
       })
       store.setStatus('FAIL')
-      toast.add(getFailToastContent(simResult.failReason, t))
 
       void progressStore.trackEvent({
         type: 'level_fail',

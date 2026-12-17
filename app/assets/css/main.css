@@ -119,6 +119,11 @@
   --ui-secondary: var(--color-violet-400);
   --ui-neutral: var(--color-stone-800);
 
+  /* Motion easing tokens */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
   --ui-radius: 0.5rem;
 
   /* World-reactive defaults (Abyssal Sanctum) */

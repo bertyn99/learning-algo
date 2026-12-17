@@ -1,149 +1,359 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useId } from 'vue'
 
 const props = withDefaults(defineProps<{
   family: 'sequence' | 'loop' | 'condition' | 'procedure'
   iterations?: number
   size?: 'sm' | 'md'
+  active?: boolean
+  showCount?: boolean
 }>(), {
   iterations: 2,
   size: 'md',
+  active: false,
+  showCount: false,
 })
 
 const sizeClass = computed(() =>
   props.size === 'sm'
-    ? 'w-5 h-5'
-    : 'w-7 h-7',
+    ? 'w-6 h-6'
+    : 'w-9 h-9',
 )
 
 const clampedIterations = computed(() =>
   Math.max(1, Math.min(9, Math.round(props.iterations))),
 )
+
+const dishGlowId = `rune-dish-glow-${useId()}`
+
+const loopPipCoords = computed(() => {
+  const total = clampedIterations.value
+  const coords: { x: number, y: number }[] = []
+  const radius = 9.4
+  for (let i = 0; i < total; i++) {
+    const angle = (-90 + (i * 360) / total) * (Math.PI / 180)
+    coords.push({
+      x: 18 + Math.cos(angle) * radius,
+      y: 16.2 + Math.sin(angle) * radius,
+    })
+  }
+  return coords
+})
+
+const accentGlowColor = computed(() => {
+  switch (props.family) {
+    case 'sequence': return '#8CE5C6'
+    case 'loop': return '#F59E0B'
+    case 'condition': return '#C084FC'
+    case 'procedure': return '#34D399'
+    default: return '#8CE5C6'
+  }
+})
 </script>
 
 <template>
   <svg
-    viewBox="0 0 32 32"
+    viewBox="0 0 36 36"
     fill="none"
     xmlns="http://www.w3.org/2000/svg"
     aria-hidden="true"
-    class="shrink-0 select-none drop-shadow-[0_1px_2px_rgba(11,14,23,0.85)]"
-    :class="sizeClass"
+    class="rune-medallion shrink-0 select-none drop-shadow-[0_2px_4px_rgba(7,9,15,0.92)]"
+    :class="[sizeClass, { 'rune-medallion--active': active }]"
   >
-    <!-- Sequence Rune: Seafoam-mint forward chevron inside a stone diamond medallion -->
+    <defs>
+      <radialGradient
+        :id="dishGlowId"
+        cx="50%"
+        cy="46%"
+        r="54%"
+      >
+        <stop
+          offset="0%"
+          :stop-color="accentGlowColor"
+          stop-opacity="0.95"
+        />
+        <stop
+          offset="55%"
+          :stop-color="accentGlowColor"
+          stop-opacity="0.38"
+        />
+        <stop
+          offset="100%"
+          :stop-color="accentGlowColor"
+          stop-opacity="0"
+        />
+      </radialGradient>
+    </defs>
+
+    <!-- 3D Beveled Stone Coin Base (matching Algorithmic Rune System Grimoire) -->
+    <!-- Lower cylindrical stone coin thickness / rim -->
+    <ellipse
+      cx="18"
+      cy="20.2"
+      rx="15"
+      ry="14.2"
+      fill="#101422"
+      stroke="#090C14"
+      stroke-width="1.8"
+    />
+    <!-- Chiseled vertical cracks along the stone rim -->
+    <path
+      d="M7.5 24.8 L7.9 28.4 M27.8 25.1 L27.3 28.6 M16.4 30.6 L16.5 34.1"
+      stroke="#090C14"
+      stroke-width="1.2"
+      stroke-linecap="round"
+      opacity="0.85"
+    />
+
+    <!-- Top slate stone medallion face -->
+    <circle
+      cx="18"
+      cy="16.2"
+      r="14.6"
+      fill="#252E4C"
+      stroke="#090C14"
+      stroke-width="1.8"
+    />
+    <!-- Top-left slate bevel catchlight arc -->
+    <path
+      d="M6.4 22.4 A12.9 12.9 0 0 1 26.8 6.1"
+      stroke="#47587E"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      opacity="0.9"
+    />
+    <!-- Subtle carved stone chip notches on outer bezel -->
+    <path
+      d="M8.2 6.8 L10.1 8.8 M27.8 24.2 L25.8 22.4 M5.1 17.8 L7.1 17.4 M24.2 4.6 L23.5 6.8"
+      stroke="#090C14"
+      stroke-width="1.2"
+      stroke-linecap="round"
+      opacity="0.8"
+    />
+
+    <!-- Recessed inner slate dish -->
+    <circle
+      cx="18"
+      cy="16.2"
+      r="11.2"
+      fill="#121726"
+      stroke="#090C14"
+      stroke-width="1.5"
+    />
+    <!-- Subtle inner bottom-right lip catchlight -->
+    <path
+      d="M11.1 24.7 A10.6 10.6 0 0 0 27.1 10.2"
+      stroke="#3E4C6E"
+      stroke-width="1"
+      stroke-linecap="round"
+      opacity="0.55"
+    />
+    <!-- Radial bioluminescent dish glow -->
+    <circle
+      cx="18"
+      cy="16.2"
+      r="10.4"
+      :fill="`url(#${dishGlowId})`"
+      class="rune-medallion__glow"
+    />
+
+    <!-- Sequence Rune: Carved Seafoam-Mint forward chevron (>) -->
     <template v-if="family === 'sequence'">
-      <polygon
-        points="16,2 30,16 16,30 2,16"
-        fill="#15242B"
-        stroke="#0B0E17"
-        stroke-width="2.2"
-        stroke-linejoin="round"
-      />
-      <polygon
-        points="16,4.5 27.5,16 16,27.5 4.5,16"
-        fill="none"
-        stroke="#8CE5C6"
-        stroke-opacity="0.45"
-        stroke-width="1.2"
+      <path
+        d="M14.2 9.4 L23.8 16.2 L14.2 23.0 L12.0 20.6 L18.2 16.2 L12.0 11.8 Z"
+        fill="#5FD4AE"
+        stroke="#090C14"
+        stroke-width="1.3"
         stroke-linejoin="round"
       />
       <path
-        d="M12.5 10.5L19.5 16L12.5 21.5"
-        stroke="#8CE5C6"
-        stroke-width="2.8"
+        d="M14.5 10.8 L22.0 16.2 L14.5 21.6 L13.2 20.2 L18.8 16.2 L13.2 12.2 Z"
+        fill="#8CE5C6"
+      />
+      <path
+        d="M14.8 12.2 L20.4 16.2 L14.8 20.2"
+        stroke="#D1FAE5"
+        stroke-width="1.15"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
     </template>
 
-    <!-- Loop Rune: Molten-amber Ouroboros ring with central iteration number -->
+    <!-- Loop Rune: Molten-Amber Ouroboros serpent ring + perimeter ember pips -->
     <template v-else-if="family === 'loop'">
+      <!-- Glowing ember pip dots around perimeter -->
       <circle
-        cx="16"
-        cy="16"
-        r="13.5"
-        fill="#241911"
-        stroke="#0B0E17"
-        stroke-width="2.2"
+        v-for="(pip, idx) in loopPipCoords"
+        :key="idx"
+        :cx="pip.x"
+        :cy="pip.y"
+        r="1.05"
+        fill="#FEF08A"
+        opacity="0.95"
       />
+      <!-- Ouroboros serpent body -->
       <path
-        d="M16 5.5A10.5 10.5 0 1 1 7.8 22.6"
+        d="M18.2 9.5 A6.7 6.7 0 1 1 12.2 19.6"
         stroke="#F59E0B"
         stroke-width="2.6"
         stroke-linecap="round"
       />
+      <path
+        d="M18.2 9.5 A6.7 6.7 0 1 1 12.8 19.0"
+        stroke="#FDE047"
+        stroke-width="1.15"
+        stroke-linecap="round"
+        opacity="0.92"
+      />
+      <!-- Ouroboros dragon/serpent head biting tail -->
       <polygon
-        points="16,2.8 19.6,6.4 15.6,8.2"
+        points="14.8,8.2 19.8,7.3 19.6,11.6 15.8,11.2"
         fill="#FBBF24"
-        stroke="#0B0E17"
-        stroke-width="1"
+        stroke="#090C14"
+        stroke-width="0.95"
         stroke-linejoin="round"
       />
+      <!-- Snout horn & eye -->
+      <path
+        d="M15.6 8.1 L14.5 6.8"
+        stroke="#FDE047"
+        stroke-width="1.1"
+        stroke-linecap="round"
+      />
+      <circle
+        cx="17.8"
+        cy="9.3"
+        r="0.65"
+        fill="#090C14"
+      />
+      <!-- Optional central iteration count -->
       <text
-        x="16"
-        y="20.2"
+        v-if="showCount"
+        x="18"
+        y="19.3"
         text-anchor="middle"
-        fill="#FDE68A"
+        fill="#FEF3C7"
         font-family="JetBrains Mono, monospace"
-        font-size="11.5"
+        font-size="8.4"
         font-weight="800"
       >
         {{ clampedIterations }}
       </text>
     </template>
 
-    <!-- Condition Rune: Arcane-violet forked diamond split glyph -->
+    <!-- Condition Rune: Arcane-Violet forked split-diamond sigil -->
     <template v-else-if="family === 'condition'">
-      <polygon
-        points="16,2 30,16 16,30 2,16"
-        fill="#22193B"
-        stroke="#0B0E17"
-        stroke-width="2.2"
-        stroke-linejoin="round"
-      />
-      <polygon
-        points="16,4.5 27.5,16 16,27.5 4.5,16"
-        fill="none"
-        stroke="#C084FC"
-        stroke-opacity="0.45"
+      <!-- Left split diamond wing -->
+      <path
+        d="M16.4 8.8 L9.8 16.2 L16.4 23.6 L16.4 20.4 L12.7 16.2 L16.4 12.0 Z"
+        fill="#A855F7"
+        stroke="#090C14"
         stroke-width="1.2"
         stroke-linejoin="round"
       />
       <path
-        d="M16 22.5V15.5M16 15.5L11 10.5M16 15.5L21 10.5"
-        stroke="#C084FC"
-        stroke-width="2.4"
+        d="M15.9 10.3 L10.9 16.2 L15.9 22.1 L15.9 20.2 L12.5 16.2 L15.9 12.2 Z"
+        fill="#C084FC"
+      />
+      <path
+        d="M15.4 11.4 L11.8 16.2 L15.4 21.0"
+        stroke="#F3E8FF"
+        stroke-width="0.95"
         stroke-linecap="round"
         stroke-linejoin="round"
       />
-      <circle cx="11" cy="10.5" r="1.6" fill="#E9D5FF" />
-      <circle cx="21" cy="10.5" r="1.6" fill="#E9D5FF" />
-    </template>
-
-    <!-- Procedure Rune: Jade-emerald nested diamond-within-diamond sigil -->
-    <template v-else>
-      <polygon
-        points="16,2 30,16 16,30 2,16"
-        fill="#112821"
-        stroke="#0B0E17"
-        stroke-width="2.2"
+      <!-- Right split diamond wing -->
+      <path
+        d="M19.6 8.8 L26.2 16.2 L19.6 23.6 L19.6 20.4 L23.3 16.2 L19.6 12.0 Z"
+        fill="#A855F7"
+        stroke="#090C14"
+        stroke-width="1.2"
         stroke-linejoin="round"
       />
-      <polygon
-        points="16,5.5 26.5,16 16,26.5 5.5,16"
-        fill="none"
+      <path
+        d="M20.1 10.3 L25.1 16.2 L20.1 22.1 L20.1 20.2 L23.5 16.2 L20.1 12.2 Z"
+        fill="#C084FC"
+      />
+      <path
+        d="M20.6 11.4 L24.2 16.2 L20.6 21.0"
+        stroke="#F3E8FF"
+        stroke-width="0.95"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </template>
+
+    <!-- Procedure Rune: Jade-Emerald nested shield-within-shield sigil -->
+    <template v-else>
+      <!-- Outer shield crest -->
+      <path
+        d="M18 8.7 L25.0 11.2 L23.9 18.2 C23.1 21.4, 20.4 23.4, 18 24.4 C15.6 23.4, 12.9 21.4, 12.1 18.2 L11.0 11.2 Z"
+        fill="#10B981"
+        fill-opacity="0.16"
         stroke="#34D399"
         stroke-width="1.8"
         stroke-linejoin="round"
       />
-      <polygon
-        points="16,10.5 21.5,16 16,21.5 10.5,16"
+      <!-- Inner nested sigil -->
+      <path
+        d="M18 11.8 L22.0 13.2 L21.3 17.5 C20.8 19.5, 19.3 20.8, 18 21.6 C16.7 20.8, 15.2 19.5, 14.7 17.5 L14.0 13.2 Z"
         fill="#34D399"
         fill-opacity="0.28"
         stroke="#6EE7B7"
-        stroke-width="1.8"
+        stroke-width="1.4"
         stroke-linejoin="round"
+      />
+      <!-- Central keyhole / crest dot -->
+      <circle
+        cx="18"
+        cy="16.2"
+        r="1.45"
+        fill="#D1FAE5"
       />
     </template>
   </svg>
 </template>
+
+<style scoped>
+.rune-medallion {
+  transition:
+    transform 160ms var(--ease-out),
+    filter 160ms ease;
+  transform-origin: center;
+}
+
+.rune-medallion__glow {
+  transition: opacity 180ms var(--ease-out);
+  opacity: 0.32;
+}
+
+.rune-medallion--active {
+  animation: medallion-ignite 180ms var(--ease-out);
+}
+
+.rune-medallion--active .rune-medallion__glow {
+  opacity: 0.72;
+}
+
+@keyframes medallion-ignite {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rune-medallion {
+    transition: opacity 150ms ease;
+  }
+
+  .rune-medallion--active {
+    animation: none;
+  }
+}
+</style>

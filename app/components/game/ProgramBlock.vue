@@ -219,7 +219,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
 
 <template>
   <div
-    class="stone-chip flex flex-col p-2 rounded-md transition-all duration-200 cursor-move group relative min-h-[40px] min-w-0"
+    class="stone-chip program-block-card flex flex-col p-2 rounded-md cursor-move group relative min-h-[40px] min-w-0"
     :data-focused-container="isFocusedContainer ? 'true' : undefined"
     :class="[
       blockSurfaceClass,
@@ -247,7 +247,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
     <button
       type="button"
       aria-label="Remove block"
-      class="absolute -top-1.5 -right-1.5 w-5 h-5 sm:w-4 sm:h-4 bg-red-600/95 hover:bg-red-500 border border-[#0B0E17] text-white rounded-full flex items-center justify-center opacity-80 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 transition-all shadow z-30 cursor-pointer"
+      class="program-block-delete absolute -top-1.5 -right-1.5 w-5 h-5 sm:w-4 sm:h-4 bg-red-600/95 hover:bg-red-500 border border-[#0B0E17] text-white rounded-full flex items-center justify-center opacity-80 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 shadow z-30 cursor-pointer"
       @click.stop="emit('remove', block.id)"
     >
       <UIcon name="i-ph-x-bold" class="w-2.5 h-2.5" />
@@ -258,7 +258,11 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
       <!-- Standard / Procedure Call Command -->
       <template v-if="block.type === 'COMMAND' && block.command && commandConfig[block.command]">
         <div class="flex items-center gap-2 py-0.5 pr-5">
-          <RuneMedallion :family="commandMedallionFamily" size="sm" />
+          <RuneMedallion
+            :family="commandMedallionFamily"
+            :active="isActive"
+            size="sm"
+          />
           <UIcon :name="commandConfig[block.command].icon" class="w-4 h-4 text-stone-100 shrink-0" />
           <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-stone-100 leading-none truncate">
             {{ commandConfig[block.command].label }}
@@ -273,7 +277,12 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
           @click.stop="handleContainerFocus"
         >
           <div class="flex items-center gap-1.5 min-w-0">
-            <RuneMedallion family="loop" :iterations="clampedIterations" size="sm" />
+            <RuneMedallion
+              family="loop"
+              :iterations="clampedIterations"
+              :active="isActive"
+              size="sm"
+            />
             <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-amber-200">
               REPEAT {{ clampedIterations }}x
             </span>
@@ -292,7 +301,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
                 v-for="pip in clampedIterations"
                 :key="pip"
                 data-testid="loop-pip"
-                class="w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.85)]"
+                class="loop-ember-pip w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.85)]"
               />
             </div>
 
@@ -303,7 +312,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
                 data-testid="loop-dec"
                 :aria-label="t('editor.decreaseLoop')"
                 :disabled="clampedIterations <= 1"
-                class="min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold leading-none flex items-center justify-center cursor-pointer transition-colors"
+                class="block-control-btn min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold leading-none flex items-center justify-center cursor-pointer"
                 @click.stop="adjustIterations(-1)"
               >
                 -
@@ -313,7 +322,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
                 data-testid="loop-inc"
                 :aria-label="t('editor.increaseLoop')"
                 :disabled="clampedIterations >= 9"
-                class="min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold leading-none flex items-center justify-center cursor-pointer transition-colors"
+                class="block-control-btn min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold leading-none flex items-center justify-center cursor-pointer"
                 @click.stop="adjustIterations(1)"
               >
                 +
@@ -324,7 +333,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
 
         <!-- Nested Draggable with left vertical bracket rail -->
         <div
-          class="rounded-lg transition-all"
+          class="rounded-lg transition-colors duration-150"
           :class="isFocusedContainer ? 'ring-1 ring-amber-400/70 bg-amber-400/5' : ''"
           @click.stop="handleContainerEnsureFocus"
         >
@@ -362,7 +371,11 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
           @click.stop="handleContainerFocus"
         >
           <div class="flex items-center gap-1.5 min-w-0">
-            <RuneMedallion family="condition" size="sm" />
+            <RuneMedallion
+              family="condition"
+              :active="isActive"
+              size="sm"
+            />
             <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-violet-200">
               IF {{ resolvedRune }}
             </span>
@@ -384,7 +397,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
               :aria-pressed="resolvedRune === rune"
               :aria-label="t(`editor.runes.${rune}`)"
               :title="t(`editor.runes.${rune}`)"
-              class="min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] px-1 rounded border text-xs font-bold leading-none flex items-center justify-center transition-all cursor-pointer"
+              class="block-control-btn min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] px-1 rounded border text-xs font-bold leading-none flex items-center justify-center cursor-pointer"
               :class="resolvedRune === rune ? RUNE_META[rune].activeClass : RUNE_META[rune].inactiveClass"
               @click.stop="selectRune(rune)"
             >
@@ -395,7 +408,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
 
         <!-- Nested Draggable with left vertical bracket rail -->
         <div
-          class="rounded-lg transition-all"
+          class="rounded-lg transition-colors duration-150"
           :class="isFocusedContainer ? 'ring-1 ring-violet-400/70 bg-violet-400/5' : ''"
           @click.stop="handleContainerEnsureFocus"
         >
@@ -428,3 +441,77 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
     </div>
   </div>
 </template>
+
+<style scoped>
+.program-block-card {
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 160ms var(--ease-out),
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.program-block-delete {
+  transition:
+    opacity 150ms var(--ease-out),
+    background-color 150ms ease,
+    transform 150ms var(--ease-out);
+}
+
+.program-block-delete:active,
+.block-control-btn:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.block-control-btn {
+  transition:
+    transform 150ms var(--ease-out),
+    border-color 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
+}
+
+.loop-ember-pip {
+  transition:
+    transform 140ms var(--ease-out),
+    opacity 140ms var(--ease-out);
+}
+
+@starting-style {
+  .program-block-card {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  .loop-ember-pip {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .program-block-card,
+  .program-block-delete,
+  .block-control-btn,
+  .loop-ember-pip {
+    transition:
+      opacity 150ms ease,
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+
+  .program-block-card,
+  .program-block-delete:active,
+  .block-control-btn:not(:disabled):active {
+    transform: none;
+  }
+
+  @starting-style {
+    .program-block-card,
+    .loop-ember-pip {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}
+</style>

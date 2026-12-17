@@ -421,7 +421,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             :aria-label="tLabel('editor.undo')"
             :title="`${tLabel('editor.undo')} (Ctrl+Z)`"
             :disabled="isRunning || !store.canUndo"
-            class="stone-chip min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
             @click="store.undo()"
           >
             <UIcon name="i-ph-arrow-u-up-left-bold" class="w-3.5 h-3.5" />
@@ -432,7 +432,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             :aria-label="tLabel('editor.redo')"
             :title="`${tLabel('editor.redo')} (Ctrl+Y)`"
             :disabled="isRunning || !store.canRedo"
-            class="stone-chip min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
             @click="store.redo()"
           >
             <UIcon name="i-ph-arrow-u-up-right-bold" class="w-3.5 h-3.5" />
@@ -443,7 +443,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             :aria-label="tLabel('editor.clear')"
             :title="tLabel('editor.clear')"
             :disabled="isRunning || commandCount === 0"
-            class="stone-chip min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-300 hover:text-red-300 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-all"
+            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-300 hover:text-red-300 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
             @click="store.clearProgram()"
           >
             <UIcon name="i-ph-trash-bold" class="w-3.5 h-3.5" />
@@ -478,7 +478,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
       <!-- Main Programme area -->
       <div
         data-testid="main-panel"
-        class="stone-well p-2 overflow-y-auto custom-scrollbar relative transition-all duration-200"
+        class="stone-well p-2 overflow-y-auto custom-scrollbar relative transition-colors duration-150"
         :class="[
           isHorizontal ? 'min-h-[60px] max-h-[112px]' : 'flex-1 min-h-[120px]',
           isDragging ? 'border-mint-300/60' : '',
@@ -533,7 +533,7 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
       <section
         v-if="showProc1"
         data-testid="proc1-panel"
-        class="p-2.5 rounded-lg border-2 bg-[#0C1815]/90 transition-all duration-200 flex flex-col gap-2"
+        class="p-2.5 rounded-lg border-2 bg-[#0C1815]/90 transition-colors duration-150 flex flex-col gap-2"
         :class="isProc1RootFocused
           ? 'border-emerald-400/75 ring-1 ring-emerald-400/50'
           : 'border-emerald-500/35'"
@@ -637,20 +637,25 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
           v-for="command in availableBlocks"
           :key="command"
           type="button"
-          class="stone-chip flex flex-col items-center justify-center gap-1 px-2.5 py-2 min-h-[44px] min-w-[72px] rounded-md transition-all font-mono font-bold uppercase text-[9px] tracking-wider relative"
+          :disabled="!canAddMore"
+          class="stone-chip toolbox-rune-btn flex flex-col items-center justify-center gap-1 px-2.5 py-2 min-h-[44px] min-w-[72px] rounded-md font-mono font-bold uppercase text-[9px] tracking-wider relative"
           :class="[
             getToolboxSurfaceClass(command),
             !canAddMore
               ? 'opacity-40 cursor-not-allowed grayscale'
-              : 'hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 group cursor-pointer',
+              : 'hover:brightness-110 group cursor-pointer',
           ]"
           @click="addBlock(command)"
         >
           <div class="flex items-center gap-1">
-            <RuneMedallion :family="getToolboxFamily(command)" size="sm" />
+            <RuneMedallion
+              :family="getToolboxFamily(command)"
+              class="toolbox-medallion"
+              size="sm"
+            />
             <UIcon
               :name="getToolboxIcon(command)"
-              class="w-3.5 h-3.5 text-stone-100 transition-transform group-hover:scale-110"
+              class="w-3.5 h-3.5 text-stone-100"
             />
           </div>
           <span class="text-stone-200 group-hover:text-white transition-colors leading-tight text-center">
@@ -661,3 +666,59 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
     </div>
   </div>
 </template>
+
+<style scoped>
+.toolbox-rune-btn,
+.editor-tool-btn {
+  transition:
+    transform 160ms var(--ease-out),
+    opacity 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.toolbox-rune-btn:not(:disabled):active,
+.editor-tool-btn:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.toolbox-rune-btn .toolbox-medallion {
+  transition: transform 150ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toolbox-rune-btn:not(:disabled):hover {
+    transform: translateY(-2px);
+  }
+
+  .toolbox-rune-btn:not(:disabled):hover .toolbox-medallion {
+    transform: scale(1.06);
+  }
+
+  .toolbox-rune-btn:not(:disabled):hover :deep(.rune-medallion__glow) {
+    opacity: 0.6;
+  }
+
+  .toolbox-rune-btn:not(:disabled):active {
+    transform: scale(0.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toolbox-rune-btn,
+  .editor-tool-btn,
+  .toolbox-rune-btn .toolbox-medallion {
+    transition:
+      opacity 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
+  }
+
+  .toolbox-rune-btn:not(:disabled):hover,
+  .toolbox-rune-btn:not(:disabled):active,
+  .editor-tool-btn:not(:disabled):active,
+  .toolbox-rune-btn:not(:disabled):hover .toolbox-medallion {
+    transform: none;
+  }
+}
+</style>

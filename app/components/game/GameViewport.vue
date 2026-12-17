@@ -4,6 +4,8 @@ import type { Tile } from '#shared/schemas/level.zod'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import IsometricRobot from '~/components/game/assets/IsometricRobot.vue'
 import IsometricTile from '~/components/game/assets/IsometricTile.vue'
+import TileGoalBeacon from '~/components/game/assets/tiles/TileGoalBeacon.vue'
+import { getWorldTileVisuals } from '~/components/game/assets/tiles/tileVisuals'
 import { useSafeI18n } from '~/composables/useLocalize'
 import { getWorldTheme } from '~/data/worlds'
 
@@ -28,6 +30,7 @@ const { t } = useSafeI18n()
 const level = computed(() => props.level)
 
 const theme = computed(() => getWorldTheme(level.value?.worldId))
+const worldVisuals = computed(() => getWorldTileVisuals(theme.value.id))
 
 const worldName = computed(() => {
   const key = `worlds.${theme.value.id}.name`
@@ -179,6 +182,18 @@ function getTileStyle(tile: Tile) {
   }
 }
 
+const goalTiles = computed(() =>
+  sortedTiles.value.filter(tile => isGoalCell(tile.x, tile.y)),
+)
+
+function getGoalBeaconStyle(tile: Tile) {
+  const { isoX, isoY } = getIsoPos(tile.x, tile.y, tile.height || 0)
+  return {
+    transform: `translate(${isoX}px, ${isoY}px)`,
+    zIndex: Math.round((tile.x + tile.y) * 10 + (tile.height || 0) + 8),
+  }
+}
+
 const robotStyle = computed(() => {
   if (!level.value)
     return {}
@@ -187,11 +202,14 @@ const robotStyle = computed(() => {
   const height = currentTile?.height || 0
 
   const { isoX, isoY } = getIsoPos(props.robot.x, props.robot.y, height)
+  const goalBackOffsetY = isGoalCell(props.robot.x, props.robot.y)
+    ? -6
+    : 0
 
   return {
-    transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2}px)`,
+    transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2 + goalBackOffsetY}px)`,
     zIndex: Math.round((props.robot.x + props.robot.y) * 10 + height + 5),
-    transition: `transform ${stepAnimMs.value}ms ease-in-out`,
+    transition: `transform ${stepAnimMs.value}ms var(--ease-in-out)`,
   }
 })
 
@@ -273,6 +291,7 @@ const stoneGridStyle = computed(() => ({
             :show-void-grid="showVoidGrid"
             :interactive="interactive"
             :start-dir="isStartCell(tile.x, tile.y) ? level.start.dir : null"
+            :hide-goal-beacon="true"
             @select="handleTileSelect"
           />
         </div>
@@ -286,13 +305,28 @@ const stoneGridStyle = computed(() => ({
             :accent-color="theme.accentColor"
           />
         </div>
+
+        <!-- Foreground Crystal Goal Beacons (layered above the robot on the same tile) -->
+        <div
+          v-for="tile in goalTiles"
+          :key="`beacon-${tile.x}-${tile.y}`"
+          class="absolute goal-beacon-container pointer-events-none"
+          :style="getGoalBeaconStyle(tile)"
+        >
+          <TileGoalBeacon
+            :world-id="theme.id"
+            :visuals="worldVisuals"
+            :is-lit="isGoalLit(tile.x, tile.y)"
+          />
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-.tile-container {
+.tile-container,
+.goal-beacon-container {
   width: 64px;
   height: 32px;
 }

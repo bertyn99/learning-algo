@@ -33,6 +33,7 @@ const {
   showVoidGrid = false,
   interactive = false,
   startDir = null,
+  hideGoalBeacon = false,
 } = defineProps<{
   tile: Tile
   theme: IsometricTileTheme
@@ -44,6 +45,7 @@ const {
   showVoidGrid?: boolean
   interactive?: boolean
   startDir?: Direction | null
+  hideGoalBeacon?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -687,7 +689,7 @@ function handleSelect() {
       />
 
       <TileGoalBeacon
-        v-if="isGoal"
+        v-if="isGoal && !hideGoalBeacon"
         :world-id="worldId"
         :visuals="visuals"
         :is-lit="isLit"
