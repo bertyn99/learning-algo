@@ -4,6 +4,7 @@ import type { Level } from '#shared/schemas/level.zod'
 import { computed, onBeforeUnmount, watch } from 'vue'
 import { useLocalize, useSafeI18n } from '~/composables/useLocalize'
 import { useOverlayStack } from '~/composables/useOverlayStack'
+import ProficiencySeal from './ProficiencySeal.vue'
 
 const props = withDefaults(defineProps<{
   open: boolean
@@ -133,7 +134,7 @@ function handleInspectTrace(): void {
     enter-active-class="transition duration-200 ease-out"
     enter-from-class="opacity-0"
     enter-to-class="opacity-100"
-    leave-active-class="transition duration-150 ease-in"
+    leave-active-class="transition duration-150 ease-out"
     leave-from-class="opacity-100"
     leave-to-class="opacity-0"
   >
@@ -185,7 +186,7 @@ function handleInspectTrace(): void {
               v-for="star in 3"
               :key="star"
               :data-star-earned="star <= earnedStars ? 'true' : 'false'"
-              class="w-10 h-10 rounded-full border flex items-center justify-center transition-all"
+              class="w-10 h-10 rounded-full border flex items-center justify-center transition-colors duration-150"
               :class="star <= earnedStars
                 ? 'bg-amber-400/15 border-amber-300/70 text-amber-300 shadow-[0_0_16px_rgba(252,211,77,0.35)]'
                 : 'bg-[#141928] border-[#252E4C] text-stone-600'"
@@ -252,17 +253,17 @@ function handleInspectTrace(): void {
         <!-- Curated Big-O Seal Section -->
         <div
           v-if="sealRule"
-          class="p-3.5 rounded-xl border mb-5 transition-all"
+          class="p-3.5 rounded-xl border mb-5 transition-colors duration-150"
           :class="earnedSeal
             ? 'bg-mint-300/10 border-mint-300/50 shadow-[0_0_20px_rgba(140,229,198,0.12)]'
             : 'bg-[#0E111B]/80 border-[#252E4C]'"
         >
           <div class="flex items-center justify-between gap-3 mb-1.5">
-            <div class="flex items-center gap-2">
-              <UIcon
-                :name="earnedSeal ? 'i-ph-seal-check-fill' : 'i-ph-lock-simple-bold'"
-                class="w-4 h-4"
-                :class="earnedSeal ? 'text-mint-300' : 'text-stone-400'"
+            <div class="flex items-center gap-2.5">
+              <ProficiencySeal
+                :seal="sealRule.targetSeal"
+                :locked="!earnedSeal"
+                size="md"
               />
               <span class="text-xs font-display font-bold uppercase tracking-wider" :class="earnedSeal ? 'text-mint-300' : 'text-stone-300'">
                 {{ earnedSeal ? t('victory.sealEarned') : t('victory.sealLocked') }}

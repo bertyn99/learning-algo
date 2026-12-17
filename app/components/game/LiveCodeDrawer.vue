@@ -165,7 +165,7 @@ async function handleCopy(): Promise<void> {
     enter-active-class="transition duration-200 ease-out"
     enter-from-class="translate-x-full opacity-0"
     enter-to-class="translate-x-0 opacity-100"
-    leave-active-class="transition duration-150 ease-in"
+    leave-active-class="transition duration-150 ease-out"
     leave-from-class="translate-x-0 opacity-100"
     leave-to-class="translate-x-full opacity-0"
   >
@@ -218,7 +218,7 @@ async function handleCopy(): Promise<void> {
           role="tab"
           :aria-selected="activeTab === tab.id"
           :data-lang-tab="tab.id"
-          class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition-all cursor-pointer"
+          class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition-colors duration-150 cursor-pointer"
           :class="activeTab === tab.id
             ? 'bg-mint-300/15 text-mint-300 border border-mint-300/50'
             : 'text-stone-400 hover:text-stone-200 border border-transparent'"

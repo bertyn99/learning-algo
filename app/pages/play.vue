@@ -576,7 +576,7 @@ useHead({
               data-testid="morph-execute-btn"
               :disabled="store.status === 'IDLE' && !store.canExecute"
               :aria-label="store.status === 'RUNNING' ? t('debugger.pause') : store.status === 'WIN' ? t('controls.openVictory') : store.status === 'FAIL' ? t('common.retry') : t('common.execute')"
-              class="relative w-12 h-12 rounded-lg border-2 border-b-[3px] flex items-center justify-center transition-all cursor-pointer disabled:cursor-not-allowed"
+              class="relative w-12 h-12 rounded-lg border-2 border-b-[3px] flex items-center justify-center transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed"
               :class="store.status === 'RUNNING'
                 ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
                 : store.status === 'WIN'

@@ -205,7 +205,7 @@ function handleDebug(): void {
       enter-active-class="transition duration-200 ease-out"
       enter-from-class="translate-y-2 scale-95 opacity-0"
       enter-to-class="translate-y-0 scale-100 opacity-100"
-      leave-active-class="transition duration-150 ease-in"
+      leave-active-class="transition duration-150 ease-out"
       leave-from-class="translate-y-0 scale-100 opacity-100"
       leave-to-class="translate-y-2 scale-95 opacity-0"
     >
@@ -377,7 +377,7 @@ function handleDebug(): void {
       data-testid="companion-avatar"
       :aria-label="tLabel('companion.label')"
       :aria-expanded="isBubbleOpen"
-      class="pointer-events-auto relative w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer backdrop-blur-md hover:scale-105 active:scale-95"
+      class="pointer-events-auto relative w-12 h-12 rounded-full border-2 flex items-center justify-center transition-[transform,border-color,box-shadow] duration-150 cursor-pointer backdrop-blur-md hover:scale-105 active:scale-95"
       :class="[avatarRingClass, `wisp-${expression}`]"
       @click="toggleBubble"
     >

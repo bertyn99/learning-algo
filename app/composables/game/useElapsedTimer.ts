@@ -6,7 +6,7 @@ import { useGameStore } from '~/stores/game'
  */
 export function useElapsedTimer() {
   const store = useGameStore()
-  const nowMs = ref(Date.now())
+  const nowMs = ref(store.levelLoadedAt)
   let timerInterval: ReturnType<typeof setInterval> | null = null
 
   const elapsedSeconds = computed<number>(() => {
@@ -28,6 +28,7 @@ export function useElapsedTimer() {
   })
 
   onMounted(() => {
+    nowMs.value = Date.now()
     timerInterval = setInterval(() => {
       if (store.status !== 'WIN') {
         nowMs.value = Date.now()
