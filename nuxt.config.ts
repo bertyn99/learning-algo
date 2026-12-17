@@ -50,15 +50,23 @@ export default defineNuxtConfig({
     staticRoutes: true,
   },
 
-  typescript: {
-    typeCheck: 'dev',
+  hooks: {
+    // tsrs (aliased as the `typescript` package) checks types via its own CLI;
+    // @vue/content-mapper maps .vue SFCs through the TypeScript 7.1 content mapper protocol
+    'prepare:types': ({ tsConfig }) => {
+      Object.assign(tsConfig, {
+        contentMappers: [
+          { package: '@vue/content-mapper', extensions: ['.vue'] },
+        ],
+      })
+    },
   },
 
   compatibilityDate: '2025-07-17',
 
   vitehub: {
     host: 'cloudflare',
-    // Note: `bundle: true` in @vite-hub/bundle@0.6.0 hangs on cyclic @nuxt/ui module graphs
+    // `bundle` stays off: since 0.15 it only writes a size report to .vitehub/bundle/
   },
 
   i18n: {

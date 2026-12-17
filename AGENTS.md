@@ -20,9 +20,11 @@ pnpm dev                 # Start dev server at localhost:3000
 pnpm build               # Production build
 pnpm preview             # Preview production build
 
-# Linting & Type Checking
-pnpm lint                # Run ESLint (@antfu/eslint-config)
-pnpm typecheck           # Run nuxt typecheck
+# Linting, Formatting & Type Checking
+pnpm lint                # Run Oxlint (tsrs-lint backend for TS 7.1)
+pnpm format              # Format with Oxfmt (reads .editorconfig)
+pnpm format:check        # Check formatting with Oxfmt
+pnpm typecheck           # Run tsrs (Rust port of TypeScript 7.1) over the Nuxt project references
 
 # Testing
 pnpm test                # Run all tests with Vitest
@@ -269,6 +271,6 @@ it('should render correctly', () => {
 ## Important Notes
 
 - Package manager: **pnpm only** (version 10.23.0)
-- ESLint config: `@antfu/eslint-config` with custom rules
+- Lint: `oxlint` (typescript-eslint does not support TypeScript 7); types via `tsrs` (`typescript` is aliased to `npm:tsrs`)
 - No `@ts-ignore` or `as any` - maintain type safety
 - Run `pnpm typecheck` before committing significant changes

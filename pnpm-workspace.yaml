@@ -4,3 +4,9 @@ ignoredBuiltDependencies:
   - esbuild
   - unrs-resolver
   - vue-demi
+
+patchedDependencies:
+  # vue/compiler-sfc loads `typescript` at runtime to resolve imported types in
+  # SFCs (needs the classic JS API, e.g. ts.sys). Root `typescript` is tsrs
+  # (native, no JS API), so fall back to the TS 6 API package.
+  vue@3.5.46: patches/vue@3.5.46.patch

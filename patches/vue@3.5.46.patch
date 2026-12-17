@@ -1,0 +1,16 @@
+diff --git a/compiler-sfc/register-ts.js b/compiler-sfc/register-ts.js
+index 36de2a3..0dfac20 100644
+--- a/compiler-sfc/register-ts.js
++++ b/compiler-sfc/register-ts.js
+@@ -1,3 +1,10 @@
+ if (typeof require !== 'undefined') {
+-  require('@vue/compiler-sfc').registerTS(() => require('typescript'))
++  require('@vue/compiler-sfc').registerTS(() => {
++    try {
++      const ts = require('typescript')
++      if (ts && ts.sys) return ts
++    }
++    catch {}
++    return require('@typescript/typescript6')
++  })
+ }
