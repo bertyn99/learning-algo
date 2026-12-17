@@ -9,6 +9,7 @@ import TileGateOverlay from './tiles/TileGateOverlay.vue'
 import TileGoalBeacon from './tiles/TileGoalBeacon.vue'
 import TileLinkRuneBadge from './tiles/TileLinkRuneBadge.vue'
 import TileSensorRuneOverlay from './tiles/TileSensorRuneOverlay.vue'
+import TileSteppedMonolith from './tiles/TileSteppedMonolith.vue'
 import TileSwitchOverlay from './tiles/TileSwitchOverlay.vue'
 import TileTeleportOverlay from './tiles/TileTeleportOverlay.vue'
 import {
@@ -70,12 +71,20 @@ const hasCarvedMotif = computed(() => {
   return tileHeight.value === 1
 })
 
+const isSteppedMonolith = computed(() => {
+  return tile.type === 'ground'
+    && tileHeight.value >= 2
+    && !isGoal
+    && !effectiveSensorRune.value
+})
+
 const hasMossTufts = computed(() => {
   return worldId.value === 'sunken-jade'
-    && (tile.type === 'ground' || tile.type === 'cracked')
+    && (tile.type === 'ground' || tile.type === 'door' || tile.type === 'teleport')
     && !effectiveSensorRune.value
     && !isGoal
-    && (tileHash.value % 2 === 0 || tileHeight.value >= 1)
+    && !isSteppedMonolith.value
+    && (tileHash.value % 2 === 0 || tileHeight.value === 1 || tile.type === 'door')
 })
 
 const hasMarbleTrim = computed(() => {
@@ -87,10 +96,10 @@ const hasMarbleTrim = computed(() => {
     && !effectiveSensorRune.value
 })
 
-// Deterministic weathering variant for plain H0/H2+ ground tiles (0 = none, 1..3 = fine hairline styles)
+// Deterministic weathering variant for plain H0/H2+ ground, door, and teleport slabs
 const stoneCrackVariant = computed<0 | 1 | 2 | 3>(() => {
   if (
-    tile.type !== 'ground'
+    (tile.type !== 'ground' && tile.type !== 'door' && tile.type !== 'teleport')
     || hasCarvedMotif.value
     || effectiveSensorRune.value
     || isGoal
@@ -133,8 +142,6 @@ const topFillColor = computed<string>(() => {
     return p.litFrom
   if (isGoal)
     return p.goalFrom
-  if (tile.type === 'door')
-    return isInteractiveOn ? p.litFrom : p.topTo
   if (hasCarvedMotif.value)
     return visuals.value.carvedTopFill
   return isLightTile.value ? p.topFrom : p.topTo
@@ -217,389 +224,403 @@ function handleSelect() {
       :style="monolithSvgStyle"
       class="absolute top-0 left-0 pointer-events-none overflow-visible"
     >
-      <!-- Left Vertical Face (Mid-tone cel-shaded wall) -->
-      <polygon
-        :points="`1,16 32,31.2 32,${31.2 + totalDepth} 1,${16 + totalDepth}`"
-        :fill="leftFaceFill"
-        stroke="#0B0E17"
-        stroke-width="1.8"
-        stroke-linejoin="round"
-      />
-      <!-- Subtle lower ambient-occlusion grounding band on left face -->
-      <polygon
-        :points="`1.8,${16 + totalDepth - 4} 31.2,${31.2 + totalDepth - 4} 31.2,${31.2 + totalDepth - 0.8} 1.8,${16 + totalDepth - 0.8}`"
-        fill="rgba(11, 14, 23, 0.22)"
-      />
-      <!-- Subtle dark parity glaze on dark H1 blocks for checkerboard readability -->
-      <polygon
-        v-if="hasCarvedMotif && !isLightTile"
-        :points="`1,16 32,31.2 32,${31.2 + totalDepth} 1,${16 + totalDepth}`"
-        fill="rgba(11, 14, 23, 0.14)"
-      />
-      <!-- Subtle upper bevel shade right under top lip -->
-      <polyline
-        points="2.5,18.2 31.2,32.4"
-        fill="none"
-        :stroke="visuals.stoneBevelLight"
-        stroke-width="1"
-        stroke-linecap="round"
-      />
-
-      <!-- Right Vertical Face (Deep shadow wall) -->
-      <polygon
-        :points="`63,16 32,31.2 32,${31.2 + totalDepth} 63,${16 + totalDepth}`"
-        :fill="rightFaceFill"
-        stroke="#0B0E17"
-        stroke-width="1.8"
-        stroke-linejoin="round"
-      />
-      <!-- Lower ambient-occlusion band on right face -->
-      <polygon
-        :points="`62.2,${16 + totalDepth - 4} 32.8,${31.2 + totalDepth - 4} 32.8,${31.2 + totalDepth - 0.8} 62.2,${16 + totalDepth - 0.8}`"
-        fill="rgba(11, 14, 23, 0.26)"
-      />
-      <polygon
-        v-if="hasCarvedMotif && !isLightTile"
-        :points="`63,16 32,31.2 32,${31.2 + totalDepth} 63,${16 + totalDepth}`"
-        fill="rgba(11, 14, 23, 0.16)"
-      />
-
-      <!-- Crisp chiseled vertical ridge catchlight along front corner -->
-      <line
-        x1="30.6"
-        y1="32"
-        x2="30.6"
-        :y2="30 + totalDepth"
-        stroke="rgba(255, 255, 255, 0.1)"
-        stroke-width="0.95"
-      />
-
-      <!-- Stacked Monolith horizontal stone courses & staggered masonry joints (height >= 2) -->
-      <g v-for="(seamY, idx) in tierSeams" :key="seamY">
-        <line
-          x1="1.5"
-          :y1="16 + seamY"
-          x2="32"
-          :y2="31.2 + seamY"
-          stroke="#0B0E17"
-          stroke-width="1.4"
-        />
-        <line
-          x1="32"
-          :y1="31.2 + seamY"
-          x2="62.5"
-          :y2="16 + seamY"
-          stroke="#0B0E17"
-          stroke-width="1.4"
-        />
-        <line
-          x1="2.5"
-          :y1="17.3 + seamY"
-          x2="31"
-          :y2="32 + seamY"
-          stroke="rgba(255, 255, 255, 0.08)"
-          stroke-width="0.9"
-        />
-        <line
-          :x1="idx % 2 === 0 ? 14 : 22"
-          :y1="(idx % 2 === 0 ? 22.4 : 26.3) + seamY - HEIGHT_STEP"
-          :x2="idx % 2 === 0 ? 14 : 22"
-          :y2="(idx % 2 === 0 ? 22.4 : 26.3) + seamY"
-          stroke="#0B0E17"
-          stroke-width="1.2"
-          opacity="0.78"
-        />
-        <line
-          :x1="idx % 2 === 0 ? 50 : 42"
-          :y1="(idx % 2 === 0 ? 22.4 : 26.3) + seamY - HEIGHT_STEP"
-          :x2="idx % 2 === 0 ? 50 : 42"
-          :y2="(idx % 2 === 0 ? 22.4 : 26.3) + seamY"
-          stroke="#0B0E17"
-          stroke-width="1.2"
-          opacity="0.78"
-        />
-      </g>
-
-      <!-- World-Specific Carved H1 Side Reliefs -->
-      <TileCarvedMotif
-        v-if="hasCarvedMotif"
+      <TileSteppedMonolith
+        v-if="isSteppedMonolith"
         :world-id="worldId"
         :visuals="visuals"
-        layer="sides"
+        :tile-height="tileHeight"
+        :total-depth="totalDepth"
+        :is-light-tile="isLightTile"
+        :top-color="topFillColor"
+        :left-color="leftFaceFill"
+        :right-color="rightFaceFill"
       />
 
-      <!-- Chanfreins biseautés & éclats de pierre (blocs sculptés H1) -->
-      <g v-if="hasCarvedMotif">
-        <!-- Front vertical chamfer strip -->
+      <template v-else>
+        <!-- Left Vertical Face (Mid-tone cel-shaded wall) -->
         <polygon
-          :points="`30.4,32.4 32,31.2 33.6,32.4 33.6,${29.8 + totalDepth} 32,${31.2 + totalDepth} 30.4,${29.8 + totalDepth}`"
-          :fill="visuals.stoneBevelLight"
-          fill-opacity="0.35"
+          :points="`1,16 32,31.2 32,${31.2 + totalDepth} 1,${16 + totalDepth}`"
+          :fill="leftFaceFill"
           stroke="#0B0E17"
-          stroke-width="0.9"
+          stroke-width="1.8"
           stroke-linejoin="round"
         />
-        <!-- Outer silhouette corner bevels -->
-        <path
-          :d="`M 1,19.5 L 3.2,17.2 M 63,19.5 L 60.8,17.2 M 1,${12.5 + totalDepth} L 3.4,${15.2 + totalDepth} M 63,${12.5 + totalDepth} L 60.6,${15.2 + totalDepth}`"
+        <!-- Subtle lower ambient-occlusion grounding band on left face -->
+        <polygon
+          :points="`1.8,${16 + totalDepth - 4} 31.2,${31.2 + totalDepth - 4} 31.2,${31.2 + totalDepth - 0.8} 1.8,${16 + totalDepth - 0.8}`"
+          fill="rgba(11, 14, 23, 0.22)"
+        />
+        <!-- Subtle dark parity glaze on dark H1 blocks for checkerboard readability -->
+        <polygon
+          v-if="hasCarvedMotif && !isLightTile"
+          :points="`1,16 32,31.2 32,${31.2 + totalDepth} 1,${16 + totalDepth}`"
+          fill="rgba(11, 14, 23, 0.14)"
+        />
+        <!-- Subtle upper bevel shade right under top lip -->
+        <polyline
+          points="2.5,18.2 31.2,32.4"
           fill="none"
-          stroke="#0B0E17"
-          stroke-width="1.2"
+          :stroke="visuals.stoneBevelLight"
+          stroke-width="1"
           stroke-linecap="round"
         />
-        <!-- Chipped bottom-front corner -->
-        <path
-          :d="`M 27,${28.8 + totalDepth} L 29,${26.6 + totalDepth} L 31.2,${27.6 + totalDepth} L 32,${31.2 + totalDepth} Z M 36.5,${29 + totalDepth} L 35,${27 + totalDepth} L 33.4,${28.4 + totalDepth}`"
-          fill="rgba(11, 14, 23, 0.45)"
+
+        <!-- Right Vertical Face (Deep shadow wall) -->
+        <polygon
+          :points="`63,16 32,31.2 32,${31.2 + totalDepth} 63,${16 + totalDepth}`"
+          :fill="rightFaceFill"
           stroke="#0B0E17"
+          stroke-width="1.8"
+          stroke-linejoin="round"
+        />
+        <!-- Lower ambient-occlusion band on right face -->
+        <polygon
+          :points="`62.2,${16 + totalDepth - 4} 32.8,${31.2 + totalDepth - 4} 32.8,${31.2 + totalDepth - 0.8} 62.2,${16 + totalDepth - 0.8}`"
+          fill="rgba(11, 14, 23, 0.26)"
+        />
+        <polygon
+          v-if="hasCarvedMotif && !isLightTile"
+          :points="`63,16 32,31.2 32,${31.2 + totalDepth} 63,${16 + totalDepth}`"
+          fill="rgba(11, 14, 23, 0.16)"
+        />
+
+        <!-- Crisp chiseled vertical ridge catchlight along front corner -->
+        <line
+          x1="30.6"
+          y1="32"
+          x2="30.6"
+          :y2="30 + totalDepth"
+          stroke="rgba(255, 255, 255, 0.1)"
           stroke-width="0.95"
-          stroke-linejoin="round"
         />
-        <!-- Small edge nicks along top rims -->
-        <path
-          d="M 12,21.6 L 13.4,23.6 L 15.2,22.6 M 50.6,22.6 L 49.2,24.4 L 47.6,23.4"
-          fill="none"
-          stroke="#0B0E17"
-          stroke-width="0.9"
-          stroke-linejoin="round"
+
+        <!-- Stacked Monolith horizontal stone courses & staggered masonry joints (height >= 2) -->
+        <g v-for="(seamY, idx) in tierSeams" :key="seamY">
+          <line
+            x1="1.5"
+            :y1="16 + seamY"
+            x2="32"
+            :y2="31.2 + seamY"
+            stroke="#0B0E17"
+            stroke-width="1.4"
+          />
+          <line
+            x1="32"
+            :y1="31.2 + seamY"
+            x2="62.5"
+            :y2="16 + seamY"
+            stroke="#0B0E17"
+            stroke-width="1.4"
+          />
+          <line
+            x1="2.5"
+            :y1="17.3 + seamY"
+            x2="31"
+            :y2="32 + seamY"
+            stroke="rgba(255, 255, 255, 0.08)"
+            stroke-width="0.9"
+          />
+          <line
+            :x1="idx % 2 === 0 ? 14 : 22"
+            :y1="(idx % 2 === 0 ? 22.4 : 26.3) + seamY - HEIGHT_STEP"
+            :x2="idx % 2 === 0 ? 14 : 22"
+            :y2="(idx % 2 === 0 ? 22.4 : 26.3) + seamY"
+            stroke="#0B0E17"
+            stroke-width="1.2"
+            opacity="0.78"
+          />
+          <line
+            :x1="idx % 2 === 0 ? 50 : 42"
+            :y1="(idx % 2 === 0 ? 22.4 : 26.3) + seamY - HEIGHT_STEP"
+            :x2="idx % 2 === 0 ? 50 : 42"
+            :y2="(idx % 2 === 0 ? 22.4 : 26.3) + seamY"
+            stroke="#0B0E17"
+            stroke-width="1.2"
+            opacity="0.78"
+          />
+        </g>
+
+        <!-- World-Specific Carved H1 Side Reliefs -->
+        <TileCarvedMotif
+          v-if="hasCarvedMotif"
+          :world-id="worldId"
+          :visuals="visuals"
+          layer="sides"
         />
-      </g>
 
-      <!-- Top Face Diamond (Matte Cel-Shaded Stone Slab) -->
-      <polygon
-        points="32,0.8 63,16 32,31.2 1,16"
-        :fill="topFillColor"
-        stroke="#0B0E17"
-        stroke-width="1.8"
-        stroke-linejoin="round"
-      />
-      <polygon
-        v-if="hasCarvedMotif && !isLightTile"
-        points="32,0.8 63,16 32,31.2 1,16"
-        fill="rgba(11, 14, 23, 0.14)"
-      />
+        <!-- Chanfreins biseautés & éclats de pierre (blocs sculptés H1) -->
+        <g v-if="hasCarvedMotif">
+          <!-- Front vertical chamfer strip -->
+          <polygon
+            :points="`30.4,32.4 32,31.2 33.6,32.4 33.6,${29.8 + totalDepth} 32,${31.2 + totalDepth} 30.4,${29.8 + totalDepth}`"
+            :fill="visuals.stoneBevelLight"
+            fill-opacity="0.35"
+            stroke="#0B0E17"
+            stroke-width="0.9"
+            stroke-linejoin="round"
+          />
+          <!-- Outer silhouette corner bevels -->
+          <path
+            :d="`M 1,19.5 L 3.2,17.2 M 63,19.5 L 60.8,17.2 M 1,${12.5 + totalDepth} L 3.4,${15.2 + totalDepth} M 63,${12.5 + totalDepth} L 60.6,${15.2 + totalDepth}`"
+            fill="none"
+            stroke="#0B0E17"
+            stroke-width="1.2"
+            stroke-linecap="round"
+          />
+          <!-- Chipped bottom-front corner -->
+          <path
+            :d="`M 27,${28.8 + totalDepth} L 29,${26.6 + totalDepth} L 31.2,${27.6 + totalDepth} L 32,${31.2 + totalDepth} Z M 36.5,${29 + totalDepth} L 35,${27 + totalDepth} L 33.4,${28.4 + totalDepth}`"
+            fill="rgba(11, 14, 23, 0.45)"
+            stroke="#0B0E17"
+            stroke-width="0.95"
+            stroke-linejoin="round"
+          />
+          <!-- Small edge nicks along top rims -->
+          <path
+            d="M 12,21.6 L 13.4,23.6 L 15.2,22.6 M 50.6,22.6 L 49.2,24.4 L 47.6,23.4"
+            fill="none"
+            stroke="#0B0E17"
+            stroke-width="0.9"
+            stroke-linejoin="round"
+          />
+        </g>
 
-      <path
-        v-if="hasCarvedMotif"
-        d="M 29.4,3.2 L 32,2 L 34.6,3.2 M 5.2,14.6 L 2.6,16 L 5.2,17.4 M 29.4,28.8 L 32,30 L 34.6,28.8"
-        fill="none"
-        :stroke="visuals.stoneTopHighlight"
-        stroke-opacity="0.28"
-        stroke-width="0.8"
-        stroke-linejoin="round"
-      />
-      <!-- Cel-Shaded Chiseled Inner Bevel Band (creates physical bevel thickness) -->
-      <polygon
-        v-if="tile.type === 'ground' && !isGoal && !effectiveSensorRune"
-        points="32,2.6 59.6,16 32,29.4 4.4,16"
-        fill="none"
-        :stroke="isLightTile || hasCarvedMotif ? visuals.stoneTopHighlight : visuals.stoneBevelLight"
-        :stroke-opacity="isLightTile ? 0.34 : 0.24"
-        stroke-width="1.4"
-        stroke-linejoin="round"
-      />
-
-      <!-- Top Face Upper-Edge Rim Catchlight -->
-      <polyline
-        points="3.2,16 32,2.1 60.8,16"
-        fill="none"
-        :stroke="isLit ? visuals.crystalLit : 'rgba(255, 255, 255, 0.2)'"
-        stroke-width="1.15"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-      <!-- Front-Left Lip Subtle Highlight -->
-      <polyline
-        points="4.2,16.9 32,30.1"
-        fill="none"
-        :stroke="visuals.stoneBevelLight"
-        stroke-width="0.9"
-        stroke-linecap="round"
-      />
-
-      <!-- Active / Selected inner bevel highlight -->
-      <polygon
-        v-if="isSelected || isActive || isLit"
-        points="32,3.4 57.5,16 32,28.6 6.5,16"
-        fill="none"
-        :stroke="isSelected ? '#E6ECF5' : (isLit ? visuals.crystalLit : theme.accentColor)"
-        :stroke-width="isSelected ? 1.8 : 1.2"
-        stroke-opacity="0.85"
-      />
-
-      <!-- World 3 Chunky Frosted Marble Border Frame on Light H0 Tiles -->
-      <g v-if="hasMarbleTrim">
-        <!-- Outer frosted marble bezel -->
+        <!-- Top Face Diamond (Matte Cel-Shaded Stone Slab) -->
         <polygon
-          points="32,1.6 61.4,16 32,30.4 2.6,16"
-          fill="#9EA3BD"
-          fill-opacity="0.88"
-          stroke="#0B0E17"
-          stroke-width="1.35"
-          stroke-linejoin="round"
-        />
-        <!-- Recessed plum obsidian center inset -->
-        <polygon
-          points="32,5.6 53.2,16 32,26.4 10.8,16"
+          points="32,0.8 63,16 32,31.2 1,16"
           :fill="topFillColor"
           stroke="#0B0E17"
-          stroke-width="1.35"
+          stroke-width="1.8"
           stroke-linejoin="round"
         />
-        <!-- Inner recessed upper shadow along marble wall -->
+        <polygon
+          v-if="hasCarvedMotif && !isLightTile"
+          points="32,0.8 63,16 32,31.2 1,16"
+          fill="rgba(11, 14, 23, 0.14)"
+        />
+
+        <path
+          v-if="hasCarvedMotif"
+          d="M 29.4,3.2 L 32,2 L 34.6,3.2 M 5.2,14.6 L 2.6,16 L 5.2,17.4 M 29.4,28.8 L 32,30 L 34.6,28.8"
+          fill="none"
+          :stroke="visuals.stoneTopHighlight"
+          stroke-opacity="0.28"
+          stroke-width="0.8"
+          stroke-linejoin="round"
+        />
+        <!-- Cel-Shaded Chiseled Inner Bevel Band (creates physical bevel thickness) -->
+        <polygon
+          v-if="tile.type === 'ground' && !isGoal && !effectiveSensorRune"
+          points="32,2.6 59.6,16 32,29.4 4.4,16"
+          fill="none"
+          :stroke="isLightTile || hasCarvedMotif ? visuals.stoneTopHighlight : visuals.stoneBevelLight"
+          :stroke-opacity="isLightTile ? 0.34 : 0.24"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+        />
+
+        <!-- Top Face Upper-Edge Rim Catchlight -->
         <polyline
-          points="12,16 32,6.4 52,16"
+          points="3.2,16 32,2.1 60.8,16"
           fill="none"
-          stroke="rgba(11, 14, 23, 0.45)"
-          stroke-width="1.1"
+          :stroke="isLit ? visuals.crystalLit : 'rgba(255, 255, 255, 0.2)'"
+          stroke-width="1.15"
+          stroke-linecap="round"
           stroke-linejoin="round"
         />
-        <!-- Subtle mitered stone seam lines at corners -->
-        <path
-          d="M 32,1.8 L 32,5.6 M 61,16 L 53.2,16 M 32,30.2 L 32,26.4 M 3,16 L 10.8,16"
-          stroke="#0B0E17"
-          stroke-width="0.85"
-          opacity="0.65"
-        />
-      </g>
-
-      <!-- World-Specific Carved H1 Top Motif -->
-      <TileCarvedMotif
-        v-if="hasCarvedMotif"
-        :world-id="worldId"
-        :visuals="visuals"
-        layer="top"
-      />
-
-      <!-- Fine hand-inked weathered stone hairlines & corner chips on plain slabs -->
-      <g v-if="stoneCrackVariant === 1">
-        <path
-          d="M 46.5,9 L 43,11.8 L 44.2,14 M 43,11.8 L 40,11.4"
+        <!-- Front-Left Lip Subtle Highlight -->
+        <polyline
+          points="4.2,16.9 32,30.1"
           fill="none"
-          stroke="#0B0E17"
+          :stroke="visuals.stoneBevelLight"
           stroke-width="0.9"
           stroke-linecap="round"
-          stroke-linejoin="round"
-          opacity="0.6"
         />
-        <path
-          d="M 18.5,24.4 L 20,23.2 M 18.5,24.4 L 18,28.5"
-          fill="none"
-          stroke="#0B0E17"
-          stroke-width="0.85"
-          stroke-linecap="round"
-          opacity="0.55"
-        />
-      </g>
-      <g v-else-if="stoneCrackVariant === 2">
-        <path
-          d="M 18.5,9.5 L 22.2,12.2 L 21.2,14.5 M 47.5,22.8 L 45.8,21.8"
-          fill="none"
-          stroke="#0B0E17"
-          stroke-width="0.88"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          opacity="0.58"
-        />
-      </g>
-      <g v-else-if="stoneCrackVariant === 3">
-        <path
-          d="M 35.5,29 L 34.4,26.8 L 36.8,25.8 M 25.5,7.2 L 27.6,8.8"
-          fill="none"
-          stroke="#0B0E17"
-          stroke-width="0.85"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          opacity="0.55"
-        />
-      </g>
 
-      <!-- World 4 Organic Tufted Overhanging Moss (H1 Lush Cascade vs H0 Tufted Corners) -->
-      <g v-if="hasMossTufts && hasCarvedMotif">
-        <!-- Front-corner cascading leafy moss cluster -->
-        <path
-          d="M 22,25.5 L 25,23.8 L 27.5,25.2 L 30.2,23.4 L 32,25 L 34.2,23.5 L 36.8,25.2 L 39.5,23.8 L 42,26 L 39,28.4 L 36.5,29.5 L 35.2,34.5 L 33.4,37.8 L 32,42.5 L 30.5,37.2 L 29.2,34.8 L 28,29.8 L 24.8,28.2 Z"
-          fill="#4A7A4A"
-          stroke="#0B0E17"
-          stroke-width="1.05"
-          stroke-linejoin="round"
+        <!-- Active / Selected inner bevel highlight -->
+        <polygon
+          v-if="isSelected || isActive || isLit"
+          points="32,3.4 57.5,16 32,28.6 6.5,16"
+          fill="none"
+          :stroke="isSelected ? '#E6ECF5' : (isLit ? visuals.crystalLit : theme.accentColor)"
+          :stroke-width="isSelected ? 1.8 : 1.2"
+          stroke-opacity="0.85"
         />
-        <path
-          d="M 25.5,25.2 L 29.5,24.6 L 32,26.4 L 35,24.6 L 38.5,25.5 L 35.8,27.6 L 32,28.2 L 28,27.5 Z"
-          fill="#69A35B"
+
+        <!-- World 3 Chunky Frosted Marble Border Frame on Light H0 Tiles -->
+        <g v-if="hasMarbleTrim">
+          <!-- Outer frosted marble bezel -->
+          <polygon
+            points="32,1.6 61.4,16 32,30.4 2.6,16"
+            fill="#9EA3BD"
+            fill-opacity="0.88"
+            stroke="#0B0E17"
+            stroke-width="1.35"
+            stroke-linejoin="round"
+          />
+          <!-- Recessed plum obsidian center inset -->
+          <polygon
+            points="32,5.6 53.2,16 32,26.4 10.8,16"
+            :fill="topFillColor"
+            stroke="#0B0E17"
+            stroke-width="1.35"
+            stroke-linejoin="round"
+          />
+          <!-- Inner recessed upper shadow along marble wall -->
+          <polyline
+            points="12,16 32,6.4 52,16"
+            fill="none"
+            stroke="rgba(11, 14, 23, 0.45)"
+            stroke-width="1.1"
+            stroke-linejoin="round"
+          />
+          <!-- Subtle mitered stone seam lines at corners -->
+          <path
+            d="M 32,1.8 L 32,5.6 M 61,16 L 53.2,16 M 32,30.2 L 32,26.4 M 3,16 L 10.8,16"
+            stroke="#0B0E17"
+            stroke-width="0.85"
+            opacity="0.65"
+          />
+        </g>
+
+        <!-- World-Specific Carved H1 Top Motif -->
+        <TileCarvedMotif
+          v-if="hasCarvedMotif"
+          :world-id="worldId"
+          :visuals="visuals"
+          layer="top"
         />
-        <!-- Upper-right overhanging leafy moss shoulder -->
-        <path
-          d="M 46,8.2 L 49.5,7.4 L 52.5,8.8 L 56,9.5 L 59.5,12.2 L 62.6,15.5 L 62.6,22 L 59.8,20.2 L 58.2,23.2 L 56.5,18.2 L 53.2,17.2 L 50.8,13.8 L 47.5,11.8 Z"
-          fill="#4A7A4A"
-          stroke="#0B0E17"
-          stroke-width="1.05"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M 49,9.2 L 53.5,9.6 L 57.2,12.2 L 55,14.2 L 51.2,12 Z"
-          fill="#69A35B"
-        />
-        <!-- Upper-left creeping moss edge -->
-        <path
-          d="M 1.4,15.5 L 4.8,13.5 L 8.2,15 L 10.2,17.2 L 7.5,19.4 L 5.4,22.8 L 3.4,21.2 L 1.4,25.5 Z"
-          fill="#3E6B40"
-          stroke="#0B0E17"
-          stroke-width="1"
-          stroke-linejoin="round"
-        />
-        <!-- Bottom-edge temple moss tufts (matches World 4 H1 catalog) -->
-        <path
-          d="M 1.4,45.5 L 4.5,47.2 L 7.5,51.2 L 4.2,51.4 L 1.4,49.8 Z"
-          fill="#3E6B40"
-          stroke="#0B0E17"
-          stroke-width="0.95"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M 62.6,45.5 L 59.2,47.4 L 56.5,51.2 L 59.8,51.4 L 62.6,49.8 Z"
-          fill="#2F5734"
-          stroke="#0B0E17"
-          stroke-width="0.95"
-          stroke-linejoin="round"
-        />
-      </g>
-      <g v-else-if="hasMossTufts">
-        <!-- Tufted irregular moss clinging to H0 slab corners -->
-        <path
-          d="M 2,15.2 L 5.2,12.8 L 8.4,13.8 L 11.4,12.8 L 13,15.5 L 10.2,17.8 L 7.6,19.6 L 5,21.8 L 2,19.2 Z"
-          fill="#4A7A4A"
-          stroke="#0B0E17"
-          stroke-width="1"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M 4.8,14.6 L 8.2,13.8 L 10.6,15.4 L 8.4,16.8 L 5.8,16.4 Z"
-          fill="#69A35B"
-        />
-        <path
-          d="M 51.5,11.6 L 54.8,10.6 L 57.6,12.2 L 60.8,14.2 L 61.5,17.2 L 58.2,18.2 L 55,17.2 L 52.5,14.8 Z"
-          fill="#4A7A4A"
-          stroke="#0B0E17"
-          stroke-width="1"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M 53.8,12.4 L 56.8,12.2 L 58.8,14.4 L 56.2,15.6 L 53.8,14.4 Z"
-          fill="#69A35B"
-        />
-        <path
-          d="M 26.2,27.8 L 29.2,26 L 32,27.6 L 34.8,26.2 L 38,28.2 L 36.2,30.8 L 34,33.6 L 32,35.4 L 30,33.2 L 28,30.5 Z"
-          fill="#3E6B40"
-          stroke="#0B0E17"
-          stroke-width="1"
-          stroke-linejoin="round"
-        />
-        <path
-          d="M 28.8,28 L 32,27.2 L 35.2,28.4 L 33,29.8 L 30.2,29.5 Z"
-          fill="#619956"
-        />
-      </g>
+
+        <!-- Fine hand-inked weathered stone hairlines & corner chips on plain slabs -->
+        <g v-if="stoneCrackVariant === 1">
+          <path
+            d="M 46.5,9 L 43,11.8 L 44.2,14 M 43,11.8 L 40,11.4"
+            fill="none"
+            stroke="#0B0E17"
+            stroke-width="0.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity="0.6"
+          />
+          <path
+            d="M 18.5,24.4 L 20,23.2 M 18.5,24.4 L 18,28.5"
+            fill="none"
+            stroke="#0B0E17"
+            stroke-width="0.85"
+            stroke-linecap="round"
+            opacity="0.55"
+          />
+        </g>
+        <g v-else-if="stoneCrackVariant === 2">
+          <path
+            d="M 18.5,9.5 L 22.2,12.2 L 21.2,14.5 M 47.5,22.8 L 45.8,21.8"
+            fill="none"
+            stroke="#0B0E17"
+            stroke-width="0.88"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity="0.58"
+          />
+        </g>
+        <g v-else-if="stoneCrackVariant === 3">
+          <path
+            d="M 35.5,29 L 34.4,26.8 L 36.8,25.8 M 25.5,7.2 L 27.6,8.8"
+            fill="none"
+            stroke="#0B0E17"
+            stroke-width="0.85"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            opacity="0.55"
+          />
+        </g>
+
+        <!-- World 4 Organic Tufted Overhanging Moss (H1 Lush Cascade vs H0 Tufted Corners) -->
+        <g v-if="hasMossTufts && hasCarvedMotif">
+          <!-- Front-corner cascading leafy moss cluster -->
+          <path
+            d="M 22,25.5 L 25,23.8 L 27.5,25.2 L 30.2,23.4 L 32,25 L 34.2,23.5 L 36.8,25.2 L 39.5,23.8 L 42,26 L 39,28.4 L 36.5,29.5 L 35.2,34.5 L 33.4,37.8 L 32,42.5 L 30.5,37.2 L 29.2,34.8 L 28,29.8 L 24.8,28.2 Z"
+            fill="#4A7A4A"
+            stroke="#0B0E17"
+            stroke-width="1.05"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 25.5,25.2 L 29.5,24.6 L 32,26.4 L 35,24.6 L 38.5,25.5 L 35.8,27.6 L 32,28.2 L 28,27.5 Z"
+            fill="#69A35B"
+          />
+          <!-- Upper-right overhanging leafy moss shoulder -->
+          <path
+            d="M 46,8.2 L 49.5,7.4 L 52.5,8.8 L 56,9.5 L 59.5,12.2 L 62.6,15.5 L 62.6,22 L 59.8,20.2 L 58.2,23.2 L 56.5,18.2 L 53.2,17.2 L 50.8,13.8 L 47.5,11.8 Z"
+            fill="#4A7A4A"
+            stroke="#0B0E17"
+            stroke-width="1.05"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 49,9.2 L 53.5,9.6 L 57.2,12.2 L 55,14.2 L 51.2,12 Z"
+            fill="#69A35B"
+          />
+          <!-- Upper-left creeping moss edge -->
+          <path
+            d="M 1.4,15.5 L 4.8,13.5 L 8.2,15 L 10.2,17.2 L 7.5,19.4 L 5.4,22.8 L 3.4,21.2 L 1.4,25.5 Z"
+            fill="#3E6B40"
+            stroke="#0B0E17"
+            stroke-width="1"
+            stroke-linejoin="round"
+          />
+          <!-- Bottom-edge temple moss tufts (matches World 4 H1 catalog) -->
+          <path
+            d="M 1.4,45.5 L 4.5,47.2 L 7.5,51.2 L 4.2,51.4 L 1.4,49.8 Z"
+            fill="#3E6B40"
+            stroke="#0B0E17"
+            stroke-width="0.95"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 62.6,45.5 L 59.2,47.4 L 56.5,51.2 L 59.8,51.4 L 62.6,49.8 Z"
+            fill="#2F5734"
+            stroke="#0B0E17"
+            stroke-width="0.95"
+            stroke-linejoin="round"
+          />
+        </g>
+        <g v-else-if="hasMossTufts">
+          <!-- Tufted irregular moss clinging to H0 slab corners -->
+          <path
+            d="M 2,15.2 L 5.2,12.8 L 8.4,13.8 L 11.4,12.8 L 13,15.5 L 10.2,17.8 L 7.6,19.6 L 5,21.8 L 2,19.2 Z"
+            fill="#4A7A4A"
+            stroke="#0B0E17"
+            stroke-width="1"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 4.8,14.6 L 8.2,13.8 L 10.6,15.4 L 8.4,16.8 L 5.8,16.4 Z"
+            fill="#69A35B"
+          />
+          <path
+            d="M 51.5,11.6 L 54.8,10.6 L 57.6,12.2 L 60.8,14.2 L 61.5,17.2 L 58.2,18.2 L 55,17.2 L 52.5,14.8 Z"
+            fill="#4A7A4A"
+            stroke="#0B0E17"
+            stroke-width="1"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 53.8,12.4 L 56.8,12.2 L 58.8,14.4 L 56.2,15.6 L 53.8,14.4 Z"
+            fill="#69A35B"
+          />
+          <path
+            d="M 26.2,27.8 L 29.2,26 L 32,27.6 L 34.8,26.2 L 38,28.2 L 36.2,30.8 L 34,33.6 L 32,35.4 L 30,33.2 L 28,30.5 Z"
+            fill="#3E6B40"
+            stroke="#0B0E17"
+            stroke-width="1"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M 28.8,28 L 32,27.2 L 35.2,28.4 L 33,29.8 L 30.2,29.5 Z"
+            fill="#619956"
+          />
+        </g>
+      </template>
 
       <!-- Start Pad Indicator (for Builder mode) -->
       <polygon
@@ -635,6 +656,7 @@ function handleSelect() {
 
       <TileCrackedOverlay
         v-if="tile.type === 'cracked'"
+        :world-id="worldId"
         :visuals="visuals"
       />
 
@@ -647,6 +669,7 @@ function handleSelect() {
 
       <TileTeleportOverlay
         v-if="tile.type === 'teleport'"
+        :world-id="worldId"
         :visuals="visuals"
       />
 
