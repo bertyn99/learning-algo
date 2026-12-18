@@ -1,8 +1,8 @@
-# LogicBot - User Guide
+# Algorune - User Guide
 
-## Welcome to LogicBot! 🤖
+## Welcome to Algorune! 🤖
 
-LogicBot is an educational game that teaches programming concepts through visual programming. Control a robot by dragging and dropping command blocks to solve puzzles!
+Algorune is an educational game that teaches programming concepts through visual programming. Control a robot by dragging and dropping command blocks to solve puzzles!
 
 ---
 
@@ -210,7 +210,7 @@ TURN_R → TURN_R → MOVE  (Turn 180°)
 
 ## Keyboard Shortcuts
 
-Currently, LogicBot is primarily mouse/touch-based. Future versions may include:
+Currently, Algorune is primarily mouse/touch-based. Future versions may include:
 
 - Spacebar: Play/Pause
 - R: Reset
@@ -236,6 +236,6 @@ Currently, LogicBot is primarily mouse/touch-based. Future versions may include:
 
 ## Have Fun! 🎉
 
-LogicBot is designed to make learning programming fun and intuitive. Don't worry if you don't get it right the first time - that's part of learning! Experiment, try different approaches, and enjoy the challenge.
+Algorune is designed to make learning programming fun and intuitive. Don't worry if you don't get it right the first time - that's part of learning! Experiment, try different approaches, and enjoy the challenge.
 
 **Happy programming!** 🚀

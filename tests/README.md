@@ -1,6 +1,6 @@
 # Game Testing Suite
 
-Comprehensive test suite for LogicBot educational game application.
+Comprehensive test suite for Algorune educational game application.
 
 ## Test Structure
 

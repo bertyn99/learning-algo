@@ -1,4 +1,4 @@
-# LogicBot — Art Direction & Universe Bible
+# Algorune — Art Direction & Universe Bible
 
 > **Locked Visual Identity:** _Mystic Bioluminescent Monolith Ruins_ — Hand-inked dark outlines, cel-shaded ancient carved stone, glowing bioluminescent energy veins, crystal beacons, and an expressive minimalist **Sprite Bot** protagonist (_Hollow Knight × Monument Valley × Hyper Light Drifter_).
 
@@ -6,7 +6,7 @@
 
 ## 1. Universe & Narrative Framing
 
-LogicBot takes place across forgotten **Ancient Algorithmic Sanctums** — isometric monolith ruins powered by dormant carved runes. You guide a nimble **Sprite Bot** (faceted midnight-cobalt chassis, glowing seafoam-mint eyes, flowing seafoam-mint scarf) by inscribing sequences of **Algorithmic Runes**. Every level solved channels bioluminescent energy through the ruins, awakening crystal goals, stone gates, and ancient trails one concept at a time.
+Algorune takes place across forgotten **Ancient Algorithmic Sanctums** — isometric monolith ruins powered by dormant carved runes. You guide a nimble **Sprite Bot** (faceted midnight-cobalt chassis, glowing seafoam-mint eyes, flowing seafoam-mint scarf) by inscribing sequences of **Algorithmic Runes**. Every level solved channels bioluminescent energy through the ruins, awakening crystal goals, stone gates, and ancient trails one concept at a time.
 
 ---
 

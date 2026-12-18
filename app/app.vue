@@ -77,7 +77,7 @@ const menuLinks = computed(() => [
         class="pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-3 rounded-full bg-[#0B0E17]/70 py-2 pl-4 pr-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)] ring-1 ring-white/10 backdrop-blur-xl"
         aria-label="Primary"
       >
-        <NuxtLink to="/" class="nav-logo shrink-0" aria-label="LogicBot - home">
+        <NuxtLink to="/" class="nav-logo shrink-0" aria-label="Algorune - home">
           <AppLogo />
         </NuxtLink>
 

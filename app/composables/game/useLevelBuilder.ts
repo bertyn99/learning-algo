@@ -42,7 +42,7 @@ export function useLevelBuilder() {
   const level = reactive<Level>({
     id: 99,
     title: "Nouveau Niveau",
-    description: "Programmez LogicBot pour allumer tous les objectifs !",
+    description: "Programmez Algorune pour allumer tous les objectifs !",
     worldId: "abyssal-sanctum",
     gridSize: 5,
     layout: createEmptyLayout(5),

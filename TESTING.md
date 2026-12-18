@@ -1,6 +1,6 @@
-# LogicBot Testing Guide
+# Algorune Testing Guide
 
-Complete testing suite for the LogicBot educational game application.
+Complete testing suite for the Algorune educational game application.
 
 ## Quick Start
 

@@ -25,8 +25,8 @@ function tw(key: string): string {
 
 const pageTitle = computed(() =>
   isEn.value
-    ? "LogicBot - Awaken the Ancient Algorithmic Sanctums"
-    : "LogicBot - Éveillez les Sanctuaires Algorithmiques",
+    ? "Algorune - Awaken the Ancient Algorithmic Sanctums"
+    : "Algorune - Éveillez les Sanctuaires Algorithmiques",
 );
 
 const pageDescription = computed(() =>

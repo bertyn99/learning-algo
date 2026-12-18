@@ -1,10 +1,10 @@
-# LogicBot 🤖
+# Algorune 🤖
 
 An educational visual programming game built with Nuxt 3. Learn programming concepts by dragging and dropping command blocks to control a robot that navigates a grid and lights up target cells.
 
-## 🎮 What is LogicBot?
+## 🎮 What is Algorune?
 
-LogicBot is an interactive game that teaches programming fundamentals through visual programming. Players create programs by dragging command blocks, then watch their robot execute the commands to solve puzzles.
+Algorune is an interactive game that teaches programming fundamentals through visual programming. Players create programs by dragging command blocks, then watch their robot execute the commands to solve puzzles.
 
 ### Key Features
 
@@ -54,7 +54,7 @@ pnpm preview
 
 ## 📚 Documentation
 
-- **[User Guide](./docs/USER_GUIDE.md)** - Learn how to play LogicBot
+- **[User Guide](./docs/USER_GUIDE.md)** - Learn how to play Algorune
 - **[Architecture Documentation](./docs/ARCHITECTURE.md)** - Technical details and development guide
 
 ## 🛠️ Tech Stack

@@ -1,4 +1,4 @@
-# LogicBot — Hexagonal Nuxt 4.7 + ViteHub Architecture Blueprint
+# Algorune — Hexagonal Nuxt 4.7 + ViteHub Architecture Blueprint
 
 > **Core Principle:** Put every volatile library (2D/WebGL renderer, persistence, audio) behind a **typed TypeScript Port** wired via **Nuxt 4 Local Modules (`modules/`)**, keep clean domain folders in **`app/`** (no `layers/` fragmentation), run **`shared/`** as 100% pure isomorphic TypeScript (Browser + Vitest + Cloudflare Workers), and power server primitives & deployment with **Nuxt 4.7 + Nitro v3 (`nitro`) + ViteHub (`vite-hub/nuxt`)**.
 

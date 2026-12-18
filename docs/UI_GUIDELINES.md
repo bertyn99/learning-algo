@@ -1,6 +1,6 @@
 # UI Design Guideline: Mystic Bioluminescent Monolith Ruins
 
-This guideline outlines the UI design system for **LogicBot**, aligned with [ART_DIRECTION.md](./ART_DIRECTION.md) — hand-inked dark outlines, matte carved stone surfaces, crisp architectural block geometry, and bioluminescent rune accents.
+This guideline outlines the UI design system for **Algorune**, aligned with [ART_DIRECTION.md](./ART_DIRECTION.md) — hand-inked dark outlines, matte carved stone surfaces, crisp architectural block geometry, and bioluminescent rune accents.
 
 ---
 
