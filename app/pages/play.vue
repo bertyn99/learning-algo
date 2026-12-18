@@ -12,24 +12,30 @@ import TimeTravelBar from "~/components/game/TimeTravelBar.vue";
 import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
 import { useElapsedTimer } from "~/composables/game/useElapsedTimer";
 import { useGameShortcuts } from "~/composables/game/useGameShortcuts";
+import { useProgramDrafts } from "~/composables/game/useProgramDrafts";
 import { useGameEngine } from "~/composables/useGameEngine";
 import { useLocalize } from "~/composables/useLocalize";
 import { getWorldTheme } from "~/data/worlds";
 import { useGameStore } from "~/stores/game";
+import { useProgressStore } from "~/stores/progress";
 
 const store = useGameStore();
+const progressStore = useProgressStore();
 const engine = useGameEngine();
 const route = useRoute();
 const router = useRouter();
 const { locale, setLocale, t } = useI18n();
 const { localize } = useLocalize();
 const { formattedElapsed } = useElapsedTimer();
+const { loadDraft, saveDraft } = useProgramDrafts();
 
 const isCodeDrawerOpen = shallowRef(false);
 const isVictoryOpen = shallowRef(false);
 const isFullscreen = shallowRef(false);
 const isDebuggerExpanded = shallowRef(false);
+const isProgramCollapsed = shallowRef(false);
 const stageZoom = shallowRef(1);
+let isRestoringDraft = false;
 
 useGameShortcuts({
   onEscape: () => {
@@ -78,6 +84,10 @@ const worldName = computed(() => {
 });
 
 const levelTitle = computed(() => localize(store.currentLevel?.title));
+const savedLevelProgress = computed(() => {
+  const id = store.currentLevel?.id;
+  return id !== undefined && id < 90 ? progressStore.getLevelProgress(id) : undefined;
+});
 
 const beaconPips = computed<boolean[]>(() => {
   const level = store.currentLevel;
@@ -197,6 +207,24 @@ function toggleFullscreen(): void {
   isFullscreen.value = !isFullscreen.value;
 }
 
+function toggleProgramCollapsed(): void {
+  isProgramCollapsed.value = !isProgramCollapsed.value;
+}
+
+function restoreDraftForCurrentLevel(): void {
+  if (!import.meta.client || route.query.custom === "1") {
+    return;
+  }
+  const draft = loadDraft(store.currentLevelId);
+  if (!draft) {
+    return;
+  }
+  isRestoringDraft = true;
+  store.program = draft.program;
+  store.proc1 = draft.proc1;
+  isRestoringDraft = false;
+}
+
 function resolveLevelIdFromQuery(raw: unknown): number {
   const parsed = raw ? Number(raw) : 1;
   return store.levels.some((l) => l.id === parsed) ? parsed : 1;
@@ -233,6 +261,7 @@ watch(
 );
 
 onMounted(() => {
+  void progressStore.load();
   if (route.query.custom === "1" && import.meta.client) {
     const raw = localStorage.getItem("logicbot_custom_level");
     if (raw) {
@@ -245,8 +274,28 @@ onMounted(() => {
       }
     }
     engine.loadLevel(resolveLevelIdFromQuery(route.query.level));
+    return;
   }
+  restoreDraftForCurrentLevel();
 });
+
+watch(
+  () => store.levelLoadedAt,
+  () => {
+    restoreDraftForCurrentLevel();
+  },
+);
+
+watch(
+  [() => store.program, () => store.proc1],
+  ([program, proc1]) => {
+    if (!import.meta.client || isRestoringDraft || route.query.custom === "1") {
+      return;
+    }
+    saveDraft(store.currentLevelId, program, proc1);
+  },
+  { deep: true },
+);
 
 const pageTitle = computed(() =>
   locale.value.startsWith("en")
@@ -308,6 +357,14 @@ useHead({
                 ? "CUSTOM"
                 : `LVL ${store.currentLevel.id}/${store.campaignLevels.length}`
             }}
+          </span>
+
+          <span
+            v-if="savedLevelProgress"
+            data-testid="saved-stars-badge"
+            class="hidden sm:inline-flex items-center gap-0.5 text-[10px] font-mono font-bold text-amber-300 bg-amber-400/10 px-1.5 py-0.5 rounded-md border border-amber-400/30 tabular-nums shrink-0"
+          >
+            ★ {{ savedLevelProgress.stars }}/3
           </span>
 
           <h1
@@ -416,13 +473,97 @@ useHead({
           />
         </section>
 
-        <!-- Right: Compact Carved-Stone Console -->
+        <!-- Right: Compact Carved-Stone Console (Collapsible) -->
         <aside
-          class="w-full lg:w-[340px] xl:w-[360px] max-h-[52vh] lg:max-h-none lg:shrink-0 min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0"
+          data-testid="program-aside"
+          class="min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0 transition-all duration-200"
+          :class="
+            isProgramCollapsed
+              ? 'w-full h-12 lg:h-auto lg:w-14 shrink-0'
+              : 'w-full lg:w-[340px] xl:w-[360px] max-h-[52vh] lg:max-h-none lg:shrink-0'
+          "
         >
+          <!-- Collapsed Bar / Rail -->
           <div
-            class="flex-1 flex flex-col min-h-0 p-2.5 gap-2.5 overflow-y-auto overflow-x-hidden custom-scrollbar"
+            v-if="isProgramCollapsed"
+            class="flex lg:flex-col items-center justify-between lg:justify-start gap-2 px-3 py-2 lg:py-3 h-full"
           >
+            <button
+              type="button"
+              data-testid="toggle-program-collapse-btn"
+              :aria-expanded="!isProgramCollapsed"
+              :aria-label="t('controls.expandProgram')"
+              :title="t('controls.expandProgram')"
+              class="flex items-center gap-1.5 px-2 py-1 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
+              @click="toggleProgramCollapsed"
+            >
+              <UIcon name="i-ph-caret-up-bold" class="w-3.5 h-3.5 lg:hidden" />
+              <UIcon name="i-ph-caret-left-bold" class="w-3.5 h-3.5 hidden lg:inline" />
+              <span class="lg:hidden">{{ t("controls.expandProgram") }}</span>
+            </button>
+
+            <button
+              type="button"
+              data-testid="collapsed-execute-btn"
+              :disabled="store.status === 'IDLE' && !store.canExecute"
+              :aria-label="
+                store.status === 'RUNNING'
+                  ? t('debugger.pause')
+                  : store.status === 'FAIL'
+                    ? t('common.retry')
+                    : t('common.execute')
+              "
+              class="w-8 h-8 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed"
+              :class="
+                store.status === 'RUNNING'
+                  ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
+                  : store.status === 'FAIL'
+                    ? 'bg-violet-400 hover:bg-violet-300 border-violet-600 text-[#0E111B]'
+                    : store.canExecute
+                      ? 'bg-mint-300 hover:bg-mint-200 border-mint-500 text-[#0E111B]'
+                      : 'stone-btn-disabled'
+              "
+              @click="handleMorphExecute"
+            >
+              <UIcon
+                :name="
+                  store.status === 'RUNNING'
+                    ? 'i-ph-pause-bold'
+                    : store.status === 'FAIL'
+                      ? 'i-ph-arrow-clockwise-bold'
+                      : 'i-ph-play-fill'
+                "
+                class="w-4 h-4"
+              />
+            </button>
+          </div>
+
+          <!-- Expanded Console -->
+          <div
+            v-else
+            class="flex-1 flex flex-col min-h-0 p-2.5 gap-2 overflow-y-auto overflow-x-hidden custom-scrollbar"
+          >
+            <div class="flex items-center justify-between gap-2 shrink-0">
+              <span
+                class="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-400 px-1"
+              >
+                {{ t("editor.mainProgram") }} · {{ store.programLength }}
+              </span>
+              <button
+                type="button"
+                data-testid="toggle-program-collapse-btn"
+                :aria-expanded="!isProgramCollapsed"
+                :aria-label="t('controls.collapseProgram')"
+                :title="t('controls.collapseProgram')"
+                class="flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
+                @click="toggleProgramCollapsed"
+              >
+                <UIcon name="i-ph-caret-down-bold" class="w-3 h-3 lg:hidden" />
+                <UIcon name="i-ph-caret-right-bold" class="w-3 h-3 hidden lg:inline" />
+                <span>{{ t("controls.collapseProgram") }}</span>
+              </button>
+            </div>
+
             <GameControls
               v-model:debugger-expanded="isDebuggerExpanded"
               compact

@@ -92,7 +92,9 @@
     "debugToggle": "Débogueur",
     "zoomIn": "Zoomer",
     "zoomOut": "Dézoomer",
-    "zoomReset": "Recentrer la vue"
+    "zoomReset": "Recentrer la vue",
+    "collapseProgram": "Réduire le programme",
+    "expandProgram": "Afficher le programme"
   },
   "debugger": {
     "title": "Débogueur",

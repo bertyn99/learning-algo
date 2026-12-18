@@ -92,7 +92,9 @@
     "debugToggle": "Debugger",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "zoomReset": "Reset zoom"
+    "zoomReset": "Reset zoom",
+    "collapseProgram": "Collapse program",
+    "expandProgram": "Show program"
   },
   "debugger": {
     "title": "Debugger",

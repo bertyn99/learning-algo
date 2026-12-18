@@ -13,6 +13,21 @@ import RuneMedallion from "~/components/game/RuneMedallion.vue";
 import { useLocalize } from "~/composables/useLocalize";
 import levelsData from "~/data/levels.json";
 import { getWorldTheme } from "~/data/worlds";
+import { useProgressStore } from "~/stores/progress";
+
+const progressStore = useProgressStore();
+const completedCount = computed(() => Object.keys(progressStore.saveData.levels).length);
+const totalStars = computed(() =>
+  Object.values(progressStore.saveData.levels).reduce((acc, item) => acc + item.stars, 0),
+);
+const continueLevelId = computed(() => {
+  const ids = Object.keys(progressStore.saveData.levels)
+    .map(Number)
+    .filter((n) => Number.isFinite(n) && n < 90);
+  if (ids.length === 0) return 1;
+  const maxCompleted = Math.max(...ids);
+  return Math.min(40, maxCompleted + 1);
+});
 
 const { locale, t } = useI18n();
 const { localize } = useLocalize();
@@ -196,6 +211,7 @@ function onHeroPointerLeave() {
 }
 
 onMounted(() => {
+  void progressStore.load();
   canTilt =
     window.matchMedia("(pointer: fine)").matches &&
     !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -429,16 +445,33 @@ const pad2 = (n: number | undefined) => String(n ?? 0).padStart(2, "0");
 
           <div v-reveal="240" class="mt-10 flex flex-wrap items-center gap-4">
             <NuxtLink
-              to="/play"
+              :to="continueLevelId > 1 ? `/play?level=${continueLevelId}` : '/play'"
+              data-testid="hero-play-cta"
               class="group inline-flex items-center gap-3 rounded-full bg-mint-300 py-2 pl-7 pr-2 font-display text-base font-bold text-[#0B0E17] transition-all duration-500 ease-[var(--ease-spring)] hover:bg-mint-200 active:scale-[0.98]"
             >
-              {{ isEn ? "Enter the Sanctum" : "Entrer dans le Sanctuaire" }}
+              {{
+                continueLevelId > 1
+                  ? isEn
+                    ? `Continue · Level ${continueLevelId}`
+                    : `Continuer · Niveau ${continueLevelId}`
+                  : isEn
+                    ? "Enter the Sanctum"
+                    : "Entrer dans le Sanctuaire"
+              }}
               <span
                 class="flex h-9 w-9 items-center justify-center rounded-full bg-[#0B0E17]/10 transition-transform duration-500 ease-[var(--ease-premium)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:scale-110"
               >
                 <UIcon name="i-ph-arrow-up-right-light" class="h-4 w-4" />
               </span>
             </NuxtLink>
+
+            <span
+              v-if="completedCount > 0"
+              data-testid="home-progress-badge"
+              class="inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 px-3.5 py-2 font-mono text-xs font-bold text-amber-300 ring-1 ring-amber-400/30"
+            >
+              ★ {{ totalStars }} · {{ completedCount }}/40
+            </span>
 
             <NuxtLink
               to="/builder"
