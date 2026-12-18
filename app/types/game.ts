@@ -1,41 +1,48 @@
-import type { TraceFrame } from "#shared/engine/vm";
-import type { Command, GameStatus, Position, ProgramBlock, Robot } from "#shared/schemas/level.zod";
-
 export type { TraceFrame } from "#shared/engine/vm";
 
 export type {
-  AvailableBlock,
   BigOSeal,
   BlockType,
   Command,
+  ConditionExpr,
+  CrystalSlot,
   Direction,
+  Floor,
   GameStatus,
+  GoalLamp,
+  GroundTruthCount,
+  InputSpec,
   Level,
   LevelData,
   LevelProgram,
+  LightMode,
   LocalizedText,
+  MemoryState,
+  NumCompareOp,
+  NumberCrystal,
+  NumberExpr,
+  OracleCase,
+  PaletteToken,
   Position,
+  PrimaryWinCondition,
+  PrimitiveCommand,
   ProgramBlock,
   Robot,
+  RunicSealKind,
+  SampleSolution,
+  SayExpr,
   SealRule,
   Tile,
+  TileOverride,
+  TileThreshold,
   TileType,
+  Topology,
+  TopologyArchetype,
+  WhisperTarget,
+  WinCondition,
+  WordCompareOp,
+  WordCrystal,
+  WordExpr,
 } from "#shared/schemas/level.zod";
 
 export type { RuneGlyph, WorldId, WorldTheme, WorldTilePalette } from "#shared/schemas/world.zod";
-
-export interface GameState {
-  currentLevelId: number;
-  robot: Robot;
-  program: ProgramBlock[];
-  proc1: ProgramBlock[];
-  status: GameStatus;
-  litGoals: Position[];
-  executionSpeed: number;
-  currentCommandIndex: number;
-  activeAction: Command | null;
-  activeBlockId: string | null;
-  interactiveState: Record<string, boolean>;
-  traceFrames: TraceFrame[];
-  traceCursor: number;
-}

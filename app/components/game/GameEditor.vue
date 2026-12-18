@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import type { SortableEvent } from "sortablejs";
-import type { BlockType, Command, ProgramBlock } from "#shared/schemas/level.zod";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import type { Command, PaletteToken, ProgramBlock } from "#shared/schemas/level.zod";
+
+type PrimitiveCommand = Exclude<Command, "P1">;
+import { useEventListener } from "@vueuse/core";
+import { computed, shallowRef, watch } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import {
   createProgramBlock,
@@ -14,7 +17,6 @@ import { useGameStore } from "~/stores/game";
 import ProgramBlockComponent from "./ProgramBlock.vue";
 import RuneMedallion from "./RuneMedallion.vue";
 
-type ToolboxEntry = Command | BlockType | "IF_COLOR";
 type RuneFamily = "sequence" | "loop" | "condition" | "procedure";
 
 const props = withDefaults(
@@ -27,10 +29,8 @@ const props = withDefaults(
 );
 
 const isHorizontal = computed(() => props.layout === "horizontal");
-
 const store = useGameStore();
 
-// Safe i18n access (falls back to FR defaults in isolated unit tests without vue-i18n)
 const FR_FALLBACK: Record<string, string> = {
   "editor.mainProgram": "Programme Principal",
   "editor.proc1": "Procédure P1",
@@ -46,18 +46,27 @@ const FR_FALLBACK: Record<string, string> = {
   "editor.tapToInsert": "Touchez un bloc ci-dessous pour l’ajouter ici",
   "editor.recursionWarning": "P1 s’appelle elle-même sans condition : risque de boucle infinie.",
   "editor.stepBudget": "Budget : {maxSteps} étapes · prof. {maxDepth}",
-  "editor.runes.circle": "Cercle",
-  "editor.runes.triangle": "Triangle",
-  "editor.runes.diamond": "Diamant",
-  "editor.runes.hexagon": "Hexagone",
   "editor.blocks.MOVE": "Avancer",
-  "editor.blocks.TURN_L": "Tourner à gauche",
-  "editor.blocks.TURN_R": "Tourner à droite",
+  "editor.blocks.TURN_L": "Gauche",
+  "editor.blocks.TURN_R": "Droite",
   "editor.blocks.JUMP": "Sauter",
   "editor.blocks.LIGHT": "Allumer",
-  "editor.blocks.P1": "Procédure P1",
   "editor.blocks.LOOP": "Répéter",
+  "editor.blocks.LOOP_VAR": "Répéter [A]",
+  "editor.blocks.WHILE": "Tant que",
   "editor.blocks.IF_RUNE": "Si Rune",
+  "editor.blocks.IF_ELSE": "Si / Sinon",
+  "editor.blocks.IF_COMPARE": "Si [A] ≥",
+  "editor.blocks.IF_WORD": "Si [E] =",
+  "editor.blocks.VAR_SET": "[A] =",
+  "editor.blocks.VAR_CHANGE": "[A] +=",
+  "editor.blocks.VAR_READ": "Lire → [A]",
+  "editor.blocks.VAR_DIV2": "[A] ÷ 2",
+  "editor.blocks.INPUT_ASK": "Demander",
+  "editor.blocks.INPUT_LISTEN": "Écouter",
+  "editor.blocks.OUTPUT_SAY": "Dire",
+  "editor.blocks.PROC_1": "Procédure P1",
+  "editor.blocks.PROC_1_ARG": "P1(n)",
 };
 
 const { t: tLabel } = useSafeI18n(FR_FALLBACK);
@@ -74,25 +83,31 @@ const proc1 = computed<ProgramBlock[]>({
   set: (value) => store.setProc1(value),
 });
 
-const activeBlockId = computed<string | null>(() => {
-  if ("activeBlockId" in store) {
-    return (store as { activeBlockId?: string | null }).activeBlockId ?? null;
-  }
-  return null;
-});
+const activeBlockId = computed<string | null>(() => store.activeBlockId ?? null);
 
-const isDragging = ref(false);
-const draggedIndex = ref<number | null>(null);
-const focusedRoot = ref<"main" | "proc1">("main");
-const focusedContainerId = ref<string | null>(null);
+const isDragging = shallowRef(false);
+const draggedIndex = shallowRef<number | null>(null);
+const focusedRoot = shallowRef<"main" | "proc1">("main");
+const focusedContainerId = shallowRef<string | null>(null);
+
+function updateNestedChildren(
+  list: ProgramBlock[],
+  index: number,
+  val: ProgramBlock[],
+): ProgramBlock[] {
+  const next = [...list];
+  const current = next[index];
+  if (
+    current &&
+    (current.type === "LOOP" || current.type === "IF_ELSE" || current.type === "WHILE")
+  ) {
+    next[index] = { ...current, children: val };
+  }
+  return next;
+}
 
 function updateBlockChildren(index: number, val: ProgramBlock[]) {
-  const next = [...program.value];
-  const current = next[index];
-  if (current) {
-    next[index] = { ...current, children: val };
-    program.value = next;
-  }
+  program.value = updateNestedChildren(program.value, index, val);
 }
 
 function updateBlockItem(index: number, val: ProgramBlock) {
@@ -102,12 +117,7 @@ function updateBlockItem(index: number, val: ProgramBlock) {
 }
 
 function updateProc1Children(index: number, val: ProgramBlock[]) {
-  const next = [...proc1.value];
-  const current = next[index];
-  if (current) {
-    next[index] = { ...current, children: val };
-    proc1.value = next;
-  }
+  proc1.value = updateNestedChildren(proc1.value, index, val);
 }
 
 function updateProc1Item(index: number, val: ProgramBlock) {
@@ -117,7 +127,7 @@ function updateProc1Item(index: number, val: ProgramBlock) {
 }
 
 const commandConfig = computed<
-  Record<Command, { label: string; icon: string; color: string; neon: string }>
+  Record<PrimitiveCommand, { label: string; icon: string; color: string; neon: string }>
 >(() => ({
   MOVE: {
     label: tLabel("editor.blocks.MOVE"),
@@ -149,25 +159,19 @@ const commandConfig = computed<
     color: "mint",
     neon: "border-rune-mint",
   },
-  P1: {
-    label: tLabel("editor.blocks.P1"),
-    icon: "i-ph-function-bold",
-    color: "emerald",
-    neon: "border-rune-emerald",
-  },
 }));
 
-// Normalize legacy IF_COLOR to IF_RUNE cleanly
-function normalizeToolboxEntry(entry: ToolboxEntry): Command | BlockType {
-  return entry === "IF_COLOR" ? "IF_RUNE" : entry;
-}
-
-const availableBlocks = computed<(Command | BlockType)[]>(() => {
+const availableBlocks = computed<PaletteToken[]>(() => {
   if (!level.value) return [];
-  return level.value.availableBlocks.map((b) => normalizeToolboxEntry(b as ToolboxEntry));
+  return level.value.availableBlocks.filter((token) => token !== "BOOL_OPS");
 });
 
-const showProc1 = computed(() => availableBlocks.value.includes("P1") || store.proc1.length > 0);
+const showProc1 = computed(
+  () =>
+    availableBlocks.value.includes("PROC_1") ||
+    availableBlocks.value.includes("PROC_1_ARG") ||
+    store.proc1.length > 0,
+);
 
 const hasUncheckedRecursion = computed(() => hasDirectRecursionWithoutGuard(store.proc1));
 
@@ -176,11 +180,16 @@ const commandCount = computed(() => store.programLength);
 const maxCommands = computed(() => level.value?.maxCommands ?? 0);
 const canAddMore = computed(() => commandCount.value < maxCommands.value);
 
-function hasContainerBlock(blocks: ProgramBlock[]): boolean {
-  return blocks.some(
-    (b) =>
-      b.type === "LOOP" || b.type === "IF_RUNE" || (b.children && hasContainerBlock(b.children)),
-  );
+function hasContainerBlock(blocks: readonly ProgramBlock[]): boolean {
+  return blocks.some((b) => {
+    if (b.type === "LOOP" || b.type === "WHILE") {
+      return true;
+    }
+    if (b.type === "IF_ELSE") {
+      return true;
+    }
+    return false;
+  });
 }
 
 const showTargetBadge = computed(
@@ -292,16 +301,16 @@ function ensureContainerFocus(root: "main" | "proc1", id: string) {
   focusContainer(root, id, false);
 }
 
-function cloneBlock(rawBlock: ToolboxEntry): ProgramBlock {
-  return createProgramBlock(rawBlock);
+function cloneBlock(token: PaletteToken): ProgramBlock {
+  return createProgramBlock(token);
 }
 
-function addBlock(command: ToolboxEntry) {
+function addBlock(token: PaletteToken) {
   if (!canAddMore.value) {
     showLimitToast();
     return;
   }
-  const inserted = store.insertBlock(command, {
+  const inserted = store.insertBlock(token, {
     root: focusedRoot.value,
     containerId: focusedContainerId.value,
   });
@@ -336,45 +345,84 @@ function handleEditorKeydown(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => {
-  window.addEventListener("keydown", handleEditorKeydown);
-});
+useEventListener(
+  typeof window !== "undefined" ? window : undefined,
+  "keydown",
+  handleEditorKeydown,
+);
 
-onBeforeUnmount(() => {
-  window.removeEventListener("keydown", handleEditorKeydown);
-});
-
-function getToolboxIcon(entry: Command | BlockType): string {
-  if (entry === "LOOP") return "i-ph-repeat-bold";
-  if (entry === "IF_RUNE") return "i-ph-git-fork-bold";
-  return commandConfig.value[entry as Command]?.icon || "i-ph-cube";
+function getToolboxIcon(entry: PaletteToken): string {
+  switch (entry) {
+    case "MOVE":
+    case "TURN_L":
+    case "TURN_R":
+    case "JUMP":
+    case "LIGHT":
+      return commandConfig.value[entry].icon;
+    case "LOOP":
+    case "LOOP_VAR":
+    case "WHILE":
+      return "i-ph-repeat-bold";
+    case "IF_RUNE":
+    case "IF_ELSE":
+    case "IF_COMPARE":
+    case "IF_WORD":
+    case "BOOL_OPS":
+      return "i-ph-git-fork-bold";
+    case "VAR_SET":
+    case "VAR_CHANGE":
+      return "i-ph-sliders-horizontal-bold";
+    case "VAR_READ":
+      return "i-ph-scan-bold";
+    case "VAR_DIV2":
+      return "i-ph-divide-bold";
+    case "INPUT_ASK":
+      return "i-ph-keyboard-bold";
+    case "INPUT_LISTEN":
+      return "i-ph-microphone-bold";
+    case "OUTPUT_SAY":
+      return "i-ph-speaker-high-bold";
+    case "PROC_1":
+    case "PROC_1_ARG":
+      return "i-ph-function-bold";
+  }
 }
 
-function getToolboxFamily(entry: Command | BlockType): RuneFamily {
-  if (entry === "LOOP") return "loop";
-  if (entry === "IF_RUNE") return "condition";
-  if (entry === "P1") return "procedure";
+function getToolboxFamily(entry: PaletteToken): RuneFamily {
+  if (entry === "LOOP" || entry === "LOOP_VAR" || entry === "WHILE") return "loop";
+  if (entry === "IF_RUNE" || entry === "IF_ELSE" || entry === "IF_COMPARE" || entry === "IF_WORD") {
+    return "condition";
+  }
+  if (entry === "PROC_1" || entry === "PROC_1_ARG") return "procedure";
   return "sequence";
 }
 
-function getToolboxLabel(entry: Command | BlockType): string {
-  if (entry === "LOOP") return tLabel("editor.blocks.LOOP");
-  if (entry === "IF_RUNE") return tLabel("editor.blocks.IF_RUNE");
-  return commandConfig.value[entry as Command]?.label || entry;
+function getToolboxLabel(entry: PaletteToken): string {
+  return tLabel(`editor.blocks.${entry}`);
 }
 
-function getToolboxSurfaceClass(entry: Command | BlockType): string {
-  if (entry === "LOOP") {
+function getToolboxSurfaceClass(entry: PaletteToken): string {
+  if (entry === "LOOP" || entry === "LOOP_VAR" || entry === "WHILE") {
     return "bg-[#181D2E] border-rune-amber";
   }
-  if (entry === "IF_RUNE") {
+  if (entry === "IF_RUNE" || entry === "IF_ELSE" || entry === "IF_COMPARE" || entry === "IF_WORD") {
     return "bg-[#181D2E] border-rune-violet";
   }
-  const cfg = commandConfig.value[entry as Command];
-  if (cfg) {
-    return `bg-[#181D2E] ${cfg.neon}`;
+  if (entry === "PROC_1" || entry === "PROC_1_ARG") {
+    return "bg-[#181D2E] border-rune-emerald";
   }
-  return "bg-[#181D2E]";
+  if (
+    entry === "VAR_SET" ||
+    entry === "VAR_CHANGE" ||
+    entry === "VAR_READ" ||
+    entry === "VAR_DIV2"
+  ) {
+    return "bg-[#181D2E] border-emerald-400/70";
+  }
+  if (entry === "INPUT_ASK" || entry === "INPUT_LISTEN" || entry === "OUTPUT_SAY") {
+    return "bg-[#181D2E] border-sky-400/70";
+  }
+  return "bg-[#181D2E] border-rune-mint";
 }
 </script>
 
@@ -399,7 +447,6 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
       </button>
 
       <div class="flex items-center gap-2">
-        <!-- Undo / Redo / Clear Toolbar -->
         <div class="flex items-center gap-1" role="toolbar" aria-label="Editor history">
           <button
             type="button"
@@ -436,7 +483,6 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
           </button>
         </div>
 
-        <!-- Counter + Par marker -->
         <div class="flex items-center gap-1.5 pl-1">
           <span
             v-if="level.parCommands"
@@ -467,7 +513,6 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
           : 'flex flex-col gap-2.5'
       "
     >
-      <!-- Main Programme area -->
       <div
         data-testid="main-panel"
         class="stone-well p-2 overflow-y-auto custom-scrollbar relative transition-colors duration-150"
@@ -489,7 +534,6 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
           @start="onDragStart"
           @end="onDragEnd"
         >
-          <!-- Command blocks -->
           <ProgramBlockComponent
             v-for="(block, index) in program"
             :key="block.id"
@@ -509,7 +553,6 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             @ensure-focus-container="ensureContainerFocus('main', $event)"
           />
 
-          <!-- Empty state (concise 1-line) -->
           <div
             v-if="program.length === 0"
             class="flex-1 flex items-center justify-center py-4 text-stone-400"
@@ -550,7 +593,6 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
             </span>
           </button>
 
-          <!-- Step & Recursion Budget Badge -->
           <span
             data-testid="step-budget-pill"
             class="px-2 py-0.5 rounded-md bg-[#0E111B] border border-emerald-500/30 font-mono text-[10px] text-emerald-200/90 tabular-nums"
@@ -559,7 +601,6 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
           </span>
         </div>
 
-        <!-- Direct Unchecked Recursion Warning Badge -->
         <div
           v-if="hasUncheckedRecursion"
           data-testid="recursion-warning"
@@ -612,7 +653,6 @@ function getToolboxSurfaceClass(entry: Command | BlockType): string {
       </section>
     </div>
 
-    <!-- Divider -->
     <div class="h-px bg-[#252E4C]" />
 
     <!-- Toolbox - Available Algorithmic Runes -->

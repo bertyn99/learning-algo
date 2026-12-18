@@ -88,6 +88,30 @@ const pillarColors = computed(() => {
       plinthDark: "#132821",
     };
   }
+  if (worldId === "echo-caverns") {
+    return {
+      top: "#624E7A",
+      light: "#4B3B5E",
+      dark: "#2B213B",
+      plinthDark: "#151020",
+    };
+  }
+  if (worldId === "runestone-citadel") {
+    return {
+      top: "#7D7396",
+      light: "#5A526E",
+      dark: "#342F45",
+      plinthDark: "#1A1726",
+    };
+  }
+  if (worldId === "masters-sanctum") {
+    return {
+      top: "#4A4F78",
+      light: "#363A59",
+      dark: "#1E2138",
+      plinthDark: "#0D0F1C",
+    };
+  }
   return {
     top: "#52628A",
     light: visuals.gatePillarLight,
@@ -454,6 +478,70 @@ const pillarColors = computed(() => {
             stroke-width="0.9"
             stroke-linecap="round"
             stroke-opacity="0.72"
+          />
+        </template>
+
+        <!-- World 5: Coral-and-Teal Harmonic Speech-Ripple Veil -->
+        <template v-else-if="worldId === 'echo-caverns'">
+          <path
+            d="M22 39 Q27 33 32 31 Q37 29 42 23
+               M22 33 Q27 27 32 25 Q37 23 42 17"
+            fill="none"
+            stroke="#2DD4BF"
+            stroke-width="0.95"
+            stroke-linecap="round"
+            stroke-opacity="0.88"
+          />
+          <ellipse
+            cx="32"
+            cy="28"
+            rx="4.8"
+            ry="2.6"
+            fill="none"
+            stroke="#FB7185"
+            stroke-width="1"
+            stroke-opacity="0.92"
+          />
+          <circle cx="32" cy="28" r="1.2" fill="#FDA4AF" />
+        </template>
+
+        <!-- World 6: Gold-and-Ice Lattice Barrier Etched with Logic-Gate Runes -->
+        <template v-else-if="worldId === 'runestone-citadel'">
+          <path
+            d="M23 39 L23 26 M32 34.5 L32 21.5 M41 30 L41 17
+               M20 35 L44 23 M20 29 L44 17"
+            fill="none"
+            stroke="#E0F2FE"
+            stroke-width="0.75"
+            stroke-linecap="round"
+            stroke-opacity="0.72"
+          />
+          <polygon
+            points="32,24 35,28 32,32 29,28"
+            fill="#FBBF24"
+            fill-opacity="0.45"
+            stroke="#FEF3C7"
+            stroke-width="0.9"
+          />
+        </template>
+
+        <!-- World 7: Iridescent Violet & Starlight Binary Halving Curtain -->
+        <template v-else>
+          <path
+            d="M24 37 L24 27 M28 35 L28 24 M32 34 L32 21 M36 31 L36 20 M40 29 L40 19"
+            fill="none"
+            stroke="#E0F2FE"
+            stroke-width="0.85"
+            stroke-dasharray="2.5 2"
+            stroke-linecap="round"
+            stroke-opacity="0.85"
+          />
+          <polygon
+            points="32,23.5 34.6,28 32,32.5 29.4,28"
+            fill="#A78BFA"
+            fill-opacity="0.42"
+            stroke="#E0F2FE"
+            stroke-width="0.9"
           />
         </template>
       </template>

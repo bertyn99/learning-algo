@@ -3,8 +3,8 @@ import { useLevelBuilder } from "~/composables/game/useLevelBuilder";
 import { getWorldTheme, WORLD_LIST } from "~/data/worlds";
 
 describe("World Themes", () => {
-  it("provides 4 distinct world themes", () => {
-    expect(WORLD_LIST.length).toBe(4);
+  it("provides 7 distinct world themes (6 campaign + Master's Sanctum)", () => {
+    expect(WORLD_LIST.length).toBe(7);
   });
 
   it("falls back to abyssal-sanctum when worldId is undefined", () => {
@@ -23,7 +23,8 @@ describe("World Themes", () => {
 describe("useLevelBuilder", () => {
   it("initializes with a valid 5x5 default level", () => {
     const { level, validateLevel } = useLevelBuilder();
-    expect(level.gridSize).toBe(5);
+    expect(level.topology.gridWidth).toBe(5);
+    expect(level.topology.gridHeight).toBe(5);
     expect(level.layout.length).toBe(25);
     expect(level.worldId).toBe("abyssal-sanctum");
     expect(validateLevel().valid).toBe(true);
@@ -32,11 +33,11 @@ describe("useLevelBuilder", () => {
   it("resizes the grid and preserves coordinates within bounds", () => {
     const { level, resizeGrid } = useLevelBuilder();
     resizeGrid(6);
-    expect(level.gridSize).toBe(6);
+    expect(level.topology.gridWidth).toBe(6);
     expect(level.layout.length).toBe(36);
 
     resizeGrid(3);
-    expect(level.gridSize).toBe(3);
+    expect(level.topology.gridWidth).toBe(3);
     expect(level.layout.length).toBe(9);
     expect(level.start.x).toBeLessThan(3);
   });
@@ -86,7 +87,7 @@ describe("useLevelBuilder", () => {
     expect(t1.id).not.toBe(id2);
   });
 
-  it("exports and imports valid level JSON and normalizes legacy fields", () => {
+  it("exports and imports valid v2 level JSON", () => {
     const builder = useLevelBuilder();
     builder.setWorld("astral-observatory");
     const json = builder.exportJson();
@@ -95,17 +96,5 @@ describe("useLevelBuilder", () => {
     const res = second.importJson(json);
     expect(res.ok).toBe(true);
     expect(second.level.worldId).toBe("astral-observatory");
-
-    const legacyJson = JSON.stringify({
-      ...builder.level,
-      worldId: "quantum-core",
-      availableBlocks: ["MOVE", "IF_COLOR", "LIGHT"],
-      layout: builder.level.layout.map((t, idx) => (idx === 0 ? { ...t, color: "blue" } : t)),
-    });
-    const legacyRes = second.importJson(legacyJson);
-    expect(legacyRes.ok).toBe(true);
-    expect(second.level.worldId).toBe("astral-observatory");
-    expect(second.level.availableBlocks).toContain("IF_RUNE");
-    expect(second.level.layout[0]?.sensorRune).toBe("triangle");
   });
 });

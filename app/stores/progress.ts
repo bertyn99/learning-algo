@@ -1,10 +1,11 @@
 import type { ProgressRepository, TelemetryRepository } from "#shared/ports/storage.port";
 import type { LevelProgress, ProgressSave } from "#shared/schemas/progress.zod";
 import type { TelemetryEvent } from "#shared/schemas/telemetry.zod";
-import type { BigOSeal, WorldId } from "~/types/game";
-import { defineStore } from "pinia";
+import type { BigOSeal, RunicSealKind, WorldId } from "~/types/game";
+import { defineStore, getActivePinia } from "pinia";
 import { createDefaultProgressSave } from "#shared/schemas/progress.zod";
 import { TelemetryEventSchema } from "#shared/schemas/telemetry.zod";
+import { WORLD_LIST } from "~/data/worlds";
 
 export interface RecordCompletionInput {
   levelId: number;
@@ -14,6 +15,7 @@ export interface RecordCompletionInput {
   commands: number;
   steps: number;
   timeSec: number;
+  runicSeals?: RunicSealKind[];
   sealEarned?: BigOSeal;
 }
 
@@ -84,8 +86,14 @@ class MemoryTelemetryRepository implements TelemetryRepository {
   }
 }
 
-let fallbackProgressRepo: ProgressRepository | null = null;
-let fallbackTelemetryRepo: TelemetryRepository | null = null;
+const fallbackProgressRepos = new WeakMap<object, ProgressRepository>();
+const fallbackTelemetryRepos = new WeakMap<object, TelemetryRepository>();
+const inFlightLoads = new WeakMap<object, Promise<ProgressSave>>();
+const fallbackRepoKey = {};
+
+function getPiniaKey(): object {
+  return getActivePinia() ?? fallbackRepoKey;
+}
 
 function getProgressRepo(): ProgressRepository {
   if (typeof tryUseNuxtApp === "function") {
@@ -98,10 +106,13 @@ function getProgressRepo(): ProgressRepository {
       // Fallback when called outside Nuxt setup context
     }
   }
-  if (!fallbackProgressRepo) {
-    fallbackProgressRepo = new MemoryProgressRepository();
+  const key = getPiniaKey();
+  let repo = fallbackProgressRepos.get(key);
+  if (!repo) {
+    repo = new MemoryProgressRepository();
+    fallbackProgressRepos.set(key, repo);
   }
-  return fallbackProgressRepo;
+  return repo;
 }
 
 function getTelemetryRepo(): TelemetryRepository {
@@ -115,10 +126,13 @@ function getTelemetryRepo(): TelemetryRepository {
       // Fallback when called outside Nuxt setup context
     }
   }
-  if (!fallbackTelemetryRepo) {
-    fallbackTelemetryRepo = new MemoryTelemetryRepository();
+  const key = getPiniaKey();
+  let repo = fallbackTelemetryRepos.get(key);
+  if (!repo) {
+    repo = new MemoryTelemetryRepository();
+    fallbackTelemetryRepos.set(key, repo);
   }
-  return fallbackTelemetryRepo;
+  return repo;
 }
 
 function pickBetterSeal(
@@ -185,15 +199,26 @@ export const useProgressStore = defineStore("progress", {
 
   actions: {
     async load(): Promise<ProgressSave> {
-      const loaded = await getProgressRepo().load();
-      if (loaded === null) {
-        this.newerVersionBlocked = true;
-      } else {
-        this.newerVersionBlocked = false;
-        this.saveData = loaded;
+      const key = getPiniaKey();
+      const existing = inFlightLoads.get(key);
+      if (existing) {
+        return existing;
       }
-      this.loaded = true;
-      return this.saveData;
+      const promise = (async () => {
+        const loaded = await getProgressRepo().load();
+        if (loaded === null) {
+          this.newerVersionBlocked = true;
+        } else {
+          this.newerVersionBlocked = false;
+          this.saveData = loaded;
+        }
+        this.loaded = true;
+        return this.saveData;
+      })().finally(() => {
+        inFlightLoads.delete(key);
+      });
+      inFlightLoads.set(key, promise);
+      return promise;
     },
 
     async save(): Promise<void> {
@@ -213,6 +238,9 @@ export const useProgressStore = defineStore("progress", {
       const now = new Date();
       const nowIso = now.toISOString();
       const bestSeal = pickBetterSeal(prev?.sealEarned, input.sealEarned);
+      const mergedRunicSeals = Array.from(
+        new Set([...(prev?.runicSeals ?? []), ...(input.runicSeals ?? [])]),
+      );
 
       const nextProgress: LevelProgress = {
         stars: prev ? (Math.max(prev.stars, input.stars) as 1 | 2 | 3) : input.stars,
@@ -222,6 +250,7 @@ export const useProgressStore = defineStore("progress", {
         bestCommands: prev ? Math.min(prev.bestCommands, input.commands) : input.commands,
         bestSteps: prev ? Math.min(prev.bestSteps, input.steps) : input.steps,
         bestTimeSec: prev ? Math.min(prev.bestTimeSec, input.timeSec) : input.timeSec,
+        runicSeals: mergedRunicSeals,
         ...(bestSeal ? { sealEarned: bestSeal } : {}),
         updatedAt: nowIso,
       };
@@ -234,12 +263,24 @@ export const useProgressStore = defineStore("progress", {
           unlocked: true,
           completedLevels: 0,
         };
+        const nextCompleted = isFirstCompletion
+          ? currentWorld.completedLevels + 1
+          : currentWorld.completedLevels;
         this.saveData.worlds[input.worldId] = {
           unlocked: true,
-          completedLevels: isFirstCompletion
-            ? currentWorld.completedLevels + 1
-            : currentWorld.completedLevels,
+          completedLevels: nextCompleted,
         };
+
+        // Unlock the next world in sequence when a campaign world's 6 levels (or boss level) are completed
+        const worldIdx = WORLD_LIST.findIndex((w) => w.id === input.worldId);
+        const nextWorld = worldIdx >= 0 ? WORLD_LIST[worldIdx + 1] : undefined;
+        if (nextWorld && (nextCompleted >= 6 || input.levelId === (worldIdx + 1) * 6)) {
+          const existingNext = this.saveData.worlds[nextWorld.id];
+          this.saveData.worlds[nextWorld.id] = {
+            unlocked: true,
+            completedLevels: existingNext?.completedLevels ?? 0,
+          };
+        }
       }
 
       const today = toLocalDateKey(now);
@@ -267,7 +308,7 @@ export const useProgressStore = defineStore("progress", {
             freezes: prevStreak.freezes - 1,
             lastPlayedDate: today,
           };
-        } else if (diff !== 0) {
+        } else if (diff !== null && diff > 1) {
           this.saveData.streak = {
             ...prevStreak,
             count: 1,

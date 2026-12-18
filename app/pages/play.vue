@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type { RobotMood } from "#shared/ports/stage.port";
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
 import LiveCodeDrawer from "~/components/game/LiveCodeDrawer.vue";
+import MemoryCrystalHud from "~/components/game/MemoryCrystalHud.vue";
+import PromptOrb from "~/components/game/PromptOrb.vue";
 import SanctumCompanion from "~/components/game/SanctumCompanion.vue";
 import TimeTravelBar from "~/components/game/TimeTravelBar.vue";
 import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
@@ -22,11 +24,11 @@ const { locale, setLocale, t } = useI18n();
 const { localize } = useLocalize();
 const { formattedElapsed } = useElapsedTimer();
 
-const isCodeDrawerOpen = ref(false);
-const isVictoryOpen = ref(false);
-const isFullscreen = ref(false);
-const isDebuggerExpanded = ref(false);
-const stageZoom = ref(1);
+const isCodeDrawerOpen = shallowRef(false);
+const isVictoryOpen = shallowRef(false);
+const isFullscreen = shallowRef(false);
+const isDebuggerExpanded = shallowRef(false);
+const stageZoom = shallowRef(1);
 
 useGameShortcuts({
   onEscape: () => {
@@ -71,7 +73,7 @@ const worldCssVars = computed(() => ({
 const worldName = computed(() => {
   const key = `worlds.${theme.value.id}.name`;
   const translated = t(key);
-  return translated === key ? theme.value.name : translated;
+  return translated === key ? localize(theme.value.name) : translated;
 });
 
 const levelTitle = computed(() => localize(store.currentLevel?.title));
@@ -81,8 +83,19 @@ const beaconPips = computed<boolean[]>(() => {
   if (!level) {
     return [];
   }
-  return level.goals.map((goal) =>
-    store.litGoals.some((lit) => lit.x === goal.x && lit.y === goal.y),
+  return level.goals.map((goal) => store.litLampIds.includes(goal.id));
+});
+
+const showMemoryHud = computed<boolean>(() => {
+  const blocks = store.currentLevel?.availableBlocks ?? [];
+  return blocks.some(
+    (b) =>
+      b.startsWith("VAR_") ||
+      b.startsWith("INPUT_") ||
+      b === "OUTPUT_SAY" ||
+      b === "LOOP_VAR" ||
+      b === "IF_WORD" ||
+      b === "IF_COMPARE",
   );
 });
 
@@ -284,7 +297,7 @@ useHead({
               </span>
             </template>
             <span v-else class="text-[11px] font-mono font-bold text-amber-300 tabular-nums">
-              ◆ {{ store.litGoals.length }}/{{ beaconPips.length }}
+              ◆ {{ store.litLampIds.length }}/{{ beaconPips.length }}
             </span>
           </div>
 
@@ -338,17 +351,29 @@ useHead({
       <!-- Main Normal Layout -->
       <main class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <!-- Left: Unboxed Hero Sanctum Canvas -->
-        <section class="flex-1 min-w-0 min-h-0 flex items-center justify-center p-2.5 sm:p-4">
+        <section
+          class="relative flex-1 min-w-0 min-h-0 flex items-center justify-center p-2.5 sm:p-4"
+        >
           <LogicBotStage
             :level="store.currentLevel"
             :robot="store.robot"
-            :lit-goals="store.litGoals"
+            :lit-lamp-ids="store.litLampIds"
             :interactive-state="store.interactiveState"
+            :dynamic-sensor-words="store.dynamicSensorWords"
+            :vars="store.vars"
+            :shards-collected="store.shardsCollected"
+            :spoken-bubble="store.spokenBubble"
             :active-action="store.activeAction"
             :robot-mood="robotMood"
             :step-duration-ms="store.executionSpeed"
             :hide-world-badge="true"
             class="w-full h-full"
+          />
+          <MemoryCrystalHud
+            v-if="showMemoryHud"
+            :vars="store.vars"
+            :shards-collected="store.shardsCollected"
+            class="absolute top-4 left-4 z-20"
           />
         </section>
 
@@ -387,8 +412,12 @@ useHead({
         <LogicBotStage
           :level="store.currentLevel"
           :robot="store.robot"
-          :lit-goals="store.litGoals"
+          :lit-lamp-ids="store.litLampIds"
           :interactive-state="store.interactiveState"
+          :dynamic-sensor-words="store.dynamicSensorWords"
+          :vars="store.vars"
+          :shards-collected="store.shardsCollected"
+          :spoken-bubble="store.spokenBubble"
           :active-action="store.activeAction"
           :robot-mood="robotMood"
           :step-duration-ms="store.executionSpeed"
@@ -460,7 +489,7 @@ useHead({
             </span>
           </template>
           <span v-else class="text-[11px] font-mono font-bold text-amber-300 tabular-nums">
-            ◆ {{ store.litGoals.length }}/{{ beaconPips.length }}
+            ◆ {{ store.litLampIds.length }}/{{ beaconPips.length }}
           </span>
         </div>
 
@@ -676,6 +705,13 @@ useHead({
       "
       @open-victory="isVictoryOpen = true"
       @open-debugger="handleOpenDebugger"
+    />
+
+    <!-- Interactive Input Prompt Orb (ASK / LISTEN) -->
+    <PromptOrb
+      v-if="store.status === 'WAITING_FOR_INPUT' && store.pendingPrompt"
+      :prompt="store.pendingPrompt"
+      @submit="engine.submitInput"
     />
 
     <!-- Victory Slab Modal -->

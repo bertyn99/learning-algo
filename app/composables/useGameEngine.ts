@@ -24,6 +24,8 @@ export function useGameEngine() {
     stepForward: execution.stepForward,
     stepBackward: execution.stepBackward,
     seekTrace: execution.seekTrace,
+    submitInput: execution.submitInput,
+    editInputAt: execution.editInputAt,
     isExecuting: execution.isExecuting,
     executeCommand: execution.executeCommand,
 

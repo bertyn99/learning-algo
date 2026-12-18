@@ -1,16 +1,16 @@
 import type {
-  BlockType,
-  Command,
   Direction,
   Level,
+  PaletteToken,
   Position,
   RuneGlyph,
   Tile,
   TileType,
   WorldId,
 } from "~/types/game";
-import { computed, reactive, ref } from "vue";
-import { LEGACY_COLOR_TO_RUNE, LevelSchema } from "#shared/schemas/level.zod";
+import { computed, reactive, ref, shallowRef } from "vue";
+import { validateTwoFloorVisibility } from "#shared/engine/tiles";
+import { LevelSchema } from "#shared/schemas/level.zod";
 import { LEGACY_WORLD_ID_MAP } from "#shared/schemas/world.zod";
 
 export type BuilderTool =
@@ -20,19 +20,25 @@ export type BuilderTool =
   | "height_up"
   | "height_down"
   | "rune"
-  | "color"
   | "select";
+
+function createGroundTile(x: number, y: number): Tile {
+  return {
+    x,
+    y,
+    floor: 0,
+    type: "ground",
+    height: 0,
+    strictGate: false,
+    probeMode: false,
+  };
+}
 
 function createEmptyLayout(size: number): Tile[] {
   const layout: Tile[] = [];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
-      layout.push({
-        x,
-        y,
-        type: "ground",
-        height: 0,
-      });
+      layout.push(createGroundTile(x, y));
     }
   }
   return layout;
@@ -40,38 +46,53 @@ function createEmptyLayout(size: number): Tile[] {
 
 export function useLevelBuilder() {
   const level = reactive<Level>({
+    schemaVersion: 2,
     id: 99,
+    code: "C1",
     title: "Nouveau Niveau",
     description: "Programmez Algorune pour allumer tous les objectifs !",
     worldId: "abyssal-sanctum",
-    gridSize: 5,
+    topology: {
+      archetype: "open-field",
+      lanes: 1,
+      floors: 1,
+      gridWidth: 5,
+      gridHeight: 5,
+    },
     layout: createEmptyLayout(5),
-    start: { x: 0, y: 0, dir: "E" },
-    goals: [{ x: 4, y: 0 }],
+    start: { x: 0, y: 0, floor: 0, dir: "E" },
+    goals: [
+      { id: "g1", x: 4, y: 0, floor: 0, initialLit: false, targetLit: true, optional: false },
+    ],
+    lightMode: "ignite_only",
+    winCondition: { mode: "all_lit" },
     availableBlocks: ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT", "LOOP", "IF_RUNE"],
     maxCommands: 12,
+    sealRules: [],
+    sampleSolutions: [],
   });
 
-  const selectedTool = ref<BuilderTool>("ground");
-  const selectedRune = ref<RuneGlyph>("circle");
-  const selectedColor = ref<string>("red");
+  const selectedTool = shallowRef<BuilderTool>("ground");
+  const selectedRune = shallowRef<RuneGlyph>("circle");
   const selectedTilePos = ref<Position | null>(null);
   let idCounter = 0;
 
   const nextUniqueId = (prefix: string): string => {
     do {
       idCounter += 1;
-    } while (level.layout.some((t) => t.id === `${prefix}_${idCounter}`));
+    } while (
+      level.layout.some((t) => t.id === `${prefix}_${idCounter}`) ||
+      level.goals.some((g) => g.id === `${prefix}_${idCounter}`)
+    );
     return `${prefix}_${idCounter}`;
   };
 
   const selectedTile = computed<Tile | undefined>(() => {
-    if (!selectedTilePos.value) {
+    const pos = selectedTilePos.value;
+    if (!pos) {
       return undefined;
     }
-    return level.layout.find(
-      (t) => t.x === selectedTilePos.value!.x && t.y === selectedTilePos.value!.y,
-    );
+    return level.layout.find((t) => t.x === pos.x && t.y === pos.y && t.floor === pos.floor);
   });
 
   const setWorld = (worldId: WorldId | string) => {
@@ -88,16 +109,17 @@ export function useLevelBuilder() {
 
     for (let y = 0; y < clamped; y++) {
       for (let x = 0; x < clamped; x++) {
-        const existing = level.layout.find((t) => t.x === x && t.y === y);
+        const existing = level.layout.find((t) => t.x === x && t.y === y && t.floor === 0);
         if (existing) {
           newLayout.push(existing);
         } else {
-          newLayout.push({ x, y, type: "ground", height: 0 });
+          newLayout.push(createGroundTile(x, y));
         }
       }
     }
 
-    level.gridSize = clamped;
+    level.topology.gridWidth = clamped;
+    level.topology.gridHeight = clamped;
     level.layout = newLayout;
     level.start.x = Math.min(level.start.x, clamped - 1);
     level.start.y = Math.min(level.start.y, clamped - 1);
@@ -115,27 +137,43 @@ export function useLevelBuilder() {
     return order[(order.indexOf(dir) + 1) % 4] ?? "N";
   };
 
+  const syncFloorTopology = () => {
+    level.topology.floors = level.layout.some((t) => t.floor === 1) ? 2 : 1;
+  };
+
   const applyToolToTile = (clickedTile: Tile) => {
-    const tile = level.layout.find((t) => t.x === clickedTile.x && t.y === clickedTile.y);
+    const tile = level.layout.find(
+      (t) => t.x === clickedTile.x && t.y === clickedTile.y && t.floor === clickedTile.floor,
+    );
     if (!tile) {
       return;
     }
 
-    selectedTilePos.value = { x: tile.x, y: tile.y };
+    selectedTilePos.value = { x: tile.x, y: tile.y, floor: tile.floor };
 
     switch (selectedTool.value) {
       case "select":
         break;
 
       case "goal": {
-        const idx = level.goals.findIndex((g) => g.x === tile.x && g.y === tile.y);
+        const idx = level.goals.findIndex(
+          (g) => g.x === tile.x && g.y === tile.y && g.floor === tile.floor,
+        );
         if (idx !== -1) {
           level.goals.splice(idx, 1);
         } else {
           if (tile.type === "void") {
             tile.type = "ground";
           }
-          level.goals.push({ x: tile.x, y: tile.y });
+          level.goals.push({
+            id: nextUniqueId("g"),
+            x: tile.x,
+            y: tile.y,
+            floor: tile.floor,
+            initialLit: false,
+            targetLit: true,
+            optional: false,
+          });
         }
         break;
       }
@@ -144,18 +182,25 @@ export function useLevelBuilder() {
         if (tile.type === "void") {
           tile.type = "ground";
         }
-        if (level.start.x === tile.x && level.start.y === tile.y) {
+        if (
+          level.start.x === tile.x &&
+          level.start.y === tile.y &&
+          level.start.floor === tile.floor
+        ) {
           level.start.dir = nextDirection(level.start.dir);
         } else {
           level.start.x = tile.x;
           level.start.y = tile.y;
+          level.start.floor = tile.floor;
         }
         break;
       }
 
       case "height_up": {
         if (tile.type !== "void") {
-          tile.height = Math.min(4, tile.height + 1);
+          tile.height = Math.min(3, tile.height + 1);
+          tile.floor = tile.height >= 2 ? 1 : 0;
+          syncFloorTopology();
         }
         break;
       }
@@ -163,6 +208,8 @@ export function useLevelBuilder() {
       case "height_down": {
         if (tile.type !== "void") {
           tile.height = Math.max(0, tile.height - 1);
+          tile.floor = tile.height >= 2 ? 1 : 0;
+          syncFloorTopology();
         }
         break;
       }
@@ -170,23 +217,14 @@ export function useLevelBuilder() {
       case "rune": {
         if (tile.type !== "void") {
           tile.sensorRune = tile.sensorRune === selectedRune.value ? undefined : selectedRune.value;
-          tile.color = undefined;
-        }
-        break;
-      }
-
-      case "color": {
-        if (tile.type !== "void") {
-          const mappedRune = LEGACY_COLOR_TO_RUNE[selectedColor.value] ?? selectedRune.value;
-          tile.sensorRune = tile.sensorRune === mappedRune ? undefined : mappedRune;
-          tile.color = tile.sensorRune ? selectedColor.value || undefined : undefined;
         }
         break;
       }
 
       case "ground":
       case "void": {
-        const isStartTile = tile.x === level.start.x && tile.y === level.start.y;
+        const isStartTile =
+          tile.x === level.start.x && tile.y === level.start.y && tile.floor === level.start.floor;
         const targetType: TileType =
           selectedTool.value === "void" && isStartTile ? "ground" : selectedTool.value;
         tile.type = targetType;
@@ -196,9 +234,12 @@ export function useLevelBuilder() {
         tile.linkRune = undefined;
         if (targetType === "void") {
           tile.height = 0;
+          tile.floor = 0;
           tile.sensorRune = undefined;
-          tile.color = undefined;
-          level.goals = level.goals.filter((g) => !(g.x === tile.x && g.y === tile.y));
+          level.goals = level.goals.filter(
+            (g) => !(g.x === tile.x && g.y === tile.y && g.floor === tile.floor),
+          );
+          syncFloorTopology();
         }
         break;
       }
@@ -271,10 +312,30 @@ export function useLevelBuilder() {
         tile.linkRune = undefined;
         break;
       }
+
+      case "shard": {
+        tile.type = "shard";
+        if (!tile.id) {
+          tile.id = nextUniqueId("shard");
+        }
+        tile.state = true;
+        break;
+      }
+
+      case "echo_monolith":
+      case "exit":
+      case "threshold_gate":
+      case "whisper_gate": {
+        tile.type = selectedTool.value;
+        if (!tile.id) {
+          tile.id = nextUniqueId(selectedTool.value);
+        }
+        break;
+      }
     }
   };
 
-  const toggleAvailableBlock = (block: Command | BlockType) => {
+  const toggleAvailableBlock = (block: PaletteToken) => {
     const idx = level.availableBlocks.indexOf(block);
     if (idx !== -1) {
       if (level.availableBlocks.length > 1) {
@@ -293,17 +354,24 @@ export function useLevelBuilder() {
         errors: result.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`),
       };
     }
-    if (level.goals.length === 0) {
+    const visibilityErrors = validateTwoFloorVisibility(result.data);
+    if (visibilityErrors.length > 0) {
       return {
         valid: false,
-        errors: ["Ajoutez au moins un objectif (Goal) sur la grille."],
+        errors: visibilityErrors.map((e) => `(${e.x}, ${e.y}): ${e.reason}`),
+      };
+    }
+    if (level.goals.length === 0 && !level.layout.some((t) => t.type === "exit")) {
+      return {
+        valid: false,
+        errors: ["Ajoutez au moins un objectif (Balise ou Sortie) sur la grille."],
       };
     }
     return { valid: true, errors: [] as string[] };
   };
 
   const exportJson = (): string => {
-    return JSON.stringify(level, null, 4);
+    return JSON.stringify(level, null, 2);
   };
 
   const importJson = (raw: string): { ok: boolean; error?: string } => {
@@ -317,23 +385,7 @@ export function useLevelBuilder() {
         };
       }
 
-      const normalizedLayout: Tile[] = result.data.layout.map((tile) => {
-        if (!tile.sensorRune && tile.color) {
-          const mapped = LEGACY_COLOR_TO_RUNE[tile.color];
-          if (mapped) {
-            return {
-              ...tile,
-              sensorRune: mapped,
-            };
-          }
-        }
-        return tile;
-      });
-
-      Object.assign(level, {
-        ...result.data,
-        layout: normalizedLayout,
-      });
+      Object.assign(level, result.data);
       selectedTilePos.value = null;
       return { ok: true };
     } catch (e) {
@@ -348,7 +400,6 @@ export function useLevelBuilder() {
     level,
     selectedTool,
     selectedRune,
-    selectedColor,
     selectedTilePos,
     selectedTile,
     setWorld,

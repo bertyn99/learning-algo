@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { BigOSealSchema } from "./level.zod";
-import { WorldIdSchema } from "./world.zod";
+import { BigOSealSchema, RunicSealKindSchema } from "./level.zod";
+import { LEGACY_WORLD_ID_MAP, WorldIdSchema } from "./world.zod";
 
-export const CURRENT_SAVE_VERSION = 1;
+export const CURRENT_SAVE_VERSION = 2;
 
 export const LevelProgressSchema = z.object({
   stars: z.number().int().min(1).max(3),
@@ -10,6 +10,7 @@ export const LevelProgressSchema = z.object({
   bestCommands: z.number().int().min(1),
   bestSteps: z.number().int().min(0),
   bestTimeSec: z.number().min(0),
+  runicSeals: z.array(RunicSealKindSchema).default([]),
   sealEarned: BigOSealSchema.optional(),
   updatedAt: z.string(),
 });
@@ -26,7 +27,7 @@ export const StreakProgressSchema = z.object({
 });
 
 export const ProgressSaveSchema = z.object({
-  version: z.literal(1),
+  version: z.literal(2),
   worlds: z.partialRecord(WorldIdSchema, WorldProgressSchema).default({}),
   levels: z.record(z.string(), LevelProgressSchema).default({}),
   streak: StreakProgressSchema.default({ count: 0, freezes: 0 }),
@@ -63,18 +64,56 @@ export function createDefaultProgressSave(): ProgressSave {
 }
 
 /**
- * Validates and migrates an unknown persisted save payload to the current schema version.
+ * Validates and migrates an unknown persisted save payload (v1 or v2) to v2.
  */
 export function migrateProgress(raw: unknown): MigrateProgressResult {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) {
     return { ok: false, reason: "invalid" };
   }
 
-  if ("version" in raw && typeof raw.version === "number" && raw.version > CURRENT_SAVE_VERSION) {
+  const record = raw as Record<string, unknown>;
+  if (
+    "version" in record &&
+    typeof record.version === "number" &&
+    record.version > CURRENT_SAVE_VERSION
+  ) {
     return { ok: false, reason: "newer_version" };
   }
 
-  const parsed = ProgressSaveSchema.safeParse(raw);
+  const remapWorlds = (rawWorlds: unknown): Record<string, unknown> => {
+    if (!rawWorlds || typeof rawWorlds !== "object" || Array.isArray(rawWorlds)) {
+      return {};
+    }
+    const remapped: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(rawWorlds as Record<string, unknown>)) {
+      const canonicalKey =
+        k in LEGACY_WORLD_ID_MAP ? LEGACY_WORLD_ID_MAP[k as keyof typeof LEGACY_WORLD_ID_MAP] : k;
+      remapped[canonicalKey] = v;
+    }
+    return remapped;
+  };
+
+  const normalized: Record<string, unknown> =
+    record.version === 1
+      ? {
+          ...record,
+          version: 2,
+          worlds: remapWorlds(record.worlds),
+          levels:
+            record.levels && typeof record.levels === "object" && !Array.isArray(record.levels)
+              ? Object.fromEntries(
+                  Object.entries(record.levels as Record<string, unknown>).map(([k, v]) => [
+                    k,
+                    v && typeof v === "object" && !Array.isArray(v)
+                      ? { runicSeals: [], ...(v as Record<string, unknown>) }
+                      : v,
+                  ]),
+                )
+              : {},
+        }
+      : record;
+
+  const parsed = ProgressSaveSchema.safeParse(normalized);
   if (!parsed.success) {
     return { ok: false, reason: "invalid" };
   }

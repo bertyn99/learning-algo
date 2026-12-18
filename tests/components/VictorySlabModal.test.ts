@@ -7,71 +7,58 @@ import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
 import { useOverlayStack } from "~/composables/useOverlayStack";
 
 const sampleLevel: Level = {
+  schemaVersion: 2,
   id: 1,
+  code: "1.1",
   worldId: "abyssal-sanctum",
   title: { fr: "Éveil Abyssal", en: "Abyssal Awakening" },
   description: { fr: "Allumez la balise.", en: "Light the beacon." },
-  gridSize: 3,
-  start: { x: 0, y: 0, dir: "E" },
-  goals: [{ x: 1, y: 0 }],
+  topology: { archetype: "lanes", lanes: 1, floors: 1, gridWidth: 3, gridHeight: 1 },
+  start: { x: 0, y: 0, floor: 0, dir: "E" },
+  goals: [{ id: "g1", x: 1, y: 0, floor: 0, initialLit: false, targetLit: true, optional: false }],
   layout: [
-    {
-      x: 0,
-      y: 0,
-      type: "ground",
-      height: 0,
-    },
-    {
-      x: 1,
-      y: 0,
-      type: "ground",
-      height: 0,
-    },
+    { x: 0, y: 0, floor: 0, type: "ground", height: 0, strictGate: false, probeMode: false },
+    { x: 1, y: 0, floor: 0, type: "ground", height: 0, strictGate: false, probeMode: false },
   ],
+  lightMode: "ignite_only",
+  winCondition: { mode: "all_lit" },
   maxCommands: 5,
   availableBlocks: ["MOVE", "LIGHT"],
-  sealRule: {
-    targetSeal: "O(1)",
-    maxCommands: 2,
-    maxSteps: 4,
-    requireBlock: "LIGHT",
-    tooltip: {
-      fr: "Temps constant : la solution ne dépend pas de la taille.",
-      en: "Constant time: solution does not scale with input size.",
+  sealRules: [
+    {
+      kind: "swift",
+      bigOBadge: "O(1)",
+      maxCommands: 2,
+      maxSteps: 4,
+      tooltip: {
+        fr: "Temps constant : la solution ne dépend pas de la taille.",
+        en: "Constant time: solution does not scale with input size.",
+      },
     },
-  },
+  ],
+  sampleSolutions: [],
 };
 
 const earnedEvaluation: ScoreEvaluation = {
   totalScore: 1300,
-  breakdown: {
-    base: 500,
-    blocksBonus: 300,
-    stepsBonus: 300,
-    timeBonus: 200,
-  },
+  breakdown: { base: 500, blocksBonus: 300, stepsBonus: 300, optionalBonus: 0, timeBonus: 200 },
   stars: 3,
   rank: "S",
+  runicSeals: ["swift"],
   earnedSeal: "O(1)",
 };
 
 const lockedEvaluation: ScoreEvaluation = {
   totalScore: 910,
-  breakdown: {
-    base: 500,
-    blocksBonus: 180,
-    stepsBonus: 150,
-    timeBonus: 80,
-  },
+  breakdown: { base: 500, blocksBonus: 180, stepsBonus: 150, optionalBonus: 0, timeBonus: 80 },
   stars: 2,
   rank: "B",
+  runicSeals: [],
 };
 
 const globalStubs = {
   UIcon: true,
-  UButton: {
-    template: '<button type="button"><slot /></button>',
-  },
+  UButton: { template: '<button type="button"><slot /></button>' },
   Transition: false,
 };
 
@@ -83,11 +70,7 @@ describe("victorySlabModal", () => {
 
   it("does not render dialog when open is false", () => {
     const wrapper = mount(VictorySlabModal, {
-      props: {
-        open: false,
-        level: sampleLevel,
-        evaluation: earnedEvaluation,
-      },
+      props: { open: false, level: sampleLevel, evaluation: earnedEvaluation },
       global: { stubs: globalStubs },
     });
 
@@ -110,9 +93,7 @@ describe("victorySlabModal", () => {
     const dialog = wrapper.find('[role="dialog"]');
     expect(dialog.exists()).toBe(true);
     expect(dialog.attributes("aria-modal")).toBe("true");
-
-    const earnedStars = wrapper.findAll('[data-star-earned="true"]');
-    expect(earnedStars).toHaveLength(3);
+    expect(wrapper.findAll('[data-star-earned="true"]')).toHaveLength(3);
     expect(wrapper.find('[data-testid="victory-rank"]').text()).toBe("S");
     expect(wrapper.find('[data-testid="victory-total-score"]').text()).toBe("1300");
     expect(wrapper.text()).toContain("500");
@@ -125,12 +106,7 @@ describe("victorySlabModal", () => {
 
   it("renders locked seal state with requirements when earnedSeal is absent", () => {
     const wrapper = mount(VictorySlabModal, {
-      props: {
-        open: true,
-        level: sampleLevel,
-        evaluation: lockedEvaluation,
-        hasNextLevel: false,
-      },
+      props: { open: true, level: sampleLevel, evaluation: lockedEvaluation, hasNextLevel: false },
       global: { stubs: globalStubs },
     });
 
@@ -140,17 +116,11 @@ describe("victorySlabModal", () => {
     expect(wrapper.find('[data-testid="victory-seal-badge"]').text()).toBe("O(1)");
     expect(wrapper.text()).toContain("≤ 2 blocs");
     expect(wrapper.text()).toContain("≤ 4 étapes");
-    expect(wrapper.text()).toContain("LIGHT");
   });
 
   it("emits next, replay, inspect-trace, and close events from action buttons", async () => {
     const wrapper = mount(VictorySlabModal, {
-      props: {
-        open: true,
-        level: sampleLevel,
-        evaluation: earnedEvaluation,
-        hasNextLevel: true,
-      },
+      props: { open: true, level: sampleLevel, evaluation: earnedEvaluation, hasNextLevel: true },
       global: { stubs: globalStubs },
     });
 
@@ -173,11 +143,7 @@ describe("victorySlabModal", () => {
 
   it("registers with useOverlayStack and closes on Escape keydown", async () => {
     const wrapper = mount(VictorySlabModal, {
-      props: {
-        open: true,
-        level: sampleLevel,
-        evaluation: earnedEvaluation,
-      },
+      props: { open: true, level: sampleLevel, evaluation: earnedEvaluation },
       global: { stubs: globalStubs },
     });
 

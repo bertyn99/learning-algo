@@ -3,7 +3,7 @@ import { computed, useId } from "vue";
 
 const props = withDefaults(
   defineProps<{
-    family: "sequence" | "loop" | "condition" | "procedure";
+    family: "sequence" | "loop" | "condition" | "variable" | "voice" | "procedure";
     iterations?: number;
     size?: "sm" | "md";
     active?: boolean;
@@ -45,6 +45,10 @@ const accentGlowColor = computed(() => {
       return "#F59E0B";
     case "condition":
       return "#C084FC";
+    case "variable":
+      return "#38BDF8";
+    case "voice":
+      return "#FB7185";
     case "procedure":
       return "#34D399";
     default:
@@ -185,11 +189,14 @@ const accentGlowColor = computed(() => {
       <text
         v-if="showCount"
         x="18"
-        y="19.3"
+        y="19.6"
         text-anchor="middle"
         fill="#FEF3C7"
+        stroke="#090C14"
+        stroke-width="1.6"
+        paint-order="stroke"
         font-family="JetBrains Mono, monospace"
-        font-size="8.4"
+        font-size="7.6"
         font-weight="800"
       >
         {{ clampedIterations }}
@@ -235,6 +242,44 @@ const accentGlowColor = computed(() => {
         stroke-width="0.95"
         stroke-linecap="round"
         stroke-linejoin="round"
+      />
+    </template>
+
+    <!-- Variable Rune: Faceted Sapphire Memory Crystal Gem -->
+    <template v-else-if="family === 'variable'">
+      <polygon
+        points="18,8.4 24.4,13.6 22.6,22.2 18,24.4 13.4,22.2 11.6,13.6"
+        fill="#0EA5E9"
+        stroke="#090C14"
+        stroke-width="1.3"
+        stroke-linejoin="round"
+      />
+      <polygon points="18,8.4 24.4,13.6 18,15.6 11.6,13.6" fill="#7DD3FC" />
+      <polygon points="18,15.6 24.4,13.6 22.6,22.2 18,24.4" fill="#38BDF8" />
+      <polygon points="18,11.6 21,14.6 18,21 15,14.6" fill="#E0F2FE" fill-opacity="0.72" />
+    </template>
+
+    <!-- Echo / Voice Rune: Coral-Teal Soundwave Sigil -->
+    <template v-else-if="family === 'voice'">
+      <circle cx="15.2" cy="16.2" r="2.6" fill="#FB7185" stroke="#090C14" stroke-width="1.15" />
+      <path
+        d="M19.2 12.6 Q22.2 16.2 19.2 19.8"
+        stroke="#2DD4BF"
+        stroke-width="1.75"
+        stroke-linecap="round"
+      />
+      <path
+        d="M22.2 10.2 Q26.2 16.2 22.2 22.2"
+        stroke="#FB7185"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+      <path
+        d="M11.6 13.8 Q9.8 16.2 11.6 18.6"
+        stroke="#2DD4BF"
+        stroke-width="1.35"
+        stroke-linecap="round"
+        opacity="0.85"
       />
     </template>
 

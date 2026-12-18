@@ -58,8 +58,22 @@
       "JUMP": "Jump",
       "LIGHT": "Light",
       "P1": "Procedure P1",
+      "PROC_1": "Procedure P1",
+      "PROC_1_ARG": "P1(n)",
       "LOOP": "Repeat",
-      "IF_RUNE": "If Rune"
+      "LOOP_VAR": "Repeat [A]",
+      "WHILE": "While",
+      "IF_RUNE": "If Rune",
+      "IF_ELSE": "If / Else",
+      "IF_COMPARE": "If [A] ≥",
+      "IF_WORD": "If [E] =",
+      "VAR_SET": "[A] =",
+      "VAR_CHANGE": "[A] +=",
+      "VAR_READ": "Read → [A]",
+      "VAR_DIV2": "[A] ÷ 2",
+      "INPUT_ASK": "Ask",
+      "INPUT_LISTEN": "Listen",
+      "OUTPUT_SAY": "Say"
     }
   },
   "controls": {
@@ -90,11 +104,18 @@
     "speedLabel": "Speed",
     "idleHint": "Run the program or step through to inspect the execution trace.",
     "failReason": {
+      "EMPTY_PROGRAM": "Empty program: add blocks before running.",
       "INVALID_MOVE": "Invalid move: void tile, closed gate, or incompatible height.",
       "INVALID_JUMP": "Invalid jump: height difference is too large or target is out of bounds.",
       "STEP_LIMIT": "Step limit reached: your program loops for too long.",
+      "INFINITE_LOOP": "Infinite loop detected: the WHILE condition never becomes false.",
       "RECURSION_LIMIT": "Recursion limit reached: procedure P1 calls itself too deeply.",
-      "INCOMPLETE_GOALS": "Not all target beacons have been lit."
+      "INPUT_LIMIT": "Too many input prompts in this program.",
+      "ORACLE_INPUT_EXHAUSTED": "The Oracle has no more inputs to provide for this program.",
+      "INCOMPLETE_GOALS": "Not all target beacons have been lit.",
+      "WRONG_LAMP_STATE": "The beacon states do not match the required pattern.",
+      "WRONG_SPEECH": "The spoken word or number did not match what the gate expected.",
+      "EXIT_NOT_REACHED": "The robot did not reach the exit tile."
     }
   },
   "victory": {
@@ -182,7 +203,22 @@
     "sunken-jade": {
       "name": "Sunken Jade",
       "subtitle": "World 04 // Jade Sanctuary",
-      "description": "Ancient stone gardens, jade mechanisms, and fragile bridges."
+      "description": "Ancient stone gardens, memory crystals, and WHILE loops."
+    },
+    "echo-caverns": {
+      "name": "Echo Caverns",
+      "subtitle": "World 05 // Acoustic Depths",
+      "description": "Voice monoliths, whisper gates, and interactive dialogue."
+    },
+    "runestone-citadel": {
+      "name": "Runestone Citadel",
+      "subtitle": "World 06 // Bastion of Spells",
+      "description": "Parameterized P1(n) procedures, boolean logic, and sovereign trials."
+    },
+    "masters-sanctum": {
+      "name": "The Master's Sanctum",
+      "subtitle": "Bonus Act // Mastery Trials",
+      "description": "Guarded recursion, O(log n) binary search, and architect capstones."
     }
   }
 }

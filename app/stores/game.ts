@@ -1,12 +1,13 @@
 import type { ScoreEvaluation } from "#shared/engine/scoring";
-import type { FailReason } from "#shared/engine/vm";
+import type { FailReason, InputValue, PendingInputPrompt } from "#shared/engine/vm";
 import type {
-  BlockType,
   Command,
   Direction,
+  Floor,
   GameStatus,
   Level,
-  Position,
+  MemoryState,
+  PaletteToken,
   ProgramBlock,
   Robot,
   TraceFrame,
@@ -27,6 +28,7 @@ import levelsData from "~/data/levels.json";
 export interface InsertTarget {
   root: "main" | "proc1";
   containerId?: string | null;
+  branch?: "then" | "else";
 }
 
 export interface LastRunResult {
@@ -37,7 +39,20 @@ export interface LastRunResult {
   elapsedSec?: number;
 }
 
-const VALIDATED_LEVELS = LevelsSchema.parse(levelsData);
+export interface OracleRunState {
+  running: boolean;
+  caseIndex: number;
+  total: number;
+}
+
+const parsedLevels = LevelsSchema.safeParse(levelsData);
+if (!parsedLevels.success) {
+  console.error(
+    "[Algorune] Failed to parse levels.json against v2 LevelsSchema:",
+    parsedLevels.error,
+  );
+}
+const VALIDATED_LEVELS: Level[] = parsedLevels.success ? parsedLevels.data : [];
 
 const historyManagers = new WeakMap<object, ProgramHistory>();
 const fallbackHistoryKey = {};
@@ -56,25 +71,41 @@ function cloneLevels(levels: readonly Level[]): Level[] {
   return JSON.parse(JSON.stringify(levels)) as Level[];
 }
 
+function initialLitIds(level: Level | undefined): string[] {
+  if (!level) {
+    return [];
+  }
+  return level.goals.filter((g) => g.initialLit).map((g) => g.id);
+}
+
 export const useGameStore = defineStore("game", {
   state: () => ({
-    // Deep clone validated levels to avoid cross-test contamination and ensure fresh state
     levels: cloneLevels(VALIDATED_LEVELS),
     currentLevelId: 1,
     robot: {
       x: 0,
       y: 0,
+      floor: 0,
       dir: "N" as const,
     } as Robot,
     program: [] as ProgramBlock[],
     proc1: [] as ProgramBlock[],
     status: "IDLE" as GameStatus,
-    litGoals: [] as Position[],
+    litLampIds: [] as string[],
+    vars: { A: 0, B: 0, E: "" } as MemoryState,
+    shardsCollected: 0,
+    inputTape: [] as InputValue[],
+    pendingPrompt: null as PendingInputPrompt | null,
+    promptFrameIndex: -1,
+    promptTriggeredByStep: false,
+    spokenBubble: null as string | null,
+    oracleState: { running: false, caseIndex: 0, total: 0 } as OracleRunState,
     executionSpeed: 450,
     currentCommandIndex: -1,
     activeAction: null as Command | null,
     activeBlockId: null as string | null,
     interactiveState: {} as Record<string, boolean>,
+    dynamicSensorWords: {} as Record<string, string>,
     traceFrames: [] as TraceFrame[],
     traceCursor: -1,
     isPaused: false,
@@ -82,6 +113,7 @@ export const useGameStore = defineStore("game", {
     consecutiveFails: 0,
     levelLoadedAt: Date.now(),
     historyVersion: 0,
+    runEpoch: 0,
   }),
 
   getters: {
@@ -89,20 +121,12 @@ export const useGameStore = defineStore("game", {
       return state.levels.find((l) => l.id === state.currentLevelId);
     },
 
-    isWin(state): boolean {
-      const level = this.currentLevel;
-      if (!level) {
-        return false;
-      }
-
-      // Vérifie que tous les objectifs ont été allumés
-      return level.goals.every((goal) =>
-        state.litGoals.some((lit) => lit.x === goal.x && lit.y === goal.y),
-      );
-    },
-
     canExecute(state): boolean {
-      return state.status !== "RUNNING" && state.program.length > 0;
+      return (
+        state.status !== "RUNNING" &&
+        state.status !== "WAITING_FOR_INPUT" &&
+        state.program.length > 0
+      );
     },
 
     programLength(state): number {
@@ -136,6 +160,7 @@ export const useGameStore = defineStore("game", {
       }
 
       this.currentLevelId = levelId;
+      this.runEpoch += 1;
       this.robot = { ...level.start };
       this.program = level.starterProgram
         ? (JSON.parse(JSON.stringify(level.starterProgram)) as ProgramBlock[])
@@ -144,7 +169,15 @@ export const useGameStore = defineStore("game", {
         ? (JSON.parse(JSON.stringify(level.starterProc1)) as ProgramBlock[])
         : [];
       this.status = "IDLE";
-      this.litGoals = [];
+      this.litLampIds = initialLitIds(level);
+      this.vars = { A: 0, B: 0, E: "" };
+      this.shardsCollected = 0;
+      this.inputTape = [];
+      this.pendingPrompt = null;
+      this.promptFrameIndex = -1;
+      this.promptTriggeredByStep = false;
+      this.spokenBubble = null;
+      this.oracleState = { running: false, caseIndex: 0, total: 0 };
       this.currentCommandIndex = -1;
       this.activeAction = null;
       this.activeBlockId = null;
@@ -154,6 +187,7 @@ export const useGameStore = defineStore("game", {
       this.lastRunResult = null;
       this.consecutiveFails = 0;
       this.levelLoadedAt = Date.now();
+      this.dynamicSensorWords = {};
       this.initInteractiveState();
       this.resetHistory();
     },
@@ -186,7 +220,6 @@ export const useGameStore = defineStore("game", {
       if (!level) {
         return;
       }
-
       this.interactiveState = computeInitialInteractiveState(level);
     },
 
@@ -260,54 +293,46 @@ export const useGameStore = defineStore("game", {
       this.clearTraceState();
     },
 
-    addCommand(command: Command | BlockType | "IF_COLOR", target: "main" | "proc1" = "main") {
+    addCommand(token: PaletteToken, target: "main" | "proc1" = "main") {
       const level = this.currentLevel;
-      if (!level) {
+      if (
+        !level ||
+        this.status === "RUNNING" ||
+        this.programLength >= level.maxCommands ||
+        (level.availableBlocks.length > 0 && !level.availableBlocks.includes(token))
+      ) {
         return;
       }
-
-      if (this.programLength >= level.maxCommands) {
-        return;
-      }
-
-      const normalized: Command | BlockType = command === "IF_COLOR" ? "IF_RUNE" : command;
-      if (normalized === "COMMAND") {
-        return;
-      }
-
-      const block = createProgramBlock(normalized);
-
+      const block = createProgramBlock(token);
       if (target === "proc1") {
         this.proc1.push(block);
       } else {
         this.program.push(block);
       }
-
       this.recordHistory();
       this.clearTraceState();
     },
 
-    insertBlock(
-      entry: Command | BlockType | "IF_COLOR",
-      target: InsertTarget = { root: "main" },
-    ): boolean {
+    insertBlock(token: PaletteToken, target: InsertTarget = { root: "main" }): boolean {
       const level = this.currentLevel;
-      if (!level) {
+      if (
+        !level ||
+        this.status === "RUNNING" ||
+        this.programLength >= level.maxCommands ||
+        (level.availableBlocks.length > 0 && !level.availableBlocks.includes(token))
+      ) {
         return false;
       }
 
-      if (this.programLength >= level.maxCommands || entry === "COMMAND") {
-        return false;
-      }
-
-      const block = createProgramBlock(entry);
+      const block = createProgramBlock(token);
+      const branch = target.branch ?? "then";
 
       if (target.containerId) {
         if (target.root === "proc1") {
-          const result = insertBlockIntoContainer(this.proc1, target.containerId, block);
+          const result = insertBlockIntoContainer(this.proc1, target.containerId, block, branch);
           this.proc1 = result.inserted ? result.blocks : [...this.proc1, block];
         } else {
-          const result = insertBlockIntoContainer(this.program, target.containerId, block);
+          const result = insertBlockIntoContainer(this.program, target.containerId, block, branch);
           this.program = result.inserted ? result.blocks : [...this.program, block];
         }
       } else if (target.root === "proc1") {
@@ -346,10 +371,12 @@ export const useGameStore = defineStore("game", {
       const hadTraceOrOutcome =
         this.status === "WIN" ||
         this.status === "FAIL" ||
+        this.status === "WAITING_FOR_INPUT" ||
         this.isPaused ||
         this.traceCursor >= 0 ||
         this.traceFrames.length > 0;
 
+      this.runEpoch += 1;
       this.traceFrames = [];
       this.traceCursor = -1;
       this.activeBlockId = null;
@@ -357,13 +384,25 @@ export const useGameStore = defineStore("game", {
       this.currentCommandIndex = -1;
       this.isPaused = false;
       this.lastRunResult = null;
+      this.inputTape = [];
+      this.pendingPrompt = null;
+      this.promptFrameIndex = -1;
+      this.promptTriggeredByStep = false;
+      this.spokenBubble = null;
+      this.dynamicSensorWords = {};
+      this.oracleState = { running: false, caseIndex: 0, total: 0 };
+
       if (hadTraceOrOutcome) {
         const level = this.currentLevel;
         if (level) {
           this.robot = { ...level.start };
+          this.litLampIds = initialLitIds(level);
           this.initInteractiveState();
+        } else {
+          this.litLampIds = [];
         }
-        this.litGoals = [];
+        this.vars = { A: 0, B: 0, E: "" };
+        this.shardsCollected = 0;
         if (this.status !== "RUNNING") {
           this.status = "IDLE";
         }
@@ -399,6 +438,24 @@ export const useGameStore = defineStore("game", {
       this.isPaused = paused;
     },
 
+    setPendingPrompt(prompt: PendingInputPrompt | null, frameIndex = -1, byStep = false) {
+      this.pendingPrompt = prompt;
+      this.promptFrameIndex = frameIndex;
+      this.promptTriggeredByStep = byStep;
+    },
+
+    setOracleState(oracleState: OracleRunState) {
+      this.oracleState = oracleState;
+    },
+
+    appendInput(value: InputValue) {
+      this.inputTape = [...this.inputTape, value];
+    },
+
+    truncateInputTape(index: number) {
+      this.inputTape = this.inputTape.slice(0, Math.max(0, index));
+    },
+
     incrementConsecutiveFails() {
       this.consecutiveFails += 1;
     },
@@ -415,7 +472,11 @@ export const useGameStore = defineStore("game", {
 
       if (index < 0 || this.traceFrames.length === 0) {
         this.robot = { ...level.start };
-        this.litGoals = [];
+        this.litLampIds = initialLitIds(level);
+        this.vars = { A: 0, B: 0, E: "" };
+        this.shardsCollected = 0;
+        this.spokenBubble = null;
+        this.dynamicSensorWords = {};
         this.initInteractiveState();
         this.activeBlockId = null;
         this.activeAction = null;
@@ -431,8 +492,12 @@ export const useGameStore = defineStore("game", {
       }
 
       this.robot = { ...frame.robot };
-      this.litGoals = frame.litGoals.map((g) => ({ ...g }));
+      this.litLampIds = [...frame.litLampIds];
       this.interactiveState = { ...frame.interactiveState };
+      this.dynamicSensorWords = { ...frame.dynamicSensorWords };
+      this.vars = { ...frame.vars };
+      this.shardsCollected = frame.shardsCollected;
+      this.spokenBubble = frame.spokenText ?? null;
       this.activeBlockId = frame.blockId;
       this.activeAction = frame.command ?? null;
 
@@ -441,32 +506,16 @@ export const useGameStore = defineStore("game", {
       this.traceCursor = clamped;
     },
 
-    moveRobot(x: number, y: number) {
+    moveRobot(x: number, y: number, floor?: Floor) {
       this.robot.x = x;
       this.robot.y = y;
+      if (floor !== undefined) {
+        this.robot.floor = floor;
+      }
     },
 
     turnRobot(direction: Direction) {
       this.robot.dir = direction;
-    },
-
-    lightCell() {
-      const { x, y } = this.robot;
-      const level = this.currentLevel;
-      if (!level) {
-        return;
-      }
-
-      // Vérifie si c'est un objectif
-      const isGoal = level.goals.some((goal) => goal.x === x && goal.y === y);
-
-      if (isGoal) {
-        // Ajoute à litGoals si pas déjà allumé
-        const alreadyLit = this.litGoals.some((lit) => lit.x === x && lit.y === y);
-        if (!alreadyLit) {
-          this.litGoals.push({ x, y });
-        }
-      }
     },
 
     reset() {
@@ -475,9 +524,19 @@ export const useGameStore = defineStore("game", {
         return;
       }
 
+      this.runEpoch += 1;
       this.robot = { ...level.start };
       this.status = "IDLE";
-      this.litGoals = [];
+      this.litLampIds = initialLitIds(level);
+      this.vars = { A: 0, B: 0, E: "" };
+      this.shardsCollected = 0;
+      this.inputTape = [];
+      this.pendingPrompt = null;
+      this.promptFrameIndex = -1;
+      this.promptTriggeredByStep = false;
+      this.spokenBubble = null;
+      this.dynamicSensorWords = {};
+      this.oracleState = { running: false, caseIndex: 0, total: 0 };
       this.currentCommandIndex = -1;
       this.activeAction = null;
       this.activeBlockId = null;
@@ -495,7 +554,11 @@ export const useGameStore = defineStore("game", {
       }
 
       this.robot = { ...level.start };
-      this.litGoals = [];
+      this.litLampIds = initialLitIds(level);
+      this.vars = { A: 0, B: 0, E: "" };
+      this.shardsCollected = 0;
+      this.spokenBubble = null;
+      this.dynamicSensorWords = {};
       this.currentCommandIndex = -1;
       this.activeAction = null;
       this.activeBlockId = null;

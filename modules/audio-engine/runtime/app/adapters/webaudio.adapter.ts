@@ -37,6 +37,13 @@ const SOUND_PROFILES: Record<SoundId, ToneProfile> = {
     waveform: "sine",
     gainScale: 0.85,
   },
+  light_off: {
+    frequencies: [660, 440],
+    durationSec: 0.1,
+    stepGapSec: 0.04,
+    waveform: "sine",
+    gainScale: 0.65,
+  },
   switch: {
     frequencies: [440, 554],
     durationSec: 0.07,
@@ -50,6 +57,48 @@ const SOUND_PROFILES: Record<SoundId, ToneProfile> = {
     stepGapSec: 0.04,
     waveform: "sine",
     gainScale: 0.75,
+  },
+  crack: {
+    frequencies: [190, 140],
+    durationSec: 0.09,
+    stepGapSec: 0.03,
+    waveform: "sawtooth",
+    gainScale: 0.55,
+  },
+  shard: {
+    frequencies: [784, 1046],
+    durationSec: 0.08,
+    stepGapSec: 0.035,
+    waveform: "sine",
+    gainScale: 0.7,
+  },
+  if_true: {
+    frequencies: [523, 659],
+    durationSec: 0.06,
+    stepGapSec: 0.03,
+    waveform: "sine",
+    gainScale: 0.5,
+  },
+  if_false: {
+    frequencies: [220, 196],
+    durationSec: 0.06,
+    stepGapSec: 0.03,
+    waveform: "triangle",
+    gainScale: 0.4,
+  },
+  crystal: {
+    frequencies: [659, 987],
+    durationSec: 0.07,
+    stepGapSec: 0.03,
+    waveform: "sine",
+    gainScale: 0.55,
+  },
+  whisper_unlock: {
+    frequencies: [440, 554, 659, 880],
+    durationSec: 0.1,
+    stepGapSec: 0.05,
+    waveform: "sine",
+    gainScale: 0.8,
   },
   win: {
     frequencies: [523.25, 659.25, 783.99, 1046.5],
@@ -106,9 +155,11 @@ export class WebAudioAdapter implements AudioPort {
 
     try {
       const ctx = new AudioCtx();
+      const compressor = ctx.createDynamicsCompressor();
       const master = ctx.createGain();
       master.gain.value = this.muted ? 0 : this.volume;
-      master.connect(ctx.destination);
+      master.connect(compressor);
+      compressor.connect(ctx.destination);
       this.ctx = ctx;
       this.masterGain = master;
       return ctx;
@@ -123,7 +174,7 @@ export class WebAudioAdapter implements AudioPort {
     }
 
     const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain) {
+    if (!ctx || !this.masterGain || ctx.state !== "running") {
       return;
     }
 
@@ -148,6 +199,10 @@ export class WebAudioAdapter implements AudioPort {
 
       osc.connect(noteGain);
       noteGain.connect(this.masterGain!);
+      osc.onended = () => {
+        osc.disconnect();
+        noteGain.disconnect();
+      };
 
       osc.start(startTime);
       osc.stop(endTime + 0.01);
@@ -156,19 +211,32 @@ export class WebAudioAdapter implements AudioPort {
 
   setVolume(volume: number): void {
     this.volume = Math.max(0, Math.min(1, volume));
-    if (this.masterGain && !this.muted) {
-      this.masterGain.gain.value = this.volume;
+    if (this.masterGain && this.ctx && !this.muted) {
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.015);
     }
   }
 
   setMuted(muted: boolean): void {
     this.muted = muted;
-    if (this.masterGain) {
-      this.masterGain.gain.value = this.muted ? 0 : this.volume;
+    if (this.masterGain && this.ctx) {
+      this.masterGain.gain.setTargetAtTime(
+        this.muted ? 0 : this.volume,
+        this.ctx.currentTime,
+        0.015,
+      );
     }
   }
 
   isMuted(): boolean {
     return this.muted;
+  }
+
+  dispose(): void {
+    if (this.ctx) {
+      this.masterGain?.disconnect();
+      void this.ctx.close().catch(() => {});
+      this.ctx = null;
+      this.masterGain = null;
+    }
   }
 }

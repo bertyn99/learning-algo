@@ -49,11 +49,10 @@ describe("gameEditor Component", () => {
 
   describe("program Counter Display", () => {
     it("should display correct program count", () => {
-      const { wrapper } = createWrapper();
+      const { wrapper, store } = createWrapper();
 
-      // Initial: 0/5
       expect(wrapper.text()).toContain("0");
-      expect(wrapper.text()).toContain("5");
+      expect(wrapper.text()).toContain(String(store.currentLevel?.maxCommands));
     });
 
     it("should update count when adding commands", async () => {
@@ -94,7 +93,7 @@ describe("gameEditor Component", () => {
 
       await ifRuneBtn!.trigger("click");
       expect(store.program.length).toBe(1);
-      expect(store.program[0]?.type).toBe("IF_RUNE");
+      expect(store.program[0]?.type).toBe("IF_ELSE");
     });
   });
 
@@ -145,13 +144,13 @@ describe("gameEditor Component", () => {
       expect(store.program[0]?.command).toBe("MOVE");
     });
 
-    it("should show docked PROC 1 slot only when P1 is in availableBlocks (or proc1 non-empty)", async () => {
+    it("should show docked PROC 1 slot only when PROC_1 is in availableBlocks (or proc1 non-empty)", async () => {
       const { wrapper, store } = createWrapper();
 
       expect(wrapper.find('[data-testid="proc1-panel"]').exists()).toBe(false);
 
       if (store.currentLevel) {
-        store.currentLevel.availableBlocks.push("P1");
+        store.currentLevel.availableBlocks.push("PROC_1");
       }
       await wrapper.vm.$nextTick();
 
@@ -166,7 +165,7 @@ describe("gameEditor Component", () => {
       store.loadLevel(1);
       if (store.currentLevel) {
         store.currentLevel.maxCommands = 10;
-        store.currentLevel.availableBlocks.push("P1", "LOOP");
+        store.currentLevel.availableBlocks.push("PROC_1", "LOOP");
       }
 
       const wrapper = mount(GameEditor, {

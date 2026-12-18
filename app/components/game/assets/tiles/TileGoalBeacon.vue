@@ -152,7 +152,7 @@ const haloId = useId();
       </template>
 
       <!-- World 4 Shaft: Greek-Key Spiral + Lit Ancient Gold Circuit Veins -->
-      <template v-else>
+      <template v-else-if="worldId === 'sunken-jade'">
         <path
           d="M15.8 41.4 L22 44.5 L22 49.4 L16.4 46.6 L16.4 43.4 L19.8 45.1"
           fill="none"
@@ -174,6 +174,70 @@ const haloId = useId();
             d="M19 41 L19 45.2 L16.5 47.4 L16.5 52.2 L13.8 54.6 M29 41 L29 45.2 L31.5 47.4 L31.5 52.2 L34.2 54.6"
             fill="none"
             stroke="#E9C46A"
+            stroke-width="1.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </g>
+      </template>
+
+      <!-- World 5 Shaft: Striated Limestone + Lit Electric-Coral Acoustic Veins -->
+      <template v-else-if="worldId === 'echo-caverns'">
+        <path
+          d="M15.2 43.2 L23 47.1 M32.8 43.2 L25 47.1"
+          fill="none"
+          stroke="#0B0E17"
+          stroke-width="1.05"
+          stroke-linecap="round"
+        />
+        <g v-if="isLit" class="goal-veins">
+          <path
+            d="M18.5 41.2 Q16.5 45 19.5 48.2 L16 52.5 M29.5 41.2 Q31.5 45 28.5 48.2 L32 52.5"
+            fill="none"
+            stroke="#FB7185"
+            stroke-width="1.35"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </g>
+      </template>
+
+      <!-- World 6 Shaft: Gilded Alabaster Bands + Prismatic-Cyan Veins -->
+      <template v-else-if="worldId === 'runestone-citadel'">
+        <path
+          d="M14.5 42.5 L24 47.2 L33.5 42.5 M14.5 45.8 L24 50.5 L33.5 45.8"
+          fill="none"
+          stroke="#FBBF24"
+          stroke-width="0.95"
+          stroke-opacity="0.72"
+          stroke-linejoin="round"
+        />
+        <g v-if="isLit" class="goal-veins">
+          <path
+            d="M19 41.5 L19 49.5 L15.5 52.8 M29 41.5 L29 49.5 L32.5 52.8"
+            fill="none"
+            stroke="#E0F2FE"
+            stroke-width="1.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </g>
+      </template>
+
+      <!-- World 7 Shaft: Starlit Obsidian Channels + Iridescent Violet Veins -->
+      <template v-else>
+        <path
+          d="M19 41.2 L19 49.4 M29 41.2 L29 49.4"
+          fill="none"
+          stroke="#0B0E17"
+          stroke-width="1.2"
+          stroke-linecap="round"
+        />
+        <g v-if="isLit" class="goal-veins">
+          <path
+            d="M19 41.2 L19 49.4 L15.2 53 M29 41.2 L29 49.4 L32.8 53"
+            fill="none"
+            stroke="#A78BFA"
             stroke-width="1.3"
             stroke-linecap="round"
             stroke-linejoin="round"
@@ -335,6 +399,19 @@ const haloId = useId();
         stroke-width="0.9"
         stroke-linecap="round"
         stroke-linejoin="round"
+      />
+      <!-- World 7 Iridescent Violet Crown Halo when Lit -->
+      <ellipse
+        v-if="worldId === 'masters-sanctum' && isLit"
+        cx="24"
+        cy="11"
+        rx="10.5"
+        ry="3.6"
+        fill="none"
+        stroke="#A78BFA"
+        stroke-width="1.3"
+        stroke-dasharray="4 2"
+        class="goal-ring-svg"
       />
       <!-- Crisp 4-Point Sparkle near Crown when Lit -->
       <polygon

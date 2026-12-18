@@ -58,7 +58,7 @@ describe("local Nuxt Port Modules & i18n", () => {
     const repo = new LocalProgressRepository();
 
     const initial = await repo.load();
-    expect(initial?.version).toBe(1);
+    expect(initial?.version).toBe(2);
 
     const firstSave = createDefaultProgressSave();
     firstSave.streak.count = 3;

@@ -1,10 +1,21 @@
 import { z } from "zod";
 
+export const LocalizedTextSchema = z.union([
+  z.string(),
+  z.object({
+    fr: z.string(),
+    en: z.string(),
+  }),
+]);
+
 export const WorldIdSchema = z.enum([
   "abyssal-sanctum",
   "ember-forge",
   "astral-observatory",
   "sunken-jade",
+  "echo-caverns",
+  "runestone-citadel",
+  "masters-sanctum",
 ]);
 
 export const LEGACY_WORLD_ID_MAP = {
@@ -40,10 +51,13 @@ export const WorldTilePaletteSchema = z.object({
 
 export const WorldThemeSchema = z.object({
   id: WorldIdSchema,
-  name: z.string(),
-  subtitle: z.string(),
-  description: z.string(),
+  order: z.number().int().min(1).max(7),
+  isBonusAct: z.boolean().default(false),
+  name: LocalizedTextSchema,
+  subtitle: LocalizedTextSchema,
+  description: LocalizedTextSchema,
   backgroundImage: z.string(),
+  ambientAudioKey: z.string(),
   accentColor: z.string(),
   secondaryColor: z.string(),
   gridLineColor: z.string(),
@@ -51,6 +65,7 @@ export const WorldThemeSchema = z.object({
   tilePalette: WorldTilePaletteSchema,
 });
 
+export type LocalizedText = z.infer<typeof LocalizedTextSchema>;
 export type WorldId = z.infer<typeof WorldIdSchema>;
 export type RuneGlyph = z.infer<typeof RuneGlyphSchema>;
 export type WorldTilePalette = z.infer<typeof WorldTilePaletteSchema>;

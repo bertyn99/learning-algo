@@ -28,8 +28,14 @@ const runeOpacity = computed(() => (isActive ? 0.98 : 0.72));
     <!-- Active radial aura -->
     <ellipse v-if="isActive" cx="32" cy="12.5" rx="24" ry="12" :fill="`url(#${glowGradientId})`" />
 
-    <!-- WORLD 1 & 2: Flush-Inlaid Floor Conduit Channels (Back NW/NE behind plinth, Front SW/SE to slab rim) -->
-    <g v-if="worldId === 'abyssal-sanctum' || worldId === 'ember-forge'">
+    <!-- WORLD 1, 2 & 6: Flush-Inlaid Floor Conduit Channels (Back NW/NE behind plinth, Front SW/SE to slab rim) -->
+    <g
+      v-if="
+        worldId === 'abyssal-sanctum' ||
+        worldId === 'ember-forge' ||
+        worldId === 'runestone-citadel'
+      "
+    >
       <!-- Back conduits (NW & NE) -->
       <path
         d="M 16,8 L 24,12 M 48,8 L 40,12"
@@ -41,7 +47,7 @@ const runeOpacity = computed(() => (isActive ? 0.98 : 0.72));
       <path
         d="M 16,8 L 24,12 M 48,8 L 40,12"
         fill="none"
-        :stroke="stateColor"
+        :stroke="worldId === 'runestone-citadel' && isActive ? '#E0F2FE' : stateColor"
         stroke-width="1.2"
         stroke-linecap="butt"
         :opacity="isActive ? 0.95 : 0.48"
@@ -58,7 +64,7 @@ const runeOpacity = computed(() => (isActive ? 0.98 : 0.72));
       <path
         d="M 16,26 L 16,24 L 23.5,20.25 M 48,26 L 48,24 L 40.5,20.25"
         fill="none"
-        :stroke="stateColor"
+        :stroke="worldId === 'runestone-citadel' && isActive ? '#E0F2FE' : stateColor"
         stroke-width="1.2"
         stroke-linecap="butt"
         stroke-linejoin="round"
@@ -337,7 +343,7 @@ const runeOpacity = computed(() => (isActive ? 0.98 : 0.72));
     </template>
 
     <!-- WORLD 4: SUNKEN JADE — Spiral-Rune Switch -->
-    <template v-else>
+    <template v-else-if="worldId === 'sunken-jade'">
       <!-- Outer slab moss corner tufts -->
       <path
         d="M 29,2.2 L 32,0.7 L 35,2.2 L 32,3.4 Z M 4.5,14.8 L 8,13.4 L 9.5,15.8 L 6,17 Z M 54.5,15.8 L 56,13.4 L 59.5,14.8 L 58,17 Z"
@@ -425,6 +431,154 @@ const runeOpacity = computed(() => (isActive ? 0.98 : 0.72));
         stroke-linecap="round"
         :opacity="runeOpacity"
       />
+    </template>
+
+    <!-- WORLD 5: ECHO CAVERNS — Acoustic Ripple Switch -->
+    <template v-else-if="worldId === 'echo-caverns'">
+      <polygon
+        points="12,13 32,23 32,26 12,16"
+        :fill="visuals.pedestalLeft"
+        stroke="#0B0E17"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,23 52,13 52,16 32,26"
+        :fill="visuals.pedestalRight"
+        stroke="#0B0E17"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,3 52,13 32,23 12,13"
+        :fill="visuals.pedestalTop"
+        stroke="#0B0E17"
+        stroke-width="1.4"
+        stroke-linejoin="round"
+      />
+      <ellipse
+        cx="32"
+        cy="13"
+        rx="11"
+        ry="5.5"
+        :fill="visuals.switchPlinth"
+        stroke="#0B0E17"
+        stroke-width="1.15"
+      />
+      <ellipse
+        cx="32"
+        cy="13"
+        rx="8.6"
+        ry="4.3"
+        fill="none"
+        :stroke="stateColor"
+        stroke-width="1.15"
+        stroke-dasharray="5 2"
+        :opacity="runeOpacity"
+      />
+      <ellipse
+        cx="32"
+        cy="13"
+        rx="4.4"
+        ry="2.2"
+        fill="none"
+        :stroke="isActive ? '#2DD4BF' : stateColor"
+        stroke-width="1.05"
+        :opacity="runeOpacity"
+      />
+      <circle cx="32" cy="13" r="1.4" :fill="stateColor" :opacity="runeOpacity" />
+    </template>
+
+    <!-- WORLD 6: RUNESTONE CITADEL — Gilded Nested Procedure Switch -->
+    <template v-else-if="worldId === 'runestone-citadel'">
+      <polygon
+        points="12,13 32,23 32,26 12,16"
+        :fill="visuals.pedestalLeft"
+        stroke="#0B0E17"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,23 52,13 52,16 32,26"
+        :fill="visuals.pedestalRight"
+        stroke="#0B0E17"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,3 52,13 32,23 12,13"
+        :fill="visuals.pedestalTop"
+        stroke="#0B0E17"
+        stroke-width="1.4"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,5.6 47.4,13 32,20.4 16.6,13"
+        :fill="visuals.switchPlinth"
+        stroke="#FBBF24"
+        stroke-width="0.9"
+        stroke-opacity="0.7"
+        stroke-linejoin="round"
+      />
+      <!-- Nested Procedure Diamond Sigil -->
+      <polygon
+        points="32,8.4 41.2,13 32,17.6 22.8,13"
+        fill="none"
+        :stroke="stateColor"
+        stroke-width="1.2"
+        stroke-linejoin="round"
+        :opacity="runeOpacity"
+      />
+      <polygon
+        points="32,10.8 36.4,13 32,15.2 27.6,13"
+        fill="none"
+        :stroke="isActive ? '#E0F2FE' : stateColor"
+        stroke-width="1"
+        stroke-linejoin="round"
+        :opacity="runeOpacity"
+      />
+    </template>
+
+    <!-- WORLD 7: THE MASTER'S SANCTUM — Recursive Starlight Obsidian Switch -->
+    <template v-else>
+      <polygon
+        points="12,13 32,23 32,26 12,16"
+        :fill="visuals.pedestalLeft"
+        stroke="#0B0E17"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,23 52,13 52,16 32,26"
+        :fill="visuals.pedestalRight"
+        stroke="#0B0E17"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,3 52,13 32,23 12,13"
+        :fill="visuals.switchPlinth"
+        stroke="#0B0E17"
+        stroke-width="1.4"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,6.4 45.2,13 32,19.6 18.8,13"
+        fill="none"
+        :stroke="stateColor"
+        stroke-width="1.15"
+        stroke-linejoin="round"
+        :opacity="runeOpacity"
+      />
+      <polygon
+        points="32,9.4 39.2,13 32,16.6 24.8,13"
+        fill="none"
+        :stroke="isActive ? '#E0F2FE' : stateColor"
+        stroke-width="1.05"
+        stroke-linejoin="round"
+        :opacity="runeOpacity"
+      />
+      <circle cx="32" cy="13" r="1.4" :fill="isActive ? '#E0F2FE' : stateColor" />
     </template>
   </svg>
 </template>

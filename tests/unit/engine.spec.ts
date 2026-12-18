@@ -1,29 +1,25 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
-import { setActivePinia, createPinia } from "pinia";
-import { useGameStore } from "../../app/stores/game";
+import { createPinia, setActivePinia } from "pinia";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useGameEngine } from "../../app/composables/useGameEngine";
+import { useGameStore } from "../../app/stores/game";
 
-// Mock useToast
 vi.stubGlobal("useToast", () => ({
   add: vi.fn(),
 }));
-
-// Mock ref
-vi.stubGlobal("ref", (val: any) => ({ value: val }));
 
 describe("Game Engine v2.0", () => {
   beforeEach(() => {
     setActivePinia(createPinia());
     vi.clearAllMocks();
     const store = useGameStore();
-    store.setSpeed(0); // Fast tests
+    store.setSpeed(0);
   });
 
   describe("Jump System", () => {
     it("should allow jump on flat ground (delta 0)", async () => {
       const store = useGameStore();
       store.loadLevel(1);
-      store.robot = { x: 0, y: 0, dir: "E" };
+      store.robot = { x: 0, y: 0, floor: 0, dir: "E" };
 
       const engine = useGameEngine();
       const success = await engine.executeCommand("JUMP");
@@ -39,7 +35,7 @@ describe("Game Engine v2.0", () => {
       const targetTile = store.currentLevel?.layout.find((t) => t.x === 1 && t.y === 0);
       if (targetTile) targetTile.height = 1;
 
-      store.robot = { x: 0, y: 0, dir: "E" };
+      store.robot = { x: 0, y: 0, floor: 0, dir: "E" };
 
       const engine = useGameEngine();
       const success = await engine.executeCommand("JUMP");
@@ -54,7 +50,7 @@ describe("Game Engine v2.0", () => {
       const currentTile = store.currentLevel?.layout.find((t) => t.x === 0 && t.y === 0);
       if (currentTile) currentTile.height = 1;
 
-      store.robot = { x: 0, y: 0, dir: "E" };
+      store.robot = { x: 0, y: 0, floor: 0, dir: "E" };
 
       const engine = useGameEngine();
       const success = await engine.executeCommand("JUMP");
@@ -67,9 +63,12 @@ describe("Game Engine v2.0", () => {
       const store = useGameStore();
       store.loadLevel(1);
       const targetTile = store.currentLevel?.layout.find((t) => t.x === 1 && t.y === 0);
-      if (targetTile) targetTile.height = 2;
+      if (targetTile) {
+        targetTile.height = 2;
+        targetTile.floor = 1;
+      }
 
-      store.robot = { x: 0, y: 0, dir: "E" };
+      store.robot = { x: 0, y: 0, floor: 0, dir: "E" };
 
       const engine = useGameEngine();
       const success = await engine.executeCommand("JUMP");
@@ -84,7 +83,7 @@ describe("Game Engine v2.0", () => {
       const targetTile = store.currentLevel?.layout.find((t) => t.x === 1 && t.y === 0);
       if (targetTile) targetTile.height = 1;
 
-      store.robot = { x: 0, y: 0, dir: "E" };
+      store.robot = { x: 0, y: 0, floor: 0, dir: "E" };
 
       const engine = useGameEngine();
       const success = await engine.executeCommand("MOVE");
@@ -97,28 +96,14 @@ describe("Game Engine v2.0", () => {
   describe("Recursion & Control Flow", () => {
     it("should execute LOOP commands correctly", async () => {
       const store = useGameStore();
-      store.loadLevel(1);
-      // Ensure path is long enough for LOOP 3
-      const tiles = store.currentLevel?.layout;
-      if (tiles) {
-        tiles.forEach((t) => {
-          if (t.y === 0) t.type = "ground";
-        });
-      }
+      store.loadLevel(7);
 
-      // LOOP 3 times MOVE
       store.program = [
         {
           id: "1",
           type: "LOOP",
-          iterations: 3,
-          children: [
-            {
-              id: "2",
-              type: "COMMAND",
-              command: "MOVE",
-            },
-          ],
+          count: { kind: "literal", value: 3 },
+          children: [{ id: "2", type: "COMMAND", command: "MOVE" }],
         },
       ];
 
@@ -128,25 +113,18 @@ describe("Game Engine v2.0", () => {
       expect(store.robot.x).toBe(3);
     });
 
-    it("should execute IF_RUNE commands correctly (and normalize legacy color tiles)", async () => {
+    it("should execute IF_ELSE sensor rune commands correctly", async () => {
       const store = useGameStore();
-      store.loadLevel(1);
+      store.loadLevel(13);
       const currentTile = store.currentLevel?.layout.find((t) => t.x === 0 && t.y === 0);
-      if (currentTile) currentTile.color = "red";
+      if (currentTile) currentTile.sensorRune = "circle";
 
-      // IF circle (normalized from red) THEN MOVE
       store.program = [
         {
           id: "1",
-          type: "IF_RUNE",
-          conditionRune: "circle",
-          children: [
-            {
-              id: "2",
-              type: "COMMAND",
-              command: "MOVE",
-            },
-          ],
+          type: "IF_ELSE",
+          condition: { kind: "on_rune", rune: "circle" },
+          children: [{ id: "2", type: "COMMAND", command: "MOVE" }],
         },
       ];
 

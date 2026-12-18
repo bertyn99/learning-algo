@@ -1,10 +1,18 @@
 <script setup lang="ts">
 import type { SortableEvent } from "sortablejs";
-import type { BlockType, Command, ProgramBlock } from "#shared/schemas/level.zod";
+import type {
+  Command,
+  ConditionExpr,
+  CrystalSlot,
+  NumberExpr,
+  ProgramBlock,
+  SayExpr,
+} from "#shared/schemas/level.zod";
 import type { RuneGlyph } from "#shared/schemas/world.zod";
+
+type PrimitiveCommand = Exclude<Command, "P1">;
 import { computed } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
-import { LEGACY_COLOR_TO_RUNE } from "#shared/schemas/level.zod";
 import { useSafeI18n } from "~/composables/useLocalize";
 import { useGameStore } from "~/stores/game";
 import RuneMedallion from "./RuneMedallion.vue";
@@ -26,7 +34,7 @@ const props = defineProps<{
   activeBlockId?: string | null;
   focusedContainerId?: string | null;
   maxCommands?: number;
-  commandConfig: Record<Command, CommandConfigItem>;
+  commandConfig: Record<PrimitiveCommand, CommandConfigItem>;
 }>();
 
 const emit = defineEmits<{
@@ -43,6 +51,7 @@ const { t } = useSafeI18n({
   "editor.limitReached": "Limite atteinte",
   "toasts.limitReachedDesc": "Tu ne peux utiliser que {limit} commandes maximum !",
   "editor.targetSlot": "Cible",
+  "editor.elseBranch": "SINON",
   "editor.runes.circle": "Cercle",
   "editor.runes.triangle": "Triangle",
   "editor.runes.diamond": "Diamant",
@@ -52,6 +61,8 @@ const { t } = useSafeI18n({
 });
 
 const RUNE_ORDER: RuneGlyph[] = ["circle", "triangle", "diamond", "hexagon"];
+const NUMERIC_SLOTS: ("A" | "B")[] = ["A", "B"];
+const CRYSTAL_SLOTS: CrystalSlot[] = ["A", "B", "E"];
 
 const RUNE_META: Record<RuneGlyph, { symbol: string; activeClass: string; inactiveClass: string }> =
   {
@@ -85,17 +96,39 @@ const RUNE_META: Record<RuneGlyph, { symbol: string; activeClass: string; inacti
     },
   };
 
-const children = computed({
-  get: () => props.block.children || [],
-  set: (value) => emit("update:children", value),
+const isContainer = computed(
+  () =>
+    props.block.type === "LOOP" || props.block.type === "IF_ELSE" || props.block.type === "WHILE",
+);
+
+const children = computed<ProgramBlock[]>({
+  get: () => {
+    if (
+      props.block.type === "LOOP" ||
+      props.block.type === "IF_ELSE" ||
+      props.block.type === "WHILE"
+    ) {
+      return props.block.children;
+    }
+    return [];
+  },
+  set: (value) => {
+    emit("update:children", value);
+  },
 });
 
-const isIfRune = computed(() => {
-  const blockType: string = props.block.type;
-  return blockType === "IF_RUNE" || blockType === "IF_COLOR";
+const elseChildren = computed<ProgramBlock[]>({
+  get: () => (props.block.type === "IF_ELSE" ? (props.block.elseChildren ?? []) : []),
+  set: (value) => {
+    if (props.block.type === "IF_ELSE") {
+      emit("update:block", { ...props.block, elseChildren: value });
+    }
+  },
 });
 
-const isContainer = computed(() => props.block.type === "LOOP" || isIfRune.value);
+const hasElseBranch = computed(
+  () => props.block.type === "IF_ELSE" && props.block.elseChildren !== undefined,
+);
 
 const isFocusedContainer = computed(
   () => isContainer.value && props.focusedContainerId === props.block.id,
@@ -108,29 +141,98 @@ const isActive = computed(() => {
   return props.currentCommandIndex === props.index;
 });
 
-const clampedIterations = computed(() => Math.max(1, Math.min(9, props.block.iterations ?? 2)));
+function formatNumberExpr(expr: NumberExpr): string {
+  if (expr.kind === "literal") return String(expr.value);
+  if (expr.kind === "var") return `[${expr.slot}]`;
+  return "n";
+}
 
-const resolvedRune = computed<RuneGlyph>(() => {
-  if (props.block.conditionRune) return props.block.conditionRune;
-  if (props.block.conditionColor && props.block.conditionColor in LEGACY_COLOR_TO_RUNE) {
-    return LEGACY_COLOR_TO_RUNE[props.block.conditionColor] ?? "circle";
+function formatSayExpr(expr: SayExpr): string {
+  if (expr.kind === "literal_num") return String(expr.value);
+  if (expr.kind === "literal_word") return `"${expr.value}"`;
+  if (expr.kind === "var") return `[${expr.slot}]`;
+  return "n";
+}
+
+function formatCondition(cond: ConditionExpr): string {
+  switch (cond.kind) {
+    case "on_rune":
+      return `on ${RUNE_META[cond.rune].symbol}`;
+    case "on_exit":
+      return "on EXIT";
+    case "on_lamp":
+      return cond.state === "unlit" ? "lamp OFF" : cond.state === "lit" ? "lamp ON" : "on lamp";
+    case "front_clear":
+      return "front clear";
+    case "not":
+      return `NOT (${formatCondition(cond.expr)})`;
+    case "and":
+      return `(${formatCondition(cond.left)} AND ${formatCondition(cond.right)})`;
+    case "or":
+      return `(${formatCondition(cond.left)} OR ${formatCondition(cond.right)})`;
+    case "compare_num":
+      return `${formatNumberExpr(cond.left)} ${cond.op} ${formatNumberExpr(cond.right)}`;
+    case "compare_word": {
+      const left = cond.left.kind === "literal" ? `"${cond.left.value}"` : "[E]";
+      const right = cond.right.kind === "literal" ? `"${cond.right.value}"` : "[E]";
+      return `${left} ${cond.op} ${right}`;
+    }
   }
-  return "circle";
+}
+
+const clampedIterations = computed(() => {
+  if (props.block.type !== "LOOP") return 2;
+  if (props.block.count.kind === "literal") {
+    return Math.max(1, Math.min(9, props.block.count.value));
+  }
+  return 2;
 });
 
-const commandMedallionFamily = computed<"sequence" | "procedure">(() =>
-  props.block.command === "P1" ? "procedure" : "sequence",
-);
+const loopCountLabel = computed(() => {
+  if (props.block.type !== "LOOP") return "2x";
+  if (props.block.count.kind === "literal") return `${clampedIterations.value}x`;
+  return `${formatNumberExpr(props.block.count)}x`;
+});
+
+const resolvedRune = computed<RuneGlyph | null>(() => {
+  if (props.block.type === "IF_ELSE") {
+    if (props.block.condition.kind === "on_rune") return props.block.condition.rune;
+    if (props.block.condition.kind === "not" && props.block.condition.expr.kind === "on_rune") {
+      return props.block.condition.expr.rune;
+    }
+  }
+  if (props.block.type === "WHILE") {
+    if (props.block.condition.kind === "on_rune") return props.block.condition.rune;
+    if (props.block.condition.kind === "not" && props.block.condition.expr.kind === "on_rune") {
+      return props.block.condition.expr.rune;
+    }
+  }
+  return null;
+});
 
 const blockSurfaceClass = computed(() => {
-  if (props.block.command && props.commandConfig[props.block.command]) {
-    const cfg = props.commandConfig[props.block.command];
-    return `bg-[#181D2E] ${cfg.neon}`;
+  switch (props.block.type) {
+    case "COMMAND": {
+      const cfg = props.commandConfig[props.block.command];
+      return cfg ? `bg-[#181D2E] ${cfg.neon}` : "bg-[#181D2E]";
+    }
+    case "LOOP":
+    case "WHILE":
+      return "bg-[#181D2E] border-rune-amber";
+    case "IF_ELSE":
+      return "bg-[#181D2E] border-rune-violet";
+    case "PROC_CALL":
+      return "bg-[#181D2E] border-rune-emerald";
+    case "VAR_SET":
+    case "VAR_CHANGE":
+    case "VAR_READ":
+    case "VAR_DIV2":
+      return "bg-[#181D2E] border-emerald-400/70";
+    case "INPUT_ASK":
+    case "INPUT_LISTEN":
+    case "OUTPUT_SAY":
+      return "bg-[#181D2E] border-sky-400/70";
   }
-  if (props.block.type === "LOOP") {
-    return "bg-[#181D2E] border-rune-amber";
-  }
-  return "bg-[#181D2E] border-rune-violet";
 });
 
 function showLimitToast(limit: number) {
@@ -160,19 +262,84 @@ function onAdd(evt: SortableEvent) {
 }
 
 function selectRune(rune: RuneGlyph) {
-  const updated: ProgramBlock = {
-    ...props.block,
-    type: "IF_RUNE" as BlockType,
-    conditionRune: rune,
-  };
-  emit("update:block", updated);
+  if (props.block.type === "IF_ELSE") {
+    const cond: ConditionExpr =
+      props.block.condition.kind === "not"
+        ? { kind: "not", expr: { kind: "on_rune", rune } }
+        : { kind: "on_rune", rune };
+    emit("update:block", { ...props.block, condition: cond });
+  } else if (props.block.type === "WHILE") {
+    const cond: ConditionExpr =
+      props.block.condition.kind === "not"
+        ? { kind: "not", expr: { kind: "on_rune", rune } }
+        : { kind: "on_rune", rune };
+    emit("update:block", { ...props.block, condition: cond });
+  }
 }
 
 function adjustIterations(delta: number) {
+  if (props.block.type !== "LOOP") return;
   const current = clampedIterations.value;
   const next = Math.max(1, Math.min(9, current + delta));
-  const updated: ProgramBlock = { ...props.block, iterations: next };
-  emit("update:block", updated);
+  emit("update:block", { ...props.block, count: { kind: "literal", value: next } });
+}
+
+function cycleLoopCountSource() {
+  if (props.block.type !== "LOOP") return;
+  const curr = props.block.count;
+  let next: NumberExpr;
+  if (curr.kind === "literal") {
+    next = { kind: "var", slot: "A" };
+  } else if (curr.kind === "var" && curr.slot === "A") {
+    next = { kind: "var", slot: "B" };
+  } else if (curr.kind === "var" && curr.slot === "B") {
+    next = { kind: "param" };
+  } else {
+    next = { kind: "literal", value: 2 };
+  }
+  emit("update:block", { ...props.block, count: next });
+}
+
+function cycleNumericTarget() {
+  if (
+    props.block.type === "VAR_SET" ||
+    props.block.type === "VAR_CHANGE" ||
+    props.block.type === "VAR_DIV2"
+  ) {
+    const idx = NUMERIC_SLOTS.indexOf(props.block.target);
+    const next = NUMERIC_SLOTS[(idx + 1) % NUMERIC_SLOTS.length] ?? "A";
+    emit("update:block", { ...props.block, target: next });
+  }
+}
+
+function cycleCrystalTarget() {
+  if (
+    props.block.type === "VAR_READ" ||
+    props.block.type === "INPUT_ASK" ||
+    props.block.type === "INPUT_LISTEN"
+  ) {
+    const idx = CRYSTAL_SLOTS.indexOf(props.block.target);
+    const next = CRYSTAL_SLOTS[(idx + 1) % CRYSTAL_SLOTS.length] ?? "A";
+    emit("update:block", { ...props.block, target: next });
+  }
+}
+
+function adjustVarLiteral(delta: number) {
+  if (props.block.type === "VAR_SET" && props.block.value.kind === "literal") {
+    const nextVal = Math.max(-99, Math.min(99, props.block.value.value + delta));
+    emit("update:block", { ...props.block, value: { kind: "literal", value: nextVal } });
+  } else if (props.block.type === "VAR_CHANGE" && props.block.delta.kind === "literal") {
+    const nextVal = Math.max(1, Math.min(99, props.block.delta.value + delta));
+    emit("update:block", { ...props.block, delta: { kind: "literal", value: nextVal } });
+  } else if (props.block.type === "PROC_CALL" && props.block.arg?.kind === "literal") {
+    const nextVal = Math.max(1, Math.min(9, props.block.arg.value + delta));
+    emit("update:block", { ...props.block, arg: { kind: "literal", value: nextVal } });
+  }
+}
+
+function toggleVarChangeOp() {
+  if (props.block.type !== "VAR_CHANGE") return;
+  emit("update:block", { ...props.block, op: props.block.op === "add" ? "sub" : "add" });
 }
 
 function handleContainerFocus() {
@@ -199,19 +366,40 @@ function forwardEnsureFocusContainer(id: string) {
   emit("ensure-focus-container", id);
 }
 
-function updateChildChildren(childIdx: number, val: ProgramBlock[]) {
-  const next = [...children.value];
+function updateNestedChildren(
+  list: ProgramBlock[],
+  childIdx: number,
+  val: ProgramBlock[],
+): ProgramBlock[] {
+  const next = [...list];
   const current = next[childIdx];
-  if (current) {
+  if (
+    current &&
+    (current.type === "LOOP" || current.type === "IF_ELSE" || current.type === "WHILE")
+  ) {
     next[childIdx] = { ...current, children: val };
-    children.value = next;
   }
+  return next;
+}
+
+function updateChildChildren(childIdx: number, val: ProgramBlock[]) {
+  children.value = updateNestedChildren(children.value, childIdx, val);
 }
 
 function updateChildBlock(childIdx: number, val: ProgramBlock) {
   const next = [...children.value];
   next[childIdx] = val;
   children.value = next;
+}
+
+function updateElseChildChildren(childIdx: number, val: ProgramBlock[]) {
+  elseChildren.value = updateNestedChildren(elseChildren.value, childIdx, val);
+}
+
+function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
+  const next = [...elseChildren.value];
+  next[childIdx] = val;
+  elseChildren.value = next;
 }
 </script>
 
@@ -225,10 +413,10 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
       isActive
         ? 'ring-2 ring-mint-300 shadow-[0_0_16px_rgba(140,229,198,0.35)] scale-[1.02] z-20'
         : '',
-      !isActive && isFocusedContainer && block.type === 'LOOP'
+      !isActive && isFocusedContainer && (block.type === 'LOOP' || block.type === 'WHILE')
         ? 'ring-2 ring-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.32)] z-10'
         : '',
-      !isActive && isFocusedContainer && isIfRune
+      !isActive && isFocusedContainer && block.type === 'IF_ELSE'
         ? 'ring-2 ring-violet-400 shadow-[0_0_16px_rgba(192,132,252,0.32)] z-10'
         : '',
     ]"
@@ -259,10 +447,10 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
 
     <!-- Block Content -->
     <div class="flex flex-col flex-1 pl-1 min-w-0">
-      <!-- Standard / Procedure Call Command -->
-      <template v-if="block.type === 'COMMAND' && block.command && commandConfig[block.command]">
+      <!-- 1. Primitive Command -->
+      <template v-if="block.type === 'COMMAND'">
         <div class="flex items-center gap-2 py-0.5 pr-5">
-          <RuneMedallion :family="commandMedallionFamily" :active="isActive" size="sm" />
+          <RuneMedallion family="sequence" :active="isActive" size="sm" />
           <UIcon
             :name="commandConfig[block.command].icon"
             class="w-4 h-4 text-stone-100 shrink-0"
@@ -275,7 +463,36 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
         </div>
       </template>
 
-      <!-- LOOP Container Block -->
+      <!-- 2. Procedure Call P1 / P1(arg) -->
+      <template v-else-if="block.type === 'PROC_CALL'">
+        <div class="flex flex-wrap items-center justify-between gap-2 py-0.5 pr-5">
+          <div class="flex items-center gap-2">
+            <RuneMedallion family="procedure" :active="isActive" size="sm" />
+            <UIcon name="i-ph-function-bold" class="w-4 h-4 text-emerald-300 shrink-0" />
+            <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-emerald-200">
+              {{ block.arg ? `P1(${formatNumberExpr(block.arg)})` : "P1" }}
+            </span>
+          </div>
+          <div v-if="block.arg?.kind === 'literal'" class="flex items-center gap-1">
+            <button
+              type="button"
+              class="block-control-btn min-w-[24px] min-h-[24px] rounded bg-[#0E111B]/90 border border-emerald-500/45 text-emerald-200 text-xs font-mono font-bold cursor-pointer"
+              @click.stop="adjustVarLiteral(-1)"
+            >
+              -
+            </button>
+            <button
+              type="button"
+              class="block-control-btn min-w-[24px] min-h-[24px] rounded bg-[#0E111B]/90 border border-emerald-500/45 text-emerald-200 text-xs font-mono font-bold cursor-pointer"
+              @click.stop="adjustVarLiteral(1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <!-- 3. LOOP Container Block -->
       <template v-else-if="block.type === 'LOOP'">
         <div
           class="flex flex-wrap items-center justify-between gap-2 mb-1.5 py-0.5 pr-5 cursor-pointer"
@@ -289,7 +506,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
               size="sm"
             />
             <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-amber-200">
-              REPEAT {{ clampedIterations }}x
+              REPEAT {{ loopCountLabel }}
             </span>
             <span
               v-if="isFocusedContainer"
@@ -300,46 +517,57 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
           </div>
 
           <div class="flex items-center gap-1.5">
-            <!-- Glowing pip bar mirroring iterations (1..9) -->
-            <div
-              class="flex items-center gap-0.5 px-1.5 py-1 rounded bg-[#0E111B]/80 border border-[#0B0E17]"
-              aria-hidden="true"
-            >
-              <span
-                v-for="pip in clampedIterations"
-                :key="pip"
-                data-testid="loop-pip"
-                class="loop-ember-pip w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.85)]"
-              />
-            </div>
+            <template v-if="block.count.kind === 'literal'">
+              <div
+                class="flex items-center gap-0.5 px-1.5 py-1 rounded bg-[#0E111B]/80 border border-[#0B0E17]"
+                aria-hidden="true"
+              >
+                <span
+                  v-for="pip in clampedIterations"
+                  :key="pip"
+                  data-testid="loop-pip"
+                  class="loop-ember-pip w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(245,158,11,0.85)]"
+                />
+              </div>
 
-            <!-- Touch-friendly - / + iteration steppers -->
-            <div class="flex items-center gap-1">
-              <button
-                type="button"
-                data-testid="loop-dec"
-                :aria-label="t('editor.decreaseLoop')"
-                :disabled="clampedIterations <= 1"
-                class="block-control-btn min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold leading-none flex items-center justify-center cursor-pointer"
-                @click.stop="adjustIterations(-1)"
-              >
-                -
-              </button>
-              <button
-                type="button"
-                data-testid="loop-inc"
-                :aria-label="t('editor.increaseLoop')"
-                :disabled="clampedIterations >= 9"
-                class="block-control-btn min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold leading-none flex items-center justify-center cursor-pointer"
-                @click.stop="adjustIterations(1)"
-              >
-                +
-              </button>
-            </div>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  data-testid="loop-dec"
+                  :aria-label="t('editor.decreaseLoop')"
+                  :disabled="clampedIterations <= 1"
+                  class="block-control-btn min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold leading-none flex items-center justify-center cursor-pointer"
+                  @click.stop="adjustIterations(-1)"
+                >
+                  -
+                </button>
+                <button
+                  type="button"
+                  data-testid="loop-inc"
+                  :aria-label="t('editor.increaseLoop')"
+                  :disabled="clampedIterations >= 9"
+                  class="block-control-btn min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 hover:border-amber-300 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-mono font-bold leading-none flex items-center justify-center cursor-pointer"
+                  @click.stop="adjustIterations(1)"
+                >
+                  +
+                </button>
+              </div>
+            </template>
+
+            <button
+              v-if="
+                store.currentLevel?.availableBlocks.includes('LOOP_VAR') ||
+                store.currentLevel?.availableBlocks.includes('PROC_1_ARG')
+              "
+              type="button"
+              class="block-control-btn px-1.5 py-0.5 rounded bg-[#0E111B]/90 border border-amber-500/45 text-amber-200 text-[10px] font-mono font-bold cursor-pointer"
+              @click.stop="cycleLoopCountSource"
+            >
+              {{ formatNumberExpr(block.count) }}
+            </button>
           </div>
         </div>
 
-        <!-- Nested Draggable with left vertical bracket rail -->
         <div
           class="rounded-lg transition-colors duration-150"
           :class="isFocusedContainer ? 'ring-1 ring-amber-400/70 bg-amber-400/5' : ''"
@@ -372,8 +600,69 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
         </div>
       </template>
 
-      <!-- IF_RUNE Container Block -->
-      <template v-else-if="isIfRune">
+      <!-- 4. WHILE Container Block -->
+      <template v-else-if="block.type === 'WHILE'">
+        <div
+          class="flex flex-wrap items-center justify-between gap-2 mb-1.5 py-0.5 pr-5 cursor-pointer"
+          @click.stop="handleContainerFocus"
+        >
+          <div class="flex items-center gap-1.5 min-w-0">
+            <RuneMedallion family="loop" :active="isActive" size="sm" />
+            <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-amber-200">
+              WHILE {{ formatCondition(block.condition) }}
+            </span>
+          </div>
+          <div v-if="resolvedRune" class="flex items-center gap-1">
+            <button
+              v-for="rune in RUNE_ORDER"
+              :key="rune"
+              type="button"
+              :aria-pressed="resolvedRune === rune"
+              class="block-control-btn min-w-[24px] min-h-[24px] px-1 rounded border text-xs font-bold leading-none flex items-center justify-center cursor-pointer"
+              :class="
+                resolvedRune === rune ? RUNE_META[rune].activeClass : RUNE_META[rune].inactiveClass
+              "
+              @click.stop="selectRune(rune)"
+            >
+              {{ RUNE_META[rune].symbol }}
+            </button>
+          </div>
+        </div>
+
+        <div
+          class="rounded-lg transition-colors duration-150"
+          :class="isFocusedContainer ? 'ring-1 ring-amber-400/70 bg-amber-400/5' : ''"
+          @click.stop="handleContainerEnsureFocus"
+        >
+          <VueDraggable
+            v-model="children"
+            group="program"
+            :animation="200"
+            handle=".drag-handle"
+            class="w-full min-h-[36px] p-1.5 bg-[#0E111B]/80 rounded-lg border border-[#252E4C] border-l-2 border-l-amber-400/80 flex flex-col gap-1.5"
+            @add="onAdd"
+          >
+            <div v-for="(child, childIdx) in children" :key="child.id">
+              <ProgramBlock
+                :block="child"
+                :index="childIdx"
+                :active-block-id="activeBlockId"
+                :focused-container-id="focusedContainerId"
+                :max-commands="maxCommands"
+                :command-config="commandConfig"
+                @remove="emit('remove', $event)"
+                @update:children="updateChildChildren(childIdx, $event)"
+                @update:block="updateChildBlock(childIdx, $event)"
+                @focus-container="forwardFocusContainer"
+                @ensure-focus-container="forwardEnsureFocusContainer"
+              />
+            </div>
+          </VueDraggable>
+        </div>
+      </template>
+
+      <!-- 5. IF / IF_ELSE Container Block -->
+      <template v-else-if="block.type === 'IF_ELSE'">
         <div
           class="flex flex-wrap items-center justify-between gap-2 mb-1.5 py-0.5 pr-5 cursor-pointer"
           @click.stop="handleContainerFocus"
@@ -381,7 +670,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
           <div class="flex items-center gap-1.5 min-w-0">
             <RuneMedallion family="condition" :active="isActive" size="sm" />
             <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-violet-200">
-              IF {{ resolvedRune }}
+              IF {{ resolvedRune ? resolvedRune : formatCondition(block.condition) }}
             </span>
             <span
               v-if="isFocusedContainer"
@@ -391,8 +680,8 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
             </span>
           </div>
 
-          <!-- Interactive 4-rune geometric selector -->
           <div
+            v-if="resolvedRune"
             class="flex flex-wrap items-center gap-1 min-w-0"
             role="group"
             aria-label="Condition rune selector"
@@ -416,7 +705,6 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
           </div>
         </div>
 
-        <!-- Nested Draggable with left vertical bracket rail -->
         <div
           class="rounded-lg transition-colors duration-150"
           :class="isFocusedContainer ? 'ring-1 ring-violet-400/70 bg-violet-400/5' : ''"
@@ -446,6 +734,161 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
               />
             </div>
           </VueDraggable>
+        </div>
+
+        <div v-if="hasElseBranch" class="mt-1.5">
+          <div
+            class="text-[9px] font-mono font-bold uppercase tracking-wider text-violet-300/80 mb-1 pl-1"
+          >
+            {{ t("editor.elseBranch") }}
+          </div>
+          <VueDraggable
+            v-model="elseChildren"
+            group="program"
+            :animation="200"
+            handle=".drag-handle"
+            class="w-full min-h-[32px] p-1.5 bg-[#0E111B]/70 rounded-lg border border-[#252E4C] border-l-2 border-l-violet-500/60 flex flex-col gap-1.5"
+            @add="onAdd"
+          >
+            <div v-for="(child, childIdx) in elseChildren" :key="child.id">
+              <ProgramBlock
+                :block="child"
+                :index="childIdx"
+                :active-block-id="activeBlockId"
+                :focused-container-id="focusedContainerId"
+                :max-commands="maxCommands"
+                :command-config="commandConfig"
+                @remove="emit('remove', $event)"
+                @update:children="updateElseChildChildren(childIdx, $event)"
+                @update:block="updateElseChildBlock(childIdx, $event)"
+                @focus-container="forwardFocusContainer"
+                @ensure-focus-container="forwardEnsureFocusContainer"
+              />
+            </div>
+          </VueDraggable>
+        </div>
+      </template>
+
+      <!-- 6. Variable Blocks -->
+      <template v-else-if="block.type === 'VAR_SET'">
+        <div class="flex items-center justify-between gap-2 py-0.5 pr-5">
+          <button
+            type="button"
+            class="font-mono font-bold text-[10px] tracking-wider text-emerald-200 cursor-pointer"
+            @click.stop="cycleNumericTarget"
+          >
+            SET [{{ block.target }}] = {{ formatNumberExpr(block.value) }}
+          </button>
+          <div v-if="block.value.kind === 'literal'" class="flex items-center gap-1">
+            <button
+              type="button"
+              class="block-control-btn min-w-[24px] min-h-[24px] rounded bg-[#0E111B]/90 border border-emerald-500/45 text-emerald-200 text-xs font-mono font-bold cursor-pointer"
+              @click.stop="adjustVarLiteral(-1)"
+            >
+              -
+            </button>
+            <button
+              type="button"
+              class="block-control-btn min-w-[24px] min-h-[24px] rounded bg-[#0E111B]/90 border border-emerald-500/45 text-emerald-200 text-xs font-mono font-bold cursor-pointer"
+              @click.stop="adjustVarLiteral(1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <template v-else-if="block.type === 'VAR_CHANGE'">
+        <div class="flex items-center justify-between gap-2 py-0.5 pr-5">
+          <div class="flex items-center gap-1.5">
+            <button
+              type="button"
+              class="font-mono font-bold text-[10px] tracking-wider text-emerald-200 cursor-pointer"
+              @click.stop="cycleNumericTarget"
+            >
+              [{{ block.target }}]
+            </button>
+            <button
+              type="button"
+              class="px-1.5 py-0.5 rounded bg-[#0E111B] border border-emerald-500/45 font-mono text-[10px] font-bold text-emerald-300 cursor-pointer"
+              @click.stop="toggleVarChangeOp"
+            >
+              {{ block.op === "add" ? "+=" : "-=" }}
+            </button>
+            <span class="font-mono font-bold text-[10px] text-emerald-100">
+              {{ formatNumberExpr(block.delta) }}
+            </span>
+          </div>
+          <div v-if="block.delta.kind === 'literal'" class="flex items-center gap-1">
+            <button
+              type="button"
+              class="block-control-btn min-w-[24px] min-h-[24px] rounded bg-[#0E111B]/90 border border-emerald-500/45 text-emerald-200 text-xs font-mono font-bold cursor-pointer"
+              @click.stop="adjustVarLiteral(-1)"
+            >
+              -
+            </button>
+            <button
+              type="button"
+              class="block-control-btn min-w-[24px] min-h-[24px] rounded bg-[#0E111B]/90 border border-emerald-500/45 text-emerald-200 text-xs font-mono font-bold cursor-pointer"
+              @click.stop="adjustVarLiteral(1)"
+            >
+              +
+            </button>
+          </div>
+        </div>
+      </template>
+
+      <template v-else-if="block.type === 'VAR_READ'">
+        <button
+          type="button"
+          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-emerald-200 cursor-pointer text-left"
+          @click.stop="cycleCrystalTarget"
+        >
+          <UIcon name="i-ph-scan-bold" class="w-4 h-4 text-emerald-300 shrink-0" />
+          <span>READ → [{{ block.target }}]</span>
+        </button>
+      </template>
+
+      <template v-else-if="block.type === 'VAR_DIV2'">
+        <button
+          type="button"
+          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-emerald-200 cursor-pointer text-left"
+          @click.stop="cycleNumericTarget"
+        >
+          <UIcon name="i-ph-divide-bold" class="w-4 h-4 text-emerald-300 shrink-0" />
+          <span>[{{ block.target }}] ÷ 2</span>
+        </button>
+      </template>
+
+      <!-- 7. Input / Output Blocks -->
+      <template v-else-if="block.type === 'INPUT_ASK'">
+        <button
+          type="button"
+          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-sky-200 cursor-pointer text-left"
+          @click.stop="cycleCrystalTarget"
+        >
+          <UIcon name="i-ph-keyboard-bold" class="w-4 h-4 text-sky-300 shrink-0" />
+          <span>ASK → [{{ block.target }}]</span>
+        </button>
+      </template>
+
+      <template v-else-if="block.type === 'INPUT_LISTEN'">
+        <button
+          type="button"
+          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-sky-200 cursor-pointer text-left"
+          @click.stop="cycleCrystalTarget"
+        >
+          <UIcon name="i-ph-microphone-bold" class="w-4 h-4 text-sky-300 shrink-0" />
+          <span>LISTEN → [{{ block.target }}]</span>
+        </button>
+      </template>
+
+      <template v-else-if="block.type === 'OUTPUT_SAY'">
+        <div
+          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-sky-200"
+        >
+          <UIcon name="i-ph-speaker-high-bold" class="w-4 h-4 text-sky-300 shrink-0" />
+          <span>SAY ({{ formatSayExpr(block.value) }})</span>
         </div>
       </template>
     </div>

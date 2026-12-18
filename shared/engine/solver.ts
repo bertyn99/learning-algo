@@ -1,6 +1,6 @@
-import type { Command, Level } from "../schemas/level.zod";
+import type { Level, PrimitiveCommand } from "../schemas/level.zod";
 import type { SimulationState } from "./vm";
-import { applyCommand, areAllGoalsLit, initSimulationState } from "./vm";
+import { applyCommand, evaluateWinCondition, initSimulationState } from "./vm";
 
 export interface ReachabilityResult {
   reachable: boolean;
@@ -9,11 +9,17 @@ export interface ReachabilityResult {
   truncated: boolean;
 }
 
-const PRIMITIVE_COMMANDS: readonly Command[] = ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"];
+const PRIMITIVE_COMMANDS: readonly PrimitiveCommand[] = [
+  "MOVE",
+  "TURN_L",
+  "TURN_R",
+  "JUMP",
+  "LIGHT",
+];
 
 function serializeState(level: Level, state: SimulationState): string {
   const goalMask = level.goals
-    .map((goal) => (state.litGoals.some((lit) => lit.x === goal.x && lit.y === goal.y) ? "1" : "0"))
+    .map((goal) => (state.litLampIds.includes(goal.id) ? "1" : "0"))
     .join("");
 
   const interactiveKeys = Object.keys(state.interactiveState).sort();
@@ -21,12 +27,12 @@ function serializeState(level: Level, state: SimulationState): string {
     .map((key) => `${key}:${state.interactiveState[key] ? "1" : "0"}`)
     .join(",");
 
-  return `${state.robot.x},${state.robot.y},${state.robot.dir}|${goalMask}|${interactivePart}`;
+  return `${state.robot.x},${state.robot.y},${state.robot.floor},${state.robot.dir}|${goalMask}|${interactivePart}`;
 }
 
 /**
- * Runs a bounded Breadth-First Search over primitive commands to verify
- * whether all level goals are reachable from the start state without soft-locks.
+ * @deprecated Legacy bounded BFS over primitive commands for simple spatial-only levels.
+ * Levels using variables, input, or Oracle cases are verified via `sampleSolutions` + `runOracleSuite`.
  */
 export function checkLevelReachability(
   level: Level,
@@ -39,7 +45,7 @@ export function checkLevelReachability(
     : PRIMITIVE_COMMANDS;
 
   const initialState = initSimulationState(level);
-  if (areAllGoalsLit(level, initialState.litGoals)) {
+  if (evaluateWinCondition(level, initialState, []).ok) {
     return {
       reachable: true,
       minSteps: 0,
@@ -78,11 +84,11 @@ export function checkLevelReachability(
       }
 
       const nextSteps = current.steps + 1;
-      if (areAllGoalsLit(level, outcome.state.litGoals)) {
+      if (evaluateWinCondition(level, outcome.state, []).ok) {
         return {
           reachable: true,
           minSteps: nextSteps,
-          statesExplored,
+          statesExplored: statesExplored + 1,
           truncated: false,
         };
       }

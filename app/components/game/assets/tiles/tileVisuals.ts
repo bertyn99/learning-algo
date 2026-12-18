@@ -1,6 +1,5 @@
 import type { Tile } from "#shared/schemas/level.zod";
 import type { RuneGlyph, WorldId, WorldTheme } from "#shared/schemas/world.zod";
-import { LEGACY_COLOR_TO_RUNE } from "#shared/schemas/level.zod";
 
 // D1 Bioluminescent Monolith Ruins isometric proportions
 // H0 = 14px paving slab; H1 = 14 + 20 = 34px true 1:1:1 isometric cube
@@ -169,10 +168,100 @@ export const WORLD_VISUALS: Record<WorldId, WorldTileVisuals> = {
     crackGlow: "rgba(233, 196, 106, 0.16)",
     crackStroke: "#E9C46A",
   },
+  "echo-caverns": {
+    stoneTopHighlight: "#7D6899",
+    stoneBevelLight: "rgba(251, 113, 133, 0.24)",
+    carvedTopFill: "#4B3B5E",
+    carvedLeftFill: "#2B213B",
+    carvedRightFill: "#1A1326",
+    pedestalTop: "#4B3B5E",
+    pedestalLeft: "#2B213B",
+    pedestalRight: "#151020",
+    crystalUnlit: "#5B3256",
+    crystalUnlitShadow: "#351C36",
+    crystalUnlitHighlight: "#A86C9E",
+    crystalLit: "#2DD4BF",
+    crystalLitShadow: "#0D9488",
+    crystalLitHighlight: "#99F6E4",
+    switchPlinth: "#211930",
+    switchActive: "#FB7185",
+    switchDormant: "#883D5B",
+    gatePillarDark: "#211930",
+    gatePillarLight: "#4B3B5E",
+    gateFieldFill: "rgba(251, 113, 133, 0.22)",
+    gatePrimary: "#FB7185",
+    gateSecondary: "#2DD4BF",
+    teleportBase: "rgba(21, 16, 32, 0.84)",
+    teleportOuter: "#FB7185",
+    teleportInner: "#2DD4BF",
+    teleportCore: "#CCFBF1",
+    crackGlow: "rgba(251, 113, 133, 0.22)",
+    crackStroke: "#FB7185",
+  },
+  "runestone-citadel": {
+    stoneTopHighlight: "#8E84A8",
+    stoneBevelLight: "rgba(251, 191, 36, 0.28)",
+    carvedTopFill: "#5A526E",
+    carvedLeftFill: "#342F45",
+    carvedRightFill: "#1F1B2B",
+    pedestalTop: "#6A6082",
+    pedestalLeft: "#3D3752",
+    pedestalRight: "#221E30",
+    crystalUnlit: "#5C526B",
+    crystalUnlitShadow: "#342F45",
+    crystalUnlitHighlight: "#A69BB8",
+    crystalLit: "#FBBF24",
+    crystalLitShadow: "#D97706",
+    crystalLitHighlight: "#E0F2FE",
+    switchPlinth: "#272336",
+    switchActive: "#FBBF24",
+    switchDormant: "#7C6D8A",
+    gatePillarDark: "#272336",
+    gatePillarLight: "#6A6082",
+    gateFieldFill: "rgba(251, 191, 36, 0.22)",
+    gatePrimary: "#FBBF24",
+    gateSecondary: "#E0F2FE",
+    teleportBase: "rgba(26, 23, 38, 0.86)",
+    teleportOuter: "#FBBF24",
+    teleportInner: "#E0F2FE",
+    teleportCore: "#FEF3C7",
+    crackGlow: "rgba(251, 191, 36, 0.2)",
+    crackStroke: "#FBBF24",
+  },
+  "masters-sanctum": {
+    stoneTopHighlight: "#6E75A3",
+    stoneBevelLight: "rgba(224, 242, 254, 0.26)",
+    carvedTopFill: "#363A59",
+    carvedLeftFill: "#1E2138",
+    carvedRightFill: "#111326",
+    pedestalTop: "#3E4366",
+    pedestalLeft: "#232742",
+    pedestalRight: "#121526",
+    crystalUnlit: "#3B3E63",
+    crystalUnlitShadow: "#1E2138",
+    crystalUnlitHighlight: "#7E84B8",
+    crystalLit: "#E0F2FE",
+    crystalLitShadow: "#A78BFA",
+    crystalLitHighlight: "#FFFFFF",
+    switchPlinth: "#15172B",
+    switchActive: "#A78BFA",
+    switchDormant: "#4C517A",
+    gatePillarDark: "#15172B",
+    gatePillarLight: "#3E4366",
+    gateFieldFill: "rgba(167, 139, 250, 0.22)",
+    gatePrimary: "#A78BFA",
+    gateSecondary: "#E0F2FE",
+    teleportBase: "rgba(13, 15, 28, 0.88)",
+    teleportOuter: "#A78BFA",
+    teleportInner: "#E0F2FE",
+    teleportCore: "#FFFFFF",
+    crackGlow: "rgba(167, 139, 250, 0.22)",
+    crackStroke: "#E0F2FE",
+  },
 };
 
 export function getWorldTileVisuals(worldId: WorldId): WorldTileVisuals {
-  return WORLD_VISUALS[worldId];
+  return WORLD_VISUALS[worldId] ?? WORLD_VISUALS["abyssal-sanctum"];
 }
 
 /**
@@ -196,10 +285,8 @@ export function computeTierSeams(height: number): number[] {
 }
 
 /**
- * Resolve the effective CVD-safe sensor rune from modern `sensorRune` or legacy `color`.
+ * Resolve the effective CVD-safe sensor rune from a tile.
  */
-export function resolveSensorRune(tile: Pick<Tile, "sensorRune" | "color">): RuneGlyph | undefined {
-  if (tile.sensorRune) return tile.sensorRune;
-  if (tile.color) return LEGACY_COLOR_TO_RUNE[tile.color];
-  return undefined;
+export function resolveSensorRune(tile: Pick<Tile, "sensorRune">): RuneGlyph | undefined {
+  return tile.sensorRune;
 }

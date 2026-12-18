@@ -38,18 +38,16 @@ describe("Game Flow Integration Tests", () => {
 
       // 5. Light goal
       store.setCurrentCommandIndex(2);
-      const goalX = store.robot.x;
-      const goalY = store.robot.y;
-      const isOnGoal = level.goals.some((g) => g.x === goalX && g.y === goalY);
+      const goal = level.goals.find(
+        (g) => g.x === store.robot.x && g.y === store.robot.y && g.floor === store.robot.floor,
+      );
 
-      if (isOnGoal) {
-        store.lightCell();
+      if (goal) {
+        store.litLampIds.push(goal.id);
       }
 
       // 6. Check win condition
-      const allGoalsLit = level.goals.every((goal) =>
-        store.litGoals.some((lit) => lit.x === goal.x && lit.y === goal.y),
-      );
+      const allGoalsLit = level.goals.every((g) => store.litLampIds.includes(g.id));
 
       if (allGoalsLit) {
         store.setStatus("WIN");

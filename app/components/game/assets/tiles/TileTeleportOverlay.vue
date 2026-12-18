@@ -232,6 +232,135 @@ const haloGradId = useId();
         />
         <ellipse cx="32" cy="16" rx="1.6" ry="0.8" :fill="visuals.teleportCore" />
       </template>
+
+      <!-- World 5: Echo Caverns — Concentric Coral & Teal Harmonic Ripple Rings + Cardinal Ticks -->
+      <template v-else-if="worldId === 'echo-caverns'">
+        <ellipse
+          cx="32"
+          cy="16"
+          rx="15"
+          ry="7.5"
+          fill="none"
+          :stroke="visuals.teleportOuter"
+          stroke-width="1.2"
+        />
+        <ellipse
+          cx="32"
+          cy="16"
+          rx="11.2"
+          ry="5.6"
+          fill="none"
+          :stroke="visuals.teleportInner"
+          stroke-width="1"
+          stroke-dasharray="6 2.5"
+        />
+        <ellipse
+          cx="32"
+          cy="16"
+          rx="7.2"
+          ry="3.6"
+          fill="none"
+          :stroke="visuals.teleportOuter"
+          stroke-width="0.95"
+        />
+        <!-- 4 Cardinal Acoustic Resonance Ticks -->
+        <path
+          d="M32 6.2 L32 8.4 M32 23.6 L32 25.8 M13.8 16 L17.2 16 M46.8 16 L50.2 16"
+          stroke="#2DD4BF"
+          stroke-width="1.05"
+          stroke-linecap="round"
+        />
+        <ellipse cx="32" cy="16" rx="2.4" ry="1.2" :fill="visuals.teleportCore" />
+      </template>
+
+      <!-- World 6: Runestone Citadel — Astrolabe-Gold & Prismatic-Cyan Rings + Nested Diamond Markers -->
+      <template v-else-if="worldId === 'runestone-citadel'">
+        <ellipse
+          cx="32"
+          cy="16"
+          rx="15"
+          ry="7.5"
+          fill="none"
+          :stroke="visuals.teleportOuter"
+          stroke-width="1.15"
+        />
+        <ellipse
+          cx="32"
+          cy="16"
+          rx="10.4"
+          ry="5.2"
+          fill="none"
+          :stroke="visuals.teleportInner"
+          stroke-width="1"
+          stroke-dasharray="4 2"
+        />
+        <polygon
+          points="32,11.6 40.8,16 32,20.4 23.2,16"
+          fill="none"
+          :stroke="visuals.teleportOuter"
+          stroke-width="0.95"
+          stroke-linejoin="round"
+        />
+        <!-- 4 Nested Diamond Cardinal Anchors -->
+        <path
+          d="M32 5.4 L33.6 6.8 L32 8.2 L30.4 6.8 Z
+             M32 23.8 L33.6 25.2 L32 26.6 L30.4 25.2 Z
+             M12.6 16 L14.4 15 L16.2 16 L14.4 17 Z
+             M47.8 16 L49.6 15 L51.4 16 L49.6 17 Z"
+          :fill="visuals.teleportOuter"
+          stroke="#0B0E17"
+          stroke-width="0.55"
+        />
+        <ellipse cx="32" cy="16" rx="2.2" ry="1.1" :fill="visuals.teleportCore" />
+      </template>
+
+      <!-- World 7: The Master's Sanctum — Recursive Star Rings in Violet & Starlight + Void Anchors -->
+      <template v-else>
+        <ellipse
+          cx="32"
+          cy="16"
+          rx="15.2"
+          ry="7.6"
+          fill="none"
+          :stroke="visuals.teleportOuter"
+          stroke-width="1.15"
+        />
+        <ellipse
+          cx="32"
+          cy="16"
+          rx="10.8"
+          ry="5.4"
+          fill="none"
+          :stroke="visuals.teleportInner"
+          stroke-width="0.95"
+          stroke-dasharray="5 2"
+        />
+        <polygon
+          points="32,10.2 43.6,16 32,21.8 20.4,16"
+          fill="none"
+          :stroke="visuals.teleportOuter"
+          stroke-width="0.9"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="32,12.8 38.4,16 32,19.2 25.6,16"
+          fill="none"
+          :stroke="visuals.teleportInner"
+          stroke-width="0.9"
+          stroke-linejoin="round"
+        />
+        <!-- 4 Diamond Void Anchors -->
+        <path
+          d="M32 4.8 L33.4 6.4 L32 8 L30.6 6.4 Z
+             M32 24 L33.4 25.6 L32 27.2 L30.6 25.6 Z
+             M11.6 16 L13.6 14.9 L15.6 16 L13.6 17.1 Z
+             M48.4 16 L50.4 14.9 L52.4 16 L50.4 17.1 Z"
+          :fill="visuals.teleportInner"
+          stroke="#0B0E17"
+          stroke-width="0.55"
+        />
+        <ellipse cx="32" cy="16" rx="1.8" ry="0.9" :fill="visuals.teleportCore" />
+      </template>
     </g>
 
     <!-- Vertical Aura Column & 4 Staggered Floating Runes (World 1 only, matching catalog) -->

@@ -52,6 +52,9 @@ const WORLD_ORDER: WorldId[] = [
   "ember-forge",
   "astral-observatory",
   "sunken-jade",
+  "echo-caverns",
+  "runestone-citadel",
+  "masters-sanctum",
 ];
 
 /* --- Live isometric hero preview (renders a real campaign level) --- */
@@ -139,7 +142,7 @@ const heroContentCenter = computed(() => {
 });
 
 const heroSceneStyle = computed(() => {
-  const size = heroLevel.value.gridSize;
+  const size = Math.max(heroLevel.value.topology.gridWidth, heroLevel.value.topology.gridHeight);
   const width = size * TILE_W + 28;
   const height = size * TILE_H + heroMaxHeight.value * HEIGHT_STEP + BASE_THICKNESS + 56;
   const center = heroContentCenter.value;
@@ -245,7 +248,7 @@ const sealChips = computed(() => [
 ]);
 
 const marqueeRunes = computed(() => {
-  const names = ["MOVE", "TURN_L", "JUMP", "LIGHT", "LOOP", "IF_RUNE", "P1"] as const;
+  const names = ["MOVE", "TURN_L", "JUMP", "LIGHT", "LOOP", "IF_RUNE", "PROC_1"] as const;
   const glyphs = ["○", "△", "◇", "⬡"];
   return names.map((name, i) => ({ name: tw(`editor.blocks.${name}`), glyph: glyphs[i % 4] }));
 });

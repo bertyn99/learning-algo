@@ -26,10 +26,13 @@ const {
   tile,
   theme,
   isGoal = false,
+  isOptionalGoal = false,
+  isEclipseGoal = false,
   isLit = false,
   isActive = false,
   isSelected = false,
   isInteractiveOn = true,
+  dynamicSensorWord,
   showVoidGrid = false,
   interactive = false,
   startDir = null,
@@ -38,10 +41,13 @@ const {
   tile: Tile;
   theme: IsometricTileTheme;
   isGoal?: boolean;
+  isOptionalGoal?: boolean;
+  isEclipseGoal?: boolean;
   isLit?: boolean;
   isActive?: boolean;
   isSelected?: boolean;
   isInteractiveOn?: boolean;
+  dynamicSensorWord?: string;
   showVoidGrid?: boolean;
   interactive?: boolean;
   startDir?: Direction | null;
@@ -72,8 +78,18 @@ const hasCarvedMotif = computed(() => {
   return tileHeight.value === 1;
 });
 
+const isCutawayArch = computed(() => {
+  return Boolean(tile.cutaway) && tile.type === "ground" && tileHeight.value >= 1;
+});
+
 const isSteppedMonolith = computed(() => {
-  return tile.type === "ground" && tileHeight.value >= 2 && !isGoal && !effectiveSensorRune.value;
+  return (
+    tile.type === "ground" &&
+    tileHeight.value >= 2 &&
+    !isGoal &&
+    !effectiveSensorRune.value &&
+    !isCutawayArch.value
+  );
 });
 
 const hasMossTufts = computed(() => {
@@ -93,6 +109,27 @@ const hasMarbleTrim = computed(() => {
     tile.type === "ground" &&
     tileHeight.value === 0 &&
     isLightTile.value &&
+    !isGoal &&
+    !effectiveSensorRune.value
+  );
+});
+
+const hasGildedBevel = computed(() => {
+  return (
+    worldId.value === "runestone-citadel" &&
+    tile.type === "ground" &&
+    tileHeight.value === 0 &&
+    isLightTile.value &&
+    !isGoal &&
+    !effectiveSensorRune.value
+  );
+});
+
+const hasStarlightSpecks = computed(() => {
+  return (
+    worldId.value === "masters-sanctum" &&
+    tile.type === "ground" &&
+    tileHeight.value === 0 &&
     !isGoal &&
     !effectiveSensorRune.value
   );
@@ -118,7 +155,11 @@ const stoneCrackVariant = computed<0 | 1 | 2 | 3>(() => {
 
 const sensorRuneColor = computed<string>(() => {
   if (effectiveSensorRune.value) return RUNE_COLORS[effectiveSensorRune.value];
-  return tile.color || "#F87171";
+  return theme.accentColor;
+});
+
+const displayedWord = computed<string | undefined>(() => {
+  return dynamicSensorWord ?? tile.sensorWord;
 });
 
 const linkRuneColor = computed<string>(() => {
@@ -158,6 +199,7 @@ const rightFaceFill = computed<string>(() => {
 
 const blockClasses = computed(() => ({
   "type-cracked-broken": tile.type === "cracked" && !isInteractiveOn,
+  "type-cutaway-arch": Boolean(tile.cutaway),
   "is-active-tile": isActive,
   // Paire clair/sombre lisible sur les blocs sculptés H1
   "carved-light": hasCarvedMotif.value && isLightTile.value,
@@ -223,6 +265,62 @@ function handleSelect() {
         :left-color="leftFaceFill"
         :right-color="rightFaceFill"
       />
+
+      <!-- 2-Floor Translucent Cutaway Bridge Arch (open sightline to floor: 0) -->
+      <g v-else-if="isCutawayArch">
+        <!-- Left Arched Bridge Wall (cutaway opening between left & front piers) -->
+        <path
+          :d="`M 1,16 L 32,31.2 L 32,${31.2 + totalDepth} L 25,${27.8 + totalDepth} L 25,${31 + totalDepth * 0.42} Q 16.5,${17.5 + totalDepth * 0.16} 8,${22.6 + totalDepth * 0.42} L 8,${19.4 + totalDepth} L 1,${16 + totalDepth} Z`"
+          :fill="leftFaceFill"
+          fill-opacity="0.88"
+          stroke="#0B0E17"
+          stroke-width="1.65"
+          stroke-linejoin="round"
+        />
+        <!-- Right Arched Bridge Wall (cutaway opening between front & right piers) -->
+        <path
+          :d="`M 63,16 L 32,31.2 L 32,${31.2 + totalDepth} L 39,${27.8 + totalDepth} L 39,${31 + totalDepth * 0.42} Q 47.5,${17.5 + totalDepth * 0.16} 56,${22.6 + totalDepth * 0.42} L 56,${19.4 + totalDepth} L 63,${16 + totalDepth} Z`"
+          :fill="rightFaceFill"
+          fill-opacity="0.88"
+          stroke="#0B0E17"
+          stroke-width="1.65"
+          stroke-linejoin="round"
+        />
+        <!-- Dashed Cutaway Underside Sightline Rim -->
+        <path
+          :d="`M 8,${22.6 + totalDepth * 0.42} Q 16.5,${17.5 + totalDepth * 0.16} 25,${31 + totalDepth * 0.42} M 39,${31 + totalDepth * 0.42} Q 47.5,${17.5 + totalDepth * 0.16} 56,${22.6 + totalDepth * 0.42}`"
+          fill="none"
+          :stroke="theme.accentColor"
+          stroke-width="1.05"
+          stroke-dasharray="2.5 2"
+          stroke-opacity="0.68"
+          stroke-linecap="round"
+        />
+        <!-- Top Bridge Deck Slab -->
+        <polygon
+          points="32,0.8 63,16 32,31.2 1,16"
+          :fill="topFillColor"
+          stroke="#0B0E17"
+          stroke-width="1.75"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="32,3 58.6,16 32,29 5.4,16"
+          fill="none"
+          :stroke="visuals.stoneTopHighlight"
+          stroke-opacity="0.38"
+          stroke-width="1.2"
+          stroke-linejoin="round"
+        />
+        <polyline
+          points="3.2,16 32,2.1 60.8,16"
+          fill="none"
+          stroke="rgba(255, 255, 255, 0.24)"
+          stroke-width="1.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </g>
 
       <template v-else>
         <!-- Left Vertical Face (Mid-tone cel-shaded wall) -->
@@ -473,6 +571,44 @@ function handleSelect() {
           />
         </g>
 
+        <!-- World 6 Gilded Corner Bevels on Light Alabaster H0 Slabs -->
+        <g v-if="hasGildedBevel">
+          <path
+            d="M 27.5,4.2 L 32,2 L 36.5,4.2 M 57.2,13.8 L 61.2,16 L 57.2,18.2 M 27.5,27.8 L 32,30 L 36.5,27.8 M 6.8,13.8 L 2.8,16 L 6.8,18.2"
+            fill="none"
+            stroke="#FBBF24"
+            stroke-width="1.25"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-opacity="0.85"
+          />
+        </g>
+
+        <!-- World 7 Deterministic Starlight Pinpoints on Obsidian H0 Slabs -->
+        <g v-if="hasStarlightSpecks">
+          <circle
+            :cx="18 + (tileHash % 3) * 3"
+            :cy="14 + (tileHash % 2) * 3"
+            r="0.85"
+            fill="#E0F2FE"
+            opacity="0.85"
+          />
+          <circle
+            :cx="42 - (tileHash % 4) * 2"
+            :cy="12 + (tileHash % 3) * 2.5"
+            r="0.7"
+            fill="#A78BFA"
+            opacity="0.9"
+          />
+          <circle
+            :cx="31 + (tileHash % 3) * 2"
+            :cy="21 - (tileHash % 2) * 2"
+            r="0.65"
+            fill="#E0F2FE"
+            opacity="0.72"
+          />
+        </g>
+
         <!-- World-Specific Carved H1 Top Motif -->
         <TileCarvedMotif v-if="hasCarvedMotif" :world-id="worldId" :visuals="visuals" layer="top" />
 
@@ -639,11 +775,238 @@ function handleSelect() {
       <TileTeleportOverlay v-if="tile.type === 'teleport'" :world-id="worldId" :visuals="visuals" />
 
       <TileGateOverlay
-        v-if="tile.type === 'door'"
+        v-if="
+          tile.type === 'door' || tile.type === 'threshold_gate' || tile.type === 'whisper_gate'
+        "
         :world-id="worldId"
         :visuals="visuals"
         :is-open="isInteractiveOn"
       />
+
+      <!-- Floating Faceted Energy Shard Overlay -->
+      <svg
+        v-if="tile.type === 'shard' && isInteractiveOn"
+        viewBox="0 0 64 40"
+        class="absolute -top-2 left-0 w-16 h-10 overflow-visible"
+        aria-hidden="true"
+      >
+        <!-- Ground shadow diamond -->
+        <ellipse cx="32" cy="24" rx="7.5" ry="3.4" fill="rgba(11, 14, 23, 0.52)" />
+        <!-- Hovering faceted crystal shard -->
+        <polygon
+          points="32,3 39,14.5 32,23 25,14.5"
+          :fill="worldId === 'sunken-jade' ? '#34D399' : visuals.crystalLit"
+          stroke="#0B0E17"
+          stroke-width="1.55"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="32,3 32,23 25,14.5"
+          :fill="worldId === 'sunken-jade' ? '#059669' : visuals.crystalLitShadow"
+          opacity="0.7"
+        />
+        <polygon
+          points="32,5.2 36.8,14.2 32,20.4"
+          :fill="worldId === 'sunken-jade' ? '#A7F3D0' : visuals.crystalLitHighlight"
+          opacity="0.9"
+        />
+        <line x1="32" y1="3" x2="32" y2="23" stroke="#0B0E17" stroke-width="0.75" opacity="0.55" />
+      </svg>
+
+      <!-- Echo Monolith / Probe Monolith 3D Carved Standing Obelisk -->
+      <svg
+        v-if="tile.type === 'echo_monolith'"
+        viewBox="0 0 64 56"
+        class="absolute -top-6 left-0 w-16 h-14 overflow-visible"
+        aria-hidden="true"
+      >
+        <!-- Acoustic / Probe Floor Ring -->
+        <ellipse
+          cx="32"
+          cy="40"
+          rx="16.5"
+          ry="8.2"
+          fill="none"
+          :stroke="tile.probeMode ? '#E0F2FE' : '#FB7185'"
+          stroke-width="1.25"
+          stroke-dasharray="4 2.5"
+          opacity="0.88"
+        />
+        <!-- Stepped Plinth Base -->
+        <polygon
+          points="32,34.5 41.5,39.2 32,44 22.5,39.2"
+          :fill="visuals.pedestalTop"
+          stroke="#0B0E17"
+          stroke-width="1.3"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="22.5,39.2 32,44 32,46.8 22.5,42"
+          :fill="visuals.pedestalLeft"
+          stroke="#0B0E17"
+          stroke-width="1.3"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="41.5,39.2 32,44 32,46.8 41.5,42"
+          :fill="visuals.pedestalRight"
+          stroke="#0B0E17"
+          stroke-width="1.3"
+          stroke-linejoin="round"
+        />
+        <!-- Standing Tapered Obelisk Shaft -->
+        <polygon
+          points="26,38.2 32,41.2 32,12 27.6,14.4"
+          :fill="tile.probeMode ? '#232742' : visuals.carvedLeftFill"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="38,38.2 32,41.2 32,12 36.4,14.4"
+          :fill="tile.probeMode ? '#121526' : visuals.carvedRightFill"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+          stroke-linejoin="round"
+        />
+        <!-- Obelisk Pyramid Cap -->
+        <polygon
+          points="32,7 36.4,14.4 32,12 27.6,14.4"
+          :fill="tile.probeMode ? '#E0F2FE' : '#FB7185'"
+          stroke="#0B0E17"
+          stroke-width="1.35"
+          stroke-linejoin="round"
+        />
+        <!-- Floating Waveform Rings (Echo Mode) vs Binary Readout (Probe Mode) -->
+        <template v-if="tile.probeMode">
+          <ellipse
+            cx="32"
+            cy="22"
+            rx="10.5"
+            ry="3.8"
+            fill="none"
+            stroke="#A78BFA"
+            stroke-width="1.15"
+            stroke-dasharray="3 2"
+          />
+          <text
+            x="32"
+            y="29"
+            text-anchor="middle"
+            fill="#E0F2FE"
+            font-family="JetBrains Mono, monospace"
+            font-size="7"
+            font-weight="800"
+          >
+            ±✓
+          </text>
+        </template>
+        <template v-else>
+          <ellipse
+            cx="32"
+            cy="19"
+            rx="11"
+            ry="4"
+            fill="none"
+            stroke="#FB7185"
+            stroke-width="1.15"
+            opacity="0.9"
+          />
+          <ellipse
+            cx="32"
+            cy="26"
+            rx="8.5"
+            ry="3"
+            fill="none"
+            stroke="#2DD4BF"
+            stroke-width="1"
+            opacity="0.82"
+          />
+        </template>
+      </svg>
+
+      <!-- Exit Portal Overlay (World-Reactive Ground Portal Ring + Rising Light Motes) -->
+      <svg
+        v-if="tile.type === 'exit'"
+        viewBox="0 0 64 44"
+        class="absolute -top-3 left-0 w-16 h-11 overflow-visible"
+        aria-hidden="true"
+      >
+        <g transform="translate(0, 12)">
+          <polygon
+            points="32,4 52,16 32,28 12,16"
+            :fill="visuals.gateFieldFill"
+            :stroke="visuals.crystalLit"
+            stroke-width="1.65"
+            stroke-linejoin="round"
+          />
+          <polygon
+            points="32,9 43,16 32,23 21,16"
+            :fill="visuals.crystalLitHighlight"
+            fill-opacity="0.58"
+            :stroke="visuals.crystalLit"
+            stroke-width="1"
+            stroke-linejoin="round"
+          />
+        </g>
+        <!-- Rising light motes -->
+        <circle cx="24" cy="18" r="1.2" :fill="visuals.crystalLitHighlight" opacity="0.88" />
+        <circle cx="32" cy="11" r="1.4" :fill="visuals.crystalLit" opacity="0.92" />
+        <circle cx="40" cy="16" r="1.1" :fill="visuals.crystalLitHighlight" opacity="0.82" />
+      </svg>
+
+      <!-- Eclipse Lamp Aura (targetLit === false) -->
+      <svg
+        v-if="isEclipseGoal"
+        viewBox="0 0 64 32"
+        class="absolute inset-0 w-16 h-8 overflow-visible"
+        aria-hidden="true"
+      >
+        <ellipse
+          cx="32"
+          cy="16"
+          rx="19"
+          ry="9.5"
+          fill="none"
+          stroke="#C084FC"
+          stroke-width="1.5"
+          stroke-dasharray="4 2"
+        />
+      </svg>
+
+      <!-- Optional Bonus Lamp Star Badge -->
+      <span
+        v-if="isOptionalGoal"
+        class="absolute -top-3 right-1 text-[10px] font-mono font-bold text-amber-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+      >
+        ★
+      </span>
+
+      <!-- Numeric Tile Value / Threshold / Whisper / Word Pill -->
+      <span
+        v-if="tile.tileValue !== undefined"
+        class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0E17]/90 border border-emerald-400/60 text-[10px] font-mono font-bold text-emerald-200 leading-none shadow"
+      >
+        {{ tile.tileValue }}
+      </span>
+      <span
+        v-else-if="tile.type === 'threshold_gate' && tile.threshold"
+        class="absolute left-1/2 -top-2 -translate-x-1/2 px-1 py-0.5 rounded bg-[#0B0E17]/90 border border-amber-400/70 text-[9px] font-mono font-bold text-amber-200 leading-none whitespace-nowrap"
+      >
+        [{{ tile.threshold.slot }}]≥{{ tile.threshold.minVar }}
+      </span>
+      <span
+        v-else-if="tile.type === 'whisper_gate'"
+        class="absolute left-1/2 -top-2 -translate-x-1/2 px-1 py-0.5 rounded bg-[#0B0E17]/90 border border-sky-400/70 text-[9px] font-mono font-bold text-sky-200 leading-none"
+      >
+        ♪
+      </span>
+      <span
+        v-else-if="displayedWord"
+        class="absolute left-1/2 -top-2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#0B0E17]/90 border border-sky-400/70 text-[9px] font-mono font-bold text-sky-200 leading-none whitespace-nowrap"
+      >
+        {{ displayedWord }}
+      </span>
 
       <TileLinkRuneBadge
         v-if="showLinkRune && tile.linkRune"
@@ -692,6 +1055,9 @@ function handleSelect() {
   opacity: 0.2;
   transform: translateY(8px) scale(0.88);
   filter: grayscale(1);
+}
+.type-cutaway-arch {
+  opacity: 0.82;
 }
 .carved-light {
   filter: brightness(1.12) saturate(1.05);

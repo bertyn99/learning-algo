@@ -389,7 +389,7 @@ const { worldId, visuals, layer } = defineProps<{
     </template>
 
     <!-- WORLD 4: Sunken Jade — Bold Carved Greek-Key Labyrinth Spiral -->
-    <template v-else>
+    <template v-else-if="worldId === 'sunken-jade'">
       <!-- Left Face Spiral -->
       <g transform="translate(16.5, 40.6) skewY(26.1)">
         <rect
@@ -463,6 +463,278 @@ const { worldId, visuals, layer } = defineProps<{
           stroke-width="1"
           stroke-linejoin="round"
         />
+      </g>
+    </template>
+
+    <!-- WORLD 5: Echo Caverns — Concentric Sound-Ripple Arcs rimmed in Electric Coral -->
+    <template v-else-if="worldId === 'echo-caverns'">
+      <!-- Left Face: Acoustic Ripple Monolith Relief -->
+      <g transform="translate(16.5, 40.6) skewY(26.1)">
+        <rect
+          x="-11.2"
+          y="-13.5"
+          width="22.4"
+          height="27"
+          rx="1"
+          fill="rgba(11, 14, 23, 0.28)"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+        />
+        <!-- Striated crystal limestone horizontal seams -->
+        <path
+          d="M -11,-8 L 11,-8 M -11,8 L 11,8"
+          stroke="#0B0E17"
+          stroke-width="0.9"
+          stroke-opacity="0.65"
+        />
+        <!-- Concentric acoustic ripple arcs -->
+        <path
+          d="M -7.5,-9.5 Q 0,-12 7.5,-9.5 M -7.5,9.5 Q 0,12 7.5,9.5 M -9,-5.2 Q -10.5,0 -9,5.2 M 9,-5.2 Q 10.5,0 9,5.2"
+          fill="none"
+          stroke="#0B0E17"
+          stroke-width="2.1"
+          stroke-linecap="round"
+        />
+        <path
+          d="M -7.5,-9.5 Q 0,-12 7.5,-9.5 M -7.5,9.5 Q 0,12 7.5,9.5 M -9,-5.2 Q -10.5,0 -9,5.2 M 9,-5.2 Q 10.5,0 9,5.2"
+          fill="none"
+          stroke="#FB7185"
+          stroke-width="0.85"
+          stroke-opacity="0.72"
+          stroke-linecap="round"
+        />
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="6.2"
+          ry="7.4"
+          fill="rgba(11, 14, 23, 0.34)"
+          stroke="#0B0E17"
+          stroke-width="1.6"
+        />
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="3.2"
+          ry="4"
+          fill="none"
+          stroke="#2DD4BF"
+          stroke-width="0.95"
+          stroke-opacity="0.78"
+        />
+        <circle cx="0" cy="0" r="1.4" fill="#FB7185" stroke="#0B0E17" stroke-width="0.8" />
+      </g>
+      <!-- Right Face: Shadowed Acoustic Resonance Relief -->
+      <g transform="translate(47.5, 40.6) skewY(-26.1)">
+        <rect
+          x="-11.2"
+          y="-13.5"
+          width="22.4"
+          height="27"
+          rx="1"
+          fill="rgba(11, 14, 23, 0.38)"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+        />
+        <path
+          d="M -7.5,-9.5 Q 0,-12 7.5,-9.5 M -7.5,9.5 Q 0,12 7.5,9.5"
+          fill="none"
+          stroke="#0B0E17"
+          stroke-width="1.9"
+          stroke-linecap="round"
+        />
+        <path
+          d="M -7.5,-9.5 Q 0,-12 7.5,-9.5 M -7.5,9.5 Q 0,12 7.5,9.5"
+          fill="none"
+          stroke="#FB7185"
+          stroke-width="0.7"
+          stroke-opacity="0.48"
+          stroke-linecap="round"
+        />
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="6.2"
+          ry="7.4"
+          fill="rgba(11, 14, 23, 0.42)"
+          stroke="#0B0E17"
+          stroke-width="1.5"
+        />
+        <ellipse
+          cx="0"
+          cy="0"
+          rx="3"
+          ry="3.8"
+          fill="none"
+          stroke="#2DD4BF"
+          stroke-width="0.8"
+          stroke-opacity="0.45"
+        />
+      </g>
+    </template>
+
+    <!-- WORLD 6: Runestone Citadel — Nested Procedure Sigils & Fine Gold Hairline Channels -->
+    <template v-else-if="worldId === 'runestone-citadel'">
+      <!-- Left Face: Gilded Nested Procedure Sigil -->
+      <g transform="translate(16.5, 40.6) skewY(26.1)">
+        <rect
+          x="-11.2"
+          y="-13.5"
+          width="22.4"
+          height="27"
+          rx="0.6"
+          fill="rgba(11, 14, 23, 0.26)"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+        />
+        <!-- Fine gilded frame inlay -->
+        <rect
+          x="-9.4"
+          y="-11.4"
+          width="18.8"
+          height="22.8"
+          fill="none"
+          stroke="#FBBF24"
+          stroke-width="0.85"
+          stroke-opacity="0.72"
+        />
+        <!-- Outer carved procedure shield-sigil -->
+        <polygon
+          points="0,-9.2 7.4,-4.5 6.2,5.5 0,9.8 -6.2,5.5 -7.4,-4.5"
+          :fill="visuals.carvedLeftFill"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+          stroke-linejoin="round"
+        />
+        <!-- Inner nested sigil -->
+        <polygon
+          points="0,-5.4 4.2,-2.6 3.4,3.2 0,5.6 -3.4,3.2 -4.2,-2.6"
+          fill="rgba(11, 14, 23, 0.36)"
+          stroke="#FBBF24"
+          stroke-width="0.95"
+          stroke-linejoin="round"
+        />
+        <circle cx="0" cy="0.2" r="1.4" fill="#E0F2FE" stroke="#0B0E17" stroke-width="0.7" />
+      </g>
+      <!-- Right Face: Shadowed Gilded Procedure Sigil -->
+      <g transform="translate(47.5, 40.6) skewY(-26.1)">
+        <rect
+          x="-11.2"
+          y="-13.5"
+          width="22.4"
+          height="27"
+          rx="0.6"
+          fill="rgba(11, 14, 23, 0.38)"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+        />
+        <rect
+          x="-9.4"
+          y="-11.4"
+          width="18.8"
+          height="22.8"
+          fill="none"
+          stroke="#FBBF24"
+          stroke-width="0.75"
+          stroke-opacity="0.48"
+        />
+        <polygon
+          points="0,-9.2 7.4,-4.5 6.2,5.5 0,9.8 -6.2,5.5 -7.4,-4.5"
+          :fill="visuals.carvedRightFill"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="0,-5.4 4.2,-2.6 3.4,3.2 0,5.6 -3.4,3.2 -4.2,-2.6"
+          fill="rgba(11, 14, 23, 0.45)"
+          stroke="#FBBF24"
+          stroke-width="0.8"
+          stroke-opacity="0.6"
+          stroke-linejoin="round"
+        />
+      </g>
+    </template>
+
+    <!-- WORLD 7: The Master's Sanctum — Self-Similar Recursive Spiral Reliefs in Iridescent Violet -->
+    <template v-else>
+      <!-- Left Face: Recursive Nested Diamond Spiral -->
+      <g transform="translate(16.5, 40.6) skewY(26.1)">
+        <rect
+          x="-11.2"
+          y="-13.5"
+          width="22.4"
+          height="27"
+          rx="0.8"
+          fill="rgba(11, 14, 23, 0.34)"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+        />
+        <!-- Recursive self-similar diamond frames -->
+        <polygon
+          points="0,-11.2 9.2,0 0,11.2 -9.2,0"
+          fill="none"
+          stroke="#A78BFA"
+          stroke-width="1.05"
+          stroke-opacity="0.72"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="0,-7.4 6,0 0,7.4 -6,0"
+          fill="rgba(11, 14, 23, 0.4)"
+          stroke="#0B0E17"
+          stroke-width="1.4"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="0,-7.4 6,0 0,7.4 -6,0"
+          fill="none"
+          stroke="#E0F2FE"
+          stroke-width="0.75"
+          stroke-opacity="0.75"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="0,-3.6 3,0 0,3.6 -3,0"
+          fill="#A78BFA"
+          fill-opacity="0.35"
+          stroke="#E0F2FE"
+          stroke-width="0.85"
+          stroke-linejoin="round"
+        />
+        <!-- Starlight corner pinpoints -->
+        <circle cx="-7.8" cy="-9.5" r="0.75" fill="#E0F2FE" />
+        <circle cx="7.8" cy="9.5" r="0.75" fill="#E0F2FE" />
+      </g>
+      <!-- Right Face: Shadowed Recursive Relief -->
+      <g transform="translate(47.5, 40.6) skewY(-26.1)">
+        <rect
+          x="-11.2"
+          y="-13.5"
+          width="22.4"
+          height="27"
+          rx="0.8"
+          fill="rgba(11, 14, 23, 0.46)"
+          stroke="#0B0E17"
+          stroke-width="1.45"
+        />
+        <polygon
+          points="0,-11.2 9.2,0 0,11.2 -9.2,0"
+          fill="none"
+          stroke="#A78BFA"
+          stroke-width="0.9"
+          stroke-opacity="0.48"
+          stroke-linejoin="round"
+        />
+        <polygon
+          points="0,-6.6 5.4,0 0,6.6 -5.4,0"
+          fill="rgba(11, 14, 23, 0.5)"
+          stroke="#E0F2FE"
+          stroke-width="0.65"
+          stroke-opacity="0.5"
+          stroke-linejoin="round"
+        />
+        <circle cx="0" cy="0" r="1.2" fill="#A78BFA" fill-opacity="0.7" />
       </g>
     </template>
   </g>
@@ -698,7 +970,7 @@ const { worldId, visuals, layer } = defineProps<{
     </template>
 
     <!-- WORLD 4: Sunken Jade — Bold Temple Greek-Key Labyrinth Spiral -->
-    <template v-else>
+    <template v-else-if="worldId === 'sunken-jade'">
       <polygon
         points="32,4.4 55.4,16 32,27.6 8.6,16"
         fill="rgba(11, 14, 23, 0.22)"
@@ -729,6 +1001,137 @@ const { worldId, visuals, layer } = defineProps<{
         stroke-width="1"
         stroke-linejoin="round"
       />
+    </template>
+
+    <!-- WORLD 5: Echo Caverns — Concentric Sound-Ripple Arcs on Limestone Top -->
+    <template v-else-if="worldId === 'echo-caverns'">
+      <polygon
+        points="32,4.4 55.4,16 32,27.6 8.6,16"
+        fill="rgba(11, 14, 23, 0.24)"
+        stroke="#0B0E17"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <ellipse cx="32" cy="16" rx="16.4" ry="8.1" fill="none" stroke="#0B0E17" stroke-width="2.1" />
+      <ellipse
+        cx="32"
+        cy="16"
+        rx="16.4"
+        ry="8.1"
+        fill="none"
+        stroke="#FB7185"
+        stroke-width="0.9"
+        stroke-opacity="0.72"
+        stroke-dasharray="8 3"
+      />
+      <ellipse
+        cx="32"
+        cy="16"
+        rx="10.4"
+        ry="5.2"
+        fill="rgba(11, 14, 23, 0.3)"
+        stroke="#0B0E17"
+        stroke-width="1.7"
+      />
+      <ellipse
+        cx="32"
+        cy="16"
+        rx="10.4"
+        ry="5.2"
+        fill="none"
+        stroke="#2DD4BF"
+        stroke-width="0.85"
+        stroke-opacity="0.72"
+      />
+      <ellipse
+        cx="32"
+        cy="16"
+        rx="4.2"
+        ry="2.1"
+        fill="#FB7185"
+        fill-opacity="0.45"
+        stroke="#0B0E17"
+        stroke-width="1.1"
+      />
+    </template>
+
+    <!-- WORLD 6: Runestone Citadel — Nested Gilded Procedure Sigil Top -->
+    <template v-else-if="worldId === 'runestone-citadel'">
+      <polygon
+        points="32,4.2 55.6,16 32,27.8 8.4,16"
+        fill="rgba(11, 14, 23, 0.24)"
+        stroke="#0B0E17"
+        stroke-width="1.4"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,5.6 52.8,16 32,26.4 11.2,16"
+        fill="none"
+        stroke="#FBBF24"
+        stroke-width="0.9"
+        stroke-opacity="0.78"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,9.2 45.6,16 32,22.8 18.4,16"
+        :fill="visuals.carvedTopFill"
+        stroke="#0B0E17"
+        stroke-width="1.35"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,12 40,16 32,20 24,16"
+        fill="rgba(11, 14, 23, 0.34)"
+        stroke="#FBBF24"
+        stroke-width="0.9"
+        stroke-linejoin="round"
+      />
+      <ellipse
+        cx="32"
+        cy="16"
+        rx="2.4"
+        ry="1.2"
+        fill="#E0F2FE"
+        stroke="#0B0E17"
+        stroke-width="0.7"
+      />
+    </template>
+
+    <!-- WORLD 7: The Master's Sanctum — Recursive Starlit Obsidian Top -->
+    <template v-else>
+      <polygon
+        points="32,4.2 55.6,16 32,27.8 8.4,16"
+        fill="rgba(11, 14, 23, 0.32)"
+        stroke="#0B0E17"
+        stroke-width="1.4"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,6.2 51.6,16 32,25.8 12.4,16"
+        fill="none"
+        stroke="#A78BFA"
+        stroke-width="1"
+        stroke-opacity="0.78"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,9.8 44.4,16 32,22.2 19.6,16"
+        fill="rgba(11, 14, 23, 0.42)"
+        stroke="#E0F2FE"
+        stroke-width="0.85"
+        stroke-opacity="0.8"
+        stroke-linejoin="round"
+      />
+      <polygon
+        points="32,12.8 38.4,16 32,19.2 25.6,16"
+        fill="#A78BFA"
+        fill-opacity="0.4"
+        stroke="#E0F2FE"
+        stroke-width="0.85"
+        stroke-linejoin="round"
+      />
+      <circle cx="21" cy="12" r="0.7" fill="#E0F2FE" />
+      <circle cx="43" cy="20" r="0.7" fill="#E0F2FE" />
     </template>
   </g>
 </template>

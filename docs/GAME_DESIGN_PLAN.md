@@ -1,5 +1,8 @@
 # Algorune — Game Design & Technical Plan
 
+> [!NOTE]
+> **Superseded for Campaign, Worlds & Game Loop (v2):** The legacy 4-world / 20-level campaign and v1 block set below have been superseded by the approved **40-Level v2.2 Master Spec** in [WORLD_AND_LEVEL_BLUEPRINT.md](./WORLD_AND_LEVEL_BLUEPRINT.md) (6 Campaign Worlds + 4-Trial Master's Sanctum, 1–5 lanes / 1–2 floors / fragmented islands / open fields, Variables, `WHILE`, Voice/Text Input & Voipi TTS `SAY`, Gemini SFX, Multi-Path Runic Mastery & True Big-O, and Input-Tape Replay VM). Technical notes below remain as v1 historical reference.
+
 > **Positioning:** Web-First Indie algorithmic puzzle game for ages **7–20** (bilingual **FR / EN**), set in the **Mystic Bioluminescent Monolith Ruins** universe (see [ART_DIRECTION.md](./ART_DIRECTION.md)), built on **Nuxt 4.7 + Nitro v3 (`nitro`) + ViteHub (`vite-hub/nuxt`)** targeting **Cloudflare Workers**.
 
 ---

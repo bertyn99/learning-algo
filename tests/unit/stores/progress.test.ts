@@ -19,7 +19,7 @@ describe("progress store", () => {
     const progress = useProgressStore();
     await progress.load();
 
-    expect(progress.saveData.version).toBe(1);
+    expect(progress.saveData.version).toBe(2);
     expect(progress.saveData.worlds["abyssal-sanctum"]?.unlocked).toBe(true);
 
     await progress.recordCompletion({

@@ -2,48 +2,72 @@
 import type { RobotMood } from "#shared/ports/stage.port";
 import type { Command, Direction, Tile, TileType } from "#shared/schemas/level.zod";
 import type { RuneGlyph, WorldId } from "#shared/schemas/world.zod";
-import { computed, ref } from "vue";
+import { computed, shallowRef } from "vue";
 import { useI18n } from "vue-i18n";
 import IsometricRobot from "~/components/game/assets/IsometricRobot.vue";
 import IsometricTile from "~/components/game/assets/IsometricTile.vue";
 import RuneMedallion from "~/components/game/RuneMedallion.vue";
+import { useLocalize } from "~/composables/useLocalize";
 import { getWorldTheme, WORLD_LIST } from "~/data/worlds";
 
 type AssetCategory = "tile" | "robot" | "medallion" | "matrix";
 
 const { locale } = useI18n();
+const { localize } = useLocalize();
 const isEn = computed(() => locale.value.startsWith("en"));
 
 // Global inspection controls
-const activeCategory = ref<AssetCategory>("tile");
-const selectedWorldId = ref<WorldId>("abyssal-sanctum");
-const zoomLevel = ref<number>(2);
-const showCheckerboardPair = ref<boolean>(true);
+const activeCategory = shallowRef<AssetCategory>("tile");
+const selectedWorldId = shallowRef<WorldId>("abyssal-sanctum");
+const zoomLevel = shallowRef<number>(2);
+const showCheckerboardPair = shallowRef<boolean>(true);
 
 const currentTheme = computed(() => getWorldTheme(selectedWorldId.value));
 
 // --- Tile Inspector State ---
-const tileType = ref<TileType>("ground");
-const tileHeight = ref<number>(1);
-const tileTone = ref<"light" | "dark">("light");
-const tileIsGoal = ref<boolean>(false);
-const tileIsLit = ref<boolean>(false);
-const tileIsActive = ref<boolean>(false);
-const tileIsSelected = ref<boolean>(false);
-const tileInteractiveOn = ref<boolean>(true);
-const tileShowVoidGrid = ref<boolean>(true);
-const tileSensorRune = ref<RuneGlyph | undefined>(undefined);
-const tileLinkRune = ref<RuneGlyph | undefined>(undefined);
-const tileStartDir = ref<Direction | null>(null);
+const tileType = shallowRef<TileType>("ground");
+const tileHeight = shallowRef<number>(1);
+const tileTone = shallowRef<"light" | "dark">("light");
+const tileIsGoal = shallowRef<boolean>(false);
+const tileIsLit = shallowRef<boolean>(false);
+const tileIsEclipse = shallowRef<boolean>(false);
+const tileIsOptional = shallowRef<boolean>(false);
+const tileProbeMode = shallowRef<boolean>(false);
+const tileCutaway = shallowRef<boolean>(false);
+const tileIsActive = shallowRef<boolean>(false);
+const tileIsSelected = shallowRef<boolean>(false);
+const tileInteractiveOn = shallowRef<boolean>(true);
+const tileShowVoidGrid = shallowRef<boolean>(true);
+const tileSensorRune = shallowRef<RuneGlyph | undefined>(undefined);
+const tileLinkRune = shallowRef<RuneGlyph | undefined>(undefined);
+const tileStartDir = shallowRef<Direction | null>(null);
 
-const inspectedTile = computed<Tile>(() => ({
-  x: tileTone.value === "light" ? 0 : 1,
-  y: 0,
-  type: tileType.value,
-  height: tileHeight.value,
-  sensorRune: tileSensorRune.value,
-  linkRune: tileLinkRune.value,
-}));
+function makeTile(partial: Partial<Tile> & Pick<Tile, "x" | "y" | "type" | "height">): Tile {
+  return {
+    floor: partial.height >= 2 ? 1 : 0,
+    strictGate: false,
+    probeMode: false,
+    ...partial,
+  };
+}
+
+const inspectedTile = computed<Tile>(() =>
+  makeTile({
+    x: tileTone.value === "light" ? 0 : 1,
+    y: 0,
+    floor: tileHeight.value >= 2 ? 1 : 0,
+    type: tileType.value,
+    height: tileHeight.value,
+    probeMode: tileProbeMode.value,
+    cutaway: tileCutaway.value || undefined,
+    threshold:
+      tileType.value === "threshold_gate"
+        ? { slot: "A", minVar: 3, minShards: 3, matchShards: true }
+        : undefined,
+    sensorRune: tileSensorRune.value,
+    linkRune: tileLinkRune.value,
+  }),
+);
 
 const pairTile = computed<Tile>(() => ({
   ...inspectedTile.value,
@@ -51,21 +75,28 @@ const pairTile = computed<Tile>(() => ({
 }));
 
 // --- Robot Inspector State ---
-const robotDir = ref<Direction>("E");
-const robotAction = ref<Command | null>(null);
-const robotMood = ref<RobotMood>("idle");
+const robotDir = shallowRef<Direction>("E");
+const robotAction = shallowRef<Command | null>(null);
+const robotMood = shallowRef<RobotMood>("idle");
 
 // --- Medallion Inspector State ---
-const medallionFamily = ref<"sequence" | "loop" | "condition" | "procedure">("sequence");
-const medallionIterations = ref<number>(3);
-const medallionSize = ref<"sm" | "md">("md");
+type MedallionFamily = "sequence" | "loop" | "condition" | "variable" | "voice" | "procedure";
+const medallionFamily = shallowRef<MedallionFamily>("sequence");
+const medallionIterations = shallowRef<number>(3);
+const medallionSize = shallowRef<"sm" | "md">("md");
+const medallionShowCount = shallowRef<boolean>(true);
 
 const tileTypeOptions: { id: TileType; labelFr: string; labelEn: string }[] = [
   { id: "ground", labelFr: "Sol", labelEn: "Ground" },
   { id: "switch", labelFr: "Interrupteur", labelEn: "Switch" },
   { id: "door", labelFr: "Porte", labelEn: "Gate" },
+  { id: "threshold_gate", labelFr: "Porte Seuil", labelEn: "Threshold" },
+  { id: "whisper_gate", labelFr: "Porte Murmure", labelEn: "Whisper" },
   { id: "teleport", labelFr: "Portail", labelEn: "Portal" },
   { id: "cracked", labelFr: "Fragile", labelEn: "Cracked" },
+  { id: "shard", labelFr: "Éclat", labelEn: "Shard" },
+  { id: "echo_monolith", labelFr: "Monolithe", labelEn: "Monolith" },
+  { id: "exit", labelFr: "Sortie", labelEn: "Exit" },
   { id: "void", labelFr: "Vide", labelEn: "Void" },
 ];
 
@@ -84,17 +115,17 @@ const actionOptions: { id: Command | null; label: string }[] = [
   { id: "TURN_R", label: "TURN_R" },
   { id: "JUMP", label: "JUMP" },
   { id: "LIGHT", label: "LIGHT" },
-  { id: "P1", label: "P1" },
 ];
 const moodOptions: RobotMood[] = ["idle", "win", "bonk", "dizzy", "confused"];
 
-const medallionFamilies: { id: "sequence" | "loop" | "condition" | "procedure"; label: string }[] =
-  [
-    { id: "sequence", label: "Sequence" },
-    { id: "loop", label: "Loop" },
-    { id: "condition", label: "Condition" },
-    { id: "procedure", label: "Procedure" },
-  ];
+const medallionFamilies: { id: MedallionFamily; label: string }[] = [
+  { id: "sequence", label: "Sequence" },
+  { id: "loop", label: "Loop" },
+  { id: "condition", label: "Condition" },
+  { id: "variable", label: "Variable" },
+  { id: "voice", label: "Echo / Voice" },
+  { id: "procedure", label: "Procedure" },
+];
 
 function triggerRobotAction(action: Command | null) {
   robotAction.value = null;
@@ -108,6 +139,8 @@ interface MatrixTileEntry {
   labelEn: string;
   tile: Tile;
   isGoal?: boolean;
+  isEclipseGoal?: boolean;
+  isOptionalGoal?: boolean;
   isLit?: boolean;
   isInteractiveOn?: boolean;
 }
@@ -116,180 +149,151 @@ const matrixTiles: MatrixTileEntry[] = [
   {
     labelFr: "Sol Clair",
     labelEn: "Light Ground",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "ground",
-      height: 0,
-    },
+    tile: makeTile({ x: 0, y: 0, type: "ground", height: 0 }),
   },
   {
     labelFr: "Sol Sombre",
     labelEn: "Dark Ground",
-    tile: {
-      x: 1,
-      y: 0,
-      type: "ground",
-      height: 0,
-    },
+    tile: makeTile({ x: 1, y: 0, type: "ground", height: 0 }),
   },
   {
     labelFr: "Bloc Sculpté H1",
     labelEn: "Carved Block H1",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "ground",
-      height: 1,
-    },
+    tile: makeTile({ x: 0, y: 0, type: "ground", height: 1 }),
   },
   {
     labelFr: "Monolithe H2",
     labelEn: "Stepped H2",
-    tile: {
-      x: 1,
-      y: 0,
-      type: "ground",
-      height: 2,
-    },
+    tile: makeTile({ x: 1, y: 0, type: "ground", height: 2 }),
   },
   {
     labelFr: "Balise Éteinte",
     labelEn: "Goal (Unlit)",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "ground",
-      height: 0,
-    },
+    tile: makeTile({ x: 0, y: 0, type: "ground", height: 0 }),
     isGoal: true,
     isLit: false,
   },
   {
     labelFr: "Balise Allumée",
     labelEn: "Goal (Lit)",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "ground",
-      height: 0,
-    },
+    tile: makeTile({ x: 0, y: 0, type: "ground", height: 0 }),
     isGoal: true,
+    isLit: true,
+  },
+  {
+    labelFr: "Lampe Éclipse",
+    labelEn: "Eclipse Lamp",
+    tile: makeTile({ x: 1, y: 0, type: "ground", height: 0 }),
+    isGoal: true,
+    isEclipseGoal: true,
+    isLit: true,
+  },
+  {
+    labelFr: "Balise Bonus ★",
+    labelEn: "Bonus Goal ★",
+    tile: makeTile({ x: 0, y: 0, type: "ground", height: 0 }),
+    isGoal: true,
+    isOptionalGoal: true,
     isLit: true,
   },
   {
     labelFr: "Interrupteur Off",
     labelEn: "Switch Off",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "switch",
-      height: 0,
-      linkRune: "diamond",
-    },
+    tile: makeTile({ x: 0, y: 0, type: "switch", height: 0, linkRune: "diamond" }),
     isInteractiveOn: false,
   },
   {
     labelFr: "Interrupteur On",
     labelEn: "Switch On",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "switch",
-      height: 0,
-      linkRune: "diamond",
-    },
+    tile: makeTile({ x: 0, y: 0, type: "switch", height: 0, linkRune: "diamond" }),
     isInteractiveOn: true,
   },
   {
     labelFr: "Porte Fermée",
     labelEn: "Gate Closed",
-    tile: {
-      x: 1,
-      y: 0,
-      type: "door",
-      height: 0,
-      linkRune: "diamond",
-    },
+    tile: makeTile({ x: 1, y: 0, type: "door", height: 0, linkRune: "diamond" }),
     isInteractiveOn: false,
   },
   {
     labelFr: "Porte Ouverte",
     labelEn: "Gate Open",
-    tile: {
-      x: 1,
-      y: 0,
-      type: "door",
-      height: 0,
-      linkRune: "diamond",
-    },
+    tile: makeTile({ x: 1, y: 0, type: "door", height: 0, linkRune: "diamond" }),
     isInteractiveOn: true,
+  },
+  {
+    labelFr: "Porte Seuil",
+    labelEn: "Threshold Gate",
+    tile: makeTile({
+      x: 0,
+      y: 0,
+      type: "threshold_gate",
+      height: 0,
+      threshold: { slot: "A", minVar: 3, minShards: 3, matchShards: true },
+    }),
+    isInteractiveOn: false,
+  },
+  {
+    labelFr: "Porte Murmure",
+    labelEn: "Whisper Gate",
+    tile: makeTile({ x: 1, y: 0, type: "whisper_gate", height: 0 }),
+    isInteractiveOn: false,
   },
   {
     labelFr: "Portail Astral",
     labelEn: "Astral Portal",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "teleport",
-      height: 0,
-      linkRune: "triangle",
-    },
+    tile: makeTile({ x: 0, y: 0, type: "teleport", height: 0, linkRune: "triangle" }),
   },
   {
     labelFr: "Dalle Fragile",
     labelEn: "Cracked Slab",
-    tile: {
-      x: 1,
-      y: 0,
-      type: "cracked",
-      height: 0,
-    },
+    tile: makeTile({ x: 1, y: 0, type: "cracked", height: 0 }),
     isInteractiveOn: true,
+  },
+  {
+    labelFr: "Éclat de Jade",
+    labelEn: "Jade Shard",
+    tile: makeTile({ x: 0, y: 0, type: "shard", height: 0 }),
+    isInteractiveOn: true,
+  },
+  {
+    labelFr: "Monolithe Écho",
+    labelEn: "Echo Monolith",
+    tile: makeTile({ x: 1, y: 0, type: "echo_monolith", height: 0 }),
+  },
+  {
+    labelFr: "Monolithe Sonde",
+    labelEn: "Probe Monolith",
+    tile: makeTile({ x: 0, y: 0, type: "echo_monolith", height: 0, probeMode: true }),
+  },
+  {
+    labelFr: "Arche Étage 2",
+    labelEn: "Cutaway Arch F1",
+    tile: makeTile({ x: 1, y: 0, type: "ground", height: 2, floor: 1, cutaway: true }),
+  },
+  {
+    labelFr: "Sortie",
+    labelEn: "Exit Portal",
+    tile: makeTile({ x: 0, y: 0, type: "exit", height: 0 }),
   },
   {
     labelFr: "Rune Capteur ○",
     labelEn: "Sensor ○",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "ground",
-      height: 0,
-      sensorRune: "circle",
-    },
+    tile: makeTile({ x: 0, y: 0, type: "ground", height: 0, sensorRune: "circle" }),
   },
   {
     labelFr: "Rune Capteur △",
     labelEn: "Sensor △",
-    tile: {
-      x: 1,
-      y: 0,
-      type: "ground",
-      height: 0,
-      sensorRune: "triangle",
-    },
+    tile: makeTile({ x: 1, y: 0, type: "ground", height: 0, sensorRune: "triangle" }),
   },
   {
     labelFr: "Rune Capteur ◇",
     labelEn: "Sensor ◇",
-    tile: {
-      x: 0,
-      y: 0,
-      type: "ground",
-      height: 0,
-      sensorRune: "diamond",
-    },
+    tile: makeTile({ x: 0, y: 0, type: "ground", height: 0, sensorRune: "diamond" }),
   },
   {
     labelFr: "Rune Capteur ⬡",
     labelEn: "Sensor ⬡",
-    tile: {
-      x: 1,
-      y: 0,
-      type: "ground",
-      height: 0,
-      sensorRune: "hexagon",
-    },
+    tile: makeTile({ x: 1, y: 0, type: "ground", height: 0, sensorRune: "hexagon" }),
   },
 ];
 
@@ -298,6 +302,10 @@ function inspectMatrixItem(item: MatrixTileEntry) {
   tileHeight.value = item.tile.height || 0;
   tileTone.value = (item.tile.x + item.tile.y) % 2 === 0 ? "light" : "dark";
   tileIsGoal.value = Boolean(item.isGoal);
+  tileIsEclipse.value = Boolean(item.isEclipseGoal);
+  tileIsOptional.value = Boolean(item.isOptionalGoal);
+  tileProbeMode.value = Boolean(item.tile.probeMode);
+  tileCutaway.value = Boolean(item.tile.cutaway);
   tileIsLit.value = Boolean(item.isLit);
   tileInteractiveOn.value = item.isInteractiveOn ?? true;
   tileSensorRune.value = item.tile.sensorRune;
@@ -370,7 +378,8 @@ function inspectMatrixItem(item: MatrixTileEntry) {
 
       <!-- Canvas Frame -->
       <div
-        class="flex-1 min-h-0 rounded-lg border-2 border-[#252E4C] bg-[#0E111B]/95 relative overflow-auto custom-scrollbar flex items-center justify-center p-6"
+        class="flex-1 min-h-0 rounded-lg border-2 border-[#252E4C] bg-[#0E111B]/95 relative custom-scrollbar flex items-center justify-center p-6"
+        :class="activeCategory === 'matrix' ? 'overflow-auto' : 'overflow-hidden'"
       >
         <!-- Subtle dot-matrix background -->
         <div
@@ -393,6 +402,8 @@ function inspectMatrixItem(item: MatrixTileEntry) {
                 :tile="inspectedTile"
                 :theme="currentTheme"
                 :is-goal="tileIsGoal"
+                :is-eclipse-goal="tileIsEclipse"
+                :is-optional-goal="tileIsOptional"
                 :is-lit="tileIsLit"
                 :is-active="tileIsActive"
                 :is-selected="tileIsSelected"
@@ -410,6 +421,8 @@ function inspectMatrixItem(item: MatrixTileEntry) {
                 :tile="pairTile"
                 :theme="currentTheme"
                 :is-goal="tileIsGoal"
+                :is-eclipse-goal="tileIsEclipse"
+                :is-optional-goal="tileIsOptional"
                 :is-lit="tileIsLit"
                 :is-active="false"
                 :is-selected="false"
@@ -428,7 +441,7 @@ function inspectMatrixItem(item: MatrixTileEntry) {
         >
           <div class="relative w-16 h-16 flex items-center justify-center">
             <IsometricTile
-              :tile="{ x: 0, y: 0, type: 'ground', height: 0 }"
+              :tile="makeTile({ x: 0, y: 0, type: 'ground', height: 0 })"
               :theme="currentTheme"
               :is-active="true"
             />
@@ -456,6 +469,7 @@ function inspectMatrixItem(item: MatrixTileEntry) {
               :family="medallionFamily"
               :iterations="medallionIterations"
               :size="medallionSize"
+              :show-count="medallionShowCount"
             />
             <span class="text-[10px] font-mono uppercase text-stone-400">
               {{ medallionFamily }} ({{ medallionSize }})
@@ -483,6 +497,8 @@ function inspectMatrixItem(item: MatrixTileEntry) {
                   :tile="item.tile"
                   :theme="currentTheme"
                   :is-goal="item.isGoal"
+                  :is-eclipse-goal="item.isEclipseGoal"
+                  :is-optional-goal="item.isOptionalGoal"
                   :is-lit="item.isLit"
                   :is-interactive-on="item.isInteractiveOn ?? true"
                 />
@@ -531,7 +547,7 @@ function inspectMatrixItem(item: MatrixTileEntry) {
               class="w-3 h-3 rounded-full shrink-0"
               :style="{ backgroundColor: world.accentColor }"
             />
-            <span class="text-xs font-semibold truncate">{{ world.name }}</span>
+            <span class="text-xs font-semibold truncate">{{ localize(world.name) }}</span>
           </button>
         </div>
       </div>
@@ -627,6 +643,30 @@ function inspectMatrixItem(item: MatrixTileEntry) {
                 labelEn: 'Lit State',
                 val: tileIsLit,
                 set: (v: boolean) => (tileIsLit = v),
+              },
+              {
+                labelFr: 'Éclipse',
+                labelEn: 'Eclipse Lamp',
+                val: tileIsEclipse,
+                set: (v: boolean) => (tileIsEclipse = v),
+              },
+              {
+                labelFr: 'Bonus ★',
+                labelEn: 'Bonus Goal',
+                val: tileIsOptional,
+                set: (v: boolean) => (tileIsOptional = v),
+              },
+              {
+                labelFr: 'Mode Sonde',
+                labelEn: 'Probe Mode',
+                val: tileProbeMode,
+                set: (v: boolean) => (tileProbeMode = v),
+              },
+              {
+                labelFr: 'Arche Cutaway',
+                labelEn: 'Cutaway Arch',
+                val: tileCutaway,
+                set: (v: boolean) => (tileCutaway = v),
               },
               {
                 labelFr: 'Interactif ON',

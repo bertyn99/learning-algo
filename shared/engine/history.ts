@@ -1,4 +1,10 @@
-import type { ProgramBlock } from "../schemas/level.zod";
+import type {
+  ConditionExpr,
+  NumberExpr,
+  ProgramBlock,
+  SayExpr,
+  WordExpr,
+} from "../schemas/level.zod";
 import { cloneProgramBlock } from "./ast";
 
 export const MAX_HISTORY = 100;
@@ -8,27 +14,131 @@ export interface ProgramSnapshot {
   proc1: ProgramBlock[];
 }
 
+function canonicalizeNumberExpr(expr: NumberExpr): Record<string, unknown> {
+  switch (expr.kind) {
+    case "literal":
+      return { kind: expr.kind, value: expr.value };
+    case "var":
+      return { kind: expr.kind, slot: expr.slot };
+    case "param":
+      return { kind: expr.kind };
+  }
+}
+
+function canonicalizeWordExpr(expr: WordExpr): Record<string, unknown> {
+  switch (expr.kind) {
+    case "literal":
+      return { kind: expr.kind, value: expr.value };
+    case "var":
+      return { kind: expr.kind, slot: expr.slot };
+  }
+}
+
+function canonicalizeSayExpr(expr: SayExpr): Record<string, unknown> {
+  switch (expr.kind) {
+    case "literal_num":
+    case "literal_word":
+      return { kind: expr.kind, value: expr.value };
+    case "var":
+      return { kind: expr.kind, slot: expr.slot };
+    case "param":
+      return { kind: expr.kind };
+  }
+}
+
+function canonicalizeCondition(cond: ConditionExpr): Record<string, unknown> {
+  switch (cond.kind) {
+    case "on_rune":
+      return { kind: cond.kind, rune: cond.rune };
+    case "on_exit":
+    case "front_clear":
+      return { kind: cond.kind };
+    case "on_lamp":
+      return { kind: cond.kind, state: cond.state };
+    case "compare_num":
+      return {
+        kind: cond.kind,
+        left: canonicalizeNumberExpr(cond.left),
+        op: cond.op,
+        right: canonicalizeNumberExpr(cond.right),
+      };
+    case "compare_word":
+      return {
+        kind: cond.kind,
+        left: canonicalizeWordExpr(cond.left),
+        op: cond.op,
+        right: canonicalizeWordExpr(cond.right),
+      };
+    case "not":
+      return { kind: cond.kind, expr: canonicalizeCondition(cond.expr) };
+    case "and":
+    case "or":
+      return {
+        kind: cond.kind,
+        left: canonicalizeCondition(cond.left),
+        right: canonicalizeCondition(cond.right),
+      };
+  }
+}
+
 function canonicalizeBlock(block: ProgramBlock): Record<string, unknown> {
-  const canonical: Record<string, unknown> = {
-    id: block.id,
-    type: block.type,
-  };
-  if (block.command !== undefined) {
-    canonical.command = block.command;
+  switch (block.type) {
+    case "COMMAND":
+      return { id: block.id, type: block.type, command: block.command };
+    case "PROC_CALL":
+      return {
+        id: block.id,
+        type: block.type,
+        proc: block.proc,
+        ...(block.arg ? { arg: canonicalizeNumberExpr(block.arg) } : {}),
+      };
+    case "LOOP":
+      return {
+        id: block.id,
+        type: block.type,
+        count: canonicalizeNumberExpr(block.count),
+        children: block.children.map(canonicalizeBlock),
+      };
+    case "WHILE":
+      return {
+        id: block.id,
+        type: block.type,
+        condition: canonicalizeCondition(block.condition),
+        children: block.children.map(canonicalizeBlock),
+      };
+    case "IF_ELSE":
+      return {
+        id: block.id,
+        type: block.type,
+        condition: canonicalizeCondition(block.condition),
+        children: block.children.map(canonicalizeBlock),
+        ...(block.elseChildren !== undefined
+          ? { elseChildren: block.elseChildren.map(canonicalizeBlock) }
+          : {}),
+      };
+    case "VAR_SET":
+      return {
+        id: block.id,
+        type: block.type,
+        target: block.target,
+        value: canonicalizeNumberExpr(block.value),
+      };
+    case "VAR_CHANGE":
+      return {
+        id: block.id,
+        type: block.type,
+        target: block.target,
+        op: block.op,
+        delta: canonicalizeNumberExpr(block.delta),
+      };
+    case "VAR_READ":
+    case "VAR_DIV2":
+    case "INPUT_ASK":
+    case "INPUT_LISTEN":
+      return { id: block.id, type: block.type, target: block.target };
+    case "OUTPUT_SAY":
+      return { id: block.id, type: block.type, value: canonicalizeSayExpr(block.value) };
   }
-  if (block.iterations !== undefined) {
-    canonical.iterations = block.iterations;
-  }
-  if (block.conditionRune !== undefined) {
-    canonical.conditionRune = block.conditionRune;
-  }
-  if (block.conditionColor !== undefined) {
-    canonical.conditionColor = block.conditionColor;
-  }
-  if (block.children !== undefined) {
-    canonical.children = block.children.map(canonicalizeBlock);
-  }
-  return canonical;
 }
 
 /**
@@ -114,9 +224,6 @@ export class ProgramHistory {
     return true;
   }
 
-  /**
-   * Discards the current snapshot (e.g., an over-limit rejected drag) without pushing to redo.
-   */
   discardCurrent(): ProgramSnapshot | null {
     if (!this.canUndo) {
       return null;

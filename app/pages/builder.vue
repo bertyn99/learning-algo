@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { BlockType, Command, Tile } from "#shared/schemas/level.zod";
+import type { LocalizedText, PaletteToken, Tile } from "#shared/schemas/level.zod";
 import type { RuneGlyph } from "#shared/schemas/world.zod";
 import type { BuilderTool } from "~/composables/game/useLevelBuilder";
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { useEventListener } from "@vueuse/core";
+import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import AssetShowcase from "~/components/builder/AssetShowcase.vue";
@@ -33,9 +34,9 @@ const {
 } = builder;
 
 const currentTheme = computed(() => getWorldTheme(level.worldId));
-const builderMode = ref<"level" | "assets">("level");
-const showJsonModal = ref(false);
-const jsonBuffer = ref("");
+const builderMode = shallowRef<"level" | "assets">("level");
+const showJsonModal = shallowRef(false);
+const jsonBuffer = shallowRef("");
 const overlayStack = useOverlayStack();
 
 watch(showJsonModal, (isOpen) => {
@@ -48,12 +49,13 @@ watch(showJsonModal, (isOpen) => {
   }
 });
 
-onMounted(() => {
-  window.addEventListener("keydown", overlayStack.handleKeydown);
-});
+useEventListener(
+  typeof window !== "undefined" ? window : undefined,
+  "keydown",
+  overlayStack.handleKeydown,
+);
 
 onBeforeUnmount(() => {
-  window.removeEventListener("keydown", overlayStack.handleKeydown);
   overlayStack.pop("builder-json-modal");
 });
 
@@ -124,6 +126,21 @@ const tileTools = computed<{ id: BuilderTool; label: string; icon: string }[]>((
       label: isEn ? "Cracked" : "Fragile",
       icon: "i-ph-warning-octagon-bold",
     },
+    {
+      id: "shard",
+      label: isEn ? "Shard" : "Éclat",
+      icon: "i-ph-sparkle-fill",
+    },
+    {
+      id: "echo_monolith",
+      label: isEn ? "Monolith" : "Monolithe",
+      icon: "i-ph-waveform-bold",
+    },
+    {
+      id: "exit",
+      label: isEn ? "Exit" : "Sortie",
+      icon: "i-ph-sign-out-bold",
+    },
   ];
 });
 
@@ -169,38 +186,26 @@ const runeOptions: {
   },
 ];
 
-const blockOptions = computed<{ id: Command | BlockType; label: string }[]>(() => {
+const blockOptions = computed<{ id: PaletteToken; label: string }[]>(() => {
   const isEn = locale.value.startsWith("en");
   return [
-    {
-      id: "MOVE",
-      label: isEn ? "Move" : "Avancer",
-    },
-    {
-      id: "TURN_L",
-      label: isEn ? "Turn Left" : "Gauche",
-    },
-    {
-      id: "TURN_R",
-      label: isEn ? "Turn Right" : "Droite",
-    },
-    {
-      id: "JUMP",
-      label: isEn ? "Jump" : "Sauter",
-    },
-    {
-      id: "LIGHT",
-      label: isEn ? "Light" : "Allumer",
-    },
-    { id: "P1", label: "P1" },
-    {
-      id: "LOOP",
-      label: isEn ? "Repeat" : "Répéter",
-    },
-    {
-      id: "IF_RUNE",
-      label: isEn ? "If Rune" : "Si Rune",
-    },
+    { id: "MOVE", label: isEn ? "Move" : "Avancer" },
+    { id: "TURN_L", label: isEn ? "Turn Left" : "Gauche" },
+    { id: "TURN_R", label: isEn ? "Turn Right" : "Droite" },
+    { id: "JUMP", label: isEn ? "Jump" : "Sauter" },
+    { id: "LIGHT", label: isEn ? "Light" : "Allumer" },
+    { id: "LOOP", label: isEn ? "Repeat" : "Répéter" },
+    { id: "WHILE", label: isEn ? "While" : "Tant que" },
+    { id: "IF_RUNE", label: isEn ? "If Rune" : "Si Rune" },
+    { id: "IF_ELSE", label: isEn ? "If / Else" : "Si / Sinon" },
+    { id: "VAR_SET", label: "[A] =" },
+    { id: "VAR_CHANGE", label: "[A] +=" },
+    { id: "VAR_READ", label: isEn ? "Read → [A]" : "Lire → [A]" },
+    { id: "INPUT_ASK", label: isEn ? "Ask" : "Demander" },
+    { id: "INPUT_LISTEN", label: isEn ? "Listen" : "Écouter" },
+    { id: "OUTPUT_SAY", label: isEn ? "Say" : "Dire" },
+    { id: "PROC_1", label: "P1" },
+    { id: "PROC_1_ARG", label: "P1(n)" },
   ];
 });
 
@@ -242,22 +247,18 @@ function handleBuilderTileClick(clickedTile: Tile) {
   applyToolToTile(clickedTile);
 }
 
-function getWorldName(world: { id: string; name: string }): string {
+function getWorldName(world: { id: string; name: LocalizedText }): string {
   const key = `worlds.${world.id}.name`;
   const translated = t(key);
-  return translated === key ? world.name : translated;
+  return translated === key ? localize(world.name) : translated;
 }
 
-function isBlockEnabled(blockId: Command | BlockType): boolean {
-  const list = level.availableBlocks as string[];
-  if (blockId === "IF_RUNE") {
-    return list.includes("IF_RUNE") || list.includes("IF_COLOR");
-  }
-  return list.includes(blockId);
+function isBlockEnabled(blockId: PaletteToken): boolean {
+  return level.availableBlocks.includes(blockId);
 }
 
-function handleToggleBlock(blockId: Command | BlockType) {
-  toggleAvailableBlock(blockId as Parameters<typeof toggleAvailableBlock>[0]);
+function handleToggleBlock(blockId: PaletteToken) {
+  toggleAvailableBlock(blockId);
 }
 
 function handleTestLevel() {
@@ -443,7 +444,7 @@ useHead({
             <LogicBotStage
               :level="level"
               :robot="level.start"
-              :lit-goals="[]"
+              :lit-lamp-ids="[]"
               :interactive="true"
               :show-void-grid="true"
               :selected-tile-pos="selectedTilePos"
@@ -465,7 +466,9 @@ useHead({
             >
               {{ locale.startsWith("en") ? "Sanctum Biome" : "Sanctuaire / Biome" }}
             </span>
-            <span class="text-[10px] font-mono text-mint-300">{{ currentTheme.subtitle }}</span>
+            <span class="text-[10px] font-mono text-mint-300">{{
+              localize(currentTheme.subtitle)
+            }}</span>
           </div>
           <div class="grid grid-cols-2 gap-2">
             <button
@@ -506,17 +509,17 @@ useHead({
                 size="xs"
                 variant="ghost"
                 color="neutral"
-                @click="resizeGrid(level.gridSize - 1)"
+                @click="resizeGrid(level.topology.gridWidth - 1)"
               />
               <span class="text-xs font-mono font-bold text-stone-100 tabular-nums"
-                >{{ level.gridSize }}x{{ level.gridSize }}</span
+                >{{ level.topology.gridWidth }}x{{ level.topology.gridHeight }}</span
               >
               <UButton
                 icon="i-ph-plus-bold"
                 size="xs"
                 variant="ghost"
                 color="neutral"
-                @click="resizeGrid(level.gridSize + 1)"
+                @click="resizeGrid(level.topology.gridWidth + 1)"
               />
             </div>
           </div>
@@ -734,6 +737,13 @@ useHead({
     <UModal
       v-model:open="showJsonModal"
       :title="`${t('builder.exportJson')} / ${t('builder.importJson')}`"
+      :ui="{
+        overlay: 'bg-[#070A12]/80 backdrop-blur-sm',
+        content: 'bg-[#181D2E] ring-1 ring-[#252E4C] text-stone-100',
+        header: 'border-b border-[#252E4C]',
+        title: 'text-stone-100 font-display font-bold tracking-wide',
+        close: 'text-stone-300 hover:text-mint-300',
+      }"
     >
       <template #body>
         <div class="space-y-3">
@@ -743,10 +753,16 @@ useHead({
             class="w-full bg-[#0E111B] border border-[#252E4C] rounded-lg p-3 font-mono text-xs text-stone-100 focus:outline-none focus:border-mint-300"
           />
           <div class="flex justify-end gap-2">
-            <UButton variant="outline" color="neutral" size="sm" @click="copyJson">
+            <UButton
+              variant="outline"
+              color="neutral"
+              size="sm"
+              class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 cursor-pointer"
+              @click="copyJson"
+            >
               {{ locale.startsWith("en") ? "Copy" : "Copier" }}
             </UButton>
-            <UButton color="primary" size="sm" @click="handleImportJson">
+            <UButton color="primary" size="sm" class="cursor-pointer" @click="handleImportJson">
               {{ t("builder.importJson") }}
             </UButton>
           </div>

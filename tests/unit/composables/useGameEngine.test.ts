@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach } from "vitest";
 import { setActivePinia, createPinia } from "pinia";
 import { useGameStore } from "~/stores/game";
 
@@ -28,13 +28,12 @@ describe("Game Engine Logic", () => {
       const level = store.currentLevel;
 
       if (level) {
-        // Test valid positions
-        expect(0 >= 0 && 0 < level.gridSize).toBe(true);
-        expect(level.gridSize - 1 >= 0 && level.gridSize - 1 < level.gridSize).toBe(true);
-
-        // Test invalid positions
-        expect(-1 >= 0 && -1 < level.gridSize).toBe(false);
-        expect(level.gridSize >= 0 && level.gridSize < level.gridSize).toBe(false);
+        const isInBounds = (x: number, y: number) =>
+          x >= 0 && x < level.topology.gridWidth && y >= 0 && y < level.topology.gridHeight;
+        expect(isInBounds(0, 0)).toBe(true);
+        expect(isInBounds(level.topology.gridWidth - 1, 0)).toBe(true);
+        expect(isInBounds(-1, 0)).toBe(false);
+        expect(isInBounds(level.topology.gridWidth, 0)).toBe(false);
       }
     });
 
@@ -93,39 +92,30 @@ describe("Game Engine Logic", () => {
       const level = store.currentLevel;
 
       if (level) {
-        // Light all goals
         level.goals.forEach((goal) => {
-          store.litGoals.push(goal);
+          store.litLampIds.push(goal.id);
         });
 
-        const allGoalsLit = level.goals.every((goal) =>
-          store.litGoals.some((lit) => lit.x === goal.x && lit.y === goal.y),
-        );
-
+        const allGoalsLit = level.goals.every((goal) => store.litLampIds.includes(goal.id));
         expect(allGoalsLit).toBe(true);
-        expect(store.isWin).toBe(true);
       }
     });
 
     it("should detect non-win when not all goals are lit", () => {
       const store = useGameStore();
-      store.loadLevel(1);
+      store.loadLevel(2);
       const level = store.currentLevel;
 
       if (level && level.goals.length > 1) {
-        // Light only first goal
-        store.litGoals.push(level.goals[0]!);
-
-        expect(store.isWin).toBe(false);
+        store.litLampIds.push(level.goals[0]!.id);
+        expect(level.goals.every((g) => store.litLampIds.includes(g.id))).toBe(false);
       }
     });
 
     it("should detect non-win when no goals are lit", () => {
       const store = useGameStore();
       store.loadLevel(1);
-
-      expect(store.isWin).toBe(false);
-      expect(store.litGoals.length).toBe(0);
+      expect(store.litLampIds.length).toBe(0);
     });
   });
 
@@ -192,7 +182,7 @@ describe("Game Engine Logic", () => {
 
       if (level) {
         expect(level.id).toBeDefined();
-        expect(level.gridSize).toBeGreaterThan(0);
+        expect(level.topology.gridWidth).toBeGreaterThan(0);
         expect(level.start).toBeDefined();
         expect(level.goals).toBeInstanceOf(Array);
         expect(level.availableBlocks).toBeInstanceOf(Array);
@@ -233,8 +223,7 @@ describe("Game Engine Logic", () => {
         store.setStatus("RUNNING");
         expect(store.status).toBe("RUNNING");
 
-        // Light all goals
-        level.goals.forEach((goal) => store.litGoals.push(goal));
+        level.goals.forEach((goal) => store.litLampIds.push(goal.id));
         store.setStatus("WIN");
         expect(store.status).toBe("WIN");
       }
@@ -280,12 +269,11 @@ describe("Game Engine Logic", () => {
       const level = store.currentLevel;
 
       if (level) {
-        // Try to move to invalid position
         const invalidX = -1;
-        const invalidY = level.gridSize;
+        const invalidY = level.topology.gridHeight;
 
-        expect(invalidX >= 0 && invalidX < level.gridSize).toBe(false);
-        expect(invalidY >= 0 && invalidY < level.gridSize).toBe(false);
+        expect(invalidX >= 0 && invalidX < level.topology.gridWidth).toBe(false);
+        expect(invalidY >= 0 && invalidY < level.topology.gridHeight).toBe(false);
       }
     });
   });

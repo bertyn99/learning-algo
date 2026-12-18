@@ -11,29 +11,16 @@ describe("useExecution", () => {
     store.loadCustomLevel({
       ...base,
       id: 95,
-      gridSize: 3,
-      start: { x: 0, y: 0, dir: "E" },
-      goals: [{ x: 2, y: 0 }],
+      topology: { archetype: "lanes", lanes: 1, floors: 1, gridWidth: 3, gridHeight: 1 },
+      start: { x: 0, y: 0, floor: 0, dir: "E" },
+      goals: [
+        { id: "g1", x: 2, y: 0, floor: 0, initialLit: false, targetLit: true, optional: false },
+      ],
       maxCommands: 10,
       layout: [
-        {
-          x: 0,
-          y: 0,
-          type: "ground",
-          height: 0,
-        },
-        {
-          x: 1,
-          y: 0,
-          type: "ground",
-          height: 0,
-        },
-        {
-          x: 2,
-          y: 0,
-          type: "ground",
-          height: 0,
-        },
+        { x: 0, y: 0, floor: 0, type: "ground", height: 0, strictGate: false, probeMode: false },
+        { x: 1, y: 0, floor: 0, type: "ground", height: 0, strictGate: false, probeMode: false },
+        { x: 2, y: 0, floor: 0, type: "ground", height: 0, strictGate: false, probeMode: false },
       ],
     });
     store.setSpeed(0);

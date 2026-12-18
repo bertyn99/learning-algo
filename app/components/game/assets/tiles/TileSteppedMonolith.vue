@@ -215,11 +215,31 @@ const tiers = computed<TierPolygon[]>(() => {
       <polygon
         :points="tier.bevelPoints"
         fill="none"
-        :stroke="palette.highlight"
-        stroke-opacity="0.24"
-        stroke-width="0.85"
+        :stroke="
+          worldId === 'runestone-citadel'
+            ? '#FBBF24'
+            : worldId === 'masters-sanctum'
+              ? '#E0F2FE'
+              : palette.highlight
+        "
+        :stroke-opacity="
+          worldId === 'runestone-citadel' || worldId === 'masters-sanctum' ? 0.55 : 0.24
+        "
+        stroke-width="0.95"
         stroke-linejoin="round"
       />
+    </g>
+
+    <!-- World 7 Floating Void Motes Beneath Base -->
+    <g v-if="worldId === 'masters-sanctum'" opacity="0.8">
+      <polygon points="10,48 12,49 10,50 8,49" fill="#A78BFA" stroke="#0B0E17" stroke-width="0.5" />
+      <polygon
+        points="54,47 56,48 54,49 52,48"
+        fill="#E0F2FE"
+        stroke="#0B0E17"
+        stroke-width="0.5"
+      />
+      <circle cx="32" cy="57" r="1.1" fill="#E0F2FE" />
     </g>
 
     <!-- Weathered Surface Hairline Cracks Across Tiers -->

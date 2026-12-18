@@ -260,11 +260,11 @@ describe("gameControls Component", () => {
 
       const firstGoal = level.goals[0];
       if (firstGoal) {
-        store.litGoals.push(firstGoal);
-        expect(store.litGoals.length).toBeGreaterThan(0);
+        store.litLampIds.push(firstGoal.id);
+        expect(store.litLampIds.length).toBeGreaterThan(0);
 
         store.reset();
-        expect(store.litGoals.length).toBe(0);
+        expect(store.litLampIds.length).toBe(0);
       }
     });
 

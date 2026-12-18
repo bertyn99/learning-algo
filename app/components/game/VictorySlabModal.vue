@@ -86,8 +86,14 @@ const rankBadgeClass = computed(() => {
   }
 });
 
-const sealRule = computed(() => props.level?.sealRule);
+const sealRule = computed(() => props.level?.sealRules?.[0]);
 const earnedSeal = computed(() => props.evaluation?.earnedSeal);
+const earnedRunicSeals = computed(() => props.evaluation?.runicSeals ?? []);
+const hasPrimarySeal = computed(
+  () =>
+    Boolean(earnedSeal.value) ||
+    (sealRule.value !== undefined && earnedRunicSeals.value.includes(sealRule.value.kind)),
+);
 const sealTooltip = computed(() => localize(sealRule.value?.tooltip));
 
 const sealRequirementText = computed(() => {
@@ -104,8 +110,8 @@ const sealRequirementText = computed(() => {
   if (rule.maxSteps !== undefined) {
     parts.push(isEn ? `≤ ${rule.maxSteps} steps` : `≤ ${rule.maxSteps} étapes`);
   }
-  if (rule.requireBlock !== undefined) {
-    parts.push(isEn ? `Requires ${rule.requireBlock}` : `Requiert ${rule.requireBlock}`);
+  if (rule.requireAllOptionalLamps) {
+    parts.push(isEn ? "All bonus beacons" : "Toutes les balises bonus");
   }
   return parts.join(" · ");
 });
@@ -278,37 +284,42 @@ function handleInspectTrace(): void {
           </div>
         </div>
 
-        <!-- Curated Big-O Seal Section -->
+        <!-- Curated Runic & Big-O Seal Section -->
         <div
           v-if="sealRule"
           class="p-3.5 rounded-xl border mb-5 transition-colors duration-150"
           :class="
-            earnedSeal
+            hasPrimarySeal
               ? 'bg-mint-300/10 border-mint-300/50 shadow-[0_0_20px_rgba(140,229,198,0.12)]'
               : 'bg-[#0E111B]/80 border-[#252E4C]'
           "
         >
           <div class="flex items-center justify-between gap-3 mb-1.5">
             <div class="flex items-center gap-2.5">
-              <ProficiencySeal :seal="sealRule.targetSeal" :locked="!earnedSeal" size="md" />
+              <ProficiencySeal
+                v-if="sealRule.bigOBadge"
+                :seal="sealRule.bigOBadge"
+                :locked="!earnedSeal"
+                size="md"
+              />
               <span
                 class="text-xs font-display font-bold uppercase tracking-wider"
-                :class="earnedSeal ? 'text-mint-300' : 'text-stone-300'"
+                :class="hasPrimarySeal ? 'text-mint-300' : 'text-stone-300'"
               >
-                {{ earnedSeal ? t("victory.sealEarned") : t("victory.sealLocked") }}
+                {{ hasPrimarySeal ? t("victory.sealEarned") : t("victory.sealLocked") }}
               </span>
             </div>
 
             <span
               data-testid="victory-seal-badge"
-              class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border tabular-nums"
+              class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border tabular-nums uppercase"
               :class="
-                earnedSeal
+                hasPrimarySeal
                   ? 'bg-mint-300/20 border-mint-300 text-mint-200 shadow-[0_0_12px_rgba(140,229,198,0.3)]'
                   : 'bg-[#141928] border-[#3E4C6E] text-stone-400'
               "
             >
-              {{ sealRule.targetSeal }}
+              {{ sealRule.bigOBadge ?? sealRule.kind }}
             </span>
           </div>
 
@@ -317,7 +328,7 @@ function handleInspectTrace(): void {
           </p>
 
           <p
-            v-if="!earnedSeal && sealRequirementText"
+            v-if="!hasPrimarySeal && sealRequirementText"
             class="mt-1.5 text-[11px] font-mono text-stone-400"
           >
             {{ t("victory.sealRequirement") }}: {{ sealRequirementText }}

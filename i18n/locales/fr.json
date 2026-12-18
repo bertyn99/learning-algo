@@ -58,8 +58,22 @@
       "JUMP": "Sauter",
       "LIGHT": "Allumer",
       "P1": "Procédure P1",
+      "PROC_1": "Procédure P1",
+      "PROC_1_ARG": "P1(n)",
       "LOOP": "Répéter",
-      "IF_RUNE": "Si Rune"
+      "LOOP_VAR": "Répéter [A]",
+      "WHILE": "Tant que",
+      "IF_RUNE": "Si Rune",
+      "IF_ELSE": "Si / Sinon",
+      "IF_COMPARE": "Si [A] ≥",
+      "IF_WORD": "Si [E] =",
+      "VAR_SET": "[A] =",
+      "VAR_CHANGE": "[A] +=",
+      "VAR_READ": "Lire → [A]",
+      "VAR_DIV2": "[A] ÷ 2",
+      "INPUT_ASK": "Demander",
+      "INPUT_LISTEN": "Écouter",
+      "OUTPUT_SAY": "Dire"
     }
   },
   "controls": {
@@ -90,11 +104,18 @@
     "speedLabel": "Vitesse",
     "idleHint": "Lancez l'exécution ou avancez pas à pas pour inspecter la trace.",
     "failReason": {
+      "EMPTY_PROGRAM": "Programme vide : ajoute des blocs avant de lancer.",
       "INVALID_MOVE": "Déplacement impossible : vide, obstacle ou hauteur incompatible.",
       "INVALID_JUMP": "Saut impossible : écart de hauteur trop grand ou cible hors grille.",
       "STEP_LIMIT": "Limite d'étapes atteinte : votre programme boucle trop longtemps.",
+      "INFINITE_LOOP": "Boucle infinie détectée : la condition TANT QUE ne devient jamais fausse.",
       "RECURSION_LIMIT": "Limite de récursion atteinte : la procédure P1 s'appelle trop profondément.",
-      "INCOMPLETE_GOALS": "Toutes les balises n'ont pas été allumées."
+      "INPUT_LIMIT": "Trop de demandes d'entrée dans ce programme.",
+      "ORACLE_INPUT_EXHAUSTED": "L'Oracle n'a plus d'entrées à fournir pour ce programme.",
+      "INCOMPLETE_GOALS": "Toutes les balises n'ont pas été allumées.",
+      "WRONG_LAMP_STATE": "L'état des balises ne correspond pas au motif attendu.",
+      "WRONG_SPEECH": "Le mot ou nombre prononcé ne correspond pas à ce qu'attend la porte.",
+      "EXIT_NOT_REACHED": "Le robot n'a pas atteint la dalle de sortie."
     }
   },
   "victory": {
@@ -182,7 +203,22 @@
     "sunken-jade": {
       "name": "Jade Englouti",
       "subtitle": "Monde 04 // Sanctuaire de Jade",
-      "description": "Jardins de pierre ancienne, mécanismes de jade et ponts fragiles."
+      "description": "Jardins de pierre ancienne, cristaux mémoire et boucles TANT QUE."
+    },
+    "echo-caverns": {
+      "name": "Cavernes d'Écho",
+      "subtitle": "Monde 05 // Grottes Acoustiques",
+      "description": "Monolithes vocaux, portes des murmures et dialogue interactif."
+    },
+    "runestone-citadel": {
+      "name": "Citadelle Runique",
+      "subtitle": "Monde 06 // Bastion des Sorts",
+      "description": "Procédures paramétrées P1(n), logique booléenne et synthèses souveraines."
+    },
+    "masters-sanctum": {
+      "name": "Sanctuaire des Maîtres",
+      "subtitle": "Acte Bonus // Épreuves de Maîtrise",
+      "description": "Récursion gardée, recherche binaire O(log n) et algorithmes d'architecte."
     }
   }
 }
