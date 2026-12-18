@@ -1,6 +1,6 @@
 # UI Design Guideline: Mystic Bioluminescent Monolith Ruins
 
-This guideline outlines the UI design system for **LogicBot**, aligned with [ART_DIRECTION.md](./ART_DIRECTION.md) — hand-inked dark outlines, matte carved stone surfaces, crisp architectural block geometry, and bioluminescent rune accents.
+This guideline outlines the UI design system for **Algorune**, aligned with [ART_DIRECTION.md](./ART_DIRECTION.md) — hand-inked dark outlines, matte carved stone surfaces, crisp architectural block geometry, and bioluminescent rune accents.
 
 ---
 
@@ -87,3 +87,20 @@ Theme colors are mapped in `app/app.config.ts` (`primary: 'mint'`, `secondary: '
 - Use `<UButton color="primary">` for primary Seafoam Mint actions.
 - Use `<UButton color="secondary">` for Arcane Violet secondary actions.
 - Use `.stone-card` (`#181D2E` background, `#252E4C` border) for carved stone panels and `.stone-chip` for tactile command keys.
+
+---
+
+## 5. HUD Views, Companion & Motion Rules
+
+### Normal & Fullscreen HUD Views (`/play`)
+- **Normal View (Default)**: Split layout with the isometric stage alongside the carved-stone editor, single speed selector (`0.5×` / `1×` / `2×` / `4×`), and collapsible Time-Travel Debugger tucked behind a compact toggle button.
+- **Fullscreen View**: Full-bleed stage with translucent top-left zone pill (world, level title, live beacon pips, `tabular-nums` timer), top-right utility icons (Quit, Live Code drawer, FR/EN, Exit Fullscreen), and a floating bottom-center command dock (morphing Execute medallion, Reset, Speed, Debug toggle, Program Sequence, and Toolbox).
+
+### Sanctum Companion & Carved Medals
+- **`SanctumCompanion.vue`**: Unified floating bioluminescent guide anchored at the bottom-left for level objectives, localized failure diagnostics, 2-fail gentle DDA hints, and victory reopen actions (no duplicate execution toast banners).
+- **`RuneMedallion.vue` & `ProficiencySeal.vue`**: 3D carved slate coins with `useId()`-scoped radial bioluminescent glow, hot-core glyphs, and `:active` ignition pulse (`RuneMedallion`).
+
+### GPU-Safe Motion & Accessibility
+- Animate compositor properties (`transform`, `opacity`) with `ease-out` curves rather than `transition-all` or `ease-in` exits.
+- Gate hover lifts and catchlights behind `@media (hover: hover) and (pointer: fine)` and add `:active` `scale(0.95–0.97)` press feedback on tactile chips/buttons.
+- Always provide `prefers-reduced-motion: reduce` fallbacks (replacing transforms/pulses with calm opacity or static highlights).

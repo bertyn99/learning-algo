@@ -1,4 +1,4 @@
-# LogicBot — Hexagonal Nuxt 4.7 + ViteHub Architecture Blueprint
+# Algorune — Hexagonal Nuxt 4.7 + ViteHub Architecture Blueprint
 
 > **Core Principle:** Put every volatile library (2D/WebGL renderer, persistence, audio) behind a **typed TypeScript Port** wired via **Nuxt 4 Local Modules (`modules/`)**, keep clean domain folders in **`app/`** (no `layers/` fragmentation), run **`shared/`** as 100% pure isomorphic TypeScript (Browser + Vitest + Cloudflare Workers), and power server primitives & deployment with **Nuxt 4.7 + Nitro v3 (`nitro`) + ViteHub (`vite-hub/nuxt`)**.
 
@@ -6,14 +6,14 @@
 
 ## 1. Runtime Stack (Nuxt 4.7 + Nitro v3 + ViteHub)
 
-- **Nuxt `4.7.0`** with **Nitro v3 opt-in** (`pnpm add nitro`, using built-in `nitroLegacy` for Nuxt 4 module compatibility; cleanly reversible by removing `nitro` if an RC edge case appears).
-- **ViteHub (`vite-hub/nuxt`)**:
-  - Registered in `nuxt.config.ts` with `vitehub: { host: 'cloudflare', bundle: true }` (ViteHub manages the Cloudflare Workers Nitro preset automatically — do not set a conflicting manual `nitro.preset`).
+- **Nuxt `4.7.1`** with **Nitro v3 opt-in** (`pnpm add nitro`, using built-in `nitroLegacy` for Nuxt 4 module compatibility; cleanly reversible by removing `nitro` if an RC edge case appears).
+- **ViteHub (`vite-hub/nuxt` `^0.15.0`)**:
+  - Registered in `nuxt.config.ts` with `vitehub: { host: 'cloudflare' }` (ViteHub manages the Cloudflare Workers Nitro preset automatically — do not set a conflicting manual `nitro.preset`).
   - Features (`kv`, `database`, `rate-limit`) are added on demand via `pnpm vitehub add <feature> --dry-run` / `--yes` and verified with `pnpm vitehub bundle` + `pnpm vite-doctor . --config doctor.config.ts` (`vite-hub/doctor`).
-- **Nuxt 4.7 Optimizations**:
+- **Nuxt 4.7 & Toolchain Optimizations**:
   - `experimental.staticRoutes: true` (fixed route table at build time → faster SSR).
-  - Zod-validated `runtimeConfig` (Standard Schema compiled at build time, 0 B schema in server bundle).
-  - `typescript.typeCheck: 'dev'` (live `my-bad` problems drawer in dev).
+  - TypeScript 7.1 via **`tsrs`** (`typescript` aliased to `npm:tsrs@^7.1.0-rc.5`) + `@vue/content-mapper` injected in `prepare:types` for `.vue` SFC type checking (`pnpm typecheck`: `tsrs -b --noEmit --runExternalCode`).
+  - **`oxlint`** (`pnpm lint`) and **`oxfmt`** (`pnpm format` / `pnpm format:check`) for fast linting and formatting.
 - **i18n & SSR**:
   - `@nuxtjs/i18n` (`strategy: 'no_prefix'`, FR/EN) with `useLocaleHead()` — **remove `routeRules: { '/': { prerender: true } }`** so Cloudflare Workers SSR `/` cleanly without browser-locale hydration mismatches.
 
@@ -51,13 +51,14 @@ learning-algo/
 │   │   └── audio.port.ts                # AudioPort (play, setVolume, mute; bus-ready)
 │   └── engine/                          # Pure Functional Deterministic Simulation (no GoF class ceremony)
 │       ├── ast.ts                       # ProgramBlock tree helpers, block counting, validation
+│       ├── constants.ts                 # Shared VM/engine constants
+│       ├── history.ts                   # Pure Undo/Redo history stack helpers
 │       ├── vm.ts                        # Pure apply(state, move) -> { nextState, events } & upfront TraceFrame[]
 │       ├── tiles.ts                     # TileBehaviorRegistry map (ground, switch, door, teleport, cracked)
 │       ├── solver.ts                    # Bounded BFS reachability & soft-lock checker (MAX_STATES = 25_000)
 │       ├── scoring.ts                   # Blocks/Steps/Time scoring -> 1-3★, Rank S/A/B/C + curated Big-O Seal eval
-│       ├── codegen.ts                   # AST -> { code, lineToBlockId } (FR/EN Pseudocode / Python / JS)
-│       ├── rng.ts                       # Owned pinned PRNG (SplitMix64) for deterministic Daily Ruin Trial
-│       └── generator.ts                 # Phase 4 constrained procedural Daily Ruin generator + BFS validation
+│       └── codegen.ts                   # AST -> { code, lineToBlockId } (FR/EN Pseudocode / Python / JS)
+│                                        # (Phase 4 planned: rng.ts, generator.ts)
 │
 ├── modules/                             # Nuxt 4 Local Port Modules (auto-registered via nuxt/kit)
 │   ├── stage-renderer/                  # Registers <LogicBotStage /> (driver: 'svg' | 'pixi')
@@ -78,14 +79,17 @@ learning-algo/
 │
 ├── app/                                 # Clean Domain Folders (no layers/1..4 fragmentation)
 │   ├── components/
-│   │   ├── stage/                       # IsometricTile, IsometricRobot (Sprite Bot), builder overlay
-│   │   ├── editor/                      # Rune-carved Block Editor, ProgramBlock, Live Code Drawer
-│   │   ├── campaign/                    # /worlds Winding Ruin Trail, Milestone Chests, Victory Slab
-│   │   └── builder/                     # Level Builder inspector, Clear-Check, lz-string share modal
-│   ├── composables/                     # useGameEngine (Facade), useLevelManager, useLevelBuilder, useLocalize
+│   │   ├── game/                        # GameViewport, GameEditor, GameControls, ProgramBlock,
+│   │   │                                # RuneMedallion, ProficiencySeal, SanctumCompanion,
+│   │   │                                # TimeTravelBar, VictorySlabModal, LiveCodeDrawer,
+│   │   │                                # assets/ (IsometricTile, IsometricRobot, tiles/*)
+│   │   └── builder/                     # Level Builder inspector & asset preview components
+│   ├── composables/                     # useGameEngine (Facade), useLocalize, useOverlayStack,
+│   │   │                                # game/ (useExecution, useGameShortcuts, useElapsedTimer,
+│   │   │                                #        useLevelBuilder, useLevelManager, useGrid, useRobot)
 │   ├── stores/                          # game.ts (AST + TraceFrame cursor + Undo/Redo), progress.ts
-│   ├── data/                            # 4 Ruin World packs + worlds.ts themes
-│   ├── pages/                           # index.vue, worlds.vue, play.vue, builder.vue
+│   ├── data/                            # levels.json + worlds.ts themes
+│   ├── pages/                           # index.vue, play.vue, builder.vue (Phase 4: worlds.vue)
 │   └── types/game.ts                    # Thin re-exports from #shared/schemas/*
 │
 ├── tests/
