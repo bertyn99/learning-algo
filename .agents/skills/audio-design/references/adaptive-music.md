@@ -1,6 +1,7 @@
 # Adaptive (dynamic) music
 
 Contents:
+
 1. Vertical layering (stems, `AudioStreamSynchronized`)
 2. Horizontal re-sequencing (bar-quantized switches, `AudioStreamInteractive`, transition types)
 3. Mapping gameplay to intensity (smoothing and hysteresis)

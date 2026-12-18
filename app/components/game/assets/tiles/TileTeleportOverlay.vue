@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import type { WorldId } from '#shared/schemas/world.zod'
-import type { WorldTileVisuals } from './tileVisuals'
-import { useId } from 'vue'
+import type { WorldId } from "#shared/schemas/world.zod";
+import type { WorldTileVisuals } from "./tileVisuals";
+import { useId } from "vue";
 
 const { worldId, visuals } = defineProps<{
-  worldId: WorldId
-  visuals: WorldTileVisuals
-}>()
+  worldId: WorldId;
+  visuals: WorldTileVisuals;
+}>();
 
-const beamGradId = useId()
-const haloGradId = useId()
+const beamGradId = useId();
+const haloGradId = useId();
 </script>
 
 <template>
@@ -19,23 +19,12 @@ const haloGradId = useId()
     class="absolute -top-4 left-0 w-16 h-12 pointer-events-none overflow-visible"
   >
     <defs>
-      <linearGradient
-        :id="beamGradId"
-        x1="0%"
-        y1="100%"
-        x2="0%"
-        y2="0%"
-      >
+      <linearGradient :id="beamGradId" x1="0%" y1="100%" x2="0%" y2="0%">
         <stop offset="0%" :stop-color="visuals.teleportInner" stop-opacity="0.4" />
         <stop offset="55%" :stop-color="visuals.teleportOuter" stop-opacity="0.18" />
         <stop offset="100%" :stop-color="visuals.teleportOuter" stop-opacity="0" />
       </linearGradient>
-      <radialGradient
-        :id="haloGradId"
-        cx="50%"
-        cy="50%"
-        r="50%"
-      >
+      <radialGradient :id="haloGradId" cx="50%" cy="50%" r="50%">
         <stop offset="55%" :stop-color="visuals.teleportOuter" stop-opacity="0.38" />
         <stop offset="100%" :stop-color="visuals.teleportOuter" stop-opacity="0" />
       </radialGradient>
@@ -44,13 +33,7 @@ const haloGradId = useId()
     <!-- All ground pad rings shifted by +16 in Y (center = 32, 32) -->
     <g transform="translate(0, 16)">
       <!-- Subtle Outer Ambient Halo -->
-      <ellipse
-        cx="32"
-        cy="16"
-        rx="20"
-        ry="10"
-        :fill="`url(#${haloGradId})`"
-      />
+      <ellipse cx="32" cy="16" rx="20" ry="10" :fill="`url(#${haloGradId})`" />
 
       <!-- Sunken Pad Base -->
       <ellipse
@@ -228,12 +211,7 @@ const haloGradId = useId()
           stroke-linejoin="round"
         />
         <!-- 8 Legible Emerald Spiral-Glyph Nodes Along Track -->
-        <g
-          fill="none"
-          :stroke="visuals.teleportInner"
-          stroke-width="0.9"
-          stroke-linecap="round"
-        >
+        <g fill="none" :stroke="visuals.teleportInner" stroke-width="0.9" stroke-linecap="round">
           <path d="M31.2 10.1 L32.8 10.1 L32.8 11 L31.8 11" />
           <path d="M31.2 21.1 L32.8 21.1 L32.8 22 L31.8 22" />
           <path d="M20.2 15.5 L21.6 15.5 L21.6 16.5 L20.6 16.5" />
@@ -258,11 +236,7 @@ const haloGradId = useId()
 
     <!-- Vertical Aura Column & 4 Staggered Floating Runes (World 1 only, matching catalog) -->
     <template v-if="worldId === 'abyssal-sanctum'">
-      <polygon
-        points="20,31 44,31 41,7 23,7"
-        :fill="`url(#${beamGradId})`"
-        class="teleport-beam"
-      />
+      <polygon points="20,31 44,31 41,7 23,7" :fill="`url(#${beamGradId})`" class="teleport-beam" />
       <g class="teleport-runes" fill="none" stroke-linecap="round">
         <!-- 2 Violet Runes -->
         <path

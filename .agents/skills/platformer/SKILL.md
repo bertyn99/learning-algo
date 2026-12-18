@@ -54,21 +54,21 @@ supplies the body API (`godot-2d-movement`, `unity-physics`, `phaser-arcade-phys
 Starting points. The Celeste column comes from its published `Player.cs` (8 px tiles, 60 Hz);
 use it as a "precise and snappy" reference, not as the only right answer.
 
-| Knob | Start here | Range | Celeste |
-|------|-----------|-------|---------|
-| Full jump height | 3.5 tiles | 2-5 | about 3.5 tiles (28 px) |
-| Time to apex | 0.35 s | 0.25-0.45 | about 0.37 s |
-| Full airtime on flat ground | 0.6-0.7 s | 0.5-0.9 | about 0.68 s |
-| Tap hop | 30% of full | 15-60% | about 20% |
-| Fall gravity | 1.8 x rise | 1.3-2.5 | same as rise, but terminal speed capped low |
-| Terminal fall speed | 18-25 tiles/s | keep under half a tile per tick | 20 tiles/s, 30 with fast-fall |
-| Apex hang | half gravity while held and vertical speed under ~40% of launch speed | 0.4-0.6 x | half gravity under 40 of 105 px/s |
-| Coyote time | 0.1 s | 0.06-0.15 | 0.1 s |
-| Jump buffer | 0.1-0.15 s | 0.05-0.2 | not in the published file |
-| Ground acceleration | top speed in 0.05-0.1 s | instant to 0.2 s | 0.09 s |
-| Air control | 0.65 x ground accel | 0.5-1.0 | 0.65 x |
-| Ceiling corner correction | up to half a tile sideways | 1/4-1/2 tile | 4 px |
-| Wall-jump steering lock | 0.15 s | 0.1-0.2 | 0.16 s |
+| Knob                        | Start here                                                            | Range                           | Celeste                                     |
+| --------------------------- | --------------------------------------------------------------------- | ------------------------------- | ------------------------------------------- |
+| Full jump height            | 3.5 tiles                                                             | 2-5                             | about 3.5 tiles (28 px)                     |
+| Time to apex                | 0.35 s                                                                | 0.25-0.45                       | about 0.37 s                                |
+| Full airtime on flat ground | 0.6-0.7 s                                                             | 0.5-0.9                         | about 0.68 s                                |
+| Tap hop                     | 30% of full                                                           | 15-60%                          | about 20%                                   |
+| Fall gravity                | 1.8 x rise                                                            | 1.3-2.5                         | same as rise, but terminal speed capped low |
+| Terminal fall speed         | 18-25 tiles/s                                                         | keep under half a tile per tick | 20 tiles/s, 30 with fast-fall               |
+| Apex hang                   | half gravity while held and vertical speed under ~40% of launch speed | 0.4-0.6 x                       | half gravity under 40 of 105 px/s           |
+| Coyote time                 | 0.1 s                                                                 | 0.06-0.15                       | 0.1 s                                       |
+| Jump buffer                 | 0.1-0.15 s                                                            | 0.05-0.2                        | not in the published file                   |
+| Ground acceleration         | top speed in 0.05-0.1 s                                               | instant to 0.2 s                | 0.09 s                                      |
+| Air control                 | 0.65 x ground accel                                                   | 0.5-1.0                         | 0.65 x                                      |
+| Ceiling corner correction   | up to half a tile sideways                                            | 1/4-1/2 tile                    | 4 px                                        |
+| Wall-jump steering lock     | 0.15 s                                                                | 0.1-0.2                         | 0.16 s                                      |
 
 Floatiness usually comes from a long apex hang, a low terminal speed or a long time to apex,
 not only from symmetric gravity. Change one knob at a time and re-run the calculator.

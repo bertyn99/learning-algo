@@ -1,13 +1,13 @@
-@import 'tailwindcss';
-@import '@nuxt/ui';
-@import '@fontsource-variable/space-grotesk';
-@import '@fontsource-variable/outfit';
-@import '@fontsource-variable/jetbrains-mono';
+@import "tailwindcss";
+@import "@nuxt/ui";
+@import "@fontsource-variable/space-grotesk";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/jetbrains-mono";
 
 @theme static {
-  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
-  --font-sans: 'Outfit Variable', 'Outfit', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', monospace;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", system-ui, sans-serif;
+  --font-sans: "Outfit Variable", "Outfit", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono", monospace;
 
   /* Seafoam Mint (Primary Bioluminescent Glow) */
   --color-mint-50: #f0fdf8;
@@ -123,6 +123,8 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
 
   --ui-radius: 0.5rem;
 
@@ -271,4 +273,10 @@ body {
     radial-gradient(ellipse 80% 55% at 50% 0%, rgba(37, 46, 76, 0.42), transparent 70%),
     radial-gradient(circle at 18% 82%, rgba(20, 25, 40, 0.9), #0e111b 65%);
   background-attachment: fixed;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }

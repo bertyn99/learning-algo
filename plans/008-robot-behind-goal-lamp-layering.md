@@ -13,28 +13,29 @@ When the robot stands on a `GOAL` tile in `GameViewport.vue`, `TileGoalBeacon` i
 ```ts
 // app/components/game/GameViewport.vue:174-196 — current
 function getTileStyle(tile: Tile) {
-  const { isoX, isoY } = getIsoPos(tile.x, tile.y, 0)
+  const { isoX, isoY } = getIsoPos(tile.x, tile.y, 0);
   return {
     transform: `translate(${isoX}px, ${isoY}px)`,
     zIndex: Math.round((tile.x + tile.y) * 10 + tile.height),
-  }
+  };
 }
 
 const robotStyle = computed(() => {
-  if (!level.value)
-    return {}
+  if (!level.value) return {};
 
-  const currentTile = level.value.layout.find(t => t.x === props.robot.x && t.y === props.robot.y)
-  const height = currentTile?.height || 0
+  const currentTile = level.value.layout.find(
+    (t) => t.x === props.robot.x && t.y === props.robot.y,
+  );
+  const height = currentTile?.height || 0;
 
-  const { isoX, isoY } = getIsoPos(props.robot.x, props.robot.y, height)
+  const { isoX, isoY } = getIsoPos(props.robot.x, props.robot.y, height);
 
   return {
     transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2}px)`,
     zIndex: Math.round((props.robot.x + props.robot.y) * 10 + height + 5),
     transition: `transform ${stepAnimMs.value}ms var(--ease-in-out)`,
-  }
-})
+  };
+});
 ```
 
 ## Target

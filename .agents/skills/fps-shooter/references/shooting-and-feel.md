@@ -4,6 +4,7 @@ Detail behind `SKILL.md`. Engine-neutral pseudocode. For the camera/character bo
 raycast/physics APIs, defer to your engine 3D + physics skill; this file is the shooter glue.
 
 Contents:
+
 1. Hitscan versus projectile
 2. Hitscan shot and per-engine ray query rules
 3. Damage falloff
@@ -14,14 +15,14 @@ Contents:
 
 ## 1. Hitscan vs. projectile
 
-| | Hitscan | Projectile |
-|---|---|---|
-| Travel | Instant ray to target | Object flies over time |
-| Player skill | Pure aim/flick | Leading, prediction, arcs |
-| Feel | Crisp, precise (rifles, pistols) | Dodgeable, readable (rockets, plasma) |
-| Cost | One raycast per shot | Spawn + per-frame move + collision |
-| Range design | Add damage falloff to limit reach | Speed/lifetime limit reach naturally |
-| Counterplay | Cover, peeking | Dodging, sidestepping |
+|              | Hitscan                           | Projectile                            |
+| ------------ | --------------------------------- | ------------------------------------- |
+| Travel       | Instant ray to target             | Object flies over time                |
+| Player skill | Pure aim/flick                    | Leading, prediction, arcs             |
+| Feel         | Crisp, precise (rifles, pistols)  | Dodgeable, readable (rockets, plasma) |
+| Cost         | One raycast per shot              | Spawn + per-frame move + collision    |
+| Range design | Add damage falloff to limit reach | Speed/lifetime limit reach naturally  |
+| Counterplay  | Cover, peeking                    | Dodging, sidestepping                 |
 
 Many shooters mix both: hitscan for hip-fire/automatics, projectiles for heavies and lobs.
 Slow projectiles enable big readable fights; hitscan rewards precision but can feel "unfair"
@@ -44,11 +45,11 @@ if hit:
 
 Engine query details that silently drop hits (check these before tuning anything):
 
-| | Godot 4.7 (`PhysicsRayQueryParameters3D`) | Unity 6.3 (`Physics.Raycast`) |
-|---|---|---|
-| Skip the shooter | `exclude = [shooter.get_rid()]` or a `collision_mask` without the player layer | a `layerMask` without the player layer |
-| Trigger / area volumes | `Area3D` is ignored unless `collide_with_areas = true` (hitboxes built from areas need it) | triggers **are** hit while the project's *Queries Hit Triggers* setting is on (the default), so pickup and zone triggers stop bullets; pass `QueryTriggerInteraction.Ignore` per shot, or `Collide` if your hitboxes are triggers |
-| Ray starting inside a collider | not reported unless `hit_from_inside = true` | that collider is not hit |
+|                                | Godot 4.7 (`PhysicsRayQueryParameters3D`)                                                  | Unity 6.3 (`Physics.Raycast`)                                                                                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Skip the shooter               | `exclude = [shooter.get_rid()]` or a `collision_mask` without the player layer             | a `layerMask` without the player layer                                                                                                                                                                                            |
+| Trigger / area volumes         | `Area3D` is ignored unless `collide_with_areas = true` (hitboxes built from areas need it) | triggers **are** hit while the project's _Queries Hit Triggers_ setting is on (the default), so pickup and zone triggers stop bullets; pass `QueryTriggerInteraction.Ignore` per shot, or `Collide` if your hitboxes are triggers |
+| Ray starting inside a collider | not reported unless `hit_from_inside = true`                                               | that collider is not hit                                                                                                                                                                                                          |
 
 Third-person or muzzle-blocked shots: cast from the camera to find the aim point, then from the
 muzzle to that point, so cover directly in front of the gun still blocks the bullet.
@@ -68,7 +69,7 @@ def falloff(d, near=20.0, far=60.0, min_mult=0.4):
 
 - **Spread** is randomized inaccuracy (a cone). It grows while firing/moving and shrinks while
   still/aiming. Good for automatics; keep the first shot accurate so single taps feel precise.
-- **Recoil** is a (often patterned) camera kick. A *fixed* pattern is learnable and skill-based;
+- **Recoil** is a (often patterned) camera kick. A _fixed_ pattern is learnable and skill-based;
   pure random recoil feels bad. Recover toward the original aim over time.
 
 ```python
@@ -102,7 +103,7 @@ TTK_seconds   = (shots_to_kill - 1) / fire_rate_per_second   # first shot at t=0
 - **Low TTK** (fast kills): positioning/first-shot advantage dominate; twitchy, less forgiving.
 - **High TTK**: tracking/sustained aim and team play matter; more time to react and reposition.
 - Tune `damage_per_shot`, `fire_rate`, and `target_hp` together — they are one system. Headshot
-  multipliers create a skill-based *faster* TTK without lowering the body TTK.
+  multipliers create a skill-based _faster_ TTK without lowering the body TTK.
 
 ## 6. Hit registration and (multiplayer) lag
 

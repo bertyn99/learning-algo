@@ -27,13 +27,13 @@ a state that raycasts, a pathfinder called every frame, steering that ignores th
 
 ## Pick the decision model
 
-| Situation | Default |
-|---|---|
-| 2-6 states, transitions obvious (door, turret, simple guard) | FSM |
-| Several states share exits (stunned, dead, alerted from anywhere) | Hierarchical FSM: a parent state owns the shared exits |
-| Many prioritized, interruptible behaviors, reused across enemy types | Behavior tree, built with `ai-behavior-trees-utility-ai` |
-| Graded trade-offs (which target, heal or attack, needs) | Utility scoring, same skill; usually inside a BT branch |
-| Multi-step plans with preconditions the designers want to emerge | GOAP; only if a BT cannot express it, because plans are hard to debug |
+| Situation                                                            | Default                                                               |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| 2-6 states, transitions obvious (door, turret, simple guard)         | FSM                                                                   |
+| Several states share exits (stunned, dead, alerted from anywhere)    | Hierarchical FSM: a parent state owns the shared exits                |
+| Many prioritized, interruptible behaviors, reused across enemy types | Behavior tree, built with `ai-behavior-trees-utility-ai`              |
+| Graded trade-offs (which target, heal or attack, needs)              | Utility scoring, same skill; usually inside a BT branch               |
+| Multi-step plans with preconditions the designers want to emerge     | GOAP; only if a BT cannot express it, because plans are hard to debug |
 
 Common shipping mix: an FSM for the top mode (Idle, Combat, Dead) with a BT inside Combat.
 Start with the FSM; promote a state to a BT when its transitions stop fitting on one screen.
@@ -57,11 +57,12 @@ Start with the FSM; promote a state to a BT when its transitions stop fitting on
      transitions per second for one agent means missing hysteresis.
    - Stuck: run agents through the level headless and fail if any makes less than 0.5 units of
      progress toward its waypoint in 2 s.
-   Then watch it with the path, current state and sight cone drawn on screen.
+     Then watch it with the path, current state and sight cone drawn on screen.
 
 ## Gotchas
 
 **FSM**
+
 - **The initial state's `enter()` never runs** when the agent assigns `current = Patrol.new()`
   without calling it. Route the first state through the same `change_state()` as every other.
 - **Changing state from inside `enter()`/`exit()`** re-enters the machine and runs exits twice.
@@ -71,6 +72,7 @@ Start with the FSM; promote a state to a BT when its transitions stop fitting on
   minimum time in state of about 0.3-0.5 s.
 
 **Perception**
+
 - **Check cheap to expensive:** squared distance, then the view cone (`dot(forward, dir) >
   cos(half_angle)`), then one raycast. Only survivors pay for the ray; stagger rays across frames.
 - **One ray to the target's origin** fails behind low cover (origin at the feet) or passes through
@@ -80,6 +82,7 @@ Start with the FSM; promote a state to a BT when its transitions stop fitting on
   0.2-0.5 s, or fill an awareness meter faster at close range, so players can react.
 
 **Steering**
+
 - **Weighted sums cancel.** Seek plus avoid pointing opposite ways sums to zero and the agent
   freezes at the wall. Use priority truncation: apply avoidance first and spend the remaining
   force budget on lower behaviors.
@@ -92,6 +95,7 @@ Start with the FSM; promote a state to a BT when its transitions stop fitting on
   `velocity` and `velocity_computed` when avoidance is on; Unity: see `unity-navmesh`).
 
 **Pathfinding**
+
 - **Inadmissible heuristic** returns fast but longer paths: octile assumes diagonal steps cost
   √2; if diagonals cost 1 use Chebyshev; terrain weights below 1 break every grid heuristic.
 - **Diagonal corner cutting** through wall corners: only allow a diagonal when both orthogonal

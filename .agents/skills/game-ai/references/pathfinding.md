@@ -1,6 +1,7 @@
 # Pathfinding: A* in full
 
 Contents:
+
 1. Complete A* (engine-neutral Python) and its correctness points
 2. Heuristics by movement type
 3. Grid graph adapter (no corner cutting)
@@ -12,10 +13,10 @@ A* finds the shortest path on a **graph** (nodes + weighted edges). A grid is
 just one kind of graph. The algorithm is the same whether nodes are tiles, rooms,
 or navmesh polygons — only `neighbors()` and `cost()` change.
 
-A* keeps a priority queue (the *frontier*) ordered by `f = g + h`, where `g` is
+A* keeps a priority queue (the _frontier_) ordered by `f = g + h`, where `g` is
 the known cost from the start and `h` is a heuristic estimate to the goal. It is
 optimal **if** `h` never overestimates the true remaining cost (it is
-*admissible*). With `h = 0`, A* degenerates to Dijkstra's algorithm.
+_admissible_). With `h = 0`, A* degenerates to Dijkstra's algorithm.
 
 ## Complete A* (engine-neutral Python)
 
@@ -65,7 +66,7 @@ def reconstruct_path(came_from, start, goal):
 
 Key correctness points:
 
-- **Check the goal when *popping*, not when pushing.** Testing on push breaks as
+- **Check the goal when _popping_, not when pushing.** Testing on push breaks as
   soon as edges have varying cost; testing on pop is always correct.
 - **Relaxation** (`new_cost < cost_so_far[nxt]`) lets a node be improved if a
   cheaper route is found later — essential with non-uniform movement costs.

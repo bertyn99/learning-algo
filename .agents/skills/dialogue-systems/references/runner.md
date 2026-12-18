@@ -1,6 +1,7 @@
 # A custom dialogue runner
 
 Contents:
+
 1. Graph schema
 2. Variable store and sandboxed expression evaluation (`evaluate`)
 3. The runner state machine (`DialogueRunner`)
@@ -16,17 +17,18 @@ not a language. The Python below is engine-neutral and runs as written.
 ```json
 {
   "start": "node_id",
-  "vars":  { "gold": 0, "met_guard": false },
+  "vars": { "gold": 0, "met_guard": false },
   "nodes": {
     "<id>": {
-      "speaker": "Guard",              // optional
-      "line":    "DLG_KEY",            // localization key (or raw text in a pinch)
-      "set":     { "var": "expr" },    // optional: assignments applied on entry/transition
-      "choices": [                       // optional: branch point
-        { "text": "OPT_KEY", "to": "<id>", "if": "expr", "set": { } }
+      "speaker": "Guard", // optional
+      "line": "DLG_KEY", // localization key (or raw text in a pinch)
+      "set": { "var": "expr" }, // optional: assignments applied on entry/transition
+      "choices": [
+        // optional: branch point
+        { "text": "OPT_KEY", "to": "<id>", "if": "expr", "set": {} }
       ],
-      "next":    "<id>",               // optional: linear auto-advance
-      "end":     true                  // optional: terminate the conversation
+      "next": "<id>", // optional: linear auto-advance
+      "end": true // optional: terminate the conversation
     }
   }
 }

@@ -1,48 +1,54 @@
 <script setup lang="ts">
-import type { RobotMood } from '#shared/ports/stage.port'
-import type { Command, Direction } from '#shared/schemas/level.zod'
-import { computed } from 'vue'
+import type { RobotMood } from "#shared/ports/stage.port";
+import type { Command, Direction } from "#shared/schemas/level.zod";
+import { computed } from "vue";
 
-const props = withDefaults(defineProps<{
-  dir: Direction
-  activeAction?: Command | null
-  robotMood?: RobotMood
-  accentColor?: string
-}>(), {
-  activeAction: null,
-  robotMood: 'idle',
-  accentColor: '#8CE5C6',
-})
+const props = withDefaults(
+  defineProps<{
+    dir: Direction;
+    activeAction?: Command | null;
+    robotMood?: RobotMood;
+    accentColor?: string;
+  }>(),
+  {
+    activeAction: null,
+    robotMood: "idle",
+    accentColor: "#8CE5C6",
+  },
+);
 
 // Isometric directional angles on the ground ring:
 // N (dx:0, dy:-1) -> top-right (-30deg visually)
 // E (dx:1, dy:0)  -> bottom-right (+30deg)
 // S (dx:0, dy:1)  -> bottom-left (+150deg)
 // W (dx:-1, dy:0) -> top-left (-150deg)
-const isFacingFront = computed(() => props.dir === 'E' || props.dir === 'S')
-const isMirrored = computed(() => props.dir === 'S' || props.dir === 'W')
+const isFacingFront = computed(() => props.dir === "E" || props.dir === "S");
+const isMirrored = computed(() => props.dir === "S" || props.dir === "W");
 
 const indicatorRotation = computed(() => {
   switch (props.dir) {
-    case 'N': return -30
-    case 'E': return 30
-    case 'S': return 150
-    case 'W': return -150
-    default: return 30
+    case "N":
+      return -30;
+    case "E":
+      return 30;
+    case "S":
+      return 150;
+    case "W":
+      return -150;
+    default:
+      return 30;
   }
-})
+});
 
 const actionClass = computed(() => {
-  if (!props.activeAction)
-    return ''
-  return `action-${props.activeAction.toLowerCase()}`
-})
+  if (!props.activeAction) return "";
+  return `action-${props.activeAction.toLowerCase()}`;
+});
 
 const moodClass = computed(() => {
-  if (!props.robotMood || props.robotMood === 'idle')
-    return ''
-  return `mood-${props.robotMood}`
-})
+  if (!props.robotMood || props.robotMood === "idle") return "";
+  return `mood-${props.robotMood}`;
+});
 </script>
 
 <template>
@@ -52,7 +58,9 @@ const moodClass = computed(() => {
   >
     <!-- Grounded contact shadow & directional ring (always stays planted on the floor) -->
     <div class="robot-ground absolute inset-0 flex items-center justify-center pointer-events-none">
-      <div class="robot-shadow absolute bottom-2.5 w-8 h-3.5 bg-[#06080F]/80 blur-[2px] rounded-full" />
+      <div
+        class="robot-shadow absolute bottom-2.5 w-8 h-3.5 bg-[#06080F]/80 blur-[2px] rounded-full"
+      />
 
       <svg
         viewBox="0 0 64 32"
@@ -228,22 +236,8 @@ const moodClass = computed(() => {
               stroke="#0B0E17"
               stroke-width="1.3"
             />
-            <line
-              x1="30"
-              y1="41"
-              x2="36"
-              y2="41"
-              stroke="#0B0E17"
-              stroke-width="0.9"
-            />
-            <line
-              x1="30"
-              y1="42.4"
-              x2="36"
-              y2="42.4"
-              stroke="#0B0E17"
-              stroke-width="0.9"
-            />
+            <line x1="30" y1="41" x2="36" y2="41" stroke="#0B0E17" stroke-width="0.9" />
+            <line x1="30" y1="42.4" x2="36" y2="42.4" stroke="#0B0E17" stroke-width="0.9" />
             <!-- Pelvis shell -->
             <path
               d="M28.2 43.4 L37.8 43.4 L36.2 47.8 L33 48.6 L29.6 47.8 Z"
@@ -252,11 +246,7 @@ const moodClass = computed(() => {
               stroke-width="1.4"
               stroke-linejoin="round"
             />
-            <path
-              d="M28.4 43.6 L32.2 43.6 L32 48.2 L29.6 47.8 Z"
-              fill="#181D2E"
-              opacity="0.7"
-            />
+            <path d="M28.4 43.6 L32.2 43.6 L32 48.2 L29.6 47.8 Z" fill="#181D2E" opacity="0.7" />
           </g>
 
           <!-- Compact Faceted Chestplate -->
@@ -269,11 +259,7 @@ const moodClass = computed(() => {
               stroke-linejoin="round"
             />
             <!-- Left cel-shadow on torso -->
-            <path
-              d="M26.5 32.5 L31.8 32.5 L31.5 39.8 L28.5 39.8 Z"
-              fill="#181D2E"
-              opacity="0.65"
-            />
+            <path d="M26.5 32.5 L31.8 32.5 L31.5 39.8 L28.5 39.8 Z" fill="#181D2E" opacity="0.65" />
             <!-- Right chest bevel highlight -->
             <path
               d="M36.5 33.8 L38.4 33.8 L36.8 38.8"
@@ -469,14 +455,7 @@ const moodClass = computed(() => {
                 d="M24.5 15.5 L32 13.5 L39.5 15.5 L38 26.5 L32 29.5 L26 26.5 Z"
                 fill="#1C233B"
               />
-              <line
-                x1="32"
-                y1="13.5"
-                x2="32"
-                y2="29"
-                stroke="#0B0E17"
-                stroke-width="1.2"
-              />
+              <line x1="32" y1="13.5" x2="32" y2="29" stroke="#0B0E17" stroke-width="1.2" />
               <polygon
                 points="32,18 34.8,21 32,24 29.2,21"
                 fill="#0E111B"
@@ -528,14 +507,7 @@ const moodClass = computed(() => {
           <circle cx="42" cy="2" r="1.8" fill="#C4B5FD" />
         </g>
         <g v-else-if="robotMood === 'confused'">
-          <circle
-            cx="32"
-            cy="2"
-            r="6"
-            fill="#181D2E"
-            stroke="#FBBF24"
-            stroke-width="1.3"
-          />
+          <circle cx="32" cy="2" r="6" fill="#181D2E" stroke="#FBBF24" stroke-width="1.3" />
           <text
             x="32"
             y="4.8"
@@ -543,7 +515,9 @@ const moodClass = computed(() => {
             font-size="8.5"
             font-weight="700"
             fill="#FBBF24"
-          >?</text>
+          >
+            ?
+          </text>
         </g>
       </svg>
     </div>

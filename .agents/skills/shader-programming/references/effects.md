@@ -6,18 +6,18 @@ Unreal, three.js, PixiJS, WGSL in browsers); performance checklist.
 
 ## GLSL ↔ HLSL quick reference
 
-| GLSL | HLSL | Note |
-|---|---|---|
-| `vec2/3/4`, `mat3/4` | `float2/3/4`, `float3x3/4x4` | vectors and matrices |
-| `mix(a, b, t)` | `lerp(a, b, t)` | linear interpolation |
-| `fract(x)` | `frac(x)` | fractional part |
-| `mod(a, b)` | `a - b * floor(a / b)` | HLSL `fmod` truncates, so it differs for negatives |
-| `texture(samp, uv)` | `tex.Sample(samp, uv)` | sampler is a separate object in HLSL |
-| `inversesqrt(x)` | `rsqrt(x)` | |
-| `atan(y, x)` | `atan2(y, x)` | two-argument arctangent |
-| `M * v` | `mul(M, v)` | same maths; `v * M` ↔ `mul(v, M)` |
-| `gl_Position` / `out` color | `SV_Position` / `SV_Target` | stage outputs via semantics |
-| `dFdx/dFdy` | `ddx/ddy` | screen-space derivatives |
+| GLSL                        | HLSL                         | Note                                               |
+| --------------------------- | ---------------------------- | -------------------------------------------------- |
+| `vec2/3/4`, `mat3/4`        | `float2/3/4`, `float3x3/4x4` | vectors and matrices                               |
+| `mix(a, b, t)`              | `lerp(a, b, t)`              | linear interpolation                               |
+| `fract(x)`                  | `frac(x)`                    | fractional part                                    |
+| `mod(a, b)`                 | `a - b * floor(a / b)`       | HLSL `fmod` truncates, so it differs for negatives |
+| `texture(samp, uv)`         | `tex.Sample(samp, uv)`       | sampler is a separate object in HLSL               |
+| `inversesqrt(x)`            | `rsqrt(x)`                   |                                                    |
+| `atan(y, x)`                | `atan2(y, x)`                | two-argument arctangent                            |
+| `M * v`                     | `mul(M, v)`                  | same maths; `v * M` ↔ `mul(v, M)`                  |
+| `gl_Position` / `out` color | `SV_Position` / `SV_Target`  | stage outputs via semantics                        |
+| `dFdx/dFdy`                 | `ddx/ddy`                    | screen-space derivatives                           |
 
 Matrix order is about how the engine builds and uploads its matrices, not the
 language: Unity's SRP shader library writes

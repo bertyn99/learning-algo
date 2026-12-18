@@ -40,13 +40,13 @@ def frame(render_dt):
 - The price of the clamp: when rendering falls below `PHYSICS_HZ / MAX_STEPS`
   FPS, the game runs in slow motion. Godot's equivalent is
   `physics/common/max_physics_steps_per_frame` (default 8; raise it if you raise
-  the tick rate a lot); Unity's is *Maximum Allowed Timestep*, which bounds
+  the tick rate a lot); Unity's is _Maximum Allowed Timestep_, which bounds
   `FixedUpdate` calls per frame to `maximumDeltaTime / fixedDeltaTime`.
 
 ## Render interpolation
 
 The render frame almost never lands exactly on a physics tick, so drawing the raw
-physics transform stutters. Interpolate the *visual* between the previous and
+physics transform stutters. Interpolate the _visual_ between the previous and
 current physics states by `alpha`:
 
 ```

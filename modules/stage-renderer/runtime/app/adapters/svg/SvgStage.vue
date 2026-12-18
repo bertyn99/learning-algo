@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { StageEvents, StageProps } from '#shared/ports/stage.port'
-import GameViewport from '~/components/game/GameViewport.vue'
+import type { StageEvents, StageProps } from "#shared/ports/stage.port";
+import GameViewport from "~/components/game/GameViewport.vue";
 
 const props = withDefaults(defineProps<StageProps>(), {
   level: undefined,
   interactiveState: () => ({}),
   activeAction: null,
-  robotMood: 'idle',
+  robotMood: "idle",
   stepDurationMs: 300,
   interactive: false,
   showVoidGrid: false,
@@ -14,20 +14,17 @@ const props = withDefaults(defineProps<StageProps>(), {
   fullBleed: false,
   hideWorldBadge: false,
   zoom: 1,
-})
+});
 
-const emit = defineEmits<StageEvents>()
+const emit = defineEmits<StageEvents>();
 
-function handleTileClick(tile: StageEvents['tile-click'][0]): void {
+function handleTileClick(tile: StageEvents["tile-click"][0]): void {
   // StageEvents contract mandates kebab-case 'tile-click'
   // eslint-disable-next-line vue/custom-event-name-casing
-  emit('tile-click', tile)
+  emit("tile-click", tile);
 }
 </script>
 
 <template>
-  <GameViewport
-    v-bind="props"
-    @tile-click="handleTileClick"
-  />
+  <GameViewport v-bind="props" @tile-click="handleTileClick" />
 </template>

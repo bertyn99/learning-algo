@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { WorldId } from '#shared/schemas/world.zod'
-import type { WorldTileVisuals } from './tileVisuals'
+import type { WorldId } from "#shared/schemas/world.zod";
+import type { WorldTileVisuals } from "./tileVisuals";
 
 const { worldId, visuals, layer } = defineProps<{
-  worldId: WorldId
-  visuals: WorldTileVisuals
-  layer: 'sides' | 'top'
-}>()
+  worldId: WorldId;
+  visuals: WorldTileVisuals;
+  layer: "sides" | "top";
+}>();
 </script>
 
 <template>
@@ -173,22 +173,8 @@ const { worldId, visuals, layer } = defineProps<{
           stroke-linecap="round"
         />
         <!-- Dark chiseled stone lock seams (top & bottom, unlit stone grooves) -->
-        <line
-          x1="0"
-          y1="-16.5"
-          x2="0"
-          y2="-8.5"
-          stroke="#0B0E17"
-          stroke-width="2.8"
-        />
-        <line
-          x1="0"
-          y1="8.5"
-          x2="0"
-          y2="16.5"
-          stroke="#0B0E17"
-          stroke-width="2.8"
-        />
+        <line x1="0" y1="-16.5" x2="0" y2="-8.5" stroke="#0B0E17" stroke-width="2.8" />
+        <line x1="0" y1="8.5" x2="0" y2="16.5" stroke="#0B0E17" stroke-width="2.8" />
         <!-- Outer carved basalt ring groove -->
         <ellipse
           cx="0"
@@ -359,35 +345,16 @@ const { worldId, visuals, layer } = defineProps<{
           stroke="#0B0E17"
           stroke-width="1.4"
         />
-        <ellipse
-          cx="0"
-          cy="0"
-          rx="9"
-          ry="10.6"
-          fill="none"
-          stroke="#0B0E17"
-          stroke-width="1.45"
-        />
-        <ellipse
-          cx="0"
-          cy="0"
-          rx="5.2"
-          ry="6.4"
-          fill="none"
-          stroke="#0B0E17"
-          stroke-width="1.35"
-        />
+        <ellipse cx="0" cy="0" rx="9" ry="10.6" fill="none" stroke="#0B0E17" stroke-width="1.45" />
+        <ellipse cx="0" cy="0" rx="5.2" ry="6.4" fill="none" stroke="#0B0E17" stroke-width="1.35" />
         <!-- Engraved central star & orbital nodes -->
-        <ellipse
-          cx="0"
-          cy="0"
-          rx="7.2"
-          ry="8.6"
+        <ellipse cx="0" cy="0" rx="7.2" ry="8.6" stroke="#0B0E17" fill="none" stroke-width="0.7" />
+        <path
+          d="M 0,-13 L 0,-10.8 M 0,10.8 L 0,13 M -11,0 L -9.4,0 M 9.4,0 L 11,0"
           stroke="#0B0E17"
           fill="none"
-          stroke-width="0.7"
+          stroke-width="0.8"
         />
-        <path d="M 0,-13 L 0,-10.8 M 0,10.8 L 0,13 M -11,0 L -9.4,0 M 9.4,0 L 11,0" stroke="#0B0E17" fill="none" stroke-width="0.8" />
         <polygon
           points="0,-3.8 1.1,-1.1 3.1,0 1.1,1.1 0,3.8 -1.1,1.1 -3.1,0 -1.1,-1.1"
           fill="rgba(11, 14, 23, 0.45)"
@@ -451,7 +418,13 @@ const { worldId, visuals, layer } = defineProps<{
           stroke-linecap="square"
           stroke-linejoin="miter"
         />
-        <path d="M -11.2,-13.5 L -11.2,-5.4 L -9.6,-8.2 L -8.6,-6 L -6.6,-10.4 L -5,-9 L -3.6,-13.5 Z M 3.6,-13.5 L 5,-9.4 L 6.2,-11 L 7.6,-6.6 L 9,-10 L 10.2,-8.4 L 11.2,-4.6 L 11.2,-13.5 Z M -11.2,13.5 L -11.2,10 Q -9.4,9 -8,11 Q -6.8,8.6 -5,10.8 Q -3.4,9.6 -2.2,13.5 Z M 4.6,13.5 Q 5,10.4 7,10.8 Q 8.6,8.8 10,10.4 Q 11,10 11.2,11 L 11.2,13.5 Z" fill="#5E9A3C" stroke="#0B0E17" stroke-width="1" stroke-linejoin="round" />
+        <path
+          d="M -11.2,-13.5 L -11.2,-5.4 L -9.6,-8.2 L -8.6,-6 L -6.6,-10.4 L -5,-9 L -3.6,-13.5 Z M 3.6,-13.5 L 5,-9.4 L 6.2,-11 L 7.6,-6.6 L 9,-10 L 10.2,-8.4 L 11.2,-4.6 L 11.2,-13.5 Z M -11.2,13.5 L -11.2,10 Q -9.4,9 -8,11 Q -6.8,8.6 -5,10.8 Q -3.4,9.6 -2.2,13.5 Z M 4.6,13.5 Q 5,10.4 7,10.8 Q 8.6,8.8 10,10.4 Q 11,10 11.2,11 L 11.2,13.5 Z"
+          fill="#5E9A3C"
+          stroke="#0B0E17"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
       </g>
 
       <!-- Right Face Spiral (Mirrored, Shadowed) -->
@@ -483,7 +456,13 @@ const { worldId, visuals, layer } = defineProps<{
           stroke-linecap="square"
           stroke-linejoin="miter"
         />
-        <path d="M 11.2,-13.5 L 11.2,-5.4 L 9.6,-8.2 L 8.6,-6 L 6.6,-10.4 L 5,-9 L 3.6,-13.5 Z M -3.6,-13.5 L -5,-9.4 L -6.2,-11 L -7.6,-6.6 L -9,-10 L -10.2,-8.4 L -11.2,-4.6 L -11.2,-13.5 Z M 11.2,13.5 L 11.2,10 Q 9.4,9 8,11 Q 6.8,8.6 5,10.8 Q 3.4,9.6 2.2,13.5 Z M -4.6,13.5 Q -5,10.4 -7,10.8 Q -8.6,8.8 -10,10.4 Q -11,10 -11.2,11 L -11.2,13.5 Z" fill="#3F6B34" stroke="#0B0E17" stroke-width="1" stroke-linejoin="round" />
+        <path
+          d="M 11.2,-13.5 L 11.2,-5.4 L 9.6,-8.2 L 8.6,-6 L 6.6,-10.4 L 5,-9 L 3.6,-13.5 Z M -3.6,-13.5 L -5,-9.4 L -6.2,-11 L -7.6,-6.6 L -9,-10 L -10.2,-8.4 L -11.2,-4.6 L -11.2,-13.5 Z M 11.2,13.5 L 11.2,10 Q 9.4,9 8,11 Q 6.8,8.6 5,10.8 Q 3.4,9.6 2.2,13.5 Z M -4.6,13.5 Q -5,10.4 -7,10.8 Q -8.6,8.8 -10,10.4 Q -11,10 -11.2,11 L -11.2,13.5 Z"
+          fill="#3F6B34"
+          stroke="#0B0E17"
+          stroke-width="1"
+          stroke-linejoin="round"
+        />
       </g>
     </template>
   </g>
@@ -615,15 +594,7 @@ const { worldId, visuals, layer } = defineProps<{
         stroke="#0B0E17"
         stroke-width="1.25"
       />
-      <ellipse
-        cx="32"
-        cy="16"
-        rx="5"
-        ry="2.5"
-        fill="none"
-        stroke="#B46924"
-        stroke-width="0.9"
-      />
+      <ellipse cx="32" cy="16" rx="5" ry="2.5" fill="none" stroke="#B46924" stroke-width="0.9" />
       <ellipse
         cx="32"
         cy="16"
@@ -751,7 +722,13 @@ const { worldId, visuals, layer } = defineProps<{
         stroke-linecap="round"
         stroke-linejoin="round"
       />
-      <path d="M 9,16 L 14,12.6 L 17,14.4 L 15,16.6 L 17.6,18.4 L 14,19.8 Z M 55,16 L 50,12.6 L 47,14.4 L 49,16.6 L 46.4,18.4 L 50,19.8 Z M 32,4.6 L 37,7.4 L 33.6,9.2 L 32,7.6 L 30.4,9.2 L 27,7.4 Z M 22,24 L 26,23.4 L 24.4,26 Z" fill="#5E9A3C" stroke="#0B0E17" stroke-width="1" stroke-linejoin="round" />
+      <path
+        d="M 9,16 L 14,12.6 L 17,14.4 L 15,16.6 L 17.6,18.4 L 14,19.8 Z M 55,16 L 50,12.6 L 47,14.4 L 49,16.6 L 46.4,18.4 L 50,19.8 Z M 32,4.6 L 37,7.4 L 33.6,9.2 L 32,7.6 L 30.4,9.2 L 27,7.4 Z M 22,24 L 26,23.4 L 24.4,26 Z"
+        fill="#5E9A3C"
+        stroke="#0B0E17"
+        stroke-width="1"
+        stroke-linejoin="round"
+      />
     </template>
   </g>
 </template>

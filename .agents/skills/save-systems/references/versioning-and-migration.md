@@ -69,12 +69,12 @@ Guidelines:
 
 ## Format trade-offs
 
-| Format | Pros | Cons | Use when |
-|---|---|---|---|
-| JSON / text | Human-readable, debuggable, diff-able, easy migration | Larger, slower, trivially editable | Default; most games |
-| Binary (engine) | Compact, fast, mildly opaque | Hard to debug/migrate, version-fragile | Large state, perf-critical |
-| Key/value store | Simple, robust per-key | No structure, manual schema | Settings, small flag sets |
-| Cloud KV (e.g. DataStore) | Cross-device | Quotas, latency, conflicts | Online/cross-device saves |
+| Format                    | Pros                                                  | Cons                                   | Use when                   |
+| ------------------------- | ----------------------------------------------------- | -------------------------------------- | -------------------------- |
+| JSON / text               | Human-readable, debuggable, diff-able, easy migration | Larger, slower, trivially editable     | Default; most games        |
+| Binary (engine)           | Compact, fast, mildly opaque                          | Hard to debug/migrate, version-fragile | Large state, perf-critical |
+| Key/value store           | Simple, robust per-key                                | No structure, manual schema            | Settings, small flag sets  |
+| Cloud KV (e.g. DataStore) | Cross-device                                          | Quotas, latency, conflicts             | Online/cross-device saves  |
 
 Whatever the on-disk format, keep an **in-memory dictionary/struct** as the
 canonical shape and (de)serialize at the boundary. Migrations then operate on
@@ -87,7 +87,7 @@ that neutral shape, not on format-specific bytes.
 - Enum/id values still exist in current content (an item id removed in a patch
   must be handled — drop it or substitute, don't crash).
 - References resolve (a quest id points to a known quest).
-- On any failure: log, fall back to backup, and if all else fails, fail *loudly*
+- On any failure: log, fall back to backup, and if all else fails, fail _loudly_
   to the player rather than silently loading a broken state.
 
 ## Where saves live, and cloud sync

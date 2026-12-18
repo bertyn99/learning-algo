@@ -2,13 +2,13 @@
 
 ## Tailwind Sizing Scale
 
-| Size | Value | Usage |
-|------|-------|-------|
-| **px** | 1px | Borders |
-| **0.5, 1** | 0.125rem, 0.25rem | Tiny spaces |
-| **2, 3, 4** | 0.5rem, 0.75rem, 1rem | Small gaps |
-| **6, 8** | 1.5rem, 2rem | Medium gaps |
-| **12, 16** | 3rem, 4rem | Large spaces |
+| Size        | Value                 | Usage        |
+| ----------- | --------------------- | ------------ |
+| **px**      | 1px                   | Borders      |
+| **0.5, 1**  | 0.125rem, 0.25rem     | Tiny spaces  |
+| **2, 3, 4** | 0.5rem, 0.75rem, 1rem | Small gaps   |
+| **6, 8**    | 1.5rem, 2rem          | Medium gaps  |
+| **12, 16**  | 3rem, 4rem            | Large spaces |
 
 ## Color Palette Quick Reference
 
@@ -63,6 +63,7 @@ grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3
 ## Layout Patterns Cheat Sheet
 
 ### Flexbox Layouts
+
 ```vue
 <!-- Row (default) -->
 <div class="flex gap-4">
@@ -89,6 +90,7 @@ grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3
 ```
 
 ### Grid Layouts
+
 ```vue
 <!-- 2-column grid -->
 <div class="grid grid-cols-2 gap-4">
@@ -111,6 +113,7 @@ grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3
 ## Common Component Patterns
 
 ### Button Patterns
+
 ```vue
 <!-- Primary button -->
 <UButton color="primary" size="lg">Click me</UButton>
@@ -135,6 +138,7 @@ grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3
 ```
 
 ### Card Patterns
+
 ```vue
 <!-- Simple card -->
 <UCard>
@@ -159,6 +163,7 @@ grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3
 ```
 
 ### Badge Patterns
+
 ```vue
 <!-- Subtle badge (default) -->
 <UBadge>Label</UBadge>
@@ -244,8 +249,10 @@ pr-4    → right only
 </div>
 
 <!-- Gradient in dark mode -->
-<div class="bg-gradient-to-r from-blue-100 to-purple-100 
-            dark:from-blue-900 dark:to-purple-900">
+<div
+  class="bg-gradient-to-r from-blue-100 to-purple-100 
+            dark:from-blue-900 dark:to-purple-900"
+>
   Gradient background
 </div>
 ```
@@ -259,7 +266,7 @@ pr-4    → right only
 </div>
 
 <!-- Focus states (accessibility) -->
-<input class="focus:outline-none focus:ring-2 focus:ring-blue-500">
+<input class="focus:outline-none focus:ring-2 focus:ring-blue-500" />
 
 <!-- Disabled state -->
 <button :disabled="!isValid" class="disabled:opacity-50 disabled:cursor-not-allowed">
@@ -335,24 +342,28 @@ rounded-full   → Completely rounded
 ## Common Tailwind Combos
 
 ### Card Styles
+
 ```tailwind
 p-4 bg-white rounded-lg shadow-md border border-gray-200
 dark:bg-gray-800 dark:border-gray-700
 ```
 
 ### Button Base
+
 ```tailwind
 px-4 py-2 rounded-md font-medium transition-colors
 hover:bg-opacity-90 disabled:opacity-50
 ```
 
 ### Hover Lift
+
 ```tailwind
 transition-all duration-300
 hover:shadow-lg hover:-translate-y-1
 ```
 
 ### Responsive Stack
+
 ```tailwind
 flex flex-col gap-2
 sm:flex-row sm:gap-4
@@ -360,6 +371,7 @@ md:gap-6
 ```
 
 ### Grid Auto Response
+
 ```tailwind
 grid grid-cols-1
 sm:grid-cols-2
@@ -373,6 +385,7 @@ gap-4
 ## Nuxt UI Component Props Quick List
 
 ### UButton
+
 ```vue
 <UButton
   color="primary"           <!-- primary, gray, red, orange, yellow, green, blue, indigo, purple, pink -->
@@ -386,6 +399,7 @@ gap-4
 ```
 
 ### UBadge
+
 ```vue
 <UBadge
   color="primary"           <!-- Badge color -->
@@ -395,10 +409,9 @@ gap-4
 ```
 
 ### UCard
+
 ```vue
-<UCard
-  :ui="{ base: 'bg-white dark:bg-gray-800' }"
->
+<UCard :ui="{ base: 'bg-white dark:bg-gray-800' }">
   <template #header>Header</template>
   Body content
   <template #footer>Footer</template>
@@ -406,8 +419,9 @@ gap-4
 ```
 
 ### UIcon
+
 ```vue
-<UIcon 
+<UIcon
   name="i-ph-check"         <!-- Icon name -->
   class="w-6 h-6"          <!-- Size via classes -->
 />
@@ -450,4 +464,3 @@ gap-4
 **Keep this card handy! 📌**
 
 Last Updated: December 17, 2025
-

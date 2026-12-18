@@ -51,6 +51,7 @@
 1. **Explicit GPU-safe transitions using `--ease-out`** (`cubic-bezier(0.23, 1, 0.32, 1)` from `app/assets/css/main.css:123`):
    - Replace every `transition-all` in `ProgramBlock.vue` and `GameEditor.vue` with targeted classes (`transition-colors duration-150`, `transition-opacity duration-150`, or scoped CSS classes using `transform` and `opacity`).
 2. **Tactile Press / Tap feedback & Gated Medallion Hover Catchlight** in `GameEditor.vue` `<style scoped>`:
+
 ```css
 .toolbox-rune-btn,
 .editor-tool-btn {
@@ -92,7 +93,10 @@
   .toolbox-rune-btn,
   .editor-tool-btn,
   .toolbox-rune-btn .toolbox-medallion {
-    transition: opacity 150ms ease, color 150ms ease, border-color 150ms ease;
+    transition:
+      opacity 150ms ease,
+      color 150ms ease,
+      border-color 150ms ease;
   }
 
   .toolbox-rune-btn:not(:disabled):hover,
@@ -103,7 +107,9 @@
   }
 }
 ```
+
 3. **Block & Stepper transitions** in `ProgramBlock.vue` `<style scoped>`:
+
 ```css
 .program-block-card {
   transition:
@@ -137,7 +143,10 @@
   .program-block-card,
   .program-block-delete,
   .block-control-btn {
-    transition: opacity 150ms ease, border-color 150ms ease, background-color 150ms ease;
+    transition:
+      opacity 150ms ease,
+      border-color 150ms ease,
+      background-color 150ms ease;
   }
 
   .program-block-card,

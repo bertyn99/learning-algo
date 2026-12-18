@@ -47,11 +47,11 @@ offset this skill writes), mixing and ducking (`audio-design`), shader dissolves
 
 ## Tiers
 
-| Tier | Trauma | Hit-stop | Particles | Extra | Example events |
-|------|:------:|:--------:|:---------:|-------|----------------|
-| small | 0.10-0.20 | none | 0-4 | tick SFX | footstep, coin, UI hover |
-| medium | 0.30-0.50 | 0.04-0.06 s | 6-12 | flash | normal hit, landing, pickup |
-| large | 0.70-1.00 | 0.10-0.15 s | 20-40 | flash, zoom, number | crit, boss hit, death, explosion |
+| Tier   |  Trauma   |  Hit-stop   | Particles | Extra               | Example events                   |
+| ------ | :-------: | :---------: | :-------: | ------------------- | -------------------------------- |
+| small  | 0.10-0.20 |    none     |    0-4    | tick SFX            | footstep, coin, UI hover         |
+| medium | 0.30-0.50 | 0.04-0.06 s |   6-12    | flash               | normal hit, landing, pickup      |
+| large  | 0.70-1.00 | 0.10-0.15 s |   20-40   | flash, zoom, number | crit, boss hit, death, explosion |
 
 ## Patterns
 

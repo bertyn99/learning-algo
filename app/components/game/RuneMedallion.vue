@@ -1,54 +1,56 @@
 <script setup lang="ts">
-import { computed, useId } from 'vue'
+import { computed, useId } from "vue";
 
-const props = withDefaults(defineProps<{
-  family: 'sequence' | 'loop' | 'condition' | 'procedure'
-  iterations?: number
-  size?: 'sm' | 'md'
-  active?: boolean
-  showCount?: boolean
-}>(), {
-  iterations: 2,
-  size: 'md',
-  active: false,
-  showCount: false,
-})
+const props = withDefaults(
+  defineProps<{
+    family: "sequence" | "loop" | "condition" | "procedure";
+    iterations?: number;
+    size?: "sm" | "md";
+    active?: boolean;
+    showCount?: boolean;
+  }>(),
+  {
+    iterations: 2,
+    size: "md",
+    active: false,
+    showCount: false,
+  },
+);
 
-const sizeClass = computed(() =>
-  props.size === 'sm'
-    ? 'w-6 h-6'
-    : 'w-9 h-9',
-)
+const sizeClass = computed(() => (props.size === "sm" ? "w-6 h-6" : "w-9 h-9"));
 
-const clampedIterations = computed(() =>
-  Math.max(1, Math.min(9, Math.round(props.iterations))),
-)
+const clampedIterations = computed(() => Math.max(1, Math.min(9, Math.round(props.iterations))));
 
-const dishGlowId = `rune-dish-glow-${useId()}`
+const dishGlowId = `rune-dish-glow-${useId()}`;
 
 const loopPipCoords = computed(() => {
-  const total = clampedIterations.value
-  const coords: { x: number, y: number }[] = []
-  const radius = 9.4
+  const total = clampedIterations.value;
+  const coords: { x: number; y: number }[] = [];
+  const radius = 9.4;
   for (let i = 0; i < total; i++) {
-    const angle = (-90 + (i * 360) / total) * (Math.PI / 180)
+    const angle = (-90 + (i * 360) / total) * (Math.PI / 180);
     coords.push({
       x: 18 + Math.cos(angle) * radius,
       y: 16.2 + Math.sin(angle) * radius,
-    })
+    });
   }
-  return coords
-})
+  return coords;
+});
 
 const accentGlowColor = computed(() => {
   switch (props.family) {
-    case 'sequence': return '#8CE5C6'
-    case 'loop': return '#F59E0B'
-    case 'condition': return '#C084FC'
-    case 'procedure': return '#34D399'
-    default: return '#8CE5C6'
+    case "sequence":
+      return "#8CE5C6";
+    case "loop":
+      return "#F59E0B";
+    case "condition":
+      return "#C084FC";
+    case "procedure":
+      return "#34D399";
+    default:
+      return "#8CE5C6";
   }
-})
+});
 </script>
 
 <template>
@@ -61,27 +63,10 @@ const accentGlowColor = computed(() => {
     :class="[sizeClass, { 'rune-medallion--active': active }]"
   >
     <defs>
-      <radialGradient
-        :id="dishGlowId"
-        cx="50%"
-        cy="46%"
-        r="54%"
-      >
-        <stop
-          offset="0%"
-          :stop-color="accentGlowColor"
-          stop-opacity="0.95"
-        />
-        <stop
-          offset="55%"
-          :stop-color="accentGlowColor"
-          stop-opacity="0.38"
-        />
-        <stop
-          offset="100%"
-          :stop-color="accentGlowColor"
-          stop-opacity="0"
-        />
+      <radialGradient :id="dishGlowId" cx="50%" cy="46%" r="54%">
+        <stop offset="0%" :stop-color="accentGlowColor" stop-opacity="0.95" />
+        <stop offset="55%" :stop-color="accentGlowColor" stop-opacity="0.38" />
+        <stop offset="100%" :stop-color="accentGlowColor" stop-opacity="0" />
       </radialGradient>
     </defs>
 
@@ -106,14 +91,7 @@ const accentGlowColor = computed(() => {
     />
 
     <!-- Top slate stone medallion face -->
-    <circle
-      cx="18"
-      cy="16.2"
-      r="14.6"
-      fill="#252E4C"
-      stroke="#090C14"
-      stroke-width="1.8"
-    />
+    <circle cx="18" cy="16.2" r="14.6" fill="#252E4C" stroke="#090C14" stroke-width="1.8" />
     <!-- Top-left slate bevel catchlight arc -->
     <path
       d="M6.4 22.4 A12.9 12.9 0 0 1 26.8 6.1"
@@ -132,14 +110,7 @@ const accentGlowColor = computed(() => {
     />
 
     <!-- Recessed inner slate dish -->
-    <circle
-      cx="18"
-      cy="16.2"
-      r="11.2"
-      fill="#121726"
-      stroke="#090C14"
-      stroke-width="1.5"
-    />
+    <circle cx="18" cy="16.2" r="11.2" fill="#121726" stroke="#090C14" stroke-width="1.5" />
     <!-- Subtle inner bottom-right lip catchlight -->
     <path
       d="M11.1 24.7 A10.6 10.6 0 0 0 27.1 10.2"
@@ -149,13 +120,7 @@ const accentGlowColor = computed(() => {
       opacity="0.55"
     />
     <!-- Radial bioluminescent dish glow -->
-    <circle
-      cx="18"
-      cy="16.2"
-      r="10.4"
-      :fill="`url(#${dishGlowId})`"
-      class="rune-medallion__glow"
-    />
+    <circle cx="18" cy="16.2" r="10.4" :fill="`url(#${dishGlowId})`" class="rune-medallion__glow" />
 
     <!-- Sequence Rune: Carved Seafoam-Mint forward chevron (>) -->
     <template v-if="family === 'sequence'">
@@ -214,18 +179,8 @@ const accentGlowColor = computed(() => {
         stroke-linejoin="round"
       />
       <!-- Snout horn & eye -->
-      <path
-        d="M15.6 8.1 L14.5 6.8"
-        stroke="#FDE047"
-        stroke-width="1.1"
-        stroke-linecap="round"
-      />
-      <circle
-        cx="17.8"
-        cy="9.3"
-        r="0.65"
-        fill="#090C14"
-      />
+      <path d="M15.6 8.1 L14.5 6.8" stroke="#FDE047" stroke-width="1.1" stroke-linecap="round" />
+      <circle cx="17.8" cy="9.3" r="0.65" fill="#090C14" />
       <!-- Optional central iteration count -->
       <text
         v-if="showCount"
@@ -304,12 +259,7 @@ const accentGlowColor = computed(() => {
         stroke-linejoin="round"
       />
       <!-- Central keyhole / crest dot -->
-      <circle
-        cx="18"
-        cy="16.2"
-        r="1.45"
-        fill="#D1FAE5"
-      />
+      <circle cx="18" cy="16.2" r="1.45" fill="#D1FAE5" />
     </template>
   </svg>
 </template>

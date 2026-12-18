@@ -49,16 +49,16 @@ replication and prediction (engine multiplayer skill, `roblox-networking` on Rob
 
 ## Numbers that matter
 
-| Knob | Start here | Notes |
-|------|-----------|-------|
-| Headshot multiplier | 2-4x | Valorant's Vandal: 160 head, 40 body, 34 legs, no falloff, 9.75 rounds/s |
-| Falloff | full to 20-30 m, floor 50-70% by 50-60 m (rifles) | shotguns and SMGs fall off much earlier |
-| First-shot spread | near zero | taps must feel exact; spread grows per shot and with movement |
-| Recoil | fixed pattern, mostly up then sideways, resets after ~0.3-0.5 s of no fire | learnable beats random |
-| Pitch clamp | ±89° | stops the view flipping |
-| FOV | 90° horizontal on PC, 70-80° on TV | Godot `Camera3D.fov` (default 75) and Unity `Camera.fieldOfView` are vertical by default |
-| Enemy reaction | 0.3-0.6 s before the first shot after spotting the player | human reaction is about 0.2-0.25 s |
-| Lag compensation window | cap the rewind | Source's `sv_maxunlag` defaults to 1 s |
+| Knob                    | Start here                                                                 | Notes                                                                                    |
+| ----------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| Headshot multiplier     | 2-4x                                                                       | Valorant's Vandal: 160 head, 40 body, 34 legs, no falloff, 9.75 rounds/s                 |
+| Falloff                 | full to 20-30 m, floor 50-70% by 50-60 m (rifles)                          | shotguns and SMGs fall off much earlier                                                  |
+| First-shot spread       | near zero                                                                  | taps must feel exact; spread grows per shot and with movement                            |
+| Recoil                  | fixed pattern, mostly up then sideways, resets after ~0.3-0.5 s of no fire | learnable beats random                                                                   |
+| Pitch clamp             | ±89°                                                                       | stops the view flipping                                                                  |
+| FOV                     | 90° horizontal on PC, 70-80° on TV                                         | Godot `Camera3D.fov` (default 75) and Unity `Camera.fieldOfView` are vertical by default |
+| Enemy reaction          | 0.3-0.6 s before the first shot after spotting the player                  | human reaction is about 0.2-0.25 s                                                       |
+| Lag compensation window | cap the rewind                                                             | Source's `sv_maxunlag` defaults to 1 s                                                   |
 
 Worked TTK: the Vandal against 150 HP kills in 4 body shots, so `(4 - 1) / 9.75 = 0.31 s`,
 or one headshot at any range.

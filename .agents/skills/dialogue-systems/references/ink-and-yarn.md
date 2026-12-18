@@ -1,6 +1,7 @@
 # Ink and Yarn Spinner: syntax cheat sheet
 
 Contents:
+
 1. Side-by-side syntax table
 2. Ink essentials (includes, sticky choices, gathers, read counts, alternatives, functions)
 3. Yarn Spinner essentials (declare, options, commands, Yarn 3 additions)
@@ -12,19 +13,19 @@ consult the official docs for the full language.
 
 ## Side-by-side
 
-| Concept | Ink (inkle) | Yarn Spinner 3.x |
-|---|---|---|
-| Unit of content | **knot** `=== name ===` (sub-units = stitches `= name`) | **node** with `title:` header, body between `---` and `===` |
-| Plain line | bare text | bare text, optional `Speaker:` prefix |
-| Choice / option | `*` once-only, `+` sticky | `->` option, with indented body |
-| Move flow | divert `-> name`, end `-> END` / `-> DONE` | `<<jump NodeName>>` |
-| Declare variable | `VAR gold = 0` (global), `~ temp x = 0` | `<<declare $gold = 0>>` |
-| Set variable | `~ gold = gold - 5` | `<<set $gold = $gold - 5>>` |
-| Show variable | `{gold}` | `{$gold}` |
-| Condition on choice | `* {gold >= 50} [Bribe] ...` | `-> Bribe <<if $gold >= 50>>` |
-| Conditional text | `{flag: yes text\|no text}` | `<<if $flag>>...<<else>>...<<endif>>` |
-| Constants | `CONST MAX = 3` | (use a declared variable) |
-| Comments | `// line` and `/* block */` | `// line` |
+| Concept             | Ink (inkle)                                             | Yarn Spinner 3.x                                            |
+| ------------------- | ------------------------------------------------------- | ----------------------------------------------------------- |
+| Unit of content     | **knot** `=== name ===` (sub-units = stitches `= name`) | **node** with `title:` header, body between `---` and `===` |
+| Plain line          | bare text                                               | bare text, optional `Speaker:` prefix                       |
+| Choice / option     | `*` once-only, `+` sticky                               | `->` option, with indented body                             |
+| Move flow           | divert `-> name`, end `-> END` / `-> DONE`              | `<<jump NodeName>>`                                         |
+| Declare variable    | `VAR gold = 0` (global), `~ temp x = 0`                 | `<<declare $gold = 0>>`                                     |
+| Set variable        | `~ gold = gold - 5`                                     | `<<set $gold = $gold - 5>>`                                 |
+| Show variable       | `{gold}`                                                | `{$gold}`                                                   |
+| Condition on choice | `* {gold >= 50} [Bribe] ...`                            | `-> Bribe <<if $gold >= 50>>`                               |
+| Conditional text    | `{flag: yes text\|no text}`                             | `<<if $flag>>...<<else>>...<<endif>>`                       |
+| Constants           | `CONST MAX = 3`                                         | (use a declared variable)                                   |
+| Comments            | `// line` and `/* block */`                             | `// line`                                                   |
 
 ## Ink essentials
 

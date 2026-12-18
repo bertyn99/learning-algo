@@ -13,20 +13,19 @@
 
 ```ts
 // app/components/game/RuneMedallion.vue:4-17 — current
-const props = withDefaults(defineProps<{
-  family: 'sequence' | 'loop' | 'condition' | 'procedure'
-  iterations?: number
-  size?: 'sm' | 'md'
-}>(), {
-  iterations: 2,
-  size: 'md',
-})
+const props = withDefaults(
+  defineProps<{
+    family: "sequence" | "loop" | "condition" | "procedure";
+    iterations?: number;
+    size?: "sm" | "md";
+  }>(),
+  {
+    iterations: 2,
+    size: "md",
+  },
+);
 
-const sizeClass = computed(() =>
-  props.size === 'sm'
-    ? 'w-5 h-5'
-    : 'w-8 h-8',
-)
+const sizeClass = computed(() => (props.size === "sm" ? "w-5 h-5" : "w-8 h-8"));
 ```
 
 2. **No execution state feedback on the medallion** (`app/components/game/ProgramBlock.vue:261,276,365`):
@@ -53,9 +52,12 @@ const sizeClass = computed(() =>
      - **Procedure**: Nested concentric emerald shield (`#10B981` / `#34D399` outer crest, `#6EE7B7` inner shield, `#D1FAE5` central core emblem).
 
 2. **Active Medallion Ignition CSS** (`app/components/game/RuneMedallion.vue`):
+
 ```css
 .rune-medallion {
-  transition: transform 160ms var(--ease-out), filter 160ms ease;
+  transition:
+    transform 160ms var(--ease-out),
+    filter 160ms ease;
   transform-origin: center;
 }
 
@@ -73,9 +75,15 @@ const sizeClass = computed(() =>
 }
 
 @keyframes medallion-ignite {
-  0% { transform: scale(1); }
-  45% { transform: scale(1.06); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,7 @@
-import type { AudioPort, SoundId } from '#shared/ports/audio.port'
+import type { AudioPort, SoundId } from "#shared/ports/audio.port";
 
 export class SilentAudioAdapter implements AudioPort {
-  private muted = false
+  private muted = false;
 
   play(_sound: SoundId): void {
     // No-op in silent / SSR / headless environments
@@ -12,10 +12,10 @@ export class SilentAudioAdapter implements AudioPort {
   }
 
   setMuted(muted: boolean): void {
-    this.muted = muted
+    this.muted = muted;
   }
 
   isMuted(): boolean {
-    return this.muted
+    return this.muted;
   }
 }

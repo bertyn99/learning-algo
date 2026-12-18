@@ -1,13 +1,13 @@
-import type { Level } from '~/types/game'
-import { computed } from 'vue'
-import { LevelsSchema } from '#shared/schemas/level.zod'
-import levelsData from '~/data/levels.json'
-import { useGameStore } from '~/stores/game'
+import type { Level } from "~/types/game";
+import { computed } from "vue";
+import { LevelsSchema } from "#shared/schemas/level.zod";
+import levelsData from "~/data/levels.json";
+import { useGameStore } from "~/stores/game";
 
-let cachedValidatedLevels: Level[] | null = null
+let cachedValidatedLevels: Level[] | null = null;
 
 export function useLevelManager() {
-  const store = useGameStore()
+  const store = useGameStore();
 
   /**
    * Validates the external levels data against the schema once and caches the result.
@@ -15,39 +15,38 @@ export function useLevelManager() {
    */
   const validateLevels = (): Level[] => {
     if (cachedValidatedLevels) {
-      return cachedValidatedLevels
+      return cachedValidatedLevels;
     }
     try {
-      cachedValidatedLevels = LevelsSchema.parse(levelsData)
-      return cachedValidatedLevels
+      cachedValidatedLevels = LevelsSchema.parse(levelsData);
+      return cachedValidatedLevels;
+    } catch (error) {
+      console.error("❌ Levels data validation failed:", error);
+      throw error;
     }
-    catch (error) {
-      console.error('❌ Levels data validation failed:', error)
-      throw error
-    }
-  }
+  };
 
   /**
    * Loads a specific level by ID
    */
   const loadLevel = (levelId: number) => {
-    validateLevels()
-    store.loadLevel(levelId)
-  }
+    validateLevels();
+    store.loadLevel(levelId);
+  };
 
   /**
    * Advances to the next available level
    */
   const nextLevel = () => {
-    store.nextLevel()
-  }
+    store.nextLevel();
+  };
 
   /**
    * Resets the current level state
    */
   const resetLevel = () => {
-    store.reset()
-  }
+    store.reset();
+  };
 
   return {
     validateLevels,
@@ -57,5 +56,5 @@ export function useLevelManager() {
     currentLevel: computed(() => store.currentLevel),
     hasNextLevel: computed(() => store.hasNextLevel),
     currentLevelId: computed(() => store.currentLevelId),
-  }
+  };
 }

@@ -203,8 +203,8 @@ onMounted(() => {
 
 const pageTitle = computed(() =>
   locale.value.startsWith("en")
-    ? `Level ${store.currentLevelId} - ${t("app.title")}`
-    : `Niveau ${store.currentLevelId} - ${t("app.title")}`,
+    ? `Level ${store.currentLevelId} - LogicBot`
+    : `Niveau ${store.currentLevelId} - LogicBot`,
 );
 
 useHead({

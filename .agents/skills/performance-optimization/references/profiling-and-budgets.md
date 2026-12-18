@@ -3,6 +3,7 @@
 Targets Godot 4.7, Unity 6.3 LTS and Unreal 5.8.
 
 Contents:
+
 1. CPU-vs-GPU triage
 2. Per-engine profiler quick start (Godot, Unity, Unreal, external tools)
 3. Pooling manager
@@ -32,6 +33,7 @@ the change. Faster scripts alone usually won't help a frame limited by GPU work.
 ## 2. Per-engine profiler quick start
 
 **Godot 4.7**
+
 - Editor: **Debugger ▸ Profiler** (per-function script + physics time, frame time), **Debugger ▸
   Visual Profiler** (CPU and GPU time spent on rendering — the Profiler tab does not show GPU cost),
   and the **Monitors** tab (FPS, draw calls, video/static memory, object/node counts).
@@ -45,6 +47,7 @@ the change. Faster scripts alone usually won't help a frame limited by GPU work.
   `instruments`) streams engine zones to that profiler.
 
 **Unity 6.3 LTS**
+
 - **Profiler** window: CPU Usage, GPU Usage, Rendering, Memory modules. Use **Deep Profile**
   sparingly (high overhead, skews numbers).
 - **Frame Debugger** to step draw calls and see what breaks batching (SetPass calls, batches).
@@ -57,12 +60,14 @@ the change. Faster scripts alone usually won't help a frame limited by GPU work.
   settings before you profile.
 
 **Unreal 5.8**
+
 - Console: `stat unit` (Frame / Game / Draw / RHIT / GPU ms — Game is the game thread, Draw the
   render thread, both CPU), `stat fps`, `stat scenerendering` (draw calls, primitives),
   `stat game`, `stat gpu`, `stat hitches` (logs frames over `t.HitchFrameTimeThreshold`).
 - **Unreal Insights** for full timeline traces; `ProfileGPU` (Ctrl+Shift+,) for a GPU breakdown.
 
 **External tools (engine-agnostic)**
+
 - **RenderDoc**: GPU frame capture for Vulkan, D3D11/12 and OpenGL/ES on
   Windows, Linux and Android; no Metal. On Apple platforms use the Xcode Metal debugger and
   Instruments; on Windows D3D12, PIX.
@@ -88,7 +93,7 @@ decide an overflow policy (grow, or recycle the oldest).
 
 - **What breaks a batch:** a different material, texture, or render state between objects. Share
   materials and **atlas** textures so runs of objects submit as one draw call.
-- **Identical meshes, many instances** → GPU instancing: Unity (enable *GPU Instancing* on the
+- **Identical meshes, many instances** → GPU instancing: Unity (enable _GPU Instancing_ on the
   material — but under URP/HDRP an SRP Batcher-compatible shader is drawn by the SRP Batcher
   instead; for large counts enable the **GPU Resident Drawer**, which needs the Forward+ path and
   a compute-capable graphics API other than OpenGL ES) / Godot `MultiMesh` +
@@ -124,13 +129,13 @@ decide an overflow policy (grow, or recycle the oldest).
 
 ## 7. Asset budgets (prevent regressions at the source)
 
-| Asset | Typical desktop budget | Mobile budget | Notes |
-|-------|------------------------|---------------|-------|
-| Texture max size | 2048–4096 | 1024–2048 | use mipmaps; compress (BCn / ASTC) |
-| Character triangles | 30k–80k | 5k–20k | LODs for distance |
-| Draw calls / frame | low thousands | a few hundred | the count that matters most on mobile |
-| Real-time lights | a few | 1–2 + baked | bake the rest |
-| Audio | streamed music, short SFX in memory | same | don't decompress everything at load |
+| Asset               | Typical desktop budget              | Mobile budget | Notes                                 |
+| ------------------- | ----------------------------------- | ------------- | ------------------------------------- |
+| Texture max size    | 2048–4096                           | 1024–2048     | use mipmaps; compress (BCn / ASTC)    |
+| Character triangles | 30k–80k                             | 5k–20k        | LODs for distance                     |
+| Draw calls / frame  | low thousands                       | a few hundred | the count that matters most on mobile |
+| Real-time lights    | a few                               | 1–2 + baked   | bake the rest                         |
+| Audio               | streamed music, short SFX in memory | same          | don't decompress everything at load   |
 
 Mobile adds **thermal throttling**: a game that hits 60 FPS for two minutes and then drops is
 overheating. Keep headroom, cap the frame rate and reduce sustained GPU load. The agent cannot

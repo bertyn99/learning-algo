@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import type { WorldId } from '#shared/schemas/world.zod'
-import type { WorldTileVisuals } from './tileVisuals'
-import { computed, useId } from 'vue'
+import type { WorldId } from "#shared/schemas/world.zod";
+import type { WorldTileVisuals } from "./tileVisuals";
+import { computed, useId } from "vue";
 
 const { worldId, visuals, isActive } = defineProps<{
-  worldId: WorldId
-  visuals: WorldTileVisuals
-  isActive: boolean
-}>()
+  worldId: WorldId;
+  visuals: WorldTileVisuals;
+  isActive: boolean;
+}>();
 
-const stateColor = computed(() => (isActive ? visuals.switchActive : visuals.switchDormant))
-const glowGradientId = `switch-glow-${useId()}`
-const runeOpacity = computed(() => (isActive ? 0.98 : 0.72))
+const stateColor = computed(() => (isActive ? visuals.switchActive : visuals.switchDormant));
+const glowGradientId = `switch-glow-${useId()}`;
+const runeOpacity = computed(() => (isActive ? 0.98 : 0.72));
 </script>
 
 <template>
@@ -26,14 +26,7 @@ const runeOpacity = computed(() => (isActive ? 0.98 : 0.72))
     </defs>
 
     <!-- Active radial aura -->
-    <ellipse
-      v-if="isActive"
-      cx="32"
-      cy="12.5"
-      rx="24"
-      ry="12"
-      :fill="`url(#${glowGradientId})`"
-    />
+    <ellipse v-if="isActive" cx="32" cy="12.5" rx="24" ry="12" :fill="`url(#${glowGradientId})`" />
 
     <!-- WORLD 1 & 2: Flush-Inlaid Floor Conduit Channels (Back NW/NE behind plinth, Front SW/SE to slab rim) -->
     <g v-if="worldId === 'abyssal-sanctum' || worldId === 'ember-forge'">

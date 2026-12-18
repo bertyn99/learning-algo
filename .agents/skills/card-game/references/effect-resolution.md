@@ -4,6 +4,7 @@ Detail behind `SKILL.md`. Engine-neutral pseudocode. Models how card effects res
 triggers stack, and how deck construction shapes the game.
 
 Contents:
+
 1. Effects as data and an interpreter
 2. The resolution queue or stack
 3. Triggers and keywords
@@ -80,14 +81,14 @@ on("creature_died", lambda ev: [push_effect(t, ctx_for(t)) for t in triggers_for
 
 ## 5. Deckbuilder vs. constructed
 
-| | Constructed (TCG/CCG) | Deckbuilder (in-run) |
-|---|---|---|
-| Deck built | Before the game, from a collection | During play (draft/buy cards) |
-| Variance | Mulligans, draw order | Reshuffle of a growing deck each "shuffle" |
-| Power growth | Fixed deck | Deck thins/grows; combos emerge mid-run |
-| Persistence | Collection + decklists | Run state plus a profile of unlocks |
+|              | Constructed (TCG/CCG)              | Deckbuilder (in-run)                       |
+| ------------ | ---------------------------------- | ------------------------------------------ |
+| Deck built   | Before the game, from a collection | During play (draft/buy cards)              |
+| Variance     | Mulligans, draw order              | Reshuffle of a growing deck each "shuffle" |
+| Power growth | Fixed deck                         | Deck thins/grows; combos emerge mid-run    |
+| Persistence  | Collection + decklists             | Run state plus a profile of unlocks        |
 
-In a roguelike deckbuilder, the deck *is* the build: adding/removing cards mid-run is the core
+In a roguelike deckbuilder, the deck _is_ the build: adding/removing cards mid-run is the core
 progression. Keep run state separate from any meta-collection (see `save-systems`); the run
 map (paths of fights, elites, shops, rests, events) and post-win difficulty ladders work as in
 any roguelite, but the deck itself is the character sheet.
@@ -95,7 +96,7 @@ any roguelite, but the deck itself is the character sheet.
 ## 6. Shuffle fairness and consistency
 
 - Use a correct **Fisher–Yates** shuffle. Two common hand-rolled versions are biased: sorting
-  with a random *comparator* (`sort(cmp=random)`), and swapping each index with any index
+  with a random _comparator_ (`sort(cmp=random)`), and swapping each index with any index
   `0..n-1` instead of `0..i`. Both make some deck orders more likely than others.
 - Watch the range convention of the RNG call you use (table below). Picking `j` from `0..i-1`
   instead of `0..i` gives Sattolo's algorithm, which never leaves a card in place: also biased.
@@ -104,7 +105,7 @@ any roguelite, but the deck itself is the character sheet.
 - A small-state PRNG cannot reach every order of a large deck (52 cards have about 2^226
   orderings; a 64-bit state reaches at most 2^64). That is fine for games; it only matters if you
   promise "every shuffle equally likely" for money or tournaments.
-- For digital games, players perceive true-random as "streaky". Some games use a *pity* /
+- For digital games, players perceive true-random as "streaky". Some games use a _pity_ /
   smoothing system (e.g. bound how long before a needed resource appears). Decide intentionally;
   document it so balance math accounts for it.
 
@@ -115,11 +116,11 @@ def shuffle(cards, rng):                 # Fisher–Yates
         cards[i], cards[j] = cards[j], cards[i]
 ```
 
-| Engine | Seedable generator | Integer in `0..i` inclusive | Built-in shuffle |
-|--------|--------------------|-----------------------------|------------------|
-| Godot 4.7 | `RandomNumberGenerator` (`seed`, `state`) | `rng.randi_range(0, i)` | `Array.shuffle()` uses the **global** seed, not your instance |
-| Unity 6.3 | `System.Random` or `Unity.Mathematics.Random` per run | `rnd.Next(0, i + 1)` / `UnityEngine.Random.Range(0, i + 1)` (max exclusive) | none |
-| Phaser 4 | `new Phaser.Math.RandomDataGenerator([seed])` (`state()`) | `rnd.between(0, i)` | `rnd.shuffle(array)` (uses that generator) |
+| Engine    | Seedable generator                                        | Integer in `0..i` inclusive                                                 | Built-in shuffle                                              |
+| --------- | --------------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Godot 4.7 | `RandomNumberGenerator` (`seed`, `state`)                 | `rng.randi_range(0, i)`                                                     | `Array.shuffle()` uses the **global** seed, not your instance |
+| Unity 6.3 | `System.Random` or `Unity.Mathematics.Random` per run     | `rnd.Next(0, i + 1)` / `UnityEngine.Random.Range(0, i + 1)` (max exclusive) | none                                                          |
+| Phaser 4  | `new Phaser.Math.RandomDataGenerator([seed])` (`state()`) | `rnd.between(0, i)`                                                         | `rnd.shuffle(array)` (uses that generator)                    |
 
 `UnityEngine.Random` is one global generator; anything else that calls it (particles, AI)
 consumes values and breaks replay. Give the deck its own generator instance.

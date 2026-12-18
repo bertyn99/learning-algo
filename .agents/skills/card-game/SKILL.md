@@ -50,12 +50,12 @@ rules (`puzzle`); an RPG with a small card minigame (start in `rpg`).
 
 ## Reference frames
 
-| Game | Deck | Hand and draw | Resource | End of turn |
-|------|------|---------------|----------|-------------|
-| Slay the Spire | 10-card starter (Ironclad: 5 Strike, 4 Defend, Bash) | draw 5 | 3 energy | discard hand |
-| Balatro | 52 playing cards | hand size 8, play up to 5 | 4 hands, 3 discards per blind | redraw to 8 |
-| Hearthstone | 30 cards | hand cap 10, extra draws are destroyed | mana 1 to 10, +1 per turn | keep hand |
-| Magic: the Gathering | 60+ constructed, 40+ limited, max 4 copies | 7-card opening hand, draw 1 | lands | discard to 7 |
+| Game                 | Deck                                                 | Hand and draw                          | Resource                      | End of turn  |
+| -------------------- | ---------------------------------------------------- | -------------------------------------- | ----------------------------- | ------------ |
+| Slay the Spire       | 10-card starter (Ironclad: 5 Strike, 4 Defend, Bash) | draw 5                                 | 3 energy                      | discard hand |
+| Balatro              | 52 playing cards                                     | hand size 8, play up to 5              | 4 hands, 3 discards per blind | redraw to 8  |
+| Hearthstone          | 30 cards                                             | hand cap 10, extra draws are destroyed | mana 1 to 10, +1 per turn     | keep hand    |
+| Magic: the Gathering | 60+ constructed, 40+ limited, max 4 copies           | 7-card opening hand, draw 1            | lands                         | discard to 7 |
 
 Balatro's run is 8 antes of three blinds (small 1x, big 1.5x, boss mostly 2x the ante's base
 score). Slay the Spire's enemies show their next action (intent), which is what makes a PvE

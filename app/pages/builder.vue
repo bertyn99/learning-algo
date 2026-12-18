@@ -322,7 +322,7 @@ async function copyJson() {
 const inspectorTile = computed(() => selectedTile.value as Tile | undefined);
 
 useHead({
-  title: () => `${t("builder.title")} - ${t("app.title")}`,
+  title: () => `${t("builder.title")} - LogicBot`,
 });
 </script>
 

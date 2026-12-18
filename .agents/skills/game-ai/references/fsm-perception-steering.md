@@ -1,6 +1,7 @@
 # FSM, perception and steering patterns
 
 Contents:
+
 1. State machine with queued transitions and shared exits
 2. Sight and hearing sensor
 3. Priority-truncated steering

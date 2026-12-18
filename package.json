@@ -43,9 +43,9 @@
     "eslint": "^10.15.0",
     "eslint-plugin-format": "^2.0.1",
     "happy-dom": "^21.0.4",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "oxfmt": "^0.83.0",
     "typescript": "npm:tsrs@^7.1.0-rc.5",
     "vitest": "^5.1.2",
     "wrangler": "^4.176.0"

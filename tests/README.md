@@ -1,6 +1,6 @@
 # Game Testing Suite
 
-Comprehensive test suite for Algorune educational game application.
+Comprehensive test suite for LogicBot educational game application.
 
 ## Test Structure
 
@@ -21,26 +21,31 @@ tests/
 ## Running Tests
 
 ### Run all tests
+
 ```bash
 pnpm test
 ```
 
 ### Run tests in watch mode
+
 ```bash
 pnpm test -- --watch
 ```
 
 ### Run tests with UI
+
 ```bash
 pnpm test:ui
 ```
 
 ### Generate coverage report
+
 ```bash
 pnpm test:coverage
 ```
 
 ### Run specific test file
+
 ```bash
 pnpm test tests/unit/stores/game.test.ts
 ```
@@ -127,42 +132,45 @@ Tests complete game scenarios:
 ## Writing New Tests
 
 ### Store Tests
+
 ```typescript
-import { describe, it, expect, beforeEach } from 'vitest'
-import { setActivePinia, createPinia } from 'pinia'
-import { useGameStore } from '~/stores/game'
+import { describe, it, expect, beforeEach } from "vitest";
+import { setActivePinia, createPinia } from "pinia";
+import { useGameStore } from "~/stores/game";
 
-describe('Feature Name', () => {
+describe("Feature Name", () => {
   beforeEach(() => {
-    setActivePinia(createPinia())
-  })
+    setActivePinia(createPinia());
+  });
 
-  it('should do something', () => {
-    const store = useGameStore()
+  it("should do something", () => {
+    const store = useGameStore();
     // Test implementation
-  })
-})
+  });
+});
 ```
 
 ### Component Tests
-```typescript
-import { mount } from '@vue/test-utils'
-import Component from '~/components/Component.vue'
 
-it('should render', () => {
+```typescript
+import { mount } from "@vue/test-utils";
+import Component from "~/components/Component.vue";
+
+it("should render", () => {
   const wrapper = mount(Component, {
     global: {
       plugins: [createPinia()],
       stubs: { VueDraggable: true },
     },
-  })
-  expect(wrapper.exists()).toBe(true)
-})
+  });
+  expect(wrapper.exists()).toBe(true);
+});
 ```
 
 ## CI/CD Integration
 
 Tests are run automatically on:
+
 - Pull requests
 - Commits to main/develop branches
 - Pre-deployment checks
@@ -170,16 +178,19 @@ Tests are run automatically on:
 ## Debugging Tests
 
 ### Enable verbose logging
+
 ```bash
 pnpm test -- --reporter=verbose
 ```
 
 ### Run single test
+
 ```bash
 pnpm test -- -t "test name pattern"
 ```
 
 ### Debug in browser
+
 ```bash
 pnpm test:ui
 ```
@@ -187,12 +198,15 @@ pnpm test:ui
 ## Common Issues
 
 ### Issue: Tests timeout
+
 **Solution**: Increase timeout in test: `it('test', () => {}, { timeout: 10000 })`
 
 ### Issue: State not updating
+
 **Solution**: Use `await wrapper.vm.$nextTick()` in component tests
 
 ### Issue: Pinia state not isolated
+
 **Solution**: Ensure `beforeEach` creates new pinia with `createPinia()`
 
 ## Performance
@@ -204,8 +218,8 @@ pnpm test:ui
 ## Contributing
 
 When adding new features:
+
 1. Write tests first (TDD approach)
 2. Ensure all tests pass
 3. Maintain >80% coverage
 4. Add integration tests for complex flows
-

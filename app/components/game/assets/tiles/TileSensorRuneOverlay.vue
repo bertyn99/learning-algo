@@ -1,36 +1,30 @@
 <script setup lang="ts">
-import type { RuneGlyph, WorldId } from '#shared/schemas/world.zod'
-import type { WorldTileVisuals } from './tileVisuals'
-import { computed, useId } from 'vue'
+import type { RuneGlyph, WorldId } from "#shared/schemas/world.zod";
+import type { WorldTileVisuals } from "./tileVisuals";
+import { computed, useId } from "vue";
 
 const { worldId, visuals, rune, color } = defineProps<{
-  worldId: WorldId
-  visuals: WorldTileVisuals
-  rune: RuneGlyph
-  color: string
-}>()
+  worldId: WorldId;
+  visuals: WorldTileVisuals;
+  rune: RuneGlyph;
+  color: string;
+}>();
 
-const glowId = `sensor-glow-${useId()}`
+const glowId = `sensor-glow-${useId()}`;
 
 const chevronColor = computed<string>(() => {
-  if (worldId === 'ember-forge')
-    return visuals.gatePrimary
-  if (worldId === 'astral-observatory')
-    return visuals.crystalLit
-  if (worldId === 'sunken-jade')
-    return visuals.gateSecondary
-  return visuals.crystalLit
-})
+  if (worldId === "ember-forge") return visuals.gatePrimary;
+  if (worldId === "astral-observatory") return visuals.crystalLit;
+  if (worldId === "sunken-jade") return visuals.gateSecondary;
+  return visuals.crystalLit;
+});
 
 const frameSecondaryColor = computed<string>(() => {
-  if (worldId === 'ember-forge')
-    return visuals.gateSecondary
-  if (worldId === 'astral-observatory')
-    return visuals.gatePrimary
-  if (worldId === 'sunken-jade')
-    return visuals.gatePrimary
-  return visuals.gateSecondary
-})
+  if (worldId === "ember-forge") return visuals.gateSecondary;
+  if (worldId === "astral-observatory") return visuals.gatePrimary;
+  if (worldId === "sunken-jade") return visuals.gatePrimary;
+  return visuals.gateSecondary;
+});
 </script>
 
 <template>
@@ -229,15 +223,7 @@ const frameSecondaryColor = computed<string>(() => {
         stroke="#0B0E17"
         stroke-width="2.4"
       />
-      <ellipse
-        cx="32"
-        cy="16"
-        rx="7.5"
-        ry="4.2"
-        fill="none"
-        :stroke="color"
-        stroke-width="1.6"
-      />
+      <ellipse cx="32" cy="16" rx="7.5" ry="4.2" fill="none" :stroke="color" stroke-width="1.6" />
       <circle cx="32" cy="16" r="1.6" :fill="color" />
     </g>
     <!-- Triangle △ -->

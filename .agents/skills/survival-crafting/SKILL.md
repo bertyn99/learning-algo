@@ -25,9 +25,9 @@ biome generation (`procedural-gen`); save file format and migration (`save-syste
 ## Workflow
 
 1. **Choose the needs model with the user** (it sets the tone):
-   - *Attrition:* an empty bar causes damage. Minecraft: 20 hunger points; at 0 the player loses
+   - _Attrition:_ an empty bar causes damage. Minecraft: 20 hunger points; at 0 the player loses
      1 HP every 4 s, stopping at 10 HP on Easy and 1 HP on Normal, and it can kill on Hard.
-   - *Buff:* food raises maximums instead. Valheim: up to 3 different foods at once, each
+   - _Buff:_ food raises maximums instead. Valheim: up to 3 different foods at once, each
      adding max health and stamina for about 10-50 minutes; nobody starves. Better for
      co-op and building-focused games.
 2. **Set the clock.** Pick day length (Minecraft: 20 minutes, 10 of them full day) and size

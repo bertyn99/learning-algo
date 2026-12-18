@@ -6,6 +6,7 @@ mechanics belong to `procedural-gen`; this file covers what a roguelike demands 
 output.
 
 Contents:
+
 1. Floor acceptance checks
 2. Seeds and RNG streams
 3. Field of view: symmetric shadowcasting
@@ -55,7 +56,7 @@ N-1, so two players on the same seed see the same floors. Do not use a language'
 Properties you want: **symmetric** (if floor tile A sees floor tile B, B sees A), no blind
 corners, and walls that light up as you walk along them. Classic recursive shadowcasting (eight
 octants, tiles shown if they touch the visible slope range) is fast but breaks symmetry.
-*Symmetric shadowcasting* (Albert Ford, 2021) fixes it with one rule: a **floor** tile is
+_Symmetric shadowcasting_ (Albert Ford, 2021) fixes it with one rule: a **floor** tile is
 visible only if its **centre** lies inside the visible slope range; a **wall** tile is visible
 if any part of it does.
 

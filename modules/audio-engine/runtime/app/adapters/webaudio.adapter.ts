@@ -1,11 +1,11 @@
-import type { AudioPort, SoundId } from '#shared/ports/audio.port'
+import type { AudioPort, SoundId } from "#shared/ports/audio.port";
 
 interface ToneProfile {
-  frequencies: readonly number[]
-  durationSec: number
-  stepGapSec: number
-  waveform: OscillatorType
-  gainScale: number
+  frequencies: readonly number[];
+  durationSec: number;
+  stepGapSec: number;
+  waveform: OscillatorType;
+  gainScale: number;
 }
 
 const SOUND_PROFILES: Record<SoundId, ToneProfile> = {
@@ -13,163 +13,162 @@ const SOUND_PROFILES: Record<SoundId, ToneProfile> = {
     frequencies: [220, 260],
     durationSec: 0.06,
     stepGapSec: 0.03,
-    waveform: 'triangle',
+    waveform: "triangle",
     gainScale: 0.7,
   },
   turn: {
     frequencies: [330, 392],
     durationSec: 0.05,
     stepGapSec: 0.025,
-    waveform: 'sine',
+    waveform: "sine",
     gainScale: 0.6,
   },
   jump: {
     frequencies: [262, 392, 523],
     durationSec: 0.07,
     stepGapSec: 0.04,
-    waveform: 'triangle',
+    waveform: "triangle",
     gainScale: 0.8,
   },
   light: {
     frequencies: [587, 880],
     durationSec: 0.12,
     stepGapSec: 0.05,
-    waveform: 'sine',
+    waveform: "sine",
     gainScale: 0.85,
   },
   switch: {
     frequencies: [440, 554],
     durationSec: 0.07,
     stepGapSec: 0.04,
-    waveform: 'square',
+    waveform: "square",
     gainScale: 0.45,
   },
   teleport: {
     frequencies: [330, 660, 990],
     durationSec: 0.08,
     stepGapSec: 0.04,
-    waveform: 'sine',
+    waveform: "sine",
     gainScale: 0.75,
   },
   win: {
     frequencies: [523.25, 659.25, 783.99, 1046.5],
     durationSec: 0.14,
     stepGapSec: 0.09,
-    waveform: 'triangle',
+    waveform: "triangle",
     gainScale: 0.9,
   },
   fail: {
     frequencies: [246.94, 196],
     durationSec: 0.16,
     stepGapSec: 0.12,
-    waveform: 'sawtooth',
+    waveform: "sawtooth",
     gainScale: 0.5,
   },
   click: {
     frequencies: [680],
     durationSec: 0.035,
     stepGapSec: 0,
-    waveform: 'sine',
+    waveform: "sine",
     gainScale: 0.4,
   },
-}
+};
 
-type AudioContextConstructor = typeof AudioContext
+type AudioContextConstructor = typeof AudioContext;
 
 interface WindowWithWebkitAudio {
-  AudioContext?: AudioContextConstructor
-  webkitAudioContext?: AudioContextConstructor
+  AudioContext?: AudioContextConstructor;
+  webkitAudioContext?: AudioContextConstructor;
 }
 
 export class WebAudioAdapter implements AudioPort {
-  private ctx: AudioContext | null = null
-  private masterGain: GainNode | null = null
-  private muted = false
-  private volume = 0.35
+  private ctx: AudioContext | null = null;
+  private masterGain: GainNode | null = null;
+  private muted = false;
+  private volume = 0.35;
 
   private ensureContext(): AudioContext | null {
-    if (typeof window === 'undefined') {
-      return null
+    if (typeof window === "undefined") {
+      return null;
     }
     if (this.ctx) {
-      if (this.ctx.state === 'suspended') {
-        void this.ctx.resume().catch(() => {})
+      if (this.ctx.state === "suspended") {
+        void this.ctx.resume().catch(() => {});
       }
-      return this.ctx
+      return this.ctx;
     }
 
-    const win = window as unknown as WindowWithWebkitAudio
-    const AudioCtx = win.AudioContext ?? win.webkitAudioContext
+    const win = window as unknown as WindowWithWebkitAudio;
+    const AudioCtx = win.AudioContext ?? win.webkitAudioContext;
     if (!AudioCtx) {
-      return null
+      return null;
     }
 
     try {
-      const ctx = new AudioCtx()
-      const master = ctx.createGain()
-      master.gain.value = this.muted ? 0 : this.volume
-      master.connect(ctx.destination)
-      this.ctx = ctx
-      this.masterGain = master
-      return ctx
-    }
-    catch {
-      return null
+      const ctx = new AudioCtx();
+      const master = ctx.createGain();
+      master.gain.value = this.muted ? 0 : this.volume;
+      master.connect(ctx.destination);
+      this.ctx = ctx;
+      this.masterGain = master;
+      return ctx;
+    } catch {
+      return null;
     }
   }
 
   play(sound: SoundId): void {
     if (this.muted) {
-      return
+      return;
     }
 
-    const ctx = this.ensureContext()
+    const ctx = this.ensureContext();
     if (!ctx || !this.masterGain) {
-      return
+      return;
     }
 
-    const profile = SOUND_PROFILES[sound]
+    const profile = SOUND_PROFILES[sound];
     // Subtle +/- 1 semitone pitch variation for organic procedural feel
-    const semitoneShift = Math.random() * 2 - 1
-    const pitchMultiplier = 2 ** (semitoneShift / 12)
-    const now = ctx.currentTime
+    const semitoneShift = Math.random() * 2 - 1;
+    const pitchMultiplier = 2 ** (semitoneShift / 12);
+    const now = ctx.currentTime;
 
     profile.frequencies.forEach((baseFreq, index) => {
-      const startTime = now + index * profile.stepGapSec
-      const endTime = startTime + profile.durationSec
-      const osc = ctx.createOscillator()
-      const noteGain = ctx.createGain()
+      const startTime = now + index * profile.stepGapSec;
+      const endTime = startTime + profile.durationSec;
+      const osc = ctx.createOscillator();
+      const noteGain = ctx.createGain();
 
-      osc.type = profile.waveform
-      osc.frequency.setValueAtTime(baseFreq * pitchMultiplier, startTime)
+      osc.type = profile.waveform;
+      osc.frequency.setValueAtTime(baseFreq * pitchMultiplier, startTime);
 
-      noteGain.gain.setValueAtTime(0.0001, startTime)
-      noteGain.gain.exponentialRampToValueAtTime(profile.gainScale, startTime + 0.01)
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, endTime)
+      noteGain.gain.setValueAtTime(0.0001, startTime);
+      noteGain.gain.exponentialRampToValueAtTime(profile.gainScale, startTime + 0.01);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, endTime);
 
-      osc.connect(noteGain)
-      noteGain.connect(this.masterGain!)
+      osc.connect(noteGain);
+      noteGain.connect(this.masterGain!);
 
-      osc.start(startTime)
-      osc.stop(endTime + 0.01)
-    })
+      osc.start(startTime);
+      osc.stop(endTime + 0.01);
+    });
   }
 
   setVolume(volume: number): void {
-    this.volume = Math.max(0, Math.min(1, volume))
+    this.volume = Math.max(0, Math.min(1, volume));
     if (this.masterGain && !this.muted) {
-      this.masterGain.gain.value = this.volume
+      this.masterGain.gain.value = this.volume;
     }
   }
 
   setMuted(muted: boolean): void {
-    this.muted = muted
+    this.muted = muted;
     if (this.masterGain) {
-      this.masterGain.gain.value = this.muted ? 0 : this.volume
+      this.masterGain.gain.value = this.muted ? 0 : this.volume;
     }
   }
 
   isMuted(): boolean {
-    return this.muted
+    return this.muted;
   }
 }

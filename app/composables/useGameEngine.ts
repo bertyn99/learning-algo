@@ -1,20 +1,20 @@
-import { useGameStore } from '~/stores/game'
-import { useExecution } from './game/useExecution'
-import { useLevelManager } from './game/useLevelManager'
+import { useGameStore } from "~/stores/game";
+import { useExecution } from "./game/useExecution";
+import { useLevelManager } from "./game/useLevelManager";
 
 /**
  * Main Game Engine composable that orchestrates specialized logic units.
  * Acts as a facade for execution, grid, robot, and level management.
  */
 export function useGameEngine() {
-  const store = useGameStore()
-  const execution = useExecution()
-  const levelManager = useLevelManager()
+  const store = useGameStore();
+  const execution = useExecution();
+  const levelManager = useLevelManager();
 
   // Change la vitesse
   const setSpeed = (speed: number) => {
-    store.setSpeed(speed)
-  }
+    store.setSpeed(speed);
+  };
 
   return {
     // Execution control
@@ -32,5 +32,5 @@ export function useGameEngine() {
 
     // Configuration
     setSpeed,
-  }
+  };
 }

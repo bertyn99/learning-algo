@@ -54,14 +54,14 @@ widgets (`godot-ui-control`, `game-ui-ux`).
 
 ## Reader systems
 
-| System | Default | Notes |
-|--------|---------|-------|
-| Text speed | instant or fast by default, with a slider | Ren'Py's own default is instant (`preferences.text_cps = 0`) |
-| Skip | read text only; stops at choices and unseen lines | Ren'Py: `preferences.skip_unseen = False` |
-| Auto-forward | delay scaled by line length; pauses at choices | Ren'Py: `preferences.afm_time = 15` |
-| Backlog | 100-200 lines, with voice replay | rollback in Ren'Py doubles as backlog |
-| Saves | many slots with thumbnail, date and chapter, plus quick save | autosave at chapter starts and before choices |
-| Galleries | CG, music and ending lists unlocked across all saves | Ren'Py `persistent` data |
+| System       | Default                                                      | Notes                                                        |
+| ------------ | ------------------------------------------------------------ | ------------------------------------------------------------ |
+| Text speed   | instant or fast by default, with a slider                    | Ren'Py's own default is instant (`preferences.text_cps = 0`) |
+| Skip         | read text only; stops at choices and unseen lines            | Ren'Py: `preferences.skip_unseen = False`                    |
+| Auto-forward | delay scaled by line length; pauses at choices               | Ren'Py: `preferences.afm_time = 15`                          |
+| Backlog      | 100-200 lines, with voice replay                             | rollback in Ren'Py doubles as backlog                        |
+| Saves        | many slots with thumbnail, date and chapter, plus quick save | autosave at chapter starts and before choices                |
+| Galleries    | CG, music and ending lists unlocked across all saves         | Ren'Py `persistent` data                                     |
 
 ## Pattern 1: typewriter reveal that does not jump
 

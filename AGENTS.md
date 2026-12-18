@@ -1,10 +1,10 @@
-# AGENTS.md - Algorune Codebase Guide
+# AGENTS.md - LogicBot Codebase Guide
 
 This document provides essential context for AI coding agents working in this repository.
 
 ## Project Overview
 
-Algorune is an educational visual programming game built with Nuxt 4. Players drag command blocks to control a robot navigating a grid.
+LogicBot is an educational visual programming game built with Nuxt 4. Players drag command blocks to control a robot navigating a grid.
 
 **Tech Stack:** Nuxt 4, Vue 3, Nuxt UI v4, Tailwind CSS, Pinia, VueUse, Vitest, pnpm
 
@@ -71,33 +71,31 @@ tests/
 
 ```vue
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { PropType } from '~/types/game'
-import { useGameStore } from '~/stores/game'
+import { computed, ref } from "vue";
+import type { PropType } from "~/types/game";
+import { useGameStore } from "~/stores/game";
 
 // Props with TypeScript
 const props = defineProps<{
-  level?: Level
-  robot: Robot
-}>()
+  level?: Level;
+  robot: Robot;
+}>();
 
 // Emits with type signatures
 const emit = defineEmits<{
-  (e: 'remove', id: string): void
-  (e: 'update', value: ProgramBlock[]): void
-}>()
+  (e: "remove", id: string): void;
+  (e: "update", value: ProgramBlock[]): void;
+}>();
 
 // Computed with explicit return type
 const displayValue = computed<string>(() => {
-  return props.robot.dir
-})
+  return props.robot.dir;
+});
 </script>
 
 <template>
   <!-- Tailwind classes, Nuxt UI components -->
-  <UButton icon="i-ph-play-fill" color="primary">
-    Play
-  </UButton>
+  <UButton icon="i-ph-play-fill" color="primary"> Play </UButton>
 </template>
 ```
 
@@ -111,14 +109,14 @@ const displayValue = computed<string>(() => {
 ```typescript
 // Good - interface for objects
 export interface Robot {
-  x: number
-  y: number
-  dir: Direction
+  x: number;
+  y: number;
+  dir: Direction;
 }
 
 // Good - type for unions
-export type Direction = 'N' | 'E' | 'S' | 'W'
-export type GameStatus = 'IDLE' | 'RUNNING' | 'WIN' | 'FAIL'
+export type Direction = "N" | "E" | "S" | "W";
+export type GameStatus = "IDLE" | "RUNNING" | "WIN" | "FAIL";
 ```
 
 ### Imports
@@ -128,9 +126,9 @@ export type GameStatus = 'IDLE' | 'RUNNING' | 'WIN' | 'FAIL'
 - Use `~/` alias for app directory
 
 ```typescript
-import { computed, ref } from 'vue'
-import type { Level, Robot } from '~/types/game'
-import { useGameStore } from '~/stores/game'
+import { computed, ref } from "vue";
+import type { Level, Robot } from "~/types/game";
+import { useGameStore } from "~/stores/game";
 ```
 
 ### Composables
@@ -141,16 +139,18 @@ import { useGameStore } from '~/stores/game'
 
 ```typescript
 export const useExecution = () => {
-  const store = useGameStore()
-  const isExecuting = ref(false)
+  const store = useGameStore();
+  const isExecuting = ref(false);
 
-  const execute = async () => { /* ... */ }
+  const execute = async () => {
+    /* ... */
+  };
 
   return {
     execute,
-    isExecuting
-  }
-}
+    isExecuting,
+  };
+};
 ```
 
 ### Pinia Stores
@@ -159,22 +159,24 @@ export const useExecution = () => {
 - **Structure:** `state`, `getters`, `actions`
 
 ```typescript
-export const useGameStore = defineStore('game', {
+export const useGameStore = defineStore("game", {
   state: () => ({
     currentLevelId: 1,
-    robot: { x: 0, y: 0, dir: 'N' as const }
+    robot: { x: 0, y: 0, dir: "N" as const },
   }),
 
   getters: {
     currentLevel(state): Level | undefined {
-      return state.levels.find(l => l.id === state.currentLevelId)
-    }
+      return state.levels.find((l) => l.id === state.currentLevelId);
+    },
   },
 
   actions: {
-    loadLevel(levelId: number) { /* ... */ }
-  }
-})
+    loadLevel(levelId: number) {
+      /* ... */
+    },
+  },
+});
 ```
 
 ### Error Handling
@@ -184,13 +186,13 @@ export const useGameStore = defineStore('game', {
 - Provide descriptive French error messages for users
 
 ```typescript
-const toast = useToast()
+const toast = useToast();
 toast.add({
-  title: 'Oups !',
-  description: 'Le robot ne peut pas aller par là...',
-  color: 'error',
-  icon: 'i-ph-warning'
-})
+  title: "Oups !",
+  description: "Le robot ne peut pas aller par là...",
+  color: "error",
+  icon: "i-ph-warning",
+});
 ```
 
 ### Styling
@@ -214,39 +216,39 @@ toast.add({
 ### Test Structure
 
 ```typescript
-import { describe, it, expect, beforeEach } from 'vitest'
-import { setActivePinia, createPinia } from 'pinia'
-import { useGameStore } from '~/stores/game'
+import { describe, it, expect, beforeEach } from "vitest";
+import { setActivePinia, createPinia } from "pinia";
+import { useGameStore } from "~/stores/game";
 
-describe('Feature Name', () => {
+describe("Feature Name", () => {
   beforeEach(() => {
-    setActivePinia(createPinia())
-  })
+    setActivePinia(createPinia());
+  });
 
-  it('should do something', () => {
-    const store = useGameStore()
-    store.loadLevel(1)
-    expect(store.status).toBe('IDLE')
-  })
-})
+  it("should do something", () => {
+    const store = useGameStore();
+    store.loadLevel(1);
+    expect(store.status).toBe("IDLE");
+  });
+});
 ```
 
 ### Component Testing
 
 ```typescript
-import { mount } from '@vue/test-utils'
-import { createPinia, setActivePinia } from 'pinia'
+import { mount } from "@vue/test-utils";
+import { createPinia, setActivePinia } from "pinia";
 
-it('should render correctly', () => {
-  setActivePinia(createPinia())
+it("should render correctly", () => {
+  setActivePinia(createPinia());
   const wrapper = mount(Component, {
     global: {
       plugins: [createPinia()],
-      stubs: { VueDraggable: true }
-    }
-  })
-  expect(wrapper.exists()).toBe(true)
-})
+      stubs: { VueDraggable: true },
+    },
+  });
+  expect(wrapper.exists()).toBe(true);
+});
 ```
 
 ---

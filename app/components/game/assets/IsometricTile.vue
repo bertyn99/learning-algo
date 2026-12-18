@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import type { Direction, Tile } from '#shared/schemas/level.zod'
-import type { RuneGlyph, WorldId } from '#shared/schemas/world.zod'
-import type { IsometricTileTheme, WorldTileVisuals } from './tiles/tileVisuals'
-import { computed } from 'vue'
-import TileCarvedMotif from './tiles/TileCarvedMotif.vue'
-import TileCrackedOverlay from './tiles/TileCrackedOverlay.vue'
-import TileGateOverlay from './tiles/TileGateOverlay.vue'
-import TileGoalBeacon from './tiles/TileGoalBeacon.vue'
-import TileLinkRuneBadge from './tiles/TileLinkRuneBadge.vue'
-import TileSensorRuneOverlay from './tiles/TileSensorRuneOverlay.vue'
-import TileSteppedMonolith from './tiles/TileSteppedMonolith.vue'
-import TileSwitchOverlay from './tiles/TileSwitchOverlay.vue'
-import TileTeleportOverlay from './tiles/TileTeleportOverlay.vue'
+import type { Direction, Tile } from "#shared/schemas/level.zod";
+import type { RuneGlyph, WorldId } from "#shared/schemas/world.zod";
+import type { IsometricTileTheme, WorldTileVisuals } from "./tiles/tileVisuals";
+import { computed } from "vue";
+import TileCarvedMotif from "./tiles/TileCarvedMotif.vue";
+import TileCrackedOverlay from "./tiles/TileCrackedOverlay.vue";
+import TileGateOverlay from "./tiles/TileGateOverlay.vue";
+import TileGoalBeacon from "./tiles/TileGoalBeacon.vue";
+import TileLinkRuneBadge from "./tiles/TileLinkRuneBadge.vue";
+import TileSensorRuneOverlay from "./tiles/TileSensorRuneOverlay.vue";
+import TileSteppedMonolith from "./tiles/TileSteppedMonolith.vue";
+import TileSwitchOverlay from "./tiles/TileSwitchOverlay.vue";
+import TileTeleportOverlay from "./tiles/TileTeleportOverlay.vue";
 import {
   BASE_THICKNESS,
   computeTierSeams,
@@ -20,7 +20,7 @@ import {
   HEIGHT_STEP,
   resolveSensorRune,
   RUNE_COLORS,
-} from './tiles/tileVisuals'
+} from "./tiles/tileVisuals";
 
 const {
   tile,
@@ -35,159 +35,147 @@ const {
   startDir = null,
   hideGoalBeacon = false,
 } = defineProps<{
-  tile: Tile
-  theme: IsometricTileTheme
-  isGoal?: boolean
-  isLit?: boolean
-  isActive?: boolean
-  isSelected?: boolean
-  isInteractiveOn?: boolean
-  showVoidGrid?: boolean
-  interactive?: boolean
-  startDir?: Direction | null
-  hideGoalBeacon?: boolean
-}>()
+  tile: Tile;
+  theme: IsometricTileTheme;
+  isGoal?: boolean;
+  isLit?: boolean;
+  isActive?: boolean;
+  isSelected?: boolean;
+  isInteractiveOn?: boolean;
+  showVoidGrid?: boolean;
+  interactive?: boolean;
+  startDir?: Direction | null;
+  hideGoalBeacon?: boolean;
+}>();
 
 const emit = defineEmits<{
-  select: [tile: Tile]
-}>()
+  select: [tile: Tile];
+}>();
 
-const worldId = computed<WorldId>(() => theme.id ?? 'abyssal-sanctum')
-const visuals = computed<WorldTileVisuals>(() => getWorldTileVisuals(worldId.value))
+const worldId = computed<WorldId>(() => theme.id ?? "abyssal-sanctum");
+const visuals = computed<WorldTileVisuals>(() => getWorldTileVisuals(worldId.value));
 
-const tileHeight = computed(() => tile.height || 0)
-const totalDepth = computed(() => BASE_THICKNESS + tileHeight.value * HEIGHT_STEP)
-const svgHeight = computed(() => 32 + totalDepth.value + 2)
-const topOffsetY = computed(() => tileHeight.value * HEIGHT_STEP)
+const tileHeight = computed(() => tile.height || 0);
+const totalDepth = computed(() => BASE_THICKNESS + tileHeight.value * HEIGHT_STEP);
+const svgHeight = computed(() => 32 + totalDepth.value + 2);
+const topOffsetY = computed(() => tileHeight.value * HEIGHT_STEP);
 
 // 2-tone alternating light/dark stone checkerboard
-const isLightTile = computed(() => (tile.x + tile.y) % 2 === 0)
-const tileHash = computed(() => computeTileHash(tile.x, tile.y, tileHeight.value))
-const tierSeams = computed<number[]>(() => computeTierSeams(tileHeight.value))
+const isLightTile = computed(() => (tile.x + tile.y) % 2 === 0);
+const tileHash = computed(() => computeTileHash(tile.x, tile.y, tileHeight.value));
+const tierSeams = computed<number[]>(() => computeTierSeams(tileHeight.value));
 
-const effectiveSensorRune = computed<RuneGlyph | undefined>(() => resolveSensorRune(tile))
+const effectiveSensorRune = computed<RuneGlyph | undefined>(() => resolveSensorRune(tile));
 
 const hasCarvedMotif = computed(() => {
-  if (tile.type !== 'ground' || effectiveSensorRune.value)
-    return false
-  return tileHeight.value === 1
-})
+  if (tile.type !== "ground" || effectiveSensorRune.value) return false;
+  return tileHeight.value === 1;
+});
 
 const isSteppedMonolith = computed(() => {
-  return tile.type === 'ground'
-    && tileHeight.value >= 2
-    && !isGoal
-    && !effectiveSensorRune.value
-})
+  return tile.type === "ground" && tileHeight.value >= 2 && !isGoal && !effectiveSensorRune.value;
+});
 
 const hasMossTufts = computed(() => {
-  return worldId.value === 'sunken-jade'
-    && (tile.type === 'ground' || tile.type === 'door' || tile.type === 'teleport')
-    && !effectiveSensorRune.value
-    && !isGoal
-    && !isSteppedMonolith.value
-    && (tileHash.value % 2 === 0 || tileHeight.value === 1 || tile.type === 'door')
-})
+  return (
+    worldId.value === "sunken-jade" &&
+    (tile.type === "ground" || tile.type === "door" || tile.type === "teleport") &&
+    !effectiveSensorRune.value &&
+    !isGoal &&
+    !isSteppedMonolith.value &&
+    (tileHash.value % 2 === 0 || tileHeight.value === 1 || tile.type === "door")
+  );
+});
 
 const hasMarbleTrim = computed(() => {
-  return worldId.value === 'astral-observatory'
-    && tile.type === 'ground'
-    && tileHeight.value === 0
-    && isLightTile.value
-    && !isGoal
-    && !effectiveSensorRune.value
-})
+  return (
+    worldId.value === "astral-observatory" &&
+    tile.type === "ground" &&
+    tileHeight.value === 0 &&
+    isLightTile.value &&
+    !isGoal &&
+    !effectiveSensorRune.value
+  );
+});
 
 // Deterministic weathering variant for plain H0/H2+ ground, door, and teleport slabs
 const stoneCrackVariant = computed<0 | 1 | 2 | 3>(() => {
   if (
-    (tile.type !== 'ground' && tile.type !== 'door' && tile.type !== 'teleport')
-    || hasCarvedMotif.value
-    || effectiveSensorRune.value
-    || isGoal
-    || hasMarbleTrim.value
-    || hasMossTufts.value
+    (tile.type !== "ground" && tile.type !== "door" && tile.type !== "teleport") ||
+    hasCarvedMotif.value ||
+    effectiveSensorRune.value ||
+    isGoal ||
+    hasMarbleTrim.value ||
+    hasMossTufts.value
   ) {
-    return 0
+    return 0;
   }
-  if (tileHash.value === 0 || tileHash.value === 5)
-    return 1
-  if (tileHash.value === 2 || tileHash.value === 7)
-    return 2
-  if (tileHash.value === 3 || tileHash.value === 8)
-    return 3
-  return 0
-})
+  if (tileHash.value === 0 || tileHash.value === 5) return 1;
+  if (tileHash.value === 2 || tileHash.value === 7) return 2;
+  if (tileHash.value === 3 || tileHash.value === 8) return 3;
+  return 0;
+});
 
 const sensorRuneColor = computed<string>(() => {
-  if (effectiveSensorRune.value)
-    return RUNE_COLORS[effectiveSensorRune.value]
-  return tile.color || '#F87171'
-})
+  if (effectiveSensorRune.value) return RUNE_COLORS[effectiveSensorRune.value];
+  return tile.color || "#F87171";
+});
 
 const linkRuneColor = computed<string>(() => {
-  if (tile.linkRune)
-    return RUNE_COLORS[tile.linkRune]
-  return theme.accentColor
-})
+  if (tile.linkRune) return RUNE_COLORS[tile.linkRune];
+  return theme.accentColor;
+});
 
 const showLinkRune = computed(() => {
   return Boolean(
-    tile.linkRune
-    && (tile.type === 'switch' || tile.type === 'door' || tile.type === 'teleport'),
-  )
-})
+    tile.linkRune && (tile.type === "switch" || tile.type === "door" || tile.type === "teleport"),
+  );
+});
 
 const topFillColor = computed<string>(() => {
-  const p = theme.tilePalette
-  if (isLit)
-    return p.litFrom
-  if (isGoal)
-    return p.goalFrom
-  if (hasCarvedMotif.value)
-    return visuals.value.carvedTopFill
-  return isLightTile.value ? p.topFrom : p.topTo
-})
+  const p = theme.tilePalette;
+  if (isLit) return p.litFrom;
+  if (isGoal) return p.goalFrom;
+  if (hasCarvedMotif.value) return visuals.value.carvedTopFill;
+  return isLightTile.value ? p.topFrom : p.topTo;
+});
 
 const leftFaceFill = computed<string>(() => {
-  if (hasCarvedMotif.value)
-    return visuals.value.carvedLeftFill
-  const p = theme.tilePalette
-  if (worldId.value === 'ember-forge' && isLightTile.value && tileHeight.value === 0 && !isGoal)
-    return '#7A422B'
-  return isLightTile.value ? p.topTo : p.leftFace
-})
+  if (hasCarvedMotif.value) return visuals.value.carvedLeftFill;
+  const p = theme.tilePalette;
+  if (worldId.value === "ember-forge" && isLightTile.value && tileHeight.value === 0 && !isGoal)
+    return "#7A422B";
+  return isLightTile.value ? p.topTo : p.leftFace;
+});
 
 const rightFaceFill = computed<string>(() => {
-  if (hasCarvedMotif.value)
-    return visuals.value.carvedRightFill
-  const p = theme.tilePalette
-  if (worldId.value === 'ember-forge' && isLightTile.value && tileHeight.value === 0 && !isGoal)
-    return '#572D1C'
-  return isLightTile.value ? p.leftFace : p.rightFace
-})
+  if (hasCarvedMotif.value) return visuals.value.carvedRightFill;
+  const p = theme.tilePalette;
+  if (worldId.value === "ember-forge" && isLightTile.value && tileHeight.value === 0 && !isGoal)
+    return "#572D1C";
+  return isLightTile.value ? p.leftFace : p.rightFace;
+});
 
 const blockClasses = computed(() => ({
-  'type-cracked-broken': tile.type === 'cracked' && !isInteractiveOn,
-  'is-active-tile': isActive,
+  "type-cracked-broken": tile.type === "cracked" && !isInteractiveOn,
+  "is-active-tile": isActive,
   // Paire clair/sombre lisible sur les blocs sculptés H1
-  'carved-light': hasCarvedMotif.value && isLightTile.value,
-  'carved-dark': hasCarvedMotif.value && !isLightTile.value,
-}))
+  "carved-light": hasCarvedMotif.value && isLightTile.value,
+  "carved-dark": hasCarvedMotif.value && !isLightTile.value,
+}));
 
 const monolithSvgStyle = computed(() => ({
-  width: '64px',
+  width: "64px",
   height: `${svgHeight.value}px`,
   transform: `translateY(-${topOffsetY.value}px)`,
-}))
+}));
 
 const topPlaneStyle = computed(() => ({
   transform: `translateY(-${topOffsetY.value}px)`,
-}))
+}));
 
 function handleSelect() {
-  if (interactive)
-    emit('select', tile)
+  if (interactive) emit("select", tile);
 }
 </script>
 
@@ -196,7 +184,9 @@ function handleSelect() {
   <div
     v-if="tile.type === 'void'"
     class="relative w-16 h-8 void-hitbox"
-    :class="interactive && showVoidGrid ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'"
+    :class="
+      interactive && showVoidGrid ? 'pointer-events-auto cursor-pointer' : 'pointer-events-none'
+    "
     @click.stop="handleSelect"
   >
     <svg
@@ -215,11 +205,7 @@ function handleSelect() {
   </div>
 
   <!-- Solid 3D Isometric Monolith Block (Chiseled Hand-Inked Stone) -->
-  <div
-    v-else
-    class="relative block-3d pointer-events-none"
-    :class="blockClasses"
-  >
+  <div v-else class="relative block-3d pointer-events-none" :class="blockClasses">
     <!-- Unified Hand-Inked 3D Monolith SVG (Left & Right Walls + Top Diamond) -->
     <svg
       :viewBox="`0 0 64 ${svgHeight}`"
@@ -415,7 +401,9 @@ function handleSelect() {
           v-if="tile.type === 'ground' && !isGoal && !effectiveSensorRune"
           points="32,2.6 59.6,16 32,29.4 4.4,16"
           fill="none"
-          :stroke="isLightTile || hasCarvedMotif ? visuals.stoneTopHighlight : visuals.stoneBevelLight"
+          :stroke="
+            isLightTile || hasCarvedMotif ? visuals.stoneTopHighlight : visuals.stoneBevelLight
+          "
           :stroke-opacity="isLightTile ? 0.34 : 0.24"
           stroke-width="1.4"
           stroke-linejoin="round"
@@ -444,7 +432,7 @@ function handleSelect() {
           v-if="isSelected || isActive || isLit"
           points="32,3.4 57.5,16 32,28.6 6.5,16"
           fill="none"
-          :stroke="isSelected ? '#E6ECF5' : (isLit ? visuals.crystalLit : theme.accentColor)"
+          :stroke="isSelected ? '#E6ECF5' : isLit ? visuals.crystalLit : theme.accentColor"
           :stroke-width="isSelected ? 1.8 : 1.2"
           stroke-opacity="0.85"
         />
@@ -486,12 +474,7 @@ function handleSelect() {
         </g>
 
         <!-- World-Specific Carved H1 Top Motif -->
-        <TileCarvedMotif
-          v-if="hasCarvedMotif"
-          :world-id="worldId"
-          :visuals="visuals"
-          layer="top"
-        />
+        <TileCarvedMotif v-if="hasCarvedMotif" :world-id="worldId" :visuals="visuals" layer="top" />
 
         <!-- Fine hand-inked weathered stone hairlines & corner chips on plain slabs -->
         <g v-if="stoneCrackVariant === 1">
@@ -558,10 +541,7 @@ function handleSelect() {
             stroke-width="1.05"
             stroke-linejoin="round"
           />
-          <path
-            d="M 49,9.2 L 53.5,9.6 L 57.2,12.2 L 55,14.2 L 51.2,12 Z"
-            fill="#69A35B"
-          />
+          <path d="M 49,9.2 L 53.5,9.6 L 57.2,12.2 L 55,14.2 L 51.2,12 Z" fill="#69A35B" />
           <!-- Upper-left creeping moss edge -->
           <path
             d="M 1.4,15.5 L 4.8,13.5 L 8.2,15 L 10.2,17.2 L 7.5,19.4 L 5.4,22.8 L 3.4,21.2 L 1.4,25.5 Z"
@@ -595,10 +575,7 @@ function handleSelect() {
             stroke-width="1"
             stroke-linejoin="round"
           />
-          <path
-            d="M 4.8,14.6 L 8.2,13.8 L 10.6,15.4 L 8.4,16.8 L 5.8,16.4 Z"
-            fill="#69A35B"
-          />
+          <path d="M 4.8,14.6 L 8.2,13.8 L 10.6,15.4 L 8.4,16.8 L 5.8,16.4 Z" fill="#69A35B" />
           <path
             d="M 51.5,11.6 L 54.8,10.6 L 57.6,12.2 L 60.8,14.2 L 61.5,17.2 L 58.2,18.2 L 55,17.2 L 52.5,14.8 Z"
             fill="#4A7A4A"
@@ -606,10 +583,7 @@ function handleSelect() {
             stroke-width="1"
             stroke-linejoin="round"
           />
-          <path
-            d="M 53.8,12.4 L 56.8,12.2 L 58.8,14.4 L 56.2,15.6 L 53.8,14.4 Z"
-            fill="#69A35B"
-          />
+          <path d="M 53.8,12.4 L 56.8,12.2 L 58.8,14.4 L 56.2,15.6 L 53.8,14.4 Z" fill="#69A35B" />
           <path
             d="M 26.2,27.8 L 29.2,26 L 32,27.6 L 34.8,26.2 L 38,28.2 L 36.2,30.8 L 34,33.6 L 32,35.4 L 30,33.2 L 28,30.5 Z"
             fill="#3E6B40"
@@ -617,10 +591,7 @@ function handleSelect() {
             stroke-width="1"
             stroke-linejoin="round"
           />
-          <path
-            d="M 28.8,28 L 32,27.2 L 35.2,28.4 L 33,29.8 L 30.2,29.5 Z"
-            fill="#619956"
-          />
+          <path d="M 28.8,28 L 32,27.2 L 35.2,28.4 L 33,29.8 L 30.2,29.5 Z" fill="#619956" />
         </g>
       </template>
 
@@ -656,11 +627,7 @@ function handleSelect() {
         :color="sensorRuneColor"
       />
 
-      <TileCrackedOverlay
-        v-if="tile.type === 'cracked'"
-        :world-id="worldId"
-        :visuals="visuals"
-      />
+      <TileCrackedOverlay v-if="tile.type === 'cracked'" :world-id="worldId" :visuals="visuals" />
 
       <TileSwitchOverlay
         v-if="tile.type === 'switch'"
@@ -669,11 +636,7 @@ function handleSelect() {
         :is-active="isInteractiveOn"
       />
 
-      <TileTeleportOverlay
-        v-if="tile.type === 'teleport'"
-        :world-id="worldId"
-        :visuals="visuals"
-      />
+      <TileTeleportOverlay v-if="tile.type === 'teleport'" :world-id="worldId" :visuals="visuals" />
 
       <TileGateOverlay
         v-if="tile.type === 'door'"

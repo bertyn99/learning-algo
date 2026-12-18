@@ -19,23 +19,23 @@ Contents:
 `Assets.load` twice for the same source resolves immediately the second time.
 
 ```js
-import { Assets } from 'pixi.js';
+import { Assets } from "pixi.js";
 
 // Single asset.
-const tex = await Assets.load('assets/hero.png');
+const tex = await Assets.load("assets/hero.png");
 
 // Register aliases up front, load later by name.
-Assets.add({ alias: 'hero', src: 'assets/hero.png' });
-const hero = await Assets.load('hero');
+Assets.add({ alias: "hero", src: "assets/hero.png" });
+const hero = await Assets.load("hero");
 
 // Load several at once (object form keeps results keyed).
-const sheet = await Assets.load([ 'a.png', 'b.png' ]);
+const sheet = await Assets.load(["a.png", "b.png"]);
 
 // Background-load without blocking, then `load` resolves instantly when needed.
-Assets.backgroundLoad(['level-2-bg.png']);
+Assets.backgroundLoad(["level-2-bg.png"]);
 
 // Free GPU + CPU memory when a screen is done.
-await Assets.unload('hero');
+await Assets.unload("hero");
 ```
 
 Supported source types include images, sprite-sheet JSON (atlases), bitmap fonts,
@@ -43,17 +43,17 @@ web fonts, and audio (with the right loader installed). Atlases load as a
 `Spritesheet`; access frames by name:
 
 ```js
-const sheet = await Assets.load('assets/characters.json'); // TexturePacker JSON
-const idle = new Sprite(sheet.textures['hero_idle.png']);
-const runFrames = sheet.animations['hero_run'];            // Texture[] for animation
+const sheet = await Assets.load("assets/characters.json"); // TexturePacker JSON
+const idle = new Sprite(sheet.textures["hero_idle.png"]);
+const runFrames = sheet.animations["hero_run"]; // Texture[] for animation
 ```
 
 ## Texture settings
 
 ```js
-import { Rectangle, Texture } from 'pixi.js';
+import { Rectangle, Texture } from "pixi.js";
 
-texture.source.scaleMode = 'nearest';  // crisp pixel art ('linear' is the default)
+texture.source.scaleMode = "nearest"; // crisp pixel art ('linear' is the default)
 const sub = new Texture({ source: texture.source, frame: new Rectangle(0, 0, 16, 16) });
 ```
 
@@ -69,9 +69,9 @@ that is already loaded.
 ### AnimatedSprite
 
 ```js
-import { AnimatedSprite } from 'pixi.js';
-const anim = new AnimatedSprite(sheet.animations['hero_run']);
-anim.animationSpeed = 0.2;   // fraction of a frame per ticker tick
+import { AnimatedSprite } from "pixi.js";
+const anim = new AnimatedSprite(sheet.animations["hero_run"]);
+anim.animationSpeed = 0.2; // fraction of a frame per ticker tick
 anim.play();
 app.stage.addChild(anim);
 ```
@@ -81,7 +81,7 @@ app.stage.addChild(anim);
 v8 uses a fluent, retained API: define the shape, then call a fill/stroke.
 
 ```js
-import { Graphics } from 'pixi.js';
+import { Graphics } from "pixi.js";
 const g = new Graphics()
   .roundRect(0, 0, 120, 60, 12)
   .fill(0x4488ff)
@@ -95,10 +95,10 @@ fills/strokes it.)
 ### Text & BitmapText
 
 ```js
-import { Text, TextStyle } from 'pixi.js';
+import { Text, TextStyle } from "pixi.js";
 const score = new Text({
-  text: 'Score: 0',
-  style: new TextStyle({ fontFamily: 'Arial', fontSize: 24, fill: '#ffffff' }),
+  text: "Score: 0",
+  style: new TextStyle({ fontFamily: "Arial", fontSize: 24, fill: "#ffffff" }),
 });
 ```
 
@@ -108,9 +108,15 @@ textures instead of rasterising new ones each change.
 ### TilingSprite (scrolling backgrounds)
 
 ```js
-import { TilingSprite } from 'pixi.js';
-const bg = new TilingSprite({ texture: skyTexture, width: app.screen.width, height: app.screen.height });
-app.ticker.add((t) => { bg.tilePosition.x -= 0.5 * t.deltaTime; });
+import { TilingSprite } from "pixi.js";
+const bg = new TilingSprite({
+  texture: skyTexture,
+  width: app.screen.width,
+  height: app.screen.height,
+});
+app.ticker.add((t) => {
+  bg.tilePosition.x -= 0.5 * t.deltaTime;
+});
 ```
 
 ### ParticleContainer (many simple sprites)
@@ -122,7 +128,7 @@ you declare which per-particle fields change at runtime via `dynamicProperties` 
 only those are re-uploaded each frame:
 
 ```js
-import { ParticleContainer, Particle, Rectangle } from 'pixi.js';
+import { ParticleContainer, Particle, Rectangle } from "pixi.js";
 
 const container = new ParticleContainer({
   // Static fields are uploaded once; mark only what actually changes as dynamic.
@@ -133,8 +139,9 @@ const container = new ParticleContainer({
 app.stage.addChild(container);
 
 const p = new Particle(bulletTexture);
-p.x = 100; p.y = 50;
-container.addParticle(p);   // NOT container.addChild(new Sprite(...))
+p.x = 100;
+p.y = 50;
+container.addParticle(p); // NOT container.addChild(new Sprite(...))
 ```
 
 Particles are lightweight records, not full display objects: no children, no
@@ -152,7 +159,7 @@ also reads those empty bounds, so to make the container clickable give it a
 Filters are GPU post-process effects applied to a display object and its children:
 
 ```js
-import { BlurFilter } from 'pixi.js';
+import { BlurFilter } from "pixi.js";
 container.filters = [new BlurFilter({ strength: 4 })];
 ```
 

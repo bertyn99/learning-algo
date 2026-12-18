@@ -4,6 +4,7 @@ Math and structures behind `SKILL.md`. Engine-neutral pseudocode. The numbers ar
 points; tune against playtests. For pathfinding internals defer to `game-ai`.
 
 Contents:
+
 1. Representing the path (waypoints, maze placement check)
 2. Tower targeting modes
 3. DPS and "can this lane hold?"
@@ -60,13 +61,13 @@ re-path the enemies. In Godot, `AStarGrid2D.set_point_solid()` takes effect with
 
 Expose a per-tower targeting priority; it changes optimal play more than raw stats:
 
-| Mode | Picks | Good for |
-|------|-------|----------|
-| First | enemy furthest along the path | default; stops leaks |
-| Last | enemy least far along | feeding another tower / slows |
-| Closest | nearest to the tower | short-range/splash towers |
-| Strongest | highest current/max HP | focus tanks |
-| Weakest | lowest HP | last-hit / efficiency |
+| Mode      | Picks                         | Good for                      |
+| --------- | ----------------------------- | ----------------------------- |
+| First     | enemy furthest along the path | default; stops leaks          |
+| Last      | enemy least far along         | feeding another tower / slows |
+| Closest   | nearest to the tower          | short-range/splash towers     |
+| Strongest | highest current/max HP        | focus tanks                   |
+| Weakest   | lowest HP                     | last-hit / efficiency         |
 
 ```python
 # Pseudocode. Filter to in-range, then pick by mode.
@@ -111,14 +112,14 @@ it walls. Tune the two curves against each other.
 
 ## 5. Economy
 
-Income sources and sinks must be balanced so the player is *almost* able to cover each wave:
+Income sources and sinks must be balanced so the player is _almost_ able to cover each wave:
 
 ```
 income_per_wave = kill_bounty * enemies_killed + wave_clear_bonus (+ interest, optional)
 spend           = tower_costs + upgrade_costs
 ```
 
-- **Kill bounty:** gold per enemy. Leaks should cost income *and* lives so leaking hurts twice.
+- **Kill bounty:** gold per enemy. Leaks should cost income _and_ lives so leaking hurts twice.
 - **Upgrade vs. build curve:** make upgrades cost-efficient enough that "tall" (few upgraded
   towers) competes with "wide" (many cheap towers). Diminishing upgrade returns prevent one
   god-tower.

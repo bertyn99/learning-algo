@@ -1,316 +1,328 @@
 [
-    {
-        "id": 1,
-        "title": {
-            "fr": "Bienvenue dans le Sanctuaire",
-            "en": "Welcome to the Sanctum"
-        },
-        "description": {
-            "fr": "Avance et allume la balise de cristal.",
-            "en": "Move forward and light up the crystal beacon."
-        },
-        "worldId": "abyssal-sanctum",
-        "gridSize": 5,
-        "layout": [
-            { "x": 0, "y": 0, "type": "ground", "height": 0 },
-            { "x": 1, "y": 0, "type": "ground", "height": 0 },
-            { "x": 2, "y": 0, "type": "ground", "height": 0 },
-            { "x": 3, "y": 0, "type": "void", "height": 0 },
-            { "x": 4, "y": 0, "type": "void", "height": 0 },
-            { "x": 0, "y": 1, "type": "void", "height": 0 },
-            { "x": 1, "y": 1, "type": "void", "height": 0 },
-            { "x": 2, "y": 1, "type": "void", "height": 0 },
-            { "x": 3, "y": 1, "type": "void", "height": 0 },
-            { "x": 4, "y": 1, "type": "void", "height": 0 },
-            { "x": 0, "y": 2, "type": "void", "height": 0 },
-            { "x": 1, "y": 2, "type": "void", "height": 0 },
-            { "x": 2, "y": 2, "type": "void", "height": 0 },
-            { "x": 3, "y": 2, "type": "void", "height": 0 },
-            { "x": 4, "y": 2, "type": "void", "height": 0 },
-            { "x": 0, "y": 3, "type": "void", "height": 0 },
-            { "x": 1, "y": 3, "type": "void", "height": 0 },
-            { "x": 2, "y": 3, "type": "void", "height": 0 },
-            { "x": 3, "y": 3, "type": "void", "height": 0 },
-            { "x": 4, "y": 3, "type": "void", "height": 0 },
-            { "x": 0, "y": 4, "type": "void", "height": 0 },
-            { "x": 1, "y": 4, "type": "void", "height": 0 },
-            { "x": 2, "y": 4, "type": "void", "height": 0 },
-            { "x": 3, "y": 4, "type": "void", "height": 0 },
-            { "x": 4, "y": 4, "type": "void", "height": 0 }
-        ],
-        "start": { "x": 0, "y": 0, "dir": "E" },
-        "goals": [{ "x": 2, "y": 0 }],
-        "availableBlocks": ["MOVE", "LIGHT"],
-        "maxCommands": 5,
-        "parCommands": 3,
-        "parSteps": 3,
-        "parTimeSec": 20,
-        "sealRule": {
-            "targetSeal": "O(1)",
-            "maxCommands": 3,
-            "maxSteps": 3,
-            "tooltip": {
-                "fr": "Chemin direct en temps constant : 3 commandes suffisent.",
-                "en": "Direct constant-time path: 3 commands suffice."
-            }
-        },
-        "hints": [
-            {
-                "fr": "Avance de deux cases vers l'est avec MOVE, puis active la balise avec LIGHT.",
-                "en": "Move two tiles east with MOVE, then activate the beacon with LIGHT."
-            },
-            {
-                "fr": "3 commandes suffisent : MOVE, MOVE, LIGHT.",
-                "en": "3 commands are enough: MOVE, MOVE, LIGHT."
-            }
-        ],
-        "sampleSolution": {
-            "main": [
-                { "id": "l1_1", "type": "COMMAND", "command": "MOVE" },
-                { "id": "l1_2", "type": "COMMAND", "command": "MOVE" },
-                { "id": "l1_3", "type": "COMMAND", "command": "LIGHT" }
-            ]
-        }
+  {
+    "id": 1,
+    "title": {
+      "fr": "Bienvenue dans le Sanctuaire",
+      "en": "Welcome to the Sanctum"
     },
-    {
-        "id": 2,
-        "title": {
-            "fr": "Le Grand Saut",
-            "en": "The Great Leap"
-        },
-        "description": {
-            "fr": "Utilise JUMP pour franchir les marches de la Forge de Braise.",
-            "en": "Use JUMP to climb the steps of the Ember Forge."
-        },
-        "worldId": "ember-forge",
-        "gridSize": 5,
-        "layout": [
-            { "x": 0, "y": 0, "type": "ground", "height": 0 },
-            { "x": 1, "y": 0, "type": "ground", "height": 1 },
-            { "x": 2, "y": 0, "type": "ground", "height": 2 },
-            { "x": 3, "y": 0, "type": "ground", "height": 1 },
-            { "x": 4, "y": 0, "type": "ground", "height": 0 },
-            { "x": 0, "y": 1, "type": "void", "height": 0 },
-            { "x": 1, "y": 1, "type": "void", "height": 0 },
-            { "x": 2, "y": 1, "type": "void", "height": 0 },
-            { "x": 3, "y": 1, "type": "void", "height": 0 },
-            { "x": 4, "y": 1, "type": "void", "height": 0 },
-            { "x": 0, "y": 2, "type": "void", "height": 0 },
-            { "x": 1, "y": 2, "type": "void", "height": 0 },
-            { "x": 2, "y": 2, "type": "void", "height": 0 },
-            { "x": 3, "y": 2, "type": "void", "height": 0 },
-            { "x": 4, "y": 2, "type": "void", "height": 0 },
-            { "x": 0, "y": 3, "type": "void", "height": 0 },
-            { "x": 1, "y": 3, "type": "void", "height": 0 },
-            { "x": 2, "y": 3, "type": "void", "height": 0 },
-            { "x": 3, "y": 3, "type": "void", "height": 0 },
-            { "x": 4, "y": 3, "type": "void", "height": 0 },
-            { "x": 0, "y": 4, "type": "void", "height": 0 },
-            { "x": 1, "y": 4, "type": "void", "height": 0 },
-            { "x": 2, "y": 4, "type": "void", "height": 0 },
-            { "x": 3, "y": 4, "type": "void", "height": 0 },
-            { "x": 4, "y": 4, "type": "void", "height": 0 }
-        ],
-        "start": { "x": 0, "y": 0, "dir": "E" },
-        "goals": [{ "x": 4, "y": 0 }],
-        "availableBlocks": ["MOVE", "JUMP", "LIGHT"],
-        "maxCommands": 10,
-        "parCommands": 5,
-        "parSteps": 5,
-        "parTimeSec": 30,
-        "sealRule": {
-            "targetSeal": "O(n)",
-            "maxCommands": 5,
-            "maxSteps": 5,
-            "tooltip": {
-                "fr": "Franchis chaque marche d'un seul saut linéaire.",
-                "en": "Clear every step in one linear sequence of jumps."
-            }
-        },
-        "hints": [
-            {
-                "fr": "JUMP permet de monter ou descendre d'un niveau de hauteur (1) tout en avançant.",
-                "en": "JUMP lets you climb or drop by 1 height level while moving forward."
-            },
-            {
-                "fr": "Enchaîne quatre JUMP pour traverser les marches, puis termine par LIGHT.",
-                "en": "Chain four JUMPs to cross the steps, then finish with LIGHT."
-            }
-        ],
-        "sampleSolution": {
-            "main": [
-                { "id": "l2_1", "type": "COMMAND", "command": "JUMP" },
-                { "id": "l2_2", "type": "COMMAND", "command": "JUMP" },
-                { "id": "l2_3", "type": "COMMAND", "command": "JUMP" },
-                { "id": "l2_4", "type": "COMMAND", "command": "JUMP" },
-                { "id": "l2_5", "type": "COMMAND", "command": "LIGHT" }
-            ]
-        }
+    "description": {
+      "fr": "Avance et allume la balise de cristal.",
+      "en": "Move forward and light up the crystal beacon."
     },
-    {
-        "id": 3,
-        "title": {
-            "fr": "Runes et Conditions",
-            "en": "Runes & Conditions"
-        },
-        "description": {
-            "fr": "Saute seulement si la dalle porte la rune cercle (○) !",
-            "en": "Jump only if the tile bears the circle rune (○)!"
-        },
-        "worldId": "astral-observatory",
-        "gridSize": 5,
-        "layout": [
-            { "x": 0, "y": 0, "type": "ground", "height": 0, "sensorRune": "circle" },
-            { "x": 1, "y": 0, "type": "ground", "height": 1 },
-            { "x": 2, "y": 0, "type": "ground", "height": 1, "sensorRune": "circle" },
-            { "x": 3, "y": 0, "type": "ground", "height": 2 },
-            { "x": 4, "y": 0, "type": "ground", "height": 2 },
-            { "x": 0, "y": 1, "type": "void", "height": 0 },
-            { "x": 1, "y": 1, "type": "void", "height": 0 },
-            { "x": 2, "y": 1, "type": "void", "height": 0 },
-            { "x": 3, "y": 1, "type": "void", "height": 0 },
-            { "x": 4, "y": 1, "type": "void", "height": 0 },
-            { "x": 0, "y": 2, "type": "void", "height": 0 },
-            { "x": 1, "y": 2, "type": "void", "height": 0 },
-            { "x": 2, "y": 2, "type": "void", "height": 0 },
-            { "x": 3, "y": 2, "type": "void", "height": 0 },
-            { "x": 4, "y": 2, "type": "void", "height": 0 },
-            { "x": 0, "y": 3, "type": "void", "height": 0 },
-            { "x": 1, "y": 3, "type": "void", "height": 0 },
-            { "x": 2, "y": 3, "type": "void", "height": 0 },
-            { "x": 3, "y": 3, "type": "void", "height": 0 },
-            { "x": 4, "y": 3, "type": "void", "height": 0 },
-            { "x": 0, "y": 4, "type": "void", "height": 0 },
-            { "x": 1, "y": 4, "type": "void", "height": 0 },
-            { "x": 2, "y": 4, "type": "void", "height": 0 },
-            { "x": 3, "y": 4, "type": "void", "height": 0 },
-            { "x": 4, "y": 4, "type": "void", "height": 0 }
-        ],
-        "start": { "x": 0, "y": 0, "dir": "E" },
-        "goals": [{ "x": 4, "y": 0 }],
-        "availableBlocks": ["MOVE", "JUMP", "IF_RUNE", "LIGHT"],
-        "maxCommands": 8,
-        "parCommands": 7,
-        "parSteps": 5,
-        "parTimeSec": 40,
-        "sealRule": {
-            "targetSeal": "O(n)",
-            "maxCommands": 7,
-            "maxSteps": 5,
-            "requireBlock": "IF_RUNE",
-            "tooltip": {
-                "fr": "Conditionne chaque saut grâce au capteur de rune (○).",
-                "en": "Gate every jump with the circle rune sensor (○)."
-            }
-        },
-        "hints": [
-            {
-                "fr": "Place JUMP à l'intérieur d'un bloc Si Rune (○) pour ne sauter que sur les dalles marquées.",
-                "en": "Place JUMP inside an If Rune (○) block so you only jump on marked tiles."
-            },
-            {
-                "fr": "Alterne condition de saut et MOVE pour atteindre la balise avec 7 commandes.",
-                "en": "Alternate gated jumps and MOVE to reach the beacon in 7 commands."
-            }
-        ],
-        "sampleSolution": {
-            "main": [
-                {
-                    "id": "l3_1",
-                    "type": "IF_RUNE",
-                    "conditionRune": "circle",
-                    "children": [
-                        { "id": "l3_2", "type": "COMMAND", "command": "JUMP" }
-                    ]
-                },
-                { "id": "l3_3", "type": "COMMAND", "command": "MOVE" },
-                {
-                    "id": "l3_4",
-                    "type": "IF_RUNE",
-                    "conditionRune": "circle",
-                    "children": [
-                        { "id": "l3_5", "type": "COMMAND", "command": "JUMP" }
-                    ]
-                },
-                { "id": "l3_6", "type": "COMMAND", "command": "MOVE" },
-                { "id": "l3_7", "type": "COMMAND", "command": "LIGHT" }
-            ]
-        }
+    "worldId": "abyssal-sanctum",
+    "gridSize": 5,
+    "layout": [
+      { "x": 0, "y": 0, "type": "ground", "height": 0 },
+      { "x": 1, "y": 0, "type": "ground", "height": 0 },
+      { "x": 2, "y": 0, "type": "ground", "height": 0 },
+      { "x": 3, "y": 0, "type": "void", "height": 0 },
+      { "x": 4, "y": 0, "type": "void", "height": 0 },
+      { "x": 0, "y": 1, "type": "void", "height": 0 },
+      { "x": 1, "y": 1, "type": "void", "height": 0 },
+      { "x": 2, "y": 1, "type": "void", "height": 0 },
+      { "x": 3, "y": 1, "type": "void", "height": 0 },
+      { "x": 4, "y": 1, "type": "void", "height": 0 },
+      { "x": 0, "y": 2, "type": "void", "height": 0 },
+      { "x": 1, "y": 2, "type": "void", "height": 0 },
+      { "x": 2, "y": 2, "type": "void", "height": 0 },
+      { "x": 3, "y": 2, "type": "void", "height": 0 },
+      { "x": 4, "y": 2, "type": "void", "height": 0 },
+      { "x": 0, "y": 3, "type": "void", "height": 0 },
+      { "x": 1, "y": 3, "type": "void", "height": 0 },
+      { "x": 2, "y": 3, "type": "void", "height": 0 },
+      { "x": 3, "y": 3, "type": "void", "height": 0 },
+      { "x": 4, "y": 3, "type": "void", "height": 0 },
+      { "x": 0, "y": 4, "type": "void", "height": 0 },
+      { "x": 1, "y": 4, "type": "void", "height": 0 },
+      { "x": 2, "y": 4, "type": "void", "height": 0 },
+      { "x": 3, "y": 4, "type": "void", "height": 0 },
+      { "x": 4, "y": 4, "type": "void", "height": 0 }
+    ],
+    "start": { "x": 0, "y": 0, "dir": "E" },
+    "goals": [{ "x": 2, "y": 0 }],
+    "availableBlocks": ["MOVE", "LIGHT"],
+    "maxCommands": 5,
+    "parCommands": 3,
+    "parSteps": 3,
+    "parTimeSec": 20,
+    "sealRule": {
+      "targetSeal": "O(1)",
+      "maxCommands": 3,
+      "maxSteps": 3,
+      "tooltip": {
+        "fr": "Chemin direct en temps constant : 3 commandes suffisent.",
+        "en": "Direct constant-time path: 3 commands suffice."
+      }
     },
-    {
-        "id": 4,
-        "title": {
-            "fr": "Interactivité",
-            "en": "Interactivity"
-        },
-        "description": {
-            "fr": "Marche sur l'interrupteur pour ouvrir le portail de jade.",
-            "en": "Step on the switch to open the jade gate."
-        },
-        "worldId": "sunken-jade",
-        "gridSize": 5,
-        "layout": [
-            { "x": 0, "y": 0, "type": "ground", "height": 0 },
-            { "x": 0, "y": 1, "type": "switch", "height": 0, "id": "switch_1", "targetId": "door1", "linkRune": "circle" },
-            { "x": 0, "y": 2, "type": "ground", "height": 0 },
-            { "x": 1, "y": 2, "type": "door", "height": 0, "id": "door1", "state": false, "linkRune": "circle" },
-            { "x": 2, "y": 2, "type": "ground", "height": 0 },
-            { "x": 3, "y": 2, "type": "void", "height": 0 },
-            { "x": 4, "y": 2, "type": "void", "height": 0 },
-            { "x": 1, "y": 0, "type": "void", "height": 0 },
-            { "x": 2, "y": 0, "type": "void", "height": 0 },
-            { "x": 3, "y": 0, "type": "void", "height": 0 },
-            { "x": 4, "y": 0, "type": "void", "height": 0 },
-            { "x": 1, "y": 1, "type": "void", "height": 0 },
-            { "x": 2, "y": 1, "type": "void", "height": 0 },
-            { "x": 3, "y": 1, "type": "void", "height": 0 },
-            { "x": 4, "y": 1, "type": "void", "height": 0 },
-            { "x": 0, "y": 3, "type": "void", "height": 0 },
-            { "x": 1, "y": 3, "type": "void", "height": 0 },
-            { "x": 2, "y": 3, "type": "void", "height": 0 },
-            { "x": 3, "y": 3, "type": "void", "height": 0 },
-            { "x": 4, "y": 3, "type": "void", "height": 0 },
-            { "x": 0, "y": 4, "type": "void", "height": 0 },
-            { "x": 1, "y": 4, "type": "void", "height": 0 },
-            { "x": 2, "y": 4, "type": "void", "height": 0 },
-            { "x": 3, "y": 4, "type": "void", "height": 0 },
-            { "x": 4, "y": 4, "type": "void", "height": 0 }
-        ],
-        "start": { "x": 0, "y": 0, "dir": "S" },
-        "goals": [{ "x": 2, "y": 2 }],
-        "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT"],
-        "maxCommands": 10,
-        "parCommands": 6,
-        "parSteps": 6,
-        "parTimeSec": 35,
-        "sealRule": {
-            "targetSeal": "O(1)",
-            "maxCommands": 6,
-            "maxSteps": 6,
-            "tooltip": {
-                "fr": "Active l'interrupteur et traverse le portail sans détour.",
-                "en": "Trigger the switch and pass through the gate without detours."
-            }
-        },
-        "hints": [
-            {
-                "fr": "Passe sur l'interrupteur en (0, 1) pour ouvrir le portail de jade avant de tourner.",
-                "en": "Step onto the switch at (0, 1) to open the jade gate before turning."
-            },
-            {
-                "fr": "Avance jusqu'en (0, 2), tourne à gauche vers l'est, puis traverse jusqu'à la balise.",
-                "en": "Move to (0, 2), turn left toward the east, then cross to the beacon."
-            }
-        ],
-        "sampleSolution": {
-            "main": [
-                { "id": "l4_1", "type": "COMMAND", "command": "MOVE" },
-                { "id": "l4_2", "type": "COMMAND", "command": "MOVE" },
-                { "id": "l4_3", "type": "COMMAND", "command": "TURN_L" },
-                { "id": "l4_4", "type": "COMMAND", "command": "MOVE" },
-                { "id": "l4_5", "type": "COMMAND", "command": "MOVE" },
-                { "id": "l4_6", "type": "COMMAND", "command": "LIGHT" }
-            ]
-        }
+    "hints": [
+      {
+        "fr": "Avance de deux cases vers l'est avec MOVE, puis active la balise avec LIGHT.",
+        "en": "Move two tiles east with MOVE, then activate the beacon with LIGHT."
+      },
+      {
+        "fr": "3 commandes suffisent : MOVE, MOVE, LIGHT.",
+        "en": "3 commands are enough: MOVE, MOVE, LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        { "id": "l1_1", "type": "COMMAND", "command": "MOVE" },
+        { "id": "l1_2", "type": "COMMAND", "command": "MOVE" },
+        { "id": "l1_3", "type": "COMMAND", "command": "LIGHT" }
+      ]
     }
+  },
+  {
+    "id": 2,
+    "title": {
+      "fr": "Le Grand Saut",
+      "en": "The Great Leap"
+    },
+    "description": {
+      "fr": "Utilise JUMP pour franchir les marches de la Forge de Braise.",
+      "en": "Use JUMP to climb the steps of the Ember Forge."
+    },
+    "worldId": "ember-forge",
+    "gridSize": 5,
+    "layout": [
+      { "x": 0, "y": 0, "type": "ground", "height": 0 },
+      { "x": 1, "y": 0, "type": "ground", "height": 1 },
+      { "x": 2, "y": 0, "type": "ground", "height": 2 },
+      { "x": 3, "y": 0, "type": "ground", "height": 1 },
+      { "x": 4, "y": 0, "type": "ground", "height": 0 },
+      { "x": 0, "y": 1, "type": "void", "height": 0 },
+      { "x": 1, "y": 1, "type": "void", "height": 0 },
+      { "x": 2, "y": 1, "type": "void", "height": 0 },
+      { "x": 3, "y": 1, "type": "void", "height": 0 },
+      { "x": 4, "y": 1, "type": "void", "height": 0 },
+      { "x": 0, "y": 2, "type": "void", "height": 0 },
+      { "x": 1, "y": 2, "type": "void", "height": 0 },
+      { "x": 2, "y": 2, "type": "void", "height": 0 },
+      { "x": 3, "y": 2, "type": "void", "height": 0 },
+      { "x": 4, "y": 2, "type": "void", "height": 0 },
+      { "x": 0, "y": 3, "type": "void", "height": 0 },
+      { "x": 1, "y": 3, "type": "void", "height": 0 },
+      { "x": 2, "y": 3, "type": "void", "height": 0 },
+      { "x": 3, "y": 3, "type": "void", "height": 0 },
+      { "x": 4, "y": 3, "type": "void", "height": 0 },
+      { "x": 0, "y": 4, "type": "void", "height": 0 },
+      { "x": 1, "y": 4, "type": "void", "height": 0 },
+      { "x": 2, "y": 4, "type": "void", "height": 0 },
+      { "x": 3, "y": 4, "type": "void", "height": 0 },
+      { "x": 4, "y": 4, "type": "void", "height": 0 }
+    ],
+    "start": { "x": 0, "y": 0, "dir": "E" },
+    "goals": [{ "x": 4, "y": 0 }],
+    "availableBlocks": ["MOVE", "JUMP", "LIGHT"],
+    "maxCommands": 10,
+    "parCommands": 5,
+    "parSteps": 5,
+    "parTimeSec": 30,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 5,
+      "maxSteps": 5,
+      "tooltip": {
+        "fr": "Franchis chaque marche d'un seul saut linéaire.",
+        "en": "Clear every step in one linear sequence of jumps."
+      }
+    },
+    "hints": [
+      {
+        "fr": "JUMP permet de monter ou descendre d'un niveau de hauteur (1) tout en avançant.",
+        "en": "JUMP lets you climb or drop by 1 height level while moving forward."
+      },
+      {
+        "fr": "Enchaîne quatre JUMP pour traverser les marches, puis termine par LIGHT.",
+        "en": "Chain four JUMPs to cross the steps, then finish with LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        { "id": "l2_1", "type": "COMMAND", "command": "JUMP" },
+        { "id": "l2_2", "type": "COMMAND", "command": "JUMP" },
+        { "id": "l2_3", "type": "COMMAND", "command": "JUMP" },
+        { "id": "l2_4", "type": "COMMAND", "command": "JUMP" },
+        { "id": "l2_5", "type": "COMMAND", "command": "LIGHT" }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "title": {
+      "fr": "Runes et Conditions",
+      "en": "Runes & Conditions"
+    },
+    "description": {
+      "fr": "Saute seulement si la dalle porte la rune cercle (○) !",
+      "en": "Jump only if the tile bears the circle rune (○)!"
+    },
+    "worldId": "astral-observatory",
+    "gridSize": 5,
+    "layout": [
+      { "x": 0, "y": 0, "type": "ground", "height": 0, "sensorRune": "circle" },
+      { "x": 1, "y": 0, "type": "ground", "height": 1 },
+      { "x": 2, "y": 0, "type": "ground", "height": 1, "sensorRune": "circle" },
+      { "x": 3, "y": 0, "type": "ground", "height": 2 },
+      { "x": 4, "y": 0, "type": "ground", "height": 2 },
+      { "x": 0, "y": 1, "type": "void", "height": 0 },
+      { "x": 1, "y": 1, "type": "void", "height": 0 },
+      { "x": 2, "y": 1, "type": "void", "height": 0 },
+      { "x": 3, "y": 1, "type": "void", "height": 0 },
+      { "x": 4, "y": 1, "type": "void", "height": 0 },
+      { "x": 0, "y": 2, "type": "void", "height": 0 },
+      { "x": 1, "y": 2, "type": "void", "height": 0 },
+      { "x": 2, "y": 2, "type": "void", "height": 0 },
+      { "x": 3, "y": 2, "type": "void", "height": 0 },
+      { "x": 4, "y": 2, "type": "void", "height": 0 },
+      { "x": 0, "y": 3, "type": "void", "height": 0 },
+      { "x": 1, "y": 3, "type": "void", "height": 0 },
+      { "x": 2, "y": 3, "type": "void", "height": 0 },
+      { "x": 3, "y": 3, "type": "void", "height": 0 },
+      { "x": 4, "y": 3, "type": "void", "height": 0 },
+      { "x": 0, "y": 4, "type": "void", "height": 0 },
+      { "x": 1, "y": 4, "type": "void", "height": 0 },
+      { "x": 2, "y": 4, "type": "void", "height": 0 },
+      { "x": 3, "y": 4, "type": "void", "height": 0 },
+      { "x": 4, "y": 4, "type": "void", "height": 0 }
+    ],
+    "start": { "x": 0, "y": 0, "dir": "E" },
+    "goals": [{ "x": 4, "y": 0 }],
+    "availableBlocks": ["MOVE", "JUMP", "IF_RUNE", "LIGHT"],
+    "maxCommands": 8,
+    "parCommands": 7,
+    "parSteps": 5,
+    "parTimeSec": 40,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 7,
+      "maxSteps": 5,
+      "requireBlock": "IF_RUNE",
+      "tooltip": {
+        "fr": "Conditionne chaque saut grâce au capteur de rune (○).",
+        "en": "Gate every jump with the circle rune sensor (○)."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Place JUMP à l'intérieur d'un bloc Si Rune (○) pour ne sauter que sur les dalles marquées.",
+        "en": "Place JUMP inside an If Rune (○) block so you only jump on marked tiles."
+      },
+      {
+        "fr": "Alterne condition de saut et MOVE pour atteindre la balise avec 7 commandes.",
+        "en": "Alternate gated jumps and MOVE to reach the beacon in 7 commands."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l3_1",
+          "type": "IF_RUNE",
+          "conditionRune": "circle",
+          "children": [{ "id": "l3_2", "type": "COMMAND", "command": "JUMP" }]
+        },
+        { "id": "l3_3", "type": "COMMAND", "command": "MOVE" },
+        {
+          "id": "l3_4",
+          "type": "IF_RUNE",
+          "conditionRune": "circle",
+          "children": [{ "id": "l3_5", "type": "COMMAND", "command": "JUMP" }]
+        },
+        { "id": "l3_6", "type": "COMMAND", "command": "MOVE" },
+        { "id": "l3_7", "type": "COMMAND", "command": "LIGHT" }
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "title": {
+      "fr": "Interactivité",
+      "en": "Interactivity"
+    },
+    "description": {
+      "fr": "Marche sur l'interrupteur pour ouvrir le portail de jade.",
+      "en": "Step on the switch to open the jade gate."
+    },
+    "worldId": "sunken-jade",
+    "gridSize": 5,
+    "layout": [
+      { "x": 0, "y": 0, "type": "ground", "height": 0 },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "switch",
+        "height": 0,
+        "id": "switch_1",
+        "targetId": "door1",
+        "linkRune": "circle"
+      },
+      { "x": 0, "y": 2, "type": "ground", "height": 0 },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "door",
+        "height": 0,
+        "id": "door1",
+        "state": false,
+        "linkRune": "circle"
+      },
+      { "x": 2, "y": 2, "type": "ground", "height": 0 },
+      { "x": 3, "y": 2, "type": "void", "height": 0 },
+      { "x": 4, "y": 2, "type": "void", "height": 0 },
+      { "x": 1, "y": 0, "type": "void", "height": 0 },
+      { "x": 2, "y": 0, "type": "void", "height": 0 },
+      { "x": 3, "y": 0, "type": "void", "height": 0 },
+      { "x": 4, "y": 0, "type": "void", "height": 0 },
+      { "x": 1, "y": 1, "type": "void", "height": 0 },
+      { "x": 2, "y": 1, "type": "void", "height": 0 },
+      { "x": 3, "y": 1, "type": "void", "height": 0 },
+      { "x": 4, "y": 1, "type": "void", "height": 0 },
+      { "x": 0, "y": 3, "type": "void", "height": 0 },
+      { "x": 1, "y": 3, "type": "void", "height": 0 },
+      { "x": 2, "y": 3, "type": "void", "height": 0 },
+      { "x": 3, "y": 3, "type": "void", "height": 0 },
+      { "x": 4, "y": 3, "type": "void", "height": 0 },
+      { "x": 0, "y": 4, "type": "void", "height": 0 },
+      { "x": 1, "y": 4, "type": "void", "height": 0 },
+      { "x": 2, "y": 4, "type": "void", "height": 0 },
+      { "x": 3, "y": 4, "type": "void", "height": 0 },
+      { "x": 4, "y": 4, "type": "void", "height": 0 }
+    ],
+    "start": { "x": 0, "y": 0, "dir": "S" },
+    "goals": [{ "x": 2, "y": 2 }],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT"],
+    "maxCommands": 10,
+    "parCommands": 6,
+    "parSteps": 6,
+    "parTimeSec": 35,
+    "sealRule": {
+      "targetSeal": "O(1)",
+      "maxCommands": 6,
+      "maxSteps": 6,
+      "tooltip": {
+        "fr": "Active l'interrupteur et traverse le portail sans détour.",
+        "en": "Trigger the switch and pass through the gate without detours."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Passe sur l'interrupteur en (0, 1) pour ouvrir le portail de jade avant de tourner.",
+        "en": "Step onto the switch at (0, 1) to open the jade gate before turning."
+      },
+      {
+        "fr": "Avance jusqu'en (0, 2), tourne à gauche vers l'est, puis traverse jusqu'à la balise.",
+        "en": "Move to (0, 2), turn left toward the east, then cross to the beacon."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        { "id": "l4_1", "type": "COMMAND", "command": "MOVE" },
+        { "id": "l4_2", "type": "COMMAND", "command": "MOVE" },
+        { "id": "l4_3", "type": "COMMAND", "command": "TURN_L" },
+        { "id": "l4_4", "type": "COMMAND", "command": "MOVE" },
+        { "id": "l4_5", "type": "COMMAND", "command": "MOVE" },
+        { "id": "l4_6", "type": "COMMAND", "command": "LIGHT" }
+      ]
+    }
+  }
 ]

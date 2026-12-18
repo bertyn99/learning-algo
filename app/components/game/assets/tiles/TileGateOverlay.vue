@@ -1,36 +1,36 @@
 <script setup lang="ts">
-import type { WorldId } from '#shared/schemas/world.zod'
-import type { WorldTileVisuals } from './tileVisuals'
-import { computed, useId } from 'vue'
+import type { WorldId } from "#shared/schemas/world.zod";
+import type { WorldTileVisuals } from "./tileVisuals";
+import { computed, useId } from "vue";
 
 const { worldId, visuals, isOpen } = defineProps<{
-  worldId: WorldId
-  visuals: WorldTileVisuals
-  isOpen: boolean
-}>()
+  worldId: WorldId;
+  visuals: WorldTileVisuals;
+  isOpen: boolean;
+}>();
 
-const veilGradId = useId()
-const splitLeftGradId = useId()
-const splitRightGradId = useId()
+const veilGradId = useId();
+const splitLeftGradId = useId();
+const splitRightGradId = useId();
 
 interface PillarGeometry {
-  cx: number
-  cy: number
-  plinthTop: string
-  plinthLeft: string
-  plinthRight: string
-  shaftLeft: string
-  shaftRight: string
-  capLowerLeft: string
-  capLowerRight: string
-  capTop: string
-  capLeft: string
-  capRight: string
-  panelLeft: string
-  panelRight: string
-  vineOuter: string
-  vineInner: string
-  roots: string
+  cx: number;
+  cy: number;
+  plinthTop: string;
+  plinthLeft: string;
+  plinthRight: string;
+  shaftLeft: string;
+  shaftRight: string;
+  capLowerLeft: string;
+  capLowerRight: string;
+  capTop: string;
+  capLeft: string;
+  capRight: string;
+  panelLeft: string;
+  panelRight: string;
+  vineOuter: string;
+  vineInner: string;
+  roots: string;
 }
 
 function makePillar(cx: number, cy: number): PillarGeometry {
@@ -58,46 +58,43 @@ function makePillar(cx: number, cy: number): PillarGeometry {
     vineOuter: `M${cx - 4} ${cy - 18} Q${cx + 2.5} ${cy - 15} ${cx - 3.6} ${cy - 10.5} Q${cx + 3.2} ${cy - 7} ${cx - 3} ${cy - 3} Q${cx + 3.8} ${cy + 0.5} ${cx + 2.5} ${cy + 3.5}`,
     vineInner: `M${cx - 3.8} ${cy - 18} Q${cx + 2.5} ${cy - 15} ${cx - 3.6} ${cy - 10.5} Q${cx + 3.2} ${cy - 7} ${cx - 3} ${cy - 3} Q${cx + 3.8} ${cy + 0.5} ${cx + 2.5} ${cy + 3.5}`,
     roots: `M${cx - 4} ${cy + 3.5} Q${cx - 6.5} ${cy + 4.8} ${cx - 8} ${cy + 4.2} M${cx + 3.5} ${cy + 3.5} Q${cx + 6.5} ${cy + 4.5} ${cx + 8} ${cy + 3.2}`,
-  }
+  };
 }
 
-const pillars = computed(() => [
-  makePillar(17, 47),
-  makePillar(47, 32),
-])
+const pillars = computed(() => [makePillar(17, 47), makePillar(47, 32)]);
 
 const pillarColors = computed(() => {
-  if (worldId === 'astral-observatory') {
+  if (worldId === "astral-observatory") {
     return {
-      top: '#A4A8C0',
-      light: '#8B8FA8',
-      dark: '#575B75',
-      plinthDark: '#3E3B59',
-    }
+      top: "#A4A8C0",
+      light: "#8B8FA8",
+      dark: "#575B75",
+      plinthDark: "#3E3B59",
+    };
   }
-  if (worldId === 'ember-forge') {
+  if (worldId === "ember-forge") {
     return {
-      top: '#5C3E32',
-      light: '#4A3128',
-      dark: '#2B1B16',
-      plinthDark: '#241713',
-    }
+      top: "#5C3E32",
+      light: "#4A3128",
+      dark: "#2B1B16",
+      plinthDark: "#241713",
+    };
   }
-  if (worldId === 'sunken-jade') {
+  if (worldId === "sunken-jade") {
     return {
-      top: '#447A68',
-      light: '#2F5C4E',
-      dark: '#19342C',
-      plinthDark: '#132821',
-    }
+      top: "#447A68",
+      light: "#2F5C4E",
+      dark: "#19342C",
+      plinthDark: "#132821",
+    };
   }
   return {
-    top: '#52628A',
+    top: "#52628A",
     light: visuals.gatePillarLight,
     dark: visuals.gatePillarDark,
-    plinthDark: '#171D31',
-  }
-})
+    plinthDark: "#171D31",
+  };
+});
 </script>
 
 <template>
@@ -126,7 +123,10 @@ const pillarColors = computed(() => {
     </g>
 
     <g
-      v-for="pos in [{ cx: 17, cy: 23 }, { cx: 47, cy: 8 }]"
+      v-for="pos in [
+        { cx: 17, cy: 23 },
+        { cx: 47, cy: 8 },
+      ]"
       :key="pos.cx"
     >
       <polygon
@@ -166,34 +166,16 @@ const pillarColors = computed(() => {
     class="absolute -top-6 left-0 w-16 h-14 pointer-events-none overflow-visible"
   >
     <defs>
-      <linearGradient
-        :id="veilGradId"
-        x1="0%"
-        y1="0%"
-        x2="0%"
-        y2="100%"
-      >
+      <linearGradient :id="veilGradId" x1="0%" y1="0%" x2="0%" y2="100%">
         <stop offset="0%" :stop-color="visuals.gatePrimary" stop-opacity="0.18" />
         <stop offset="50%" :stop-color="visuals.gateSecondary" stop-opacity="0.34" />
         <stop offset="100%" :stop-color="visuals.gatePrimary" stop-opacity="0.52" />
       </linearGradient>
-      <linearGradient
-        :id="splitLeftGradId"
-        x1="0%"
-        y1="0%"
-        x2="100%"
-        y2="100%"
-      >
+      <linearGradient :id="splitLeftGradId" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" :stop-color="visuals.gatePrimary" stop-opacity="0.16" />
         <stop offset="100%" :stop-color="visuals.gatePrimary" stop-opacity="0.46" />
       </linearGradient>
-      <linearGradient
-        :id="splitRightGradId"
-        x1="0%"
-        y1="0%"
-        x2="100%"
-        y2="100%"
-      >
+      <linearGradient :id="splitRightGradId" x1="0%" y1="0%" x2="100%" y2="100%">
         <stop offset="0%" :stop-color="visuals.gateSecondary" stop-opacity="0.16" />
         <stop offset="100%" :stop-color="visuals.gateSecondary" stop-opacity="0.46" />
       </linearGradient>
@@ -410,10 +392,7 @@ const pillarColors = computed(() => {
 
       <!-- Worlds 1, 2, 4 Soft Translucent Energy Veil -->
       <template v-else>
-        <polygon
-          points="19.5,25.5 44.5,13 44.5,32.2 19.5,44.7"
-          :fill="`url(#${veilGradId})`"
-        />
+        <polygon points="19.5,25.5 44.5,13 44.5,32.2 19.5,44.7" :fill="`url(#${veilGradId})`" />
         <!-- Luminous Ground Contact Edge -->
         <line
           x1="19.5"

@@ -5,6 +5,7 @@ outcome (tiles of height, seconds to apex), then read off the physics values wit
 `scripts/jump_tuner.py`.
 
 Contents:
+
 1. Deriving jump physics and the half-step integrator
 2. Variable jump height: the hold (sustain) model
 3. Apex hang and fast-fall
@@ -135,7 +136,7 @@ The same idea on landing edges (a few px of "ledge grab"/snap) makes platforms f
   adds the platform's velocity when you leave it (`platform_on_leave =
   PLATFORM_ON_LEAVE_ADD_VELOCITY`; `ADD_UPWARD_VELOCITY` drops the downward part, `DO_NOTHING`
   turns it off). Move the platform as an `AnimatableBody2D` so it reports a velocity. Phaser
-  Arcade carries a rider horizontally when the platform is an immovable *dynamic* body that is
+  Arcade carries a rider horizontally when the platform is an immovable _dynamic_ body that is
   moving (`body.friction`, default `(1, 0)`); a static body does not. Unity's
   `CharacterController` does not carry riders; add the delta yourself.
 
@@ -148,7 +149,7 @@ here.
 
 ## 8. Teaching and pacing (hand-off to `level-design`)
 
-- Introduce one mechanic in isolation, let the player practice it safely, *then* combine it
+- Introduce one mechanic in isolation, let the player practice it safely, _then_ combine it
   with a known one. Never introduce two new things in the same hazard.
 - Place the first instance of any lethal hazard where failure is cheap (near a checkpoint,
   no long re-traversal).
@@ -168,13 +169,13 @@ Do not use the remembered contact to apply slide friction after the player has l
 For a narrow passage with both sides touching, pick one side deterministically, such as the
 side the player presses toward. Clear wall state on respawn, teleport, and scene changes.
 
-| Knob | Starting experiment, not a universal default |
-|------|---------------------------------------------|
-| Wall-coyote window | 0.08–0.12 s |
-| Wall jump height | about 0.8 × ground jump height |
-| Horizontal kick speed | about 1.25 × run speed |
-| Steering lock after kick | 0.10–0.15 s |
-| Slide max fall speed | about 0.2 × normal terminal speed |
+| Knob                              | Starting experiment, not a universal default           |
+| --------------------------------- | ------------------------------------------------------ |
+| Wall-coyote window                | 0.08–0.12 s                                            |
+| Wall jump height                  | about 0.8 × ground jump height                         |
+| Horizontal kick speed             | about 1.25 × run speed                                 |
+| Steering lock after kick          | 0.10–0.15 s                                            |
+| Slide max fall speed              | about 0.2 × normal terminal speed                      |
 | Refresh air jumps on wall contact | explicit boolean; false preserves limited midair jumps |
 
 Derive upward kick speed from height: `-sqrt(2 * rise_gravity * WALL_JUMP_HEIGHT)`.

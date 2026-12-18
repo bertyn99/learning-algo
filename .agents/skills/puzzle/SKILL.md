@@ -45,14 +45,14 @@ produced.
 
 ## Rule families and numbers
 
-| Family | Rules that matter | Starting numbers |
-|--------|------------------|------------------|
-| Match-3 | 4 in a line makes a line-clear piece, an L or T of 5 makes an area bomb, 5 in a line makes a colour bomb (Candy Crush naming) | 8x8 or 9x9 board, 5-6 colours (fewer colours, more cascades), hint after about 5 s idle |
-| Push (Sokoban) | push one box, never pull; dead squares (non-goal corners, wall edges with no goal) | difficulty from minimum pushes and states explored, not board size |
-| Slide (15-puzzle) | half of random arrangements are unsolvable | check inversion parity (refs §7) |
-| Merge (2048) | slide, merge equal neighbours once per move, then spawn | the original spawns a 2 with 90% chance and a 4 with 10% |
-| Logic grids | exactly one solution, reachable by deduction alone | grade difficulty by the hardest deduction rule the solver needed |
-| Rule-changing (Baba Is You style) | rules are board objects; re-derive the rule set after every move, before win checks | test every rule word against every object type |
+| Family                            | Rules that matter                                                                                                             | Starting numbers                                                                        |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Match-3                           | 4 in a line makes a line-clear piece, an L or T of 5 makes an area bomb, 5 in a line makes a colour bomb (Candy Crush naming) | 8x8 or 9x9 board, 5-6 colours (fewer colours, more cascades), hint after about 5 s idle |
+| Push (Sokoban)                    | push one box, never pull; dead squares (non-goal corners, wall edges with no goal)                                            | difficulty from minimum pushes and states explored, not board size                      |
+| Slide (15-puzzle)                 | half of random arrangements are unsolvable                                                                                    | check inversion parity (refs §7)                                                        |
+| Merge (2048)                      | slide, merge equal neighbours once per move, then spawn                                                                       | the original spawns a 2 with 90% chance and a 4 with 10%                                |
+| Logic grids                       | exactly one solution, reachable by deduction alone                                                                            | grade difficulty by the hardest deduction rule the solver needed                        |
+| Rule-changing (Baba Is You style) | rules are board objects; re-derive the rule set after every move, before win checks                                           | test every rule word against every object type                                          |
 
 No-guess generation is standard for logic puzzles: Simon Tatham's Mines, for example,
 ensures by default that the whole grid can be deduced from the first opening.

@@ -46,11 +46,11 @@ screen manager and the collision code yourself.
 ### 1. Async boot
 
 ```js
-import { Application, Assets, Sprite } from 'pixi.js';
+import { Application, Assets, Sprite } from "pixi.js";
 
 const app = new Application();
 await app.init({
-  background: '#1099bb',
+  background: "#1099bb",
   resizeTo: window,
   antialias: true,
   // preference: 'webgpu', // a hint; default order is webgl, webgpu, canvas
@@ -58,7 +58,7 @@ await app.init({
 document.body.appendChild(app.canvas);
 Object.assign(window, { app }); // for the smoke check and console debugging (TS-safe)
 
-const texture = await Assets.load('assets/bunny.png');
+const texture = await Assets.load("assets/bunny.png");
 const bunny = new Sprite(texture);
 bunny.anchor.set(0.5);
 bunny.position.set(app.screen.width / 2, app.screen.height / 2);
@@ -68,10 +68,10 @@ app.stage.addChild(bunny);
 ### 2. Layers as containers
 
 ```js
-import { Container } from 'pixi.js';
+import { Container } from "pixi.js";
 
-const world = new Container();       // camera: move or scale this, not every sprite
-const hud = new Container();         // added last, so it draws over the world
+const world = new Container(); // camera: move or scale this, not every sprite
+const hud = new Container(); // added last, so it draws over the world
 app.stage.addChild(world, hud);
 
 world.position.set(-camera.x, -camera.y);
@@ -82,8 +82,8 @@ world.scale.set(2);
 
 ```js
 app.ticker.add((ticker) => {
-  const dt = ticker.deltaMS / 1000;  // seconds since the last frame
-  stepGame(state, input, dt);        // rules live in a plain module
+  const dt = ticker.deltaMS / 1000; // seconds since the last frame
+  stepGame(state, input, dt); // rules live in a plain module
   bunny.rotation += 1.5 * dt;
 });
 ```
@@ -91,13 +91,19 @@ app.ticker.add((ticker) => {
 ### 4. Pointer input and dragging
 
 ```js
-bunny.eventMode = 'static';          // the v8 default 'passive' ignores the object itself
-bunny.cursor = 'pointer';
-bunny.on('pointerdown', () => { dragging = true; });
-bunny.on('pointerup', () => { dragging = false; });
-bunny.on('pointerupoutside', () => { dragging = false; });
+bunny.eventMode = "static"; // the v8 default 'passive' ignores the object itself
+bunny.cursor = "pointer";
+bunny.on("pointerdown", () => {
+  dragging = true;
+});
+bunny.on("pointerup", () => {
+  dragging = false;
+});
+bunny.on("pointerupoutside", () => {
+  dragging = false;
+});
 // pointermove fires only over the object in v8; globalpointermove fires on every move.
-bunny.on('globalpointermove', (event) => {
+bunny.on("globalpointermove", (event) => {
   if (dragging) bunny.position.copyFrom(event.global);
 });
 ```
@@ -106,15 +112,15 @@ bunny.on('globalpointermove', (event) => {
 
 ```js
 // addBundle works at any time; Assets.init({ manifest }) only works before the first load.
-Assets.addBundle('level-1', [
-  { alias: 'hero', src: 'assets/hero.png' },
-  { alias: 'atlas', src: 'assets/characters.json' }, // TexturePacker JSON
+Assets.addBundle("level-1", [
+  { alias: "hero", src: "assets/hero.png" },
+  { alias: "atlas", src: "assets/characters.json" }, // TexturePacker JSON
 ]);
-Assets.addBundle('level-2', [{ alias: 'boss', src: 'assets/boss.png' }]);
+Assets.addBundle("level-2", [{ alias: "boss", src: "assets/boss.png" }]);
 
-const level = await Assets.loadBundle('level-1');
+const level = await Assets.loadBundle("level-1");
 const hero = new Sprite(level.hero);
-Assets.backgroundLoadBundle('level-2'); // warm the next screen while this one plays
+Assets.backgroundLoadBundle("level-2"); // warm the next screen while this one plays
 ```
 
 ### 6. Render group for a large static layer
@@ -136,23 +142,25 @@ app.stage.addChildAt(background, 0);
 
 ```js
 // smoke.mjs: fails on page errors; prints the backend and the display list size.
-import { chromium } from 'playwright';
+import { chromium } from "playwright";
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
 const errors = [];
-page.on('pageerror', (e) => errors.push(e.message));
-page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+page.on("pageerror", (e) => errors.push(e.message));
+page.on("console", (m) => {
+  if (m.type() === "error") errors.push(m.text());
+});
 await page.goto(process.argv[2]);
 await page.waitForFunction(() => window.app?.renderer, null, { timeout: 15000 });
 await page.waitForTimeout(1000); // let the first assets load
 const state = await page.evaluate(() => ({
-  backend: window.app.renderer.name,           // 'webgl', 'webgpu' or 'canvas'
+  backend: window.app.renderer.name, // 'webgl', 'webgpu' or 'canvas'
   stageChildren: window.app.stage.children.length,
   tickerRunning: window.app.ticker.started,
   canvasSize: [window.app.canvas.width, window.app.canvas.height],
 }));
-await page.screenshot({ path: 'smoke.png' });
+await page.screenshot({ path: "smoke.png" });
 await browser.close();
 console.log(JSON.stringify({ ...state, errors }, null, 2));
 process.exit(errors.length ? 1 : 0);

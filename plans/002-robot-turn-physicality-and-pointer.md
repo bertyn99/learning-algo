@@ -21,7 +21,7 @@
 
 ```html
 <!-- app/components/game/assets/IsometricRobot.vue:73 — current -->
-        <g :transform="`translate(32, 16) rotate(${indicatorRotation})`">
+<g :transform="`translate(32, 16) rotate(${indicatorRotation})`">
 ```
 
 ## Target
@@ -63,10 +63,10 @@
 
 ```html
 <!-- target -->
-        <g
-          class="direction-pointer"
-          :style="{ transform: `translate(32px, 16px) rotate(${indicatorRotation}deg)` }"
-        >
+<g
+  class="direction-pointer"
+  :style="{ transform: `translate(32px, 16px) rotate(${indicatorRotation}deg)` }"
+>
 ```
 
 ## Repo conventions to follow
@@ -76,7 +76,7 @@
 
 ## Steps
 
-1. In `app/components/game/assets/IsometricRobot.vue:73`, replace `:transform="\`translate(32, 16) rotate(${indicatorRotation})\`"` with `class="direction-pointer"` and `:style="{ transform: \`translate(32px, 16px) rotate(${indicatorRotation}deg)\` }"`.
+1. In `app/components/game/assets/IsometricRobot.vue:73`, replace `:transform="\`translate(32, 16) rotate(${indicatorRotation})\`"`with`class="direction-pointer"`and`:style="{ transform: \`translate(32px, 16px) rotate(${indicatorRotation}deg)\` }"`.
 2. In `app/components/game/assets/IsometricRobot.vue:551-554`, remove `transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);` from `.robot-body` and add `.direction-pointer { transition: transform 150ms var(--ease-out); }`.
 3. In `app/components/game/assets/IsometricRobot.vue:613-616` and `655-665`, update `.action-turn_l .robot-motion, .action-turn_r .robot-motion` and `@keyframes robot-turn-bounce` to the target code above.
 

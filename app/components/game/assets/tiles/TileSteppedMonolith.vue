@@ -1,86 +1,59 @@
 <script setup lang="ts">
-import type { WorldId } from '#shared/schemas/world.zod'
-import type { WorldTileVisuals } from './tileVisuals'
-import { computed } from 'vue'
+import type { WorldId } from "#shared/schemas/world.zod";
+import type { WorldTileVisuals } from "./tileVisuals";
+import { computed } from "vue";
 
-const { worldId, visuals, tileHeight, totalDepth, isLightTile, topColor, leftColor, rightColor } = defineProps<{
-  worldId: WorldId
-  visuals: WorldTileVisuals
-  tileHeight: number
-  totalDepth: number
-  isLightTile: boolean
-  topColor: string
-  leftColor: string
-  rightColor: string
-}>()
+const { worldId, visuals, tileHeight, totalDepth, isLightTile, topColor, leftColor, rightColor } =
+  defineProps<{
+    worldId: WorldId;
+    visuals: WorldTileVisuals;
+    tileHeight: number;
+    totalDepth: number;
+    isLightTile: boolean;
+    topColor: string;
+    leftColor: string;
+    rightColor: string;
+  }>();
 
 interface TierPolygon {
-  id: string
-  topPoints: string
-  leftPoints: string
-  rightPoints: string
-  bevelPoints: string
-  joints: string[]
-  topColor: string
-  leftColor: string
-  rightColor: string
+  id: string;
+  topPoints: string;
+  leftPoints: string;
+  rightPoints: string;
+  bevelPoints: string;
+  joints: string[];
+  topColor: string;
+  leftColor: string;
+  rightColor: string;
 }
 
 const palette = computed(() => {
-  if (worldId === 'ember-forge') {
+  if (worldId === "ember-forge") {
     return {
-      top: isLightTile ? '#8A5D46' : '#6E4B3A',
-      left: isLightTile ? '#644030' : '#523528',
-      right: isLightTile ? '#4A2E22' : '#3B241B',
-      highlight: '#D97706',
-    }
+      top: isLightTile ? "#8A5D46" : "#6E4B3A",
+      left: isLightTile ? "#644030" : "#523528",
+      right: isLightTile ? "#4A2E22" : "#3B241B",
+      highlight: "#D97706",
+    };
   }
   return {
     top: topColor,
     left: leftColor,
     right: rightColor,
     highlight: visuals.stoneTopHighlight,
-  }
-})
+  };
+});
 
 const tiers = computed<TierPolygon[]>(() => {
-  const stepH = tileHeight >= 3
-    ? 18
-    : 13
-  const baseDepth = totalDepth - stepH * 2
+  const stepH = tileHeight >= 3 ? 18 : 13;
+  const baseDepth = totalDepth - stepH * 2;
 
   // World-specific stepped silhouettes
-  const specs = worldId === 'astral-observatory'
-    ? [
-        {
-          id: 'base',
-          cx: 32,
-          rx: 31,
-          ry: 15.2,
-          cy: 16 + stepH * 2,
-          depth: baseDepth,
-        },
-        {
-          id: 'mid',
-          cx: 35.5,
-          rx: 24.5,
-          ry: 12.2,
-          cy: 16 + stepH - 1.5,
-          depth: stepH,
-        },
-        {
-          id: 'cap',
-          cx: 38.5,
-          rx: 18,
-          ry: 9,
-          cy: 16 - 2.5,
-          depth: stepH,
-        },
-      ]
-    : worldId === 'ember-forge'
+  const specs =
+    worldId === "astral-observatory"
       ? [
           {
-            id: 'base',
+            id: "base",
             cx: 32,
             rx: 31,
             ry: 15.2,
@@ -88,87 +61,106 @@ const tiers = computed<TierPolygon[]>(() => {
             depth: baseDepth,
           },
           {
-            id: 'mid',
-            cx: 29.5,
-            rx: 24,
-            ry: 12,
-            cy: 16 + stepH - 1,
+            id: "mid",
+            cx: 35.5,
+            rx: 24.5,
+            ry: 12.2,
+            cy: 16 + stepH - 1.5,
             depth: stepH,
           },
           {
-            id: 'cap',
-            cx: 27.5,
-            rx: 17,
-            ry: 8.5,
-            cy: 16 - 1.5,
-            depth: stepH,
-          },
-        ]
-      : [
-          {
-            id: 'base',
-            cx: 32,
-            rx: 31,
-            ry: 15.2,
-            cy: 16 + stepH * 2,
-            depth: baseDepth,
-          },
-          {
-            id: 'mid',
-            cx: 32,
-            rx: 24,
-            ry: 12,
-            cy: 16 + stepH,
-            depth: stepH,
-          },
-          {
-            id: 'cap',
-            cx: 32,
-            rx: 16.5,
-            ry: 8.25,
-            cy: 16,
+            id: "cap",
+            cx: 38.5,
+            rx: 18,
+            ry: 9,
+            cy: 16 - 2.5,
             depth: stepH,
           },
         ]
+      : worldId === "ember-forge"
+        ? [
+            {
+              id: "base",
+              cx: 32,
+              rx: 31,
+              ry: 15.2,
+              cy: 16 + stepH * 2,
+              depth: baseDepth,
+            },
+            {
+              id: "mid",
+              cx: 29.5,
+              rx: 24,
+              ry: 12,
+              cy: 16 + stepH - 1,
+              depth: stepH,
+            },
+            {
+              id: "cap",
+              cx: 27.5,
+              rx: 17,
+              ry: 8.5,
+              cy: 16 - 1.5,
+              depth: stepH,
+            },
+          ]
+        : [
+            {
+              id: "base",
+              cx: 32,
+              rx: 31,
+              ry: 15.2,
+              cy: 16 + stepH * 2,
+              depth: baseDepth,
+            },
+            {
+              id: "mid",
+              cx: 32,
+              rx: 24,
+              ry: 12,
+              cy: 16 + stepH,
+              depth: stepH,
+            },
+            {
+              id: "cap",
+              cx: 32,
+              rx: 16.5,
+              ry: 8.25,
+              cy: 16,
+              depth: stepH,
+            },
+          ];
 
   return specs.map((spec, idx) => {
-    const { cx, rx, ry, cy, depth } = spec
-    const top = `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`
-    const left = `${cx - rx},${cy} ${cx},${cy + ry} ${cx},${cy + ry + depth} ${cx - rx},${cy + depth}`
-    const right = `${cx},${cy + ry} ${cx + rx},${cy} ${cx + rx},${cy + depth} ${cx},${cy + ry + depth}`
-    const bevel = `${cx},${cy - ry + 1.4} ${cx + rx - 2.8},${cy} ${cx},${cy + ry - 1.4} ${cx - rx + 2.8},${cy}`
+    const { cx, rx, ry, cy, depth } = spec;
+    const top = `${cx},${cy - ry} ${cx + rx},${cy} ${cx},${cy + ry} ${cx - rx},${cy}`;
+    const left = `${cx - rx},${cy} ${cx},${cy + ry} ${cx},${cy + ry + depth} ${cx - rx},${cy + depth}`;
+    const right = `${cx},${cy + ry} ${cx + rx},${cy} ${cx + rx},${cy + depth} ${cx},${cy + ry + depth}`;
+    const bevel = `${cx},${cy - ry + 1.4} ${cx + rx - 2.8},${cy} ${cx},${cy + ry - 1.4} ${cx - rx + 2.8},${cy}`;
 
     // Staggered ashlar masonry vertical joints (2 joints on wider base/mid tiers)
-    const joints: string[] = []
-    const leftFracs = idx === 0
-      ? [0.34, 0.68]
-      : idx === 1
-        ? [0.46]
-        : [0.55]
-    const rightFracs = idx === 0
-      ? [0.32, 0.66]
-      : idx === 1
-        ? [0.52]
-        : [0.42]
+    const joints: string[] = [];
+    const leftFracs = idx === 0 ? [0.34, 0.68] : idx === 1 ? [0.46] : [0.55];
+    const rightFracs = idx === 0 ? [0.32, 0.66] : idx === 1 ? [0.52] : [0.42];
 
     for (const f of leftFracs) {
-      const jx = cx - rx * f
-      const jy = cy + ry * (1 - f)
-      joints.push(`M ${jx} ${jy} L ${jx} ${jy + depth}`)
+      const jx = cx - rx * f;
+      const jy = cy + ry * (1 - f);
+      joints.push(`M ${jx} ${jy} L ${jx} ${jy + depth}`);
     }
     for (const f of rightFracs) {
-      const jx = cx + rx * f
-      const jy = cy + ry * (1 - f)
-      joints.push(`M ${jx} ${jy} L ${jx} ${jy + depth}`)
+      const jx = cx + rx * f;
+      const jy = cy + ry * (1 - f);
+      joints.push(`M ${jx} ${jy} L ${jx} ${jy + depth}`);
     }
 
     // Horizontal masonry course on tall base tier
     if (idx === 0 && depth >= 22) {
-      const midY = depth * 0.52
+      const midY = depth * 0.52;
       joints.push(
         `M ${cx - rx} ${cy + midY} L ${cx} ${cy + ry + midY}`,
         `M ${cx} ${cy + ry + midY} L ${cx + rx} ${cy + midY}`,
-      )
+      );
     }
 
     return {
@@ -181,9 +173,9 @@ const tiers = computed<TierPolygon[]>(() => {
       topColor: palette.value.top,
       leftColor: palette.value.left,
       rightColor: palette.value.right,
-    }
-  })
-})
+    };
+  });
+});
 </script>
 
 <template>

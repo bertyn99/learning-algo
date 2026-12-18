@@ -26,6 +26,7 @@
 ## Target
 
 1. **CSS `@starting-style` Scale-in entrance** on `.program-block-card` (never `scale(0)` — start at `scale(0.95)` + `opacity: 0`, settle to `scale(1)` + `opacity: 1` over `160ms var(--ease-out)`):
+
 ```css
 @starting-style {
   .program-block-card {
@@ -34,10 +35,14 @@
   }
 }
 ```
+
 2. **Loop ember pip Pop-in** on `.loop-ember-pip` (`scale(0.9)` + `opacity: 0` → `1` over `140ms var(--ease-out)`):
+
 ```css
 .loop-ember-pip {
-  transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+  transition:
+    transform 140ms var(--ease-out),
+    opacity 140ms var(--ease-out);
 }
 
 @starting-style {
@@ -47,7 +52,9 @@
   }
 }
 ```
+
 3. **Reduced-motion fallback** inside `@media (prefers-reduced-motion: reduce)`:
+
 ```css
 @media (prefers-reduced-motion: reduce) {
   @starting-style {

@@ -20,11 +20,11 @@ Motion curves across the robot and stage are hardcoded inline (`ease-in-out`, `e
 
 ```ts
 // app/components/game/GameViewport.vue:191-195 — current
-  return {
-    transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2}px)`,
-    zIndex: Math.round((props.robot.x + props.robot.y) * 10 + height + 5),
-    transition: `transform ${stepAnimMs.value}ms ease-in-out`,
-  }
+return {
+  transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2}px)`,
+  zIndex: Math.round((props.robot.x + props.robot.y) * 10 + height + 5),
+  transition: `transform ${stepAnimMs.value}ms ease-in-out`,
+};
 ```
 
 ## Target
@@ -47,11 +47,11 @@ Define shared easing tokens in `:root` inside `app/assets/css/main.css`:
 Update `robotStyle` in `app/components/game/GameViewport.vue` to use `var(--ease-in-out)`:
 
 ```ts
-  return {
-    transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2}px)`,
-    zIndex: Math.round((props.robot.x + props.robot.y) * 10 + height + 5),
-    transition: `transform ${stepAnimMs.value}ms var(--ease-in-out)`,
-  }
+return {
+  transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2}px)`,
+  zIndex: Math.round((props.robot.x + props.robot.y) * 10 + height + 5),
+  transition: `transform ${stepAnimMs.value}ms var(--ease-in-out)`,
+};
 ```
 
 ## Repo conventions to follow

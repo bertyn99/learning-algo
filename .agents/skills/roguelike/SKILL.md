@@ -52,16 +52,16 @@ action genre skill (`platformer`, `fps-shooter`) for moment-to-moment control.
 
 ## Design rules and numbers
 
-| Decision | Start here | Why |
-|----------|-----------|-----|
-| Speeds | 50, 100, 200 (slow, normal, fast) | odd ratios such as 110 give an unexplained extra enemy move every tenth turn |
-| Action cost | 100 energy for move, attack and item use | change cost per action (heavy attack 150) rather than adding speeds |
-| FOV radius | 6-9 tiles; lit rooms fully visible | small radius adds tension and cuts tactics |
-| Out-of-depth spawn | about 5% of spawns, up to 3 levels deeper | rare spikes stay memorable |
-| Safe start | no monster within 6-8 tiles of the arrival point | the first turn must not decide the run |
-| Meta-progression | new options (characters, items in the pool, starting choices) before flat stat boosts | flat boosts make early acts trivial and turn runs into a grind |
-| After the first win | a stacking difficulty ladder (Slay the Spire's Ascension, Hades' Heat) | gives experts a reason to keep playing |
-| Daily run | one seed per UTC day, one attempt, shared leaderboard | comparable runs need identical seeds |
+| Decision            | Start here                                                                            | Why                                                                          |
+| ------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Speeds              | 50, 100, 200 (slow, normal, fast)                                                     | odd ratios such as 110 give an unexplained extra enemy move every tenth turn |
+| Action cost         | 100 energy for move, attack and item use                                              | change cost per action (heavy attack 150) rather than adding speeds          |
+| FOV radius          | 6-9 tiles; lit rooms fully visible                                                    | small radius adds tension and cuts tactics                                   |
+| Out-of-depth spawn  | about 5% of spawns, up to 3 levels deeper                                             | rare spikes stay memorable                                                   |
+| Safe start          | no monster within 6-8 tiles of the arrival point                                      | the first turn must not decide the run                                       |
+| Meta-progression    | new options (characters, items in the pool, starting choices) before flat stat boosts | flat boosts make early acts trivial and turn runs into a grind               |
+| After the first win | a stacking difficulty ladder (Slay the Spire's Ascension, Hades' Heat)                | gives experts a reason to keep playing                                       |
+| Daily run           | one seed per UTC day, one attempt, shared leaderboard                                 | comparable runs need identical seeds                                         |
 
 ## Pattern 1: energy scheduler
 

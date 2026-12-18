@@ -1,219 +1,217 @@
 <script setup lang="ts">
-import type { SortableEvent } from 'sortablejs'
-import type { BlockType, Command, ProgramBlock } from '#shared/schemas/level.zod'
-import type { RuneGlyph } from '#shared/schemas/world.zod'
-import { computed } from 'vue'
-import { VueDraggable } from 'vue-draggable-plus'
-import { LEGACY_COLOR_TO_RUNE } from '#shared/schemas/level.zod'
-import { useSafeI18n } from '~/composables/useLocalize'
-import { useGameStore } from '~/stores/game'
-import RuneMedallion from './RuneMedallion.vue'
+import type { SortableEvent } from "sortablejs";
+import type { BlockType, Command, ProgramBlock } from "#shared/schemas/level.zod";
+import type { RuneGlyph } from "#shared/schemas/world.zod";
+import { computed } from "vue";
+import { VueDraggable } from "vue-draggable-plus";
+import { LEGACY_COLOR_TO_RUNE } from "#shared/schemas/level.zod";
+import { useSafeI18n } from "~/composables/useLocalize";
+import { useGameStore } from "~/stores/game";
+import RuneMedallion from "./RuneMedallion.vue";
 
 export interface CommandConfigItem {
-  label: string
-  icon: string
-  color: string
-  neon: string
-  bgGradient?: string
+  label: string;
+  icon: string;
+  color: string;
+  neon: string;
+  bgGradient?: string;
 }
 
 const props = defineProps<{
-  block: ProgramBlock
-  index: number
-  isDragging?: boolean
-  draggedIndex?: number | null
-  currentCommandIndex?: number
-  activeBlockId?: string | null
-  focusedContainerId?: string | null
-  maxCommands?: number
-  commandConfig: Record<Command, CommandConfigItem>
-}>()
+  block: ProgramBlock;
+  index: number;
+  isDragging?: boolean;
+  draggedIndex?: number | null;
+  currentCommandIndex?: number;
+  activeBlockId?: string | null;
+  focusedContainerId?: string | null;
+  maxCommands?: number;
+  commandConfig: Record<Command, CommandConfigItem>;
+}>();
 
 const emit = defineEmits<{
-  (e: 'remove', id: string): void
-  (e: 'update:children', children: ProgramBlock[]): void
-  (e: 'update:block', block: ProgramBlock): void
-  (e: 'focus-container', id: string): void
-  (e: 'ensure-focus-container', id: string): void
-}>()
+  (e: "remove", id: string): void;
+  (e: "update:children", children: ProgramBlock[]): void;
+  (e: "update:block", block: ProgramBlock): void;
+  (e: "focus-container", id: string): void;
+  (e: "ensure-focus-container", id: string): void;
+}>();
 
-const store = useGameStore()
+const store = useGameStore();
 
 const { t } = useSafeI18n({
-  'editor.limitReached': 'Limite atteinte',
-  'toasts.limitReachedDesc': 'Tu ne peux utiliser que {limit} commandes maximum !',
-  'editor.targetSlot': 'Cible',
-  'editor.runes.circle': 'Cercle',
-  'editor.runes.triangle': 'Triangle',
-  'editor.runes.diamond': 'Diamant',
-  'editor.runes.hexagon': 'Hexagone',
-  'editor.decreaseLoop': 'Réduire les répétitions',
-  'editor.increaseLoop': 'Augmenter les répétitions',
-})
+  "editor.limitReached": "Limite atteinte",
+  "toasts.limitReachedDesc": "Tu ne peux utiliser que {limit} commandes maximum !",
+  "editor.targetSlot": "Cible",
+  "editor.runes.circle": "Cercle",
+  "editor.runes.triangle": "Triangle",
+  "editor.runes.diamond": "Diamant",
+  "editor.runes.hexagon": "Hexagone",
+  "editor.decreaseLoop": "Réduire les répétitions",
+  "editor.increaseLoop": "Augmenter les répétitions",
+});
 
-const RUNE_ORDER: RuneGlyph[] = [
-  'circle',
-  'triangle',
-  'diamond',
-  'hexagon',
-]
+const RUNE_ORDER: RuneGlyph[] = ["circle", "triangle", "diamond", "hexagon"];
 
-const RUNE_META: Record<RuneGlyph, { symbol: string, activeClass: string, inactiveClass: string }> = {
-  circle: {
-    symbol: '○',
-    activeClass: 'text-red-200 border-red-400 bg-red-500/25 shadow-[0_0_8px_rgba(248,113,113,0.35)]',
-    inactiveClass: 'text-stone-400 border-[#252E4C] bg-[#0E111B]/80 hover:border-red-400/50 hover:text-red-200',
-  },
-  triangle: {
-    symbol: '△',
-    activeClass: 'text-sky-200 border-sky-400 bg-sky-500/25 shadow-[0_0_8px_rgba(56,189,248,0.35)]',
-    inactiveClass: 'text-stone-400 border-[#252E4C] bg-[#0E111B]/80 hover:border-sky-400/50 hover:text-sky-200',
-  },
-  diamond: {
-    symbol: '◇',
-    activeClass: 'text-emerald-200 border-emerald-400 bg-emerald-500/25 shadow-[0_0_8px_rgba(52,211,153,0.35)]',
-    inactiveClass: 'text-stone-400 border-[#252E4C] bg-[#0E111B]/80 hover:border-emerald-400/50 hover:text-emerald-200',
-  },
-  hexagon: {
-    symbol: '⬡',
-    activeClass: 'text-amber-200 border-amber-400 bg-amber-500/25 shadow-[0_0_8px_rgba(251,191,36,0.35)]',
-    inactiveClass: 'text-stone-400 border-[#252E4C] bg-[#0E111B]/80 hover:border-amber-400/50 hover:text-amber-200',
-  },
-}
+const RUNE_META: Record<RuneGlyph, { symbol: string; activeClass: string; inactiveClass: string }> =
+  {
+    circle: {
+      symbol: "○",
+      activeClass:
+        "text-red-200 border-red-400 bg-red-500/25 shadow-[0_0_8px_rgba(248,113,113,0.35)]",
+      inactiveClass:
+        "text-stone-400 border-[#252E4C] bg-[#0E111B]/80 hover:border-red-400/50 hover:text-red-200",
+    },
+    triangle: {
+      symbol: "△",
+      activeClass:
+        "text-sky-200 border-sky-400 bg-sky-500/25 shadow-[0_0_8px_rgba(56,189,248,0.35)]",
+      inactiveClass:
+        "text-stone-400 border-[#252E4C] bg-[#0E111B]/80 hover:border-sky-400/50 hover:text-sky-200",
+    },
+    diamond: {
+      symbol: "◇",
+      activeClass:
+        "text-emerald-200 border-emerald-400 bg-emerald-500/25 shadow-[0_0_8px_rgba(52,211,153,0.35)]",
+      inactiveClass:
+        "text-stone-400 border-[#252E4C] bg-[#0E111B]/80 hover:border-emerald-400/50 hover:text-emerald-200",
+    },
+    hexagon: {
+      symbol: "⬡",
+      activeClass:
+        "text-amber-200 border-amber-400 bg-amber-500/25 shadow-[0_0_8px_rgba(251,191,36,0.35)]",
+      inactiveClass:
+        "text-stone-400 border-[#252E4C] bg-[#0E111B]/80 hover:border-amber-400/50 hover:text-amber-200",
+    },
+  };
 
 const children = computed({
   get: () => props.block.children || [],
-  set: value => emit('update:children', value),
-})
+  set: (value) => emit("update:children", value),
+});
 
 const isIfRune = computed(() => {
-  const blockType: string = props.block.type
-  return blockType === 'IF_RUNE' || blockType === 'IF_COLOR'
-})
+  const blockType: string = props.block.type;
+  return blockType === "IF_RUNE" || blockType === "IF_COLOR";
+});
 
-const isContainer = computed(() => props.block.type === 'LOOP' || isIfRune.value)
+const isContainer = computed(() => props.block.type === "LOOP" || isIfRune.value);
 
-const isFocusedContainer = computed(() =>
-  isContainer.value && props.focusedContainerId === props.block.id,
-)
+const isFocusedContainer = computed(
+  () => isContainer.value && props.focusedContainerId === props.block.id,
+);
 
 const isActive = computed(() => {
   if (props.activeBlockId !== undefined && props.activeBlockId !== null) {
-    return props.activeBlockId === props.block.id
+    return props.activeBlockId === props.block.id;
   }
-  return props.currentCommandIndex === props.index
-})
+  return props.currentCommandIndex === props.index;
+});
 
-const clampedIterations = computed(() =>
-  Math.max(1, Math.min(9, props.block.iterations ?? 2)),
-)
+const clampedIterations = computed(() => Math.max(1, Math.min(9, props.block.iterations ?? 2)));
 
 const resolvedRune = computed<RuneGlyph>(() => {
-  if (props.block.conditionRune)
-    return props.block.conditionRune
+  if (props.block.conditionRune) return props.block.conditionRune;
   if (props.block.conditionColor && props.block.conditionColor in LEGACY_COLOR_TO_RUNE) {
-    return LEGACY_COLOR_TO_RUNE[props.block.conditionColor] ?? 'circle'
+    return LEGACY_COLOR_TO_RUNE[props.block.conditionColor] ?? "circle";
   }
-  return 'circle'
-})
+  return "circle";
+});
 
-const commandMedallionFamily = computed<'sequence' | 'procedure'>(() =>
-  props.block.command === 'P1'
-    ? 'procedure'
-    : 'sequence',
-)
+const commandMedallionFamily = computed<"sequence" | "procedure">(() =>
+  props.block.command === "P1" ? "procedure" : "sequence",
+);
 
 const blockSurfaceClass = computed(() => {
   if (props.block.command && props.commandConfig[props.block.command]) {
-    const cfg = props.commandConfig[props.block.command]
-    return `bg-[#181D2E] ${cfg.neon}`
+    const cfg = props.commandConfig[props.block.command];
+    return `bg-[#181D2E] ${cfg.neon}`;
   }
-  if (props.block.type === 'LOOP') {
-    return 'bg-[#181D2E] border-rune-amber'
+  if (props.block.type === "LOOP") {
+    return "bg-[#181D2E] border-rune-amber";
   }
-  return 'bg-[#181D2E] border-rune-violet'
-})
+  return "bg-[#181D2E] border-rune-violet";
+});
 
 function showLimitToast(limit: number) {
   try {
-    const toast = useToast()
+    const toast = useToast();
     toast.add({
-      title: t('editor.limitReached'),
-      description: t('toasts.limitReachedDesc', { limit }),
-      color: 'warning',
-      icon: 'i-ph-warning-circle',
-    })
-  }
-  catch {
+      title: t("editor.limitReached"),
+      description: t("toasts.limitReachedDesc", { limit }),
+      color: "warning",
+      icon: "i-ph-warning-circle",
+    });
+  } catch {
     // Toast is unavailable in standalone unit tests
   }
 }
 
 function onAdd(evt: SortableEvent) {
-  const limit = props.maxCommands ?? store.currentLevel?.maxCommands
+  const limit = props.maxCommands ?? store.currentLevel?.maxCommands;
   if (limit !== undefined && store.programLength > limit && evt.newIndex !== undefined) {
     if (!store.revertLastHistoryEntry()) {
-      const trimmed = [...children.value]
-      trimmed.splice(evt.newIndex, 1)
-      children.value = trimmed
+      const trimmed = [...children.value];
+      trimmed.splice(evt.newIndex, 1);
+      children.value = trimmed;
     }
-    showLimitToast(limit)
+    showLimitToast(limit);
   }
 }
 
 function selectRune(rune: RuneGlyph) {
   const updated: ProgramBlock = {
     ...props.block,
-    type: 'IF_RUNE' as BlockType,
+    type: "IF_RUNE" as BlockType,
     conditionRune: rune,
-  }
-  emit('update:block', updated)
+  };
+  emit("update:block", updated);
 }
 
 function adjustIterations(delta: number) {
-  const current = clampedIterations.value
-  const next = Math.max(1, Math.min(9, current + delta))
-  const updated: ProgramBlock = { ...props.block, iterations: next }
-  emit('update:block', updated)
+  const current = clampedIterations.value;
+  const next = Math.max(1, Math.min(9, current + delta));
+  const updated: ProgramBlock = { ...props.block, iterations: next };
+  emit("update:block", updated);
 }
 
 function handleContainerFocus() {
   if (isContainer.value) {
     // eslint-disable-next-line vue/custom-event-name-casing
-    emit('focus-container', props.block.id)
+    emit("focus-container", props.block.id);
   }
 }
 
 function handleContainerEnsureFocus() {
   if (isContainer.value) {
     // eslint-disable-next-line vue/custom-event-name-casing
-    emit('ensure-focus-container', props.block.id)
+    emit("ensure-focus-container", props.block.id);
   }
 }
 
 function forwardFocusContainer(id: string) {
   // eslint-disable-next-line vue/custom-event-name-casing
-  emit('focus-container', id)
+  emit("focus-container", id);
 }
 
 function forwardEnsureFocusContainer(id: string) {
   // eslint-disable-next-line vue/custom-event-name-casing
-  emit('ensure-focus-container', id)
+  emit("ensure-focus-container", id);
 }
 
 function updateChildChildren(childIdx: number, val: ProgramBlock[]) {
-  const next = [...children.value]
-  const current = next[childIdx]
+  const next = [...children.value];
+  const current = next[childIdx];
   if (current) {
-    next[childIdx] = { ...current, children: val }
-    children.value = next
+    next[childIdx] = { ...current, children: val };
+    children.value = next;
   }
 }
 
 function updateChildBlock(childIdx: number, val: ProgramBlock) {
-  const next = [...children.value]
-  next[childIdx] = val
-  children.value = next
+  const next = [...children.value];
+  next[childIdx] = val;
+  children.value = next;
 }
 </script>
 
@@ -224,9 +222,15 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
     :class="[
       blockSurfaceClass,
       isDragging && draggedIndex === index ? 'opacity-50 scale-95' : 'hover:brightness-110',
-      isActive ? 'ring-2 ring-mint-300 shadow-[0_0_16px_rgba(140,229,198,0.35)] scale-[1.02] z-20' : '',
-      !isActive && isFocusedContainer && block.type === 'LOOP' ? 'ring-2 ring-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.32)] z-10' : '',
-      !isActive && isFocusedContainer && isIfRune ? 'ring-2 ring-violet-400 shadow-[0_0_16px_rgba(192,132,252,0.32)] z-10' : '',
+      isActive
+        ? 'ring-2 ring-mint-300 shadow-[0_0_16px_rgba(140,229,198,0.35)] scale-[1.02] z-20'
+        : '',
+      !isActive && isFocusedContainer && block.type === 'LOOP'
+        ? 'ring-2 ring-amber-400 shadow-[0_0_16px_rgba(245,158,11,0.32)] z-10'
+        : '',
+      !isActive && isFocusedContainer && isIfRune
+        ? 'ring-2 ring-violet-400 shadow-[0_0_16px_rgba(192,132,252,0.32)] z-10'
+        : '',
     ]"
   >
     <!-- Step number badge -->
@@ -258,13 +262,14 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
       <!-- Standard / Procedure Call Command -->
       <template v-if="block.type === 'COMMAND' && block.command && commandConfig[block.command]">
         <div class="flex items-center gap-2 py-0.5 pr-5">
-          <RuneMedallion
-            :family="commandMedallionFamily"
-            :active="isActive"
-            size="sm"
+          <RuneMedallion :family="commandMedallionFamily" :active="isActive" size="sm" />
+          <UIcon
+            :name="commandConfig[block.command].icon"
+            class="w-4 h-4 text-stone-100 shrink-0"
           />
-          <UIcon :name="commandConfig[block.command].icon" class="w-4 h-4 text-stone-100 shrink-0" />
-          <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-stone-100 leading-none truncate">
+          <span
+            class="font-mono font-bold uppercase text-[10px] tracking-wider text-stone-100 leading-none truncate"
+          >
             {{ commandConfig[block.command].label }}
           </span>
         </div>
@@ -290,13 +295,16 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
               v-if="isFocusedContainer"
               class="px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/60 font-mono text-[9px] font-bold uppercase tracking-wider text-amber-200"
             >
-              {{ t('editor.targetSlot') }}
+              {{ t("editor.targetSlot") }}
             </span>
           </div>
 
           <div class="flex items-center gap-1.5">
             <!-- Glowing pip bar mirroring iterations (1..9) -->
-            <div class="flex items-center gap-0.5 px-1.5 py-1 rounded bg-[#0E111B]/80 border border-[#0B0E17]" aria-hidden="true">
+            <div
+              class="flex items-center gap-0.5 px-1.5 py-1 rounded bg-[#0E111B]/80 border border-[#0B0E17]"
+              aria-hidden="true"
+            >
               <span
                 v-for="pip in clampedIterations"
                 :key="pip"
@@ -371,11 +379,7 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
           @click.stop="handleContainerFocus"
         >
           <div class="flex items-center gap-1.5 min-w-0">
-            <RuneMedallion
-              family="condition"
-              :active="isActive"
-              size="sm"
-            />
+            <RuneMedallion family="condition" :active="isActive" size="sm" />
             <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-violet-200">
               IF {{ resolvedRune }}
             </span>
@@ -383,12 +387,16 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
               v-if="isFocusedContainer"
               class="px-1.5 py-0.5 rounded bg-violet-400/20 border border-violet-400/60 font-mono text-[9px] font-bold uppercase tracking-wider text-violet-200"
             >
-              {{ t('editor.targetSlot') }}
+              {{ t("editor.targetSlot") }}
             </span>
           </div>
 
           <!-- Interactive 4-rune geometric selector -->
-          <div class="flex flex-wrap items-center gap-1 min-w-0" role="group" aria-label="Condition rune selector">
+          <div
+            class="flex flex-wrap items-center gap-1 min-w-0"
+            role="group"
+            aria-label="Condition rune selector"
+          >
             <button
               v-for="rune in RUNE_ORDER"
               :key="rune"
@@ -398,7 +406,9 @@ function updateChildBlock(childIdx: number, val: ProgramBlock) {
               :aria-label="t(`editor.runes.${rune}`)"
               :title="t(`editor.runes.${rune}`)"
               class="block-control-btn min-w-[36px] min-h-[36px] sm:min-w-[24px] sm:min-h-[24px] px-1 rounded border text-xs font-bold leading-none flex items-center justify-center cursor-pointer"
-              :class="resolvedRune === rune ? RUNE_META[rune].activeClass : RUNE_META[rune].inactiveClass"
+              :class="
+                resolvedRune === rune ? RUNE_META[rune].activeClass : RUNE_META[rune].inactiveClass
+              "
               @click.stop="selectRune(rune)"
             >
               {{ RUNE_META[rune].symbol }}

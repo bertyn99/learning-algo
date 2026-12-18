@@ -3,6 +3,7 @@
 Detail behind `SKILL.md`. Engine-neutral pseudocode. Numbers are starting points to tune.
 
 Contents:
+
 1. Needs model
 2. Crafting tech tree
 3. Recipe data and multi-step chains
@@ -16,13 +17,13 @@ Contents:
 Each need is a value in `[0, max]` that decays over time and triggers consequences at
 thresholds. Keep consequences **graded** (warn → attrition) so players have time to react.
 
-| Need | Decays from | Failure consequence | Restored by |
-|------|-------------|---------------------|-------------|
-| Hunger | time, activity | HP attrition at 0 | eating food |
-| Thirst | time (faster than hunger) | HP attrition at 0 | drinking |
-| Temperature | ambient, wetness, time of day | HP attrition when too cold/hot | fire, shelter, clothing |
-| Stamina | sprint/work | can't sprint/attack at 0 | rest |
-| Health | need failure, damage | death at 0 | safe + fed regen, healing items |
+| Need        | Decays from                   | Failure consequence            | Restored by                     |
+| ----------- | ----------------------------- | ------------------------------ | ------------------------------- |
+| Hunger      | time, activity                | HP attrition at 0              | eating food                     |
+| Thirst      | time (faster than hunger)     | HP attrition at 0              | drinking                        |
+| Temperature | ambient, wetness, time of day | HP attrition when too cold/hot | fire, shelter, clothing         |
+| Stamina     | sprint/work                   | can't sprint/attack at 0       | rest                            |
+| Health      | need failure, damage          | death at 0                     | safe + fed regen, healing items |
 
 ```python
 # Rates as fraction of max per real second (tune so a day cycle has meaningful pressure).
@@ -31,6 +32,7 @@ THIRST_RATE = 1.0 / 60     # thirst should bite before hunger
 ```
 
 Design notes:
+
 - Thirst usually drains faster than hunger; both should be manageable during normal play and
   only dangerous when neglected.
 - Tie decay to activity (sprinting/cold raises hunger) for emergent pressure.

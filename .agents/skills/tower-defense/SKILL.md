@@ -52,16 +52,16 @@ needs (`survival-crafting`); the A* or flow-field code itself (`game-ai`).
 
 ## Economy rules
 
-| Lever | Start here | Why |
-|-------|-----------|-----|
-| Wave 1 | beatable with starting gold at pressure about 0.5-0.7 | the first wave teaches, it does not test |
-| Kill bounty | most income early; wave-clear bonus grows later | late income should reward survival, not farming |
-| Leaks | cost lives and the bounty | otherwise leaking can be optimal |
-| Sell refund | 50-80% of money spent | repositioning possible, never free |
-| Interest | optional, capped | rewards saving but snowballs |
-| Upgrades | competitive gold-per-DPS with new towers, with diminishing tiers | "tall" and "wide" both viable |
-| Early call | gold bonus scaled by time skipped | speeds the game for experts |
-| Targeting | per tower: first (default), last, strongest, weakest, closest | changes play more than raw stats |
+| Lever       | Start here                                                       | Why                                             |
+| ----------- | ---------------------------------------------------------------- | ----------------------------------------------- |
+| Wave 1      | beatable with starting gold at pressure about 0.5-0.7            | the first wave teaches, it does not test        |
+| Kill bounty | most income early; wave-clear bonus grows later                  | late income should reward survival, not farming |
+| Leaks       | cost lives and the bounty                                        | otherwise leaking can be optimal                |
+| Sell refund | 50-80% of money spent                                            | repositioning possible, never free              |
+| Interest    | optional, capped                                                 | rewards saving but snowballs                    |
+| Upgrades    | competitive gold-per-DPS with new towers, with diminishing tiers | "tall" and "wide" both viable                   |
+| Early call  | gold bonus scaled by time skipped                                | speeds the game for experts                     |
+| Targeting   | per tower: first (default), last, strongest, weakest, closest    | changes play more than raw stats                |
 
 ## Pattern 1: wave data
 

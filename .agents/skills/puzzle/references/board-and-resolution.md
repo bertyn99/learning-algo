@@ -4,6 +4,7 @@ Detail behind `SKILL.md`. Engine-neutral pseudocode. Board coordinates are `(y, 
 `(0,0)` top-left and `y` growing downward (matches most tilemaps).
 
 Contents:
+
 1. Match-3 full resolution
 2. Deadlock detection and reshuffle
 3. Cascade scoring
@@ -103,11 +104,11 @@ display matter more than animation here.
 
 ## 6. Undo strategies
 
-| Strategy | Stores | Pros | Cons |
-|----------|--------|------|------|
-| Snapshot | full board + counters per move | trivial, exact | memory on big boards |
-| Command | the move + inverse data | compact | must implement invert per rule |
-| Redo stack | future snapshots/commands | redo support | extra bookkeeping |
+| Strategy   | Stores                         | Pros           | Cons                           |
+| ---------- | ------------------------------ | -------------- | ------------------------------ |
+| Snapshot   | full board + counters per move | trivial, exact | memory on big boards           |
+| Command    | the move + inverse data        | compact        | must implement invert per rule |
+| Redo stack | future snapshots/commands      | redo support   | extra bookkeeping              |
 
 Whatever you choose, undo must restore **everything** that affects play: board, score, moves
 left, RNG state, and any special-piece state. Test undo by hashing full state before a move and
@@ -120,12 +121,12 @@ Generated levels must be solvable, or players hit unfair dead ends:
 - **Generate-and-verify:** make a candidate, run a solver (BFS/DFS/A\* over board states for
   push/slide puzzles; move-existence for match-3); keep it only if solvable within the move/time
   budget. Use a seed so a level is reproducible.
-- **Reverse generation:** start from a solved board and apply random *legal inverse* moves; the
+- **Reverse generation:** start from a solved board and apply random _legal inverse_ moves; the
   scrambled result is guaranteed solvable by reversing them. Great for sliding/sokoban puzzles
-  (for sokoban the inverse move is a *pull*: the player steps back and drags the block).
+  (for sokoban the inverse move is a _pull_: the player steps back and drags the block).
 - **Sliding-tile parity:** placing the tiles of an N×M sliding puzzle in a random order gives an
   unsolvable board exactly half the time. With the blank's goal in the bottom-right corner, count
-  *inversions* (pairs of numbered tiles in the wrong order, reading row by row, ignoring the
+  _inversions_ (pairs of numbered tiles in the wrong order, reading row by row, ignoring the
   blank). Odd width: solvable iff inversions are even. Even width: solvable iff inversions plus
   the blank's row counted from the bottom (1 = bottom row) is odd. If a shuffle fails, swap any
   two numbered tiles to flip the parity.

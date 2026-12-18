@@ -60,15 +60,21 @@ across sessions (`save-systems`).
   "vars": { "gold": 0, "gate_open": false },
   "nodes": {
     "guard_intro": {
-      "speaker": "Guard", "line": "DLG_GUARD_001",
+      "speaker": "Guard",
+      "line": "DLG_GUARD_001",
       "choices": [
-        { "text": "DLG_OPT_BRIBE", "to": "bribe", "if": "gold >= 50",
-          "set": { "gold": "gold - 50" } },
+        {
+          "text": "DLG_OPT_BRIBE",
+          "to": "bribe",
+          "if": "gold >= 50",
+          "set": { "gold": "gold - 50" }
+        },
         { "text": "DLG_OPT_LEAVE", "to": "end" }
       ]
     },
     "bribe": {
-      "speaker": "Guard", "line": "DLG_GUARD_BRIBED",
+      "speaker": "Guard",
+      "line": "DLG_GUARD_BRIBED",
       "set": { "gate_open": true },
       "next": "end"
     },
@@ -79,7 +85,7 @@ across sessions (`save-systems`).
 
 `line`/`text` are **string-table IDs** (localization), not literal text. `if`
 gates a choice; `set` mutates the variable store. The gold cost sits on the
-*choice*, so it is paid once per pick even if the `bribe` node is revisited; the
+_choice_, so it is paid once per pick even if the `bribe` node is revisited; the
 idempotent `gate_open` write can live on the node. A string `set` value is an
 expression, so a literal string needs inner quotes: `"mood": "'angry'"`. The full
 interpreter that walks this graph is in `references/runner.md`. Its variable store

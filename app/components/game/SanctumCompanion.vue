@@ -1,192 +1,207 @@
 <script setup lang="ts">
-import type { FailReason } from '#shared/engine/vm'
-import { computed, ref, watch } from 'vue'
-import { useGameEngine } from '~/composables/useGameEngine'
-import { useLocalize, useSafeI18n } from '~/composables/useLocalize'
-import { useGameStore } from '~/stores/game'
+import type { FailReason } from "#shared/engine/vm";
+import { computed, ref, watch } from "vue";
+import { useGameEngine } from "~/composables/useGameEngine";
+import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useGameStore } from "~/stores/game";
 
-type CompanionExpression = 'idle' | 'spark' | 'swirl' | 'curious' | 'celebrate'
+type CompanionExpression = "idle" | "spark" | "swirl" | "curious" | "celebrate";
 
-const props = withDefaults(defineProps<{
-  placement?: 'bottom-left' | 'above-dock' | 'above-dock-expanded'
-}>(), {
-  placement: 'bottom-left',
-})
+const props = withDefaults(
+  defineProps<{
+    placement?: "bottom-left" | "above-dock" | "above-dock-expanded";
+  }>(),
+  {
+    placement: "bottom-left",
+  },
+);
 
 const emit = defineEmits<{
-  (e: 'openVictory'): void
-  (e: 'openDebugger'): void
-  (e: 'retry'): void
-}>()
+  (e: "openVictory"): void;
+  (e: "openDebugger"): void;
+  (e: "retry"): void;
+}>();
 
 const FR_FALLBACK: Record<string, string> = {
-  'companion.label': 'Compagnon du Sanctuaire',
-  'companion.idleTitle': 'Objectif du niveau',
-  'companion.adviceTitle': 'Conseil du Sanctuaire',
-  'companion.winTitle': 'Sanctuaire éveillé !',
-  'companion.winDesc': 'Toutes les balises brillent. Consulte ton score et ton sceau !',
-  'companion.debug': 'Déboguer',
-  'companion.close': 'Masquer',
-  'controls.failTitle': 'Oups !',
-  'controls.openVictory': 'Score / Sceau',
-  'common.retry': 'Réessayer',
-  'debugger.failReason.INVALID_MOVE': 'Déplacement impossible : vide, obstacle ou hauteur incompatible.',
-  'debugger.failReason.INVALID_JUMP': 'Saut impossible : écart de hauteur trop grand ou cible hors grille.',
-  'debugger.failReason.STEP_LIMIT': 'Limite d\'étapes atteinte : votre programme boucle trop longtemps.',
-  'debugger.failReason.RECURSION_LIMIT': 'Limite de récursion atteinte : la procédure P1 s\'appelle trop profondément.',
-  'debugger.failReason.INCOMPLETE_GOALS': 'Toutes les balises n\'ont pas été allumées.',
-  'dda.nextHint': 'Indice suivant',
-  'dda.fallbackInvalidMove': 'Vérifie la case devant le robot : évite le vide et assure-toi que la hauteur est identique.',
-  'dda.fallbackInvalidJump': 'Le saut ne permet de monter ou descendre que d\'un seul niveau de hauteur à la fois.',
-  'dda.fallbackStepLimit': 'Réduis le nombre de répétitions ou ajoute une condition Si Rune pour éviter une boucle infinie.',
-  'dda.fallbackRecursionLimit': 'Protège l\'appel à P1 avec une condition Si Rune pour arrêter la récursion.',
-  'dda.fallbackIncompleteGoals': 'Assure-toi d\'exécuter ALLUMER (LIGHT) sur chaque balise cible.',
-}
+  "companion.label": "Compagnon du Sanctuaire",
+  "companion.idleTitle": "Objectif du niveau",
+  "companion.adviceTitle": "Conseil du Sanctuaire",
+  "companion.winTitle": "Sanctuaire éveillé !",
+  "companion.winDesc": "Toutes les balises brillent. Consulte ton score et ton sceau !",
+  "companion.debug": "Déboguer",
+  "companion.close": "Masquer",
+  "controls.failTitle": "Oups !",
+  "controls.openVictory": "Score / Sceau",
+  "common.retry": "Réessayer",
+  "debugger.failReason.INVALID_MOVE":
+    "Déplacement impossible : vide, obstacle ou hauteur incompatible.",
+  "debugger.failReason.INVALID_JUMP":
+    "Saut impossible : écart de hauteur trop grand ou cible hors grille.",
+  "debugger.failReason.STEP_LIMIT":
+    "Limite d'étapes atteinte : votre programme boucle trop longtemps.",
+  "debugger.failReason.RECURSION_LIMIT":
+    "Limite de récursion atteinte : la procédure P1 s'appelle trop profondément.",
+  "debugger.failReason.INCOMPLETE_GOALS": "Toutes les balises n'ont pas été allumées.",
+  "dda.nextHint": "Indice suivant",
+  "dda.fallbackInvalidMove":
+    "Vérifie la case devant le robot : évite le vide et assure-toi que la hauteur est identique.",
+  "dda.fallbackInvalidJump":
+    "Le saut ne permet de monter ou descendre que d'un seul niveau de hauteur à la fois.",
+  "dda.fallbackStepLimit":
+    "Réduis le nombre de répétitions ou ajoute une condition Si Rune pour éviter une boucle infinie.",
+  "dda.fallbackRecursionLimit":
+    "Protège l'appel à P1 avec une condition Si Rune pour arrêter la récursion.",
+  "dda.fallbackIncompleteGoals": "Assure-toi d'exécuter ALLUMER (LIGHT) sur chaque balise cible.",
+};
 
-const store = useGameStore()
-const engine = useGameEngine()
-const { localize } = useLocalize()
-const { t: tLabel } = useSafeI18n(FR_FALLBACK)
+const store = useGameStore();
+const engine = useGameEngine();
+const { localize } = useLocalize();
+const { t: tLabel } = useSafeI18n(FR_FALLBACK);
 
-const isUserToggledOpen = ref(false)
-const isDismissedForOutcome = ref(false)
-const hintIndex = ref(0)
+const isUserToggledOpen = ref(false);
+const isDismissedForOutcome = ref(false);
+const hintIndex = ref(0);
 
-const level = computed(() => store.currentLevel)
-const levelDescription = computed(() => localize(level.value?.description))
-const levelHints = computed(() => level.value?.hints ?? [])
+const level = computed(() => store.currentLevel);
+const levelDescription = computed(() => localize(level.value?.description));
+const levelHints = computed(() => level.value?.hints ?? []);
 
-const failReason = computed<FailReason | undefined>(() => store.lastRunResult?.failReason)
-const isDdaAdviceMode = computed<boolean>(() =>
-  store.consecutiveFails >= 2 && store.status !== 'WIN',
-)
+const failReason = computed<FailReason | undefined>(() => store.lastRunResult?.failReason);
+const isDdaAdviceMode = computed<boolean>(
+  () => store.consecutiveFails >= 2 && store.status !== "WIN",
+);
 
-watch(() => store.levelLoadedAt, () => {
-  hintIndex.value = 0
-  isUserToggledOpen.value = false
-  isDismissedForOutcome.value = false
-})
+watch(
+  () => store.levelLoadedAt,
+  () => {
+    hintIndex.value = 0;
+    isUserToggledOpen.value = false;
+    isDismissedForOutcome.value = false;
+  },
+);
 
-watch(() => store.status, (status, prev) => {
-  if (status === 'RUNNING') {
-    isDismissedForOutcome.value = false
-  }
-  else if ((status === 'FAIL' || status === 'WIN') && status !== prev) {
-    isDismissedForOutcome.value = false
-  }
-})
+watch(
+  () => store.status,
+  (status, prev) => {
+    if (status === "RUNNING") {
+      isDismissedForOutcome.value = false;
+    } else if ((status === "FAIL" || status === "WIN") && status !== prev) {
+      isDismissedForOutcome.value = false;
+    }
+  },
+);
 
 const expression = computed<CompanionExpression>(() => {
-  if (store.status === 'WIN') {
-    return 'celebrate'
+  if (store.status === "WIN") {
+    return "celebrate";
   }
-  if (store.status === 'FAIL' || isDdaAdviceMode.value) {
-    if (failReason.value === 'INVALID_MOVE' || failReason.value === 'INVALID_JUMP') {
-      return 'spark'
+  if (store.status === "FAIL" || isDdaAdviceMode.value) {
+    if (failReason.value === "INVALID_MOVE" || failReason.value === "INVALID_JUMP") {
+      return "spark";
     }
-    if (failReason.value === 'STEP_LIMIT' || failReason.value === 'RECURSION_LIMIT') {
-      return 'swirl'
+    if (failReason.value === "STEP_LIMIT" || failReason.value === "RECURSION_LIMIT") {
+      return "swirl";
     }
-    return 'curious'
+    return "curious";
   }
-  return 'idle'
-})
+  return "idle";
+});
 
 const isBubbleOpen = computed<boolean>(() => {
   if (isUserToggledOpen.value) {
-    return true
+    return true;
   }
   if (isDismissedForOutcome.value) {
-    return false
+    return false;
   }
-  return store.status === 'FAIL' || store.status === 'WIN' || isDdaAdviceMode.value
-})
+  return store.status === "FAIL" || store.status === "WIN" || isDdaAdviceMode.value;
+});
 
 const failExplanation = computed<string>(() => {
   if (!failReason.value) {
-    return tLabel('debugger.failReason.INCOMPLETE_GOALS')
+    return tLabel("debugger.failReason.INCOMPLETE_GOALS");
   }
-  return tLabel(`debugger.failReason.${failReason.value}`)
-})
+  return tLabel(`debugger.failReason.${failReason.value}`);
+});
 
 const adviceText = computed<string>(() => {
   if (levelHints.value.length > 0) {
-    const safeIdx = hintIndex.value % levelHints.value.length
-    return localize(levelHints.value[safeIdx])
+    const safeIdx = hintIndex.value % levelHints.value.length;
+    return localize(levelHints.value[safeIdx]);
   }
   switch (failReason.value) {
-    case 'INVALID_MOVE':
-      return tLabel('dda.fallbackInvalidMove')
-    case 'INVALID_JUMP':
-      return tLabel('dda.fallbackInvalidJump')
-    case 'STEP_LIMIT':
-      return tLabel('dda.fallbackStepLimit')
-    case 'RECURSION_LIMIT':
-      return tLabel('dda.fallbackRecursionLimit')
-    case 'INCOMPLETE_GOALS':
+    case "INVALID_MOVE":
+      return tLabel("dda.fallbackInvalidMove");
+    case "INVALID_JUMP":
+      return tLabel("dda.fallbackInvalidJump");
+    case "STEP_LIMIT":
+      return tLabel("dda.fallbackStepLimit");
+    case "RECURSION_LIMIT":
+      return tLabel("dda.fallbackRecursionLimit");
+    case "INCOMPLETE_GOALS":
     default:
-      return tLabel('dda.fallbackIncompleteGoals')
+      return tLabel("dda.fallbackIncompleteGoals");
   }
-})
+});
 
 const bubbleBorderClass = computed<string>(() => {
-  if (store.status === 'WIN') {
-    return 'border-amber-300/60 shadow-[0_12px_36px_-10px_rgba(251,191,36,0.3)]'
+  if (store.status === "WIN") {
+    return "border-amber-300/60 shadow-[0_12px_36px_-10px_rgba(251,191,36,0.3)]";
   }
-  if (isDdaAdviceMode.value || expression.value === 'spark') {
-    return 'border-amber-400/50 shadow-[0_12px_36px_-10px_rgba(251,191,36,0.22)]'
+  if (isDdaAdviceMode.value || expression.value === "spark") {
+    return "border-amber-400/50 shadow-[0_12px_36px_-10px_rgba(251,191,36,0.22)]";
   }
-  if (store.status === 'FAIL') {
-    return 'border-violet-400/55 shadow-[0_12px_36px_-10px_rgba(167,139,250,0.28)]'
+  if (store.status === "FAIL") {
+    return "border-violet-400/55 shadow-[0_12px_36px_-10px_rgba(167,139,250,0.28)]";
   }
-  return 'border-[var(--world-accent,#8ce5c6)]/55 shadow-[0_12px_36px_-10px_rgba(140,229,198,0.2)]'
-})
+  return "border-[var(--world-accent,#8ce5c6)]/55 shadow-[0_12px_36px_-10px_rgba(140,229,198,0.2)]";
+});
 
 const avatarRingClass = computed<string>(() => {
-  if (expression.value === 'celebrate') {
-    return 'border-amber-300/80 bg-amber-400/15 shadow-[0_0_22px_rgba(251,191,36,0.45)]'
+  if (expression.value === "celebrate") {
+    return "border-amber-300/80 bg-amber-400/15 shadow-[0_0_22px_rgba(251,191,36,0.45)]";
   }
-  if (expression.value === 'spark') {
-    return 'border-amber-400/75 bg-amber-400/12 shadow-[0_0_18px_rgba(251,191,36,0.35)]'
+  if (expression.value === "spark") {
+    return "border-amber-400/75 bg-amber-400/12 shadow-[0_0_18px_rgba(251,191,36,0.35)]";
   }
-  if (expression.value === 'swirl' || expression.value === 'curious') {
-    return 'border-violet-400/75 bg-violet-400/12 shadow-[0_0_18px_rgba(167,139,250,0.35)]'
+  if (expression.value === "swirl" || expression.value === "curious") {
+    return "border-violet-400/75 bg-violet-400/12 shadow-[0_0_18px_rgba(167,139,250,0.35)]";
   }
-  return 'border-[var(--world-accent,#8ce5c6)]/70 bg-[#141928]/95 shadow-[0_0_18px_rgba(140,229,198,0.25)]'
-})
+  return "border-[var(--world-accent,#8ce5c6)]/70 bg-[#141928]/95 shadow-[0_0_18px_rgba(140,229,198,0.25)]";
+});
 
 function toggleBubble(): void {
   if (isBubbleOpen.value) {
-    isUserToggledOpen.value = false
-    isDismissedForOutcome.value = true
-  }
-  else {
-    isUserToggledOpen.value = true
-    isDismissedForOutcome.value = false
+    isUserToggledOpen.value = false;
+    isDismissedForOutcome.value = true;
+  } else {
+    isUserToggledOpen.value = true;
+    isDismissedForOutcome.value = false;
   }
 }
 
 function dismissBubble(): void {
-  isUserToggledOpen.value = false
-  isDismissedForOutcome.value = true
+  isUserToggledOpen.value = false;
+  isDismissedForOutcome.value = true;
 }
 
 function handleNextHint(): void {
   if (levelHints.value.length <= 1) {
-    return
+    return;
   }
-  hintIndex.value = (hintIndex.value + 1) % levelHints.value.length
+  hintIndex.value = (hintIndex.value + 1) % levelHints.value.length;
 }
 
 function handleRetry(): void {
-  engine.stop()
-  isDismissedForOutcome.value = true
-  isUserToggledOpen.value = false
-  emit('retry')
+  engine.stop();
+  isDismissedForOutcome.value = true;
+  isUserToggledOpen.value = false;
+  emit("retry");
 }
 
 function handleDebug(): void {
-  emit('openDebugger')
+  emit("openDebugger");
 }
 </script>
 
@@ -194,11 +209,13 @@ function handleDebug(): void {
   <div
     data-testid="sanctum-companion"
     class="fixed left-3 sm:left-4 z-30 flex flex-col items-start gap-2 pointer-events-none transition-[bottom] duration-200"
-    :class="props.placement === 'above-dock-expanded'
-      ? 'bottom-[295px] sm:bottom-[285px]'
-      : props.placement === 'above-dock'
-        ? 'bottom-[215px] sm:bottom-[205px]'
-        : 'bottom-3 sm:bottom-4'"
+    :class="
+      props.placement === 'above-dock-expanded'
+        ? 'bottom-[295px] sm:bottom-[285px]'
+        : props.placement === 'above-dock'
+          ? 'bottom-[215px] sm:bottom-[205px]'
+          : 'bottom-3 sm:bottom-4'
+    "
   >
     <!-- Speech Bubble -->
     <Transition
@@ -219,40 +236,46 @@ function handleDebug(): void {
         <div class="flex items-start justify-between gap-2 mb-1.5">
           <div class="flex items-center gap-1.5 min-w-0">
             <UIcon
-              :name="store.status === 'WIN'
-                ? 'i-ph-trophy-bold'
-                : isDdaAdviceMode
-                  ? 'i-ph-lightbulb-bold'
-                  : store.status === 'FAIL'
-                    ? 'i-ph-warning-circle-bold'
-                    : 'i-ph-sparkle-bold'"
+              :name="
+                store.status === 'WIN'
+                  ? 'i-ph-trophy-bold'
+                  : isDdaAdviceMode
+                    ? 'i-ph-lightbulb-bold'
+                    : store.status === 'FAIL'
+                      ? 'i-ph-warning-circle-bold'
+                      : 'i-ph-sparkle-bold'
+              "
               class="w-4 h-4 shrink-0"
-              :class="store.status === 'WIN'
-                ? 'text-amber-300'
-                : isDdaAdviceMode
+              :class="
+                store.status === 'WIN'
                   ? 'text-amber-300'
-                  : store.status === 'FAIL'
-                    ? 'text-violet-300'
-                    : 'text-mint-300'"
+                  : isDdaAdviceMode
+                    ? 'text-amber-300'
+                    : store.status === 'FAIL'
+                      ? 'text-violet-300'
+                      : 'text-mint-300'
+              "
             />
             <span
               class="text-[11px] font-display font-bold uppercase tracking-wider truncate"
-              :class="store.status === 'WIN'
-                ? 'text-amber-200'
-                : isDdaAdviceMode
+              :class="
+                store.status === 'WIN'
                   ? 'text-amber-200'
-                  : store.status === 'FAIL'
-                    ? 'text-violet-200'
-                    : 'text-mint-300'"
+                  : isDdaAdviceMode
+                    ? 'text-amber-200'
+                    : store.status === 'FAIL'
+                      ? 'text-violet-200'
+                      : 'text-mint-300'
+              "
             >
               {{
-                store.status === 'WIN'
-                  ? tLabel('companion.winTitle')
+                store.status === "WIN"
+                  ? tLabel("companion.winTitle")
                   : isDdaAdviceMode
-                    ? tLabel('companion.adviceTitle')
-                    : store.status === 'FAIL'
-                      ? tLabel('controls.failTitle')
-                      : tLabel('companion.idleTitle')
+                    ? tLabel("companion.adviceTitle")
+                    : store.status === "FAIL"
+                      ? tLabel("controls.failTitle")
+                      : tLabel("companion.idleTitle")
               }}
             </span>
           </div>
@@ -274,7 +297,7 @@ function handleDebug(): void {
           data-testid="companion-message"
           class="text-xs text-stone-200 leading-relaxed mb-2.5"
         >
-          {{ tLabel('companion.winDesc') }}
+          {{ tLabel("companion.winDesc") }}
         </p>
 
         <div v-else-if="isDdaAdviceMode" class="flex flex-col gap-2 mb-2.5">
@@ -301,11 +324,7 @@ function handleDebug(): void {
           {{ failExplanation }}
         </p>
 
-        <p
-          v-else
-          data-testid="companion-message"
-          class="text-xs text-stone-200 leading-relaxed"
-        >
+        <p v-else data-testid="companion-message" class="text-xs text-stone-200 leading-relaxed">
           {{ levelDescription }}
         </p>
 
@@ -324,7 +343,7 @@ function handleDebug(): void {
             class="bg-amber-300 hover:bg-amber-200 text-[#0E111B] font-display font-bold uppercase tracking-wider text-[10px] cursor-pointer"
             @click="emit('openVictory')"
           >
-            {{ tLabel('controls.openVictory') }}
+            {{ tLabel("controls.openVictory") }}
           </UButton>
 
           <template v-else>
@@ -338,7 +357,7 @@ function handleDebug(): void {
               class="bg-violet-400 hover:bg-violet-300 text-[#0E111B] font-display font-bold uppercase tracking-wider text-[10px] cursor-pointer"
               @click="handleRetry"
             >
-              {{ tLabel('common.retry') }}
+              {{ tLabel("common.retry") }}
             </UButton>
 
             <UButton
@@ -351,7 +370,7 @@ function handleDebug(): void {
               class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono text-[10px] cursor-pointer"
               @click="handleDebug"
             >
-              {{ tLabel('companion.debug') }}
+              {{ tLabel("companion.debug") }}
             </UButton>
 
             <UButton
@@ -364,7 +383,7 @@ function handleDebug(): void {
               class="border-amber-400/40 bg-[#0E111B] text-amber-200 hover:border-amber-300 font-mono text-[10px] cursor-pointer ml-auto"
               @click="handleNextHint"
             >
-              {{ tLabel('dda.nextHint') }}
+              {{ tLabel("dda.nextHint") }}
             </UButton>
           </template>
         </div>
@@ -388,7 +407,13 @@ function handleDebug(): void {
           cy="24"
           r="15"
           fill="none"
-          :stroke="expression === 'celebrate' || expression === 'spark' ? '#FBBF24' : expression === 'swirl' || expression === 'curious' ? '#A78BFA' : '#8CE5C6'"
+          :stroke="
+            expression === 'celebrate' || expression === 'spark'
+              ? '#FBBF24'
+              : expression === 'swirl' || expression === 'curious'
+                ? '#A78BFA'
+                : '#8CE5C6'
+          "
           stroke-width="1.4"
           stroke-dasharray="4 3"
           opacity="0.7"
@@ -397,7 +422,13 @@ function handleDebug(): void {
         <path
           d="M24 10 C31 12, 35 18, 34 26 C33 32, 28 36, 24 38 C20 36, 15 32, 14 26 C13 18, 17 12, 24 10 Z"
           fill="#181D2E"
-          :stroke="expression === 'celebrate' || expression === 'spark' ? '#FBBF24' : expression === 'swirl' || expression === 'curious' ? '#A78BFA' : '#8CE5C6'"
+          :stroke="
+            expression === 'celebrate' || expression === 'spark'
+              ? '#FBBF24'
+              : expression === 'swirl' || expression === 'curious'
+                ? '#A78BFA'
+                : '#8CE5C6'
+          "
           stroke-width="1.8"
         />
         <!-- Expressive Eyes -->
@@ -405,13 +436,25 @@ function handleDebug(): void {
           cx="20.5"
           cy="23"
           r="2"
-          :fill="expression === 'celebrate' || expression === 'spark' ? '#FBBF24' : expression === 'swirl' || expression === 'curious' ? '#C4B5FD' : '#8CE5C6'"
+          :fill="
+            expression === 'celebrate' || expression === 'spark'
+              ? '#FBBF24'
+              : expression === 'swirl' || expression === 'curious'
+                ? '#C4B5FD'
+                : '#8CE5C6'
+          "
         />
         <circle
           cx="27.5"
           cy="23"
           r="2"
-          :fill="expression === 'celebrate' || expression === 'spark' ? '#FBBF24' : expression === 'swirl' || expression === 'curious' ? '#C4B5FD' : '#8CE5C6'"
+          :fill="
+            expression === 'celebrate' || expression === 'spark'
+              ? '#FBBF24'
+              : expression === 'swirl' || expression === 'curious'
+                ? '#C4B5FD'
+                : '#8CE5C6'
+          "
         />
       </svg>
     </button>

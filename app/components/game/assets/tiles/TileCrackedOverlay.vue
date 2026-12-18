@@ -1,34 +1,36 @@
 <script setup lang="ts">
-import type { WorldId } from '#shared/schemas/world.zod'
-import type { WorldTileVisuals } from './tileVisuals'
-import { computed, useId } from 'vue'
+import type { WorldId } from "#shared/schemas/world.zod";
+import type { WorldTileVisuals } from "./tileVisuals";
+import { computed, useId } from "vue";
 
 const { worldId, visuals } = defineProps<{
-  worldId: WorldId
-  visuals: WorldTileVisuals
-}>()
+  worldId: WorldId;
+  visuals: WorldTileVisuals;
+}>();
 
-const coreGlowId = useId()
+const coreGlowId = useId();
 
 const outerCrackColor = computed(() => {
-  if (worldId === 'ember-forge')
-    return '#F59E0B'
-  return visuals.crackStroke
-})
+  if (worldId === "ember-forge") return "#F59E0B";
+  return visuals.crackStroke;
+});
 </script>
 
 <template>
   <!-- Cracked Stone Slab Fractures (Perimeter Notches, Side Cuts & Deep Fissure Glow) -->
   <svg viewBox="0 0 64 38" class="absolute inset-0 w-16 h-9.5 pointer-events-none overflow-visible">
     <defs>
-      <radialGradient
-        :id="coreGlowId"
-        cx="50%"
-        cy="50%"
-        r="50%"
-      >
-        <stop offset="0%" :stop-color="visuals.crackStroke" :stop-opacity="worldId === 'ember-forge' ? 0.85 : 0.65" />
-        <stop offset="50%" :stop-color="outerCrackColor" :stop-opacity="worldId === 'astral-observatory' ? 0.08 : 0.25" />
+      <radialGradient :id="coreGlowId" cx="50%" cy="50%" r="50%">
+        <stop
+          offset="0%"
+          :stop-color="visuals.crackStroke"
+          :stop-opacity="worldId === 'ember-forge' ? 0.85 : 0.65"
+        />
+        <stop
+          offset="50%"
+          :stop-color="outerCrackColor"
+          :stop-opacity="worldId === 'astral-observatory' ? 0.08 : 0.25"
+        />
         <stop offset="100%" :stop-color="outerCrackColor" stop-opacity="0" />
       </radialGradient>
     </defs>
@@ -87,10 +89,7 @@ const outerCrackColor = computed(() => {
         stroke-linecap="round"
         stroke-linejoin="round"
       />
-      <polygon
-        points="32,13.6 35,16 32,18.4 29,16"
-        fill="#FEF9C3"
-      />
+      <polygon points="32,13.6 35,16 32,18.4 29,16" fill="#FEF9C3" />
     </template>
 
     <!-- World 3: Localized Prism-Cyan Starlight Strictly in Central Junction -->
@@ -142,7 +141,12 @@ const outerCrackColor = computed(() => {
     <g v-if="worldId === 'sunken-jade'">
       <polygon points="16,13 20,12 19,14.5" fill="#4D7C4F" stroke="#0B0E17" stroke-width="0.6" />
       <polygon points="44,18.5 48,17.5 47,20" fill="#4D7C4F" stroke="#0B0E17" stroke-width="0.6" />
-      <polygon points="27,24.5 30.5,24 29.5,26.5" fill="#4D7C4F" stroke="#0B0E17" stroke-width="0.6" />
+      <polygon
+        points="27,24.5 30.5,24 29.5,26.5"
+        fill="#4D7C4F"
+        stroke="#0B0E17"
+        stroke-width="0.6"
+      />
     </g>
   </svg>
 </template>

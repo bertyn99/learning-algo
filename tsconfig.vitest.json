@@ -1,8 +1,4 @@
 {
   "extends": "./.nuxt/tsconfig.app.json",
-  "include": [
-    "tests/**/*",
-    "shared/**/*",
-    ".nuxt/nuxt.d.ts"
-  ]
+  "include": ["tests/**/*", "shared/**/*", ".nuxt/nuxt.d.ts"]
 }

@@ -9,26 +9,27 @@
 ## Problem
 
 When a run fails or wins on `/play`, **two** feedback popups appear simultaneously:
+
 1. The `SanctumCompanion` speech bubble at bottom-left (`CONSEIL DU SANCTUAIRE` with localized fail reason, DDA hints, `RÉESSAYER`, and `Déboguer` actions; or golden WIN celebration + `VictorySlab`).
 2. The legacy Nuxt UI toast at bottom-right (`Oups ! Le robot ne peut pas aller par là...` / `Victoire !`) triggered by `useExecution.ts`.
 
 ```ts
 // app/composables/game/useExecution.ts:169-171 — current
 if (!result.ok) {
-  toast.add(getFailToastContent(result.reason, t))
+  toast.add(getFailToastContent(result.reason, t));
 }
 
 // app/composables/game/useExecution.ts:251-256 — current
 toast.add({
-  title: t('toasts.winTitle'),
-  description: t('toasts.winDesc'),
-  color: 'success',
-  icon: 'i-ph-trophy',
-})
+  title: t("toasts.winTitle"),
+  description: t("toasts.winDesc"),
+  color: "success",
+  icon: "i-ph-trophy",
+});
 
 // app/composables/game/useExecution.ts:265-266 — current
-store.setStatus('FAIL')
-toast.add(getFailToastContent(simResult.failReason, t))
+store.setStatus("FAIL");
+toast.add(getFailToastContent(simResult.failReason, t));
 ```
 
 ## Target

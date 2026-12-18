@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import type { WorldId } from '#shared/schemas/world.zod'
-import type { WorldTileVisuals } from './tileVisuals'
-import { useId } from 'vue'
+import type { WorldId } from "#shared/schemas/world.zod";
+import type { WorldTileVisuals } from "./tileVisuals";
+import { useId } from "vue";
 
 const { worldId, visuals, isLit } = defineProps<{
-  worldId: WorldId
-  visuals: WorldTileVisuals
-  isLit: boolean
-}>()
+  worldId: WorldId;
+  visuals: WorldTileVisuals;
+  isLit: boolean;
+}>();
 
-const haloId = useId()
+const haloId = useId();
 </script>
 
 <template>

@@ -1,4 +1,4 @@
-# Algorune — Game Design & Technical Plan
+# LogicBot — Game Design & Technical Plan
 
 > **Positioning:** Web-First Indie algorithmic puzzle game for ages **7–20** (bilingual **FR / EN**), set in the **Mystic Bioluminescent Monolith Ruins** universe (see [ART_DIRECTION.md](./ART_DIRECTION.md)), built on **Nuxt 4.7 + Nitro v3 (`nitro`) + ViteHub (`vite-hub/nuxt`)** targeting **Cloudflare Workers**.
 
@@ -7,8 +7,8 @@
 ## 1. Core Design Pillars
 
 1. **Low Floor (Ages 7–11), High Ceiling (Ages 12–20)**
-   - *Early Sanctums*: Wordless visual onboarding (Kishōtenketsu 4-step arcs), carved rune-to-tile visual matching, `>= 44px` tactile controls, focused-container tap-to-insert for mobile browsers, playful Sprite Bot animations & procedural Web Audio chimes.
-   - *Deeper Sanctums*: Synchronized **Live Code Drawer** (FR/EN Pseudocode → Python / JavaScript), **Time-Travel Step Debugger** (`Step Back / Step Forward`), **Procedures (`PROC 1`) & Recursion**, and **Curated Big-O Mastery Seals** (`O(1)`, `O(log n)`, `O(n)`, `O(n²)`).
+   - _Early Sanctums_: Wordless visual onboarding (Kishōtenketsu 4-step arcs), carved rune-to-tile visual matching, `>= 44px` tactile controls, focused-container tap-to-insert for mobile browsers, playful Sprite Bot animations & procedural Web Audio chimes.
+   - _Deeper Sanctums_: Synchronized **Live Code Drawer** (FR/EN Pseudocode → Python / JavaScript), **Time-Travel Step Debugger** (`Step Back / Step Forward`), **Procedures (`PROC 1`) & Recursion**, and **Curated Big-O Mastery Seals** (`O(1)`, `O(log n)`, `O(n)`, `O(n²)`).
 2. **Duolingo / Candy-Crush Winding Ruin Trail (`/worlds`)**
    - Clean single-track vertical S-curve stone trail awakening with bioluminescent energy as nodes are cleared.
    - Distinct node seals: Standard, **Faded Parsons**, **Debug ("Répare le Sanctuaire")**, **Shortcut Challenge**, **Boss**, and **Milestone Chests every 5 levels** (unlocking Sprite Bot scarf/eye cosmetics & **Streak Freezes** — zero pay-to-win).
@@ -21,7 +21,7 @@
 4. **Non-Punitive Timer, Composite Scoring & Curated Big-O Seals**
    - Soft level timer awards a **Time Bonus** when cleared under `parTimeSec` (never causes a stressful timeout fail).
    - **Composite Score**: `Base Clear (500) + Cleverness/Blocks (up to 300) + Efficiency/Steps (up to 300) + Time Bonus (up to 200)` → **Total Points**, **1–3★** (`1★` validates the skill atom; `2–3★` reward optimization, never gating progression), and **Grade (`S/A/B/C`)**.
-   - **Curated Big-O Mastery Seals (No Fake AST Guessing)**: Each level defines an explicit `sealRule` in its JSON (e.g., *"Use the teleporter shortcut in ≤ 8 steps → `O(log n)` Crescent Seal"* or *"Compress the corridor with a Loop in ≤ 4 blocks → `O(n)` Conduit Seal"*) paired with a 1-line educational analogy tooltip so CS vocabulary is taught honestly.
+   - **Curated Big-O Mastery Seals (No Fake AST Guessing)**: Each level defines an explicit `sealRule` in its JSON (e.g., _"Use the teleporter shortcut in ≤ 8 steps → `O(log n)` Crescent Seal"_ or _"Compress the corridor with a Loop in ≤ 4 blocks → `O(n)` Conduit Seal"_) paired with a 1-line educational analogy tooltip so CS vocabulary is taught honestly.
 5. **Daily Ruin Trial & Streak Habit**
    - Daily streak with **Streak Freezes** earned from Milestone Chests.
    - **Constrained Procedural Daily Ruin Trial (Phase 4)**: Owned `SplitMix64` PRNG (`shared/engine/rng.ts`) + constrained template/path generator (`shared/engine/generator.ts`) validated by the bounded BFS solver and a 200-seed CI sweep test.
@@ -31,7 +31,9 @@
 ## 2. Core Data Contracts & Engine Rules (`shared/`)
 
 ### Zod v4 Schemas (`shared/schemas/`) — Single Source of Truth
+
 `app/types/game.ts` re-exports all domain types from `#shared/schemas/*` (`z.infer`) — zero manual type duplication.
+
 - **`LocalizedTextSchema`**: `z.union([z.string(), z.object({ fr: z.string(), en: z.string() })])` + `localize()` helper (keeps builder inputs and existing tests compatible).
 - **`TileSchema` (No Rune Collision)**:
   - `sensorRune?: 'circle' | 'triangle' | 'diamond' | 'hexagon'` — sensed by `IF_RUNE` blocks.
@@ -44,6 +46,7 @@
 - **`ProgressSchema`**: Uses `z.partialRecord(WorldIdSchema, ...)` (Zod v4 `z.record` on enums requires all keys), integer `version`, `.bak` backup key, refuse newer versions, and permanent migration chain (`v1 → v2 → ...`).
 
 ### Deterministic Headless VM & Verification (`shared/engine/`)
+
 - **Upfront `TraceFrame[]` Execution (`vm.ts`)**: Pure `runProgram(level, main, proc1)` computes the entire deterministic `TraceFrame[]` upfront (`< 1ms`). Playback (`Play / Pause / Step Back / Step Forward / 1×–4×`) simply scrubs a `cursor` index — stepping buttons are never locked, and `SvgStage.vue` binds transitions to `--step-duration` (`Math.min(260, stepMs * 0.75)ms`) so `4×` speed never overlaps.
 - **Recursion & Limits**: `MAX_STEPS = 250`, `MAX_DEPTH = 64` (with tail-call optimization where applicable). Every `CALL P1` charges 1 step against `MAX_STEPS` so zero-move cycles terminate cleanly as `FAIL` (`StepLimit` / `RecursionLimit`).
 - **Two-Layer Level Verification**:
