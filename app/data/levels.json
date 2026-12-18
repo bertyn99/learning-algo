@@ -2,117 +2,641 @@
   {
     "id": 1,
     "title": {
-      "fr": "Bienvenue dans le Sanctuaire",
-      "en": "Welcome to the Sanctum"
+      "fr": "Le Premier Éclat",
+      "en": "The First Glimmer"
     },
     "description": {
-      "fr": "Avance et allume la balise de cristal.",
-      "en": "Move forward and light up the crystal beacon."
+      "fr": "Avance le long du corridor et allume la balise de cristal.",
+      "en": "Walk down the corridor and light up the crystal beacon."
     },
     "worldId": "abyssal-sanctum",
     "gridSize": 5,
     "layout": [
-      { "x": 0, "y": 0, "type": "ground", "height": 0 },
-      { "x": 1, "y": 0, "type": "ground", "height": 0 },
-      { "x": 2, "y": 0, "type": "ground", "height": 0 },
-      { "x": 3, "y": 0, "type": "void", "height": 0 },
-      { "x": 4, "y": 0, "type": "void", "height": 0 },
-      { "x": 0, "y": 1, "type": "void", "height": 0 },
-      { "x": 1, "y": 1, "type": "void", "height": 0 },
-      { "x": 2, "y": 1, "type": "void", "height": 0 },
-      { "x": 3, "y": 1, "type": "void", "height": 0 },
-      { "x": 4, "y": 1, "type": "void", "height": 0 },
-      { "x": 0, "y": 2, "type": "void", "height": 0 },
-      { "x": 1, "y": 2, "type": "void", "height": 0 },
-      { "x": 2, "y": 2, "type": "void", "height": 0 },
-      { "x": 3, "y": 2, "type": "void", "height": 0 },
-      { "x": 4, "y": 2, "type": "void", "height": 0 },
-      { "x": 0, "y": 3, "type": "void", "height": 0 },
-      { "x": 1, "y": 3, "type": "void", "height": 0 },
-      { "x": 2, "y": 3, "type": "void", "height": 0 },
-      { "x": 3, "y": 3, "type": "void", "height": 0 },
-      { "x": 4, "y": 3, "type": "void", "height": 0 },
-      { "x": 0, "y": 4, "type": "void", "height": 0 },
-      { "x": 1, "y": 4, "type": "void", "height": 0 },
-      { "x": 2, "y": 4, "type": "void", "height": 0 },
-      { "x": 3, "y": 4, "type": "void", "height": 0 },
-      { "x": 4, "y": 4, "type": "void", "height": 0 }
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
     ],
-    "start": { "x": 0, "y": 0, "dir": "E" },
-    "goals": [{ "x": 2, "y": 0 }],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 4,
+        "y": 0
+      }
+    ],
     "availableBlocks": ["MOVE", "LIGHT"],
-    "maxCommands": 5,
-    "parCommands": 3,
-    "parSteps": 3,
+    "maxCommands": 8,
+    "parCommands": 5,
+    "parSteps": 5,
     "parTimeSec": 20,
     "sealRule": {
       "targetSeal": "O(1)",
-      "maxCommands": 3,
-      "maxSteps": 3,
+      "maxCommands": 5,
+      "maxSteps": 5,
       "tooltip": {
-        "fr": "Chemin direct en temps constant : 3 commandes suffisent.",
-        "en": "Direct constant-time path: 3 commands suffice."
+        "fr": "Chemin direct en temps constant : 5 commandes suffisent.",
+        "en": "Direct constant-time path: 5 commands suffice."
       }
     },
     "hints": [
       {
-        "fr": "Avance de deux cases vers l'est avec MOVE, puis active la balise avec LIGHT.",
-        "en": "Move two tiles east with MOVE, then activate the beacon with LIGHT."
+        "fr": "MOVE fait avancer le robot d'une case dans la direction où il regarde.",
+        "en": "MOVE steps the robot one tile in the direction it is facing."
       },
       {
-        "fr": "3 commandes suffisent : MOVE, MOVE, LIGHT.",
-        "en": "3 commands are enough: MOVE, MOVE, LIGHT."
+        "fr": "Répète MOVE quatre fois pour atteindre la balise, puis termine par LIGHT.",
+        "en": "Repeat MOVE four times to reach the beacon, then finish with LIGHT."
       }
     ],
     "sampleSolution": {
       "main": [
-        { "id": "l1_1", "type": "COMMAND", "command": "MOVE" },
-        { "id": "l1_2", "type": "COMMAND", "command": "MOVE" },
-        { "id": "l1_3", "type": "COMMAND", "command": "LIGHT" }
+        {
+          "id": "l1_1",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l1_2",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l1_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l1_4",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l1_5",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
       ]
     }
   },
   {
     "id": 2,
     "title": {
-      "fr": "Le Grand Saut",
-      "en": "The Great Leap"
+      "fr": "Le Virage de Pierre",
+      "en": "The Stone Bend"
     },
     "description": {
-      "fr": "Utilise JUMP pour franchir les marches de la Forge de Braise.",
-      "en": "Use JUMP to climb the steps of the Ember Forge."
+      "fr": "Tourne à droite avec TURN_R pour descendre le couloir en L.",
+      "en": "Turn right with TURN_R to head down the L-shaped corridor."
     },
-    "worldId": "ember-forge",
+    "worldId": "abyssal-sanctum",
     "gridSize": 5,
     "layout": [
-      { "x": 0, "y": 0, "type": "ground", "height": 0 },
-      { "x": 1, "y": 0, "type": "ground", "height": 1 },
-      { "x": 2, "y": 0, "type": "ground", "height": 2 },
-      { "x": 3, "y": 0, "type": "ground", "height": 1 },
-      { "x": 4, "y": 0, "type": "ground", "height": 0 },
-      { "x": 0, "y": 1, "type": "void", "height": 0 },
-      { "x": 1, "y": 1, "type": "void", "height": 0 },
-      { "x": 2, "y": 1, "type": "void", "height": 0 },
-      { "x": 3, "y": 1, "type": "void", "height": 0 },
-      { "x": 4, "y": 1, "type": "void", "height": 0 },
-      { "x": 0, "y": 2, "type": "void", "height": 0 },
-      { "x": 1, "y": 2, "type": "void", "height": 0 },
-      { "x": 2, "y": 2, "type": "void", "height": 0 },
-      { "x": 3, "y": 2, "type": "void", "height": 0 },
-      { "x": 4, "y": 2, "type": "void", "height": 0 },
-      { "x": 0, "y": 3, "type": "void", "height": 0 },
-      { "x": 1, "y": 3, "type": "void", "height": 0 },
-      { "x": 2, "y": 3, "type": "void", "height": 0 },
-      { "x": 3, "y": 3, "type": "void", "height": 0 },
-      { "x": 4, "y": 3, "type": "void", "height": 0 },
-      { "x": 0, "y": 4, "type": "void", "height": 0 },
-      { "x": 1, "y": 4, "type": "void", "height": 0 },
-      { "x": 2, "y": 4, "type": "void", "height": 0 },
-      { "x": 3, "y": 4, "type": "void", "height": 0 },
-      { "x": 4, "y": 4, "type": "void", "height": 0 }
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
     ],
-    "start": { "x": 0, "y": 0, "dir": "E" },
-    "goals": [{ "x": 4, "y": 0 }],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 2,
+        "y": 2
+      }
+    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT"],
+    "maxCommands": 10,
+    "parCommands": 6,
+    "parSteps": 6,
+    "parTimeSec": 30,
+    "sealRule": {
+      "targetSeal": "O(1)",
+      "maxCommands": 6,
+      "maxSteps": 6,
+      "tooltip": {
+        "fr": "Un seul virage : 6 commandes pour un chemin fixe.",
+        "en": "A single bend: 6 commands for a fixed path."
+      }
+    },
+    "hints": [
+      {
+        "fr": "TURN_L fait tourner le robot de 90° vers la gauche, TURN_R vers la droite.",
+        "en": "TURN_L rotates the robot 90° counter-clockwise, TURN_R clockwise."
+      },
+      {
+        "fr": "Avance deux fois vers l'est, tourne à droite (sud), avance deux fois, puis LIGHT.",
+        "en": "Move twice east, turn right (south), move twice, then LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l2_1",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l2_2",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l2_3",
+          "type": "COMMAND",
+          "command": "TURN_R"
+        },
+        {
+          "id": "l2_4",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l2_5",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l2_6",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "title": {
+      "fr": "Les Marches du Sanctuaire",
+      "en": "The Sanctum Steps"
+    },
+    "description": {
+      "fr": "Utilise JUMP pour gravir puis redescendre les marches de hauteur.",
+      "en": "Use JUMP to climb up and down the height steps."
+    },
+    "worldId": "abyssal-sanctum",
+    "gridSize": 5,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 4,
+        "y": 0
+      }
+    ],
     "availableBlocks": ["MOVE", "JUMP", "LIGHT"],
     "maxCommands": 10,
     "parCommands": 5,
@@ -123,73 +647,595 @@
       "maxCommands": 5,
       "maxSteps": 5,
       "tooltip": {
-        "fr": "Franchis chaque marche d'un seul saut linéaire.",
-        "en": "Clear every step in one linear sequence of jumps."
+        "fr": "Chaque marche se franchit d'un saut : complexité linéaire en la distance.",
+        "en": "Each step is cleared with one jump: linear in the distance."
       }
     },
     "hints": [
       {
-        "fr": "JUMP permet de monter ou descendre d'un niveau de hauteur (1) tout en avançant.",
-        "en": "JUMP lets you climb or drop by 1 height level while moving forward."
+        "fr": "MOVE exige une dalle de même hauteur ; JUMP accepte un écart de hauteur de ±1.",
+        "en": "MOVE requires an equal-height tile; JUMP accepts a height difference of ±1."
       },
       {
         "fr": "Enchaîne quatre JUMP pour traverser les marches, puis termine par LIGHT.",
-        "en": "Chain four JUMPs to cross the steps, then finish with LIGHT."
+        "en": "Chain four JUMPs across the steps, then finish with LIGHT."
       }
     ],
     "sampleSolution": {
       "main": [
-        { "id": "l2_1", "type": "COMMAND", "command": "JUMP" },
-        { "id": "l2_2", "type": "COMMAND", "command": "JUMP" },
-        { "id": "l2_3", "type": "COMMAND", "command": "JUMP" },
-        { "id": "l2_4", "type": "COMMAND", "command": "JUMP" },
-        { "id": "l2_5", "type": "COMMAND", "command": "LIGHT" }
+        {
+          "id": "l3_1",
+          "type": "COMMAND",
+          "command": "JUMP"
+        },
+        {
+          "id": "l3_2",
+          "type": "COMMAND",
+          "command": "JUMP"
+        },
+        {
+          "id": "l3_3",
+          "type": "COMMAND",
+          "command": "JUMP"
+        },
+        {
+          "id": "l3_4",
+          "type": "COMMAND",
+          "command": "JUMP"
+        },
+        {
+          "id": "l3_5",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
       ]
     }
   },
   {
-    "id": 3,
+    "id": 4,
     "title": {
-      "fr": "Runes et Conditions",
-      "en": "Runes & Conditions"
+      "fr": "La Galerie Infinie",
+      "en": "The Endless Gallery"
     },
     "description": {
-      "fr": "Saute seulement si la dalle porte la rune cercle (○) !",
-      "en": "Jump only if the tile bears the circle rune (○)!"
+      "fr": "Un long couloir : boucle avec LOOP pour le traverser en un seul bloc.",
+      "en": "A long corridor: loop with LOOP to cross it in a single block."
     },
-    "worldId": "astral-observatory",
+    "worldId": "abyssal-sanctum",
+    "gridSize": 7,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 6,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "LOOP", "LIGHT"],
+    "maxCommands": 8,
+    "parCommands": 3,
+    "parSteps": 7,
+    "parTimeSec": 40,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 3,
+      "maxSteps": 7,
+      "requireBlock": "LOOP",
+      "tooltip": {
+        "fr": "Une boucle compresse 6 commandes en 1 bloc : la longueur du programme ne croît plus avec la distance.",
+        "en": "One loop compresses 6 commands into 1 block: program length no longer grows with distance."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Place MOVE à l'intérieur d'un bloc LOOP et règle ses itérations à 6.",
+        "en": "Put MOVE inside a LOOP block and set its iterations to 6."
+      },
+      {
+        "fr": "LOOP(6) { MOVE } + LIGHT suffisent : 3 blocs au total.",
+        "en": "LOOP(6) { MOVE } + LIGHT are enough: 3 blocks in total."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l4_1",
+          "type": "LOOP",
+          "iterations": 6,
+          "children": [
+            {
+              "id": "l4_2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l4_3",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "title": {
+      "fr": "Rune de Lune",
+      "en": "Moon Rune"
+    },
+    "description": {
+      "fr": "Saute uniquement sur les dalles qui portent la rune cercle (○).",
+      "en": "Jump only on tiles bearing the circle rune (○)."
+    },
+    "worldId": "abyssal-sanctum",
     "gridSize": 5,
     "layout": [
-      { "x": 0, "y": 0, "type": "ground", "height": 0, "sensorRune": "circle" },
-      { "x": 1, "y": 0, "type": "ground", "height": 1 },
-      { "x": 2, "y": 0, "type": "ground", "height": 1, "sensorRune": "circle" },
-      { "x": 3, "y": 0, "type": "ground", "height": 2 },
-      { "x": 4, "y": 0, "type": "ground", "height": 2 },
-      { "x": 0, "y": 1, "type": "void", "height": 0 },
-      { "x": 1, "y": 1, "type": "void", "height": 0 },
-      { "x": 2, "y": 1, "type": "void", "height": 0 },
-      { "x": 3, "y": 1, "type": "void", "height": 0 },
-      { "x": 4, "y": 1, "type": "void", "height": 0 },
-      { "x": 0, "y": 2, "type": "void", "height": 0 },
-      { "x": 1, "y": 2, "type": "void", "height": 0 },
-      { "x": 2, "y": 2, "type": "void", "height": 0 },
-      { "x": 3, "y": 2, "type": "void", "height": 0 },
-      { "x": 4, "y": 2, "type": "void", "height": 0 },
-      { "x": 0, "y": 3, "type": "void", "height": 0 },
-      { "x": 1, "y": 3, "type": "void", "height": 0 },
-      { "x": 2, "y": 3, "type": "void", "height": 0 },
-      { "x": 3, "y": 3, "type": "void", "height": 0 },
-      { "x": 4, "y": 3, "type": "void", "height": 0 },
-      { "x": 0, "y": 4, "type": "void", "height": 0 },
-      { "x": 1, "y": 4, "type": "void", "height": 0 },
-      { "x": 2, "y": 4, "type": "void", "height": 0 },
-      { "x": 3, "y": 4, "type": "void", "height": 0 },
-      { "x": 4, "y": 4, "type": "void", "height": 0 }
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 1,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
     ],
-    "start": { "x": 0, "y": 0, "dir": "E" },
-    "goals": [{ "x": 4, "y": 0 }],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 4,
+        "y": 0
+      }
+    ],
     "availableBlocks": ["MOVE", "JUMP", "IF_RUNE", "LIGHT"],
-    "maxCommands": 8,
+    "maxCommands": 10,
     "parCommands": 7,
     "parSteps": 5,
     "parTimeSec": 40,
@@ -205,100 +1251,248 @@
     },
     "hints": [
       {
-        "fr": "Place JUMP à l'intérieur d'un bloc Si Rune (○) pour ne sauter que sur les dalles marquées.",
-        "en": "Place JUMP inside an If Rune (○) block so you only jump on marked tiles."
+        "fr": "Place JUMP à l'intérieur d'un bloc SI RUNE (○) : il ne s'exécute que sur une dalle marquée.",
+        "en": "Put JUMP inside an IF RUNE (○) block: it only runs on a marked tile."
       },
       {
-        "fr": "Alterne condition de saut et MOVE pour atteindre la balise avec 7 commandes.",
-        "en": "Alternate gated jumps and MOVE to reach the beacon in 7 commands."
+        "fr": "Alterne saut conditionnel et MOVE : SI ○ { SAUTER }, MOVE, SI ○ { SAUTER }, MOVE, LIGHT.",
+        "en": "Alternate gated jump and MOVE: IF ○ { JUMP }, MOVE, IF ○ { JUMP }, MOVE, LIGHT."
       }
     ],
     "sampleSolution": {
       "main": [
         {
-          "id": "l3_1",
+          "id": "l5_1",
           "type": "IF_RUNE",
           "conditionRune": "circle",
-          "children": [{ "id": "l3_2", "type": "COMMAND", "command": "JUMP" }]
+          "children": [
+            {
+              "id": "l5_2",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
         },
-        { "id": "l3_3", "type": "COMMAND", "command": "MOVE" },
         {
-          "id": "l3_4",
+          "id": "l5_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l5_4",
           "type": "IF_RUNE",
           "conditionRune": "circle",
-          "children": [{ "id": "l3_5", "type": "COMMAND", "command": "JUMP" }]
+          "children": [
+            {
+              "id": "l5_5",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
         },
-        { "id": "l3_6", "type": "COMMAND", "command": "MOVE" },
-        { "id": "l3_7", "type": "COMMAND", "command": "LIGHT" }
+        {
+          "id": "l5_6",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l5_7",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
       ]
     }
   },
   {
-    "id": 4,
+    "id": 6,
     "title": {
-      "fr": "Interactivité",
-      "en": "Interactivity"
+      "fr": "Le Portail de Braise",
+      "en": "The Ember Gate"
     },
     "description": {
-      "fr": "Marche sur l'interrupteur pour ouvrir le portail de jade.",
-      "en": "Step on the switch to open the jade gate."
+      "fr": "Marche sur l'interrupteur pour ouvrir le portail, puis franchis-le.",
+      "en": "Step on the switch to open the gate, then cross it."
     },
-    "worldId": "sunken-jade",
+    "worldId": "ember-forge",
     "gridSize": 5,
     "layout": [
-      { "x": 0, "y": 0, "type": "ground", "height": 0 },
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
       {
         "x": 0,
         "y": 1,
         "type": "switch",
         "height": 0,
-        "id": "switch_1",
+        "id": "sw1",
         "targetId": "door1",
         "linkRune": "circle"
       },
-      { "x": 0, "y": 2, "type": "ground", "height": 0 },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "ground",
+        "height": 0
+      },
       {
         "x": 1,
         "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
         "type": "door",
         "height": 0,
         "id": "door1",
         "state": false,
         "linkRune": "circle"
       },
-      { "x": 2, "y": 2, "type": "ground", "height": 0 },
-      { "x": 3, "y": 2, "type": "void", "height": 0 },
-      { "x": 4, "y": 2, "type": "void", "height": 0 },
-      { "x": 1, "y": 0, "type": "void", "height": 0 },
-      { "x": 2, "y": 0, "type": "void", "height": 0 },
-      { "x": 3, "y": 0, "type": "void", "height": 0 },
-      { "x": 4, "y": 0, "type": "void", "height": 0 },
-      { "x": 1, "y": 1, "type": "void", "height": 0 },
-      { "x": 2, "y": 1, "type": "void", "height": 0 },
-      { "x": 3, "y": 1, "type": "void", "height": 0 },
-      { "x": 4, "y": 1, "type": "void", "height": 0 },
-      { "x": 0, "y": 3, "type": "void", "height": 0 },
-      { "x": 1, "y": 3, "type": "void", "height": 0 },
-      { "x": 2, "y": 3, "type": "void", "height": 0 },
-      { "x": 3, "y": 3, "type": "void", "height": 0 },
-      { "x": 4, "y": 3, "type": "void", "height": 0 },
-      { "x": 0, "y": 4, "type": "void", "height": 0 },
-      { "x": 1, "y": 4, "type": "void", "height": 0 },
-      { "x": 2, "y": 4, "type": "void", "height": 0 },
-      { "x": 3, "y": 4, "type": "void", "height": 0 },
-      { "x": 4, "y": 4, "type": "void", "height": 0 }
+      {
+        "x": 2,
+        "y": 3,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
     ],
-    "start": { "x": 0, "y": 0, "dir": "S" },
-    "goals": [{ "x": 2, "y": 2 }],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "S"
+    },
+    "goals": [
+      {
+        "x": 2,
+        "y": 3
+      }
+    ],
     "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT"],
     "maxCommands": 10,
-    "parCommands": 6,
-    "parSteps": 6,
+    "parCommands": 7,
+    "parSteps": 7,
     "parTimeSec": 35,
     "sealRule": {
       "targetSeal": "O(1)",
-      "maxCommands": 6,
-      "maxSteps": 6,
+      "maxCommands": 7,
+      "maxSteps": 7,
       "tooltip": {
         "fr": "Active l'interrupteur et traverse le portail sans détour.",
         "en": "Trigger the switch and pass through the gate without detours."
@@ -306,22 +1500,4485 @@
     },
     "hints": [
       {
-        "fr": "Passe sur l'interrupteur en (0, 1) pour ouvrir le portail de jade avant de tourner.",
-        "en": "Step onto the switch at (0, 1) to open the jade gate before turning."
+        "fr": "Passe sur l'interrupteur en (0, 1) : il ouvre la porte liée (porte ○).",
+        "en": "Step onto the switch at (0, 1): it opens the linked gate (○ gate)."
       },
       {
-        "fr": "Avance jusqu'en (0, 2), tourne à gauche vers l'est, puis traverse jusqu'à la balise.",
-        "en": "Move to (0, 2), turn left toward the east, then cross to the beacon."
+        "fr": "Avance trois fois vers le sud, tourne à gauche vers l'est, traverse la porte et allume la balise.",
+        "en": "Move three times south, turn left toward the east, cross the gate and light the beacon."
       }
     ],
     "sampleSolution": {
       "main": [
-        { "id": "l4_1", "type": "COMMAND", "command": "MOVE" },
-        { "id": "l4_2", "type": "COMMAND", "command": "MOVE" },
-        { "id": "l4_3", "type": "COMMAND", "command": "TURN_L" },
-        { "id": "l4_4", "type": "COMMAND", "command": "MOVE" },
-        { "id": "l4_5", "type": "COMMAND", "command": "MOVE" },
-        { "id": "l4_6", "type": "COMMAND", "command": "LIGHT" }
+        {
+          "id": "l6_1",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l6_2",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l6_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l6_4",
+          "type": "COMMAND",
+          "command": "TURN_L"
+        },
+        {
+          "id": "l6_5",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l6_6",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l6_7",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "title": {
+      "fr": "Le Brasier Carré",
+      "en": "The Square Brazier"
+    },
+    "description": {
+      "fr": "Contourne le brasier en U en répétant des tronçons identiques avec LOOP.",
+      "en": "Skirt the brazier in a U shape by repeating identical segments with LOOP."
+    },
+    "worldId": "ember-forge",
+    "gridSize": 5,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 0,
+        "y": 3
+      }
+    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LOOP", "LIGHT"],
+    "maxCommands": 12,
+    "parCommands": 9,
+    "parSteps": 12,
+    "parTimeSec": 45,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 9,
+      "maxSteps": 12,
+      "requireBlock": "LOOP",
+      "tooltip": {
+        "fr": "Trois tronçons de 3 pas : trois boucles remplacent neuf commandes.",
+        "en": "Three stretches of 3 steps: three loops replace nine commands."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Un tronçon = LOOP(3) { MOVE } suivi d'un TURN_R. Répète ce motif trois fois.",
+        "en": "One stretch = LOOP(3) { MOVE } followed by TURN_R. Repeat this motif three times."
+      },
+      {
+        "fr": "Termine par LIGHT sur la balise en (0, 3).",
+        "en": "Finish with LIGHT on the beacon at (0, 3)."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l7_1",
+          "type": "LOOP",
+          "iterations": 3,
+          "children": [
+            {
+              "id": "l7_2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l7_3",
+          "type": "COMMAND",
+          "command": "TURN_R"
+        },
+        {
+          "id": "l7_4",
+          "type": "LOOP",
+          "iterations": 3,
+          "children": [
+            {
+              "id": "l7_5",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l7_6",
+          "type": "COMMAND",
+          "command": "TURN_R"
+        },
+        {
+          "id": "l7_7",
+          "type": "LOOP",
+          "iterations": 3,
+          "children": [
+            {
+              "id": "l7_8",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l7_9",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "title": {
+      "fr": "Le Pont de Verre",
+      "en": "The Glass Bridge"
+    },
+    "description": {
+      "fr": "Traverse le pont fragile : les dalles fissurées cèdent après ton passage.",
+      "en": "Cross the fragile bridge: cracked tiles collapse after you leave them."
+    },
+    "worldId": "ember-forge",
+    "gridSize": 5,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c1"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c2"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c3"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 4,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "LIGHT"],
+    "maxCommands": 8,
+    "parCommands": 5,
+    "parSteps": 5,
+    "parTimeSec": 30,
+    "sealRule": {
+      "targetSeal": "O(1)",
+      "maxCommands": 5,
+      "maxSteps": 5,
+      "tooltip": {
+        "fr": "Un aller simple, sans retour possible : 5 commandes.",
+        "en": "A one-way trip, no going back: 5 commands."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Une dalle fissurée reste praticable tant que tu ne l'as pas quittée.",
+        "en": "A cracked tile stays walkable until you leave it."
+      },
+      {
+        "fr": "Ne fais jamais demi-tour sur le pont : avance quatre fois puis LIGHT.",
+        "en": "Never turn back on the bridge: move four times, then LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l8_1",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l8_2",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l8_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l8_4",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l8_5",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "title": {
+      "fr": "Double Balise",
+      "en": "Twin Beacons"
+    },
+    "description": {
+      "fr": "Allume deux balises sur le même couloir grâce à une boucle.",
+      "en": "Light two beacons along the same corridor using a loop."
+    },
+    "worldId": "ember-forge",
+    "gridSize": 7,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 3,
+        "y": 0
+      },
+      {
+        "x": 6,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "LOOP", "LIGHT"],
+    "maxCommands": 10,
+    "parCommands": 6,
+    "parSteps": 8,
+    "parTimeSec": 40,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 6,
+      "maxSteps": 8,
+      "requireBlock": "LOOP",
+      "tooltip": {
+        "fr": "Deux boucles de 3 pas allument les deux balises : 6 blocs au total.",
+        "en": "Two loops of 3 steps light both beacons: 6 blocks in total."
+      }
+    },
+    "hints": [
+      {
+        "fr": "LIGHT n'allume que la balise sous le robot : pose-toi sur chaque objectif.",
+        "en": "LIGHT only lights the beacon under the robot: stop on each goal."
+      },
+      {
+        "fr": "LOOP(3) { MOVE }, LIGHT, LOOP(3) { MOVE }, LIGHT.",
+        "en": "LOOP(3) { MOVE }, LIGHT, LOOP(3) { MOVE }, LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l9_1",
+          "type": "LOOP",
+          "iterations": 3,
+          "children": [
+            {
+              "id": "l9_2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l9_3",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        },
+        {
+          "id": "l9_4",
+          "type": "LOOP",
+          "iterations": 3,
+          "children": [
+            {
+              "id": "l9_5",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l9_6",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "title": {
+      "fr": "Saut Astral",
+      "en": "Astral Hop"
+    },
+    "description": {
+      "fr": "Le téléporteur t'envoie directement de l'autre côté du vide.",
+      "en": "The teleporter sends you straight across the void."
+    },
+    "worldId": "ember-forge",
+    "gridSize": 6,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "teleport",
+        "height": 0,
+        "id": "tp1",
+        "targetId": "tp2",
+        "linkRune": "triangle"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0,
+        "id": "tp2"
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 4,
+        "y": 2
+      }
+    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT"],
+    "maxCommands": 8,
+    "parCommands": 5,
+    "parSteps": 5,
+    "parTimeSec": 30,
+    "sealRule": {
+      "targetSeal": "O(1)",
+      "maxCommands": 5,
+      "maxSteps": 5,
+      "tooltip": {
+        "fr": "Un saut de téléporteur remplace la traversée : 5 commandes constantes.",
+        "en": "One teleporter hop replaces the crossing: 5 constant commands."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Entrer sur un téléporteur te déplace instantanément vers sa destination liée.",
+        "en": "Stepping onto a teleporter instantly moves you to its linked destination."
+      },
+      {
+        "fr": "MOVE pour activer le téléporteur, TURN_R vers le sud, deux MOVE, puis LIGHT.",
+        "en": "MOVE to trigger the teleporter, TURN_R toward the south, two MOVE, then LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l10_1",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l10_2",
+          "type": "COMMAND",
+          "command": "TURN_R"
+        },
+        {
+          "id": "l10_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l10_4",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l10_5",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "title": {
+      "fr": "Prisme Sélectif",
+      "en": "Selective Prism"
+    },
+    "description": {
+      "fr": "Chaque marche ne réagit qu'à sa propre rune : alterne ○ et △.",
+      "en": "Each step only reacts to its own rune: alternate ○ and △."
+    },
+    "worldId": "astral-observatory",
+    "gridSize": 5,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 1,
+        "sensorRune": "triangle"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 2,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 1,
+        "sensorRune": "triangle"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 4,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "JUMP", "IF_RUNE", "LIGHT"],
+    "maxCommands": 12,
+    "parCommands": 9,
+    "parSteps": 5,
+    "parTimeSec": 45,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 9,
+      "maxSteps": 5,
+      "requireBlock": "IF_RUNE",
+      "tooltip": {
+        "fr": "Chaque saut est gardé par la rune de la dalle courante : ○, △, ○, △.",
+        "en": "Each jump is gated by the current tile's rune: ○, △, ○, △."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Le bloc SI RUNE vérifie la rune de la dalle où se trouve le robot.",
+        "en": "The IF RUNE block checks the rune of the tile the robot is standing on."
+      },
+      {
+        "fr": "SI ○ { SAUTER }, SI △ { SAUTER }, SI ○ { SAUTER }, SI △ { SAUTER }, LIGHT.",
+        "en": "IF ○ { JUMP }, IF △ { JUMP }, IF ○ { JUMP }, IF △ { JUMP }, LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l11_1",
+          "type": "IF_RUNE",
+          "conditionRune": "circle",
+          "children": [
+            {
+              "id": "l11_2",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
+        },
+        {
+          "id": "l11_3",
+          "type": "IF_RUNE",
+          "conditionRune": "triangle",
+          "children": [
+            {
+              "id": "l11_4",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
+        },
+        {
+          "id": "l11_5",
+          "type": "IF_RUNE",
+          "conditionRune": "circle",
+          "children": [
+            {
+              "id": "l11_6",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
+        },
+        {
+          "id": "l11_7",
+          "type": "IF_RUNE",
+          "conditionRune": "triangle",
+          "children": [
+            {
+              "id": "l11_8",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
+        },
+        {
+          "id": "l11_9",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 12,
+    "title": {
+      "fr": "Procédure P1",
+      "en": "Procedure P1"
+    },
+    "description": {
+      "fr": "Le même motif se répète deux fois : écris-le une seule fois dans la procédure P1.",
+      "en": "The same pattern repeats twice: write it once in procedure P1."
+    },
+    "worldId": "astral-observatory",
+    "gridSize": 6,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 5,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "JUMP", "LIGHT", "P1"],
+    "maxCommands": 10,
+    "parCommands": 6,
+    "parSteps": 8,
+    "parTimeSec": 40,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 6,
+      "maxSteps": 8,
+      "requireBlock": "P1",
+      "tooltip": {
+        "fr": "La procédure P1 factorise le motif répété : le programme principal reste court.",
+        "en": "Procedure P1 factors out the repeated pattern: the main program stays short."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Définis P1 avec SAUTER puis MOVE, puis appelle P1 deux fois depuis MAIN.",
+        "en": "Define P1 with JUMP then MOVE, then call P1 twice from MAIN."
+      },
+      {
+        "fr": "MAIN : P1, P1, MOVE, LIGHT. P1 : SAUTER, MOVE.",
+        "en": "MAIN: P1, P1, MOVE, LIGHT. P1: JUMP, MOVE."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l12_1",
+          "type": "COMMAND",
+          "command": "P1"
+        },
+        {
+          "id": "l12_2",
+          "type": "COMMAND",
+          "command": "P1"
+        },
+        {
+          "id": "l12_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l12_4",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ],
+      "proc1": [
+        {
+          "id": "l12_5",
+          "type": "COMMAND",
+          "command": "JUMP"
+        },
+        {
+          "id": "l12_6",
+          "type": "COMMAND",
+          "command": "MOVE"
+        }
+      ]
+    }
+  },
+  {
+    "id": 13,
+    "title": {
+      "fr": "La Pente Rituelle",
+      "en": "The Ritual Slope"
+    },
+    "description": {
+      "fr": "Une pente de cinq dalles runées : boucle une condition pour monter d'un seul bloc.",
+      "en": "A slope of five runed tiles: loop a condition to climb with a single block."
+    },
+    "worldId": "astral-observatory",
+    "gridSize": 5,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 1,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 2,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 3,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 4,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 4,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["JUMP", "IF_RUNE", "LOOP", "LIGHT"],
+    "maxCommands": 8,
+    "parCommands": 4,
+    "parSteps": 5,
+    "parTimeSec": 40,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 4,
+      "maxSteps": 5,
+      "requireBlock": "LOOP",
+      "tooltip": {
+        "fr": "LOOP(4) { SI ○ { SAUTER } } remplace quatre sauts explicites.",
+        "en": "LOOP(4) { IF ○ { JUMP } } replaces four explicit jumps."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Toutes les dalles portent la rune ○ : un seul SI RUNE suffit dans la boucle.",
+        "en": "Every tile bears the ○ rune: a single IF RUNE inside the loop is enough."
+      },
+      {
+        "fr": "LOOP(4) { SI ○ { SAUTER } }, puis LIGHT.",
+        "en": "LOOP(4) { IF ○ { JUMP } }, then LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l13_1",
+          "type": "LOOP",
+          "iterations": 4,
+          "children": [
+            {
+              "id": "l13_2",
+              "type": "IF_RUNE",
+              "conditionRune": "circle",
+              "children": [
+                {
+                  "id": "l13_3",
+                  "type": "COMMAND",
+                  "command": "JUMP"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "l13_4",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 14,
+    "title": {
+      "fr": "Chaîne de Portails",
+      "en": "Chain of Gates"
+    },
+    "description": {
+      "fr": "Interrupteur, porte et téléporteur s'enchaînent : active-les dans le bon ordre.",
+      "en": "Switch, gate and teleporter chain together: trigger them in the right order."
+    },
+    "worldId": "astral-observatory",
+    "gridSize": 6,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "switch",
+        "height": 0,
+        "id": "sw1",
+        "targetId": "door1",
+        "linkRune": "hexagon"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "door",
+        "height": 0,
+        "id": "door1",
+        "state": false,
+        "linkRune": "hexagon"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "teleport",
+        "height": 0,
+        "id": "tp1",
+        "targetId": "tp2",
+        "linkRune": "diamond"
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "ground",
+        "height": 0,
+        "id": "tp2"
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 2,
+        "y": 4
+      }
+    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT"],
+    "maxCommands": 10,
+    "parCommands": 6,
+    "parSteps": 6,
+    "parTimeSec": 40,
+    "sealRule": {
+      "targetSeal": "O(1)",
+      "maxCommands": 6,
+      "maxSteps": 6,
+      "tooltip": {
+        "fr": "Trois mécanismes en chaîne, un aller direct : 6 commandes.",
+        "en": "Three chained mechanisms, one straight run: 6 commands."
+      }
+    },
+    "hints": [
+      {
+        "fr": "L'interrupteur (1, 0) ouvre la porte (3, 0) ; le téléporteur (4, 0) mène en (1, 4).",
+        "en": "The switch (1, 0) opens the gate (3, 0); the teleporter (4, 0) leads to (1, 4)."
+      },
+      {
+        "fr": "Cinq MOVE enchaînés (le dernier active le téléporteur), puis LIGHT en (2, 4).",
+        "en": "Five chained MOVEs (the last one triggers the teleporter), then LIGHT at (2, 4)."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l14_1",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l14_2",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l14_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l14_4",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l14_5",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l14_6",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 15,
+    "title": {
+      "fr": "Récursion Gardée",
+      "en": "Guarded Recursion"
+    },
+    "description": {
+      "fr": "P1 s'appelle elle-même, mais seulement derrière une rune : la pile se replie.",
+      "en": "P1 calls itself, but only behind a rune: the stack folds back."
+    },
+    "worldId": "astral-observatory",
+    "gridSize": 5,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 2,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "LIGHT", "P1", "IF_RUNE"],
+    "maxCommands": 10,
+    "parCommands": 6,
+    "parSteps": 5,
+    "parTimeSec": 40,
+    "sealRule": {
+      "targetSeal": "O(log n)",
+      "maxCommands": 6,
+      "maxSteps": 5,
+      "requireBlock": "P1",
+      "tooltip": {
+        "fr": "La rune ○ fait office de garde-fou : la récursion s'arrête dès que le robot quitte la dalle runée.",
+        "en": "The ○ rune acts as a guard: recursion stops as soon as the robot leaves the runed tile."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Un appel P1 non gardé dans P1 boucle jusqu'à la limite de récursion et échoue.",
+        "en": "An unguarded P1 call inside P1 loops until the recursion limit and fails."
+      },
+      {
+        "fr": "P1 : SI ○ { MOVE, P1 }. MAIN : P1, MOVE, LIGHT.",
+        "en": "P1: IF ○ { MOVE, P1 }. MAIN: P1, MOVE, LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l15_1",
+          "type": "COMMAND",
+          "command": "P1"
+        },
+        {
+          "id": "l15_2",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l15_3",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ],
+      "proc1": [
+        {
+          "id": "l15_4",
+          "type": "IF_RUNE",
+          "conditionRune": "circle",
+          "children": [
+            {
+              "id": "l15_5",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "l15_6",
+              "type": "COMMAND",
+              "command": "P1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": 16,
+    "title": {
+      "fr": "Le Pont Effrité",
+      "en": "The Crumbling Span"
+    },
+    "description": {
+      "fr": "Un long pont fissuré mène à l'interrupteur du portail final : boucle la traversée.",
+      "en": "A long cracked bridge leads to the final gate's switch: loop the crossing."
+    },
+    "worldId": "sunken-jade",
+    "gridSize": 8,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c1"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c2"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c3"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c4"
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "switch",
+        "height": 0,
+        "id": "sw1",
+        "targetId": "door1",
+        "linkRune": "diamond"
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "type": "door",
+        "height": 0,
+        "id": "door1",
+        "state": false,
+        "linkRune": "diamond"
+      },
+      {
+        "x": 7,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 7,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 7,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 7,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 7,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 7,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 7,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 7,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 7,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "LOOP", "LIGHT"],
+    "maxCommands": 12,
+    "parCommands": 9,
+    "parSteps": 8,
+    "parTimeSec": 45,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 9,
+      "maxSteps": 8,
+      "requireBlock": "LOOP",
+      "tooltip": {
+        "fr": "LOOP(4) { MOVE } traverse le pont fissuré sans répéter MOVE quatre fois.",
+        "en": "LOOP(4) { MOVE } crosses the cracked bridge without repeating MOVE four times."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Les dalles fissurées de (1, 0) à (4, 0) cèdent après ton départ : aucun retour possible.",
+        "en": "The cracked tiles from (1, 0) to (4, 0) collapse after you leave: no way back."
+      },
+      {
+        "fr": "LOOP(4) { MOVE }, MOVE (interrupteur), MOVE (porte), MOVE (balise), LIGHT.",
+        "en": "LOOP(4) { MOVE }, MOVE (switch), MOVE (gate), MOVE (beacon), LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l16_1",
+          "type": "LOOP",
+          "iterations": 4,
+          "children": [
+            {
+              "id": "l16_2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l16_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l16_4",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l16_5",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l16_6",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "title": {
+      "fr": "Double Balise du Jade",
+      "en": "Twin Jade Beacons"
+    },
+    "description": {
+      "fr": "Deux balises, deux directions : boucle le trajet en L avec LOOP.",
+      "en": "Two beacons, two directions: loop the L-shaped route with LOOP."
+    },
+    "worldId": "sunken-jade",
+    "gridSize": 7,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 6,
+        "y": 0
+      },
+      {
+        "x": 6,
+        "y": 3
+      }
+    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LOOP", "LIGHT"],
+    "maxCommands": 18,
+    "parCommands": 14,
+    "parSteps": 12,
+    "parTimeSec": 50,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 14,
+      "maxSteps": 12,
+      "requireBlock": "LOOP",
+      "tooltip": {
+        "fr": "Deux boucles remplacent 9 MOVE : le trajet en L reste compact.",
+        "en": "Two loops replace 9 MOVEs: the L-shaped route stays compact."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Première balise en (6, 0) après LOOP(6) { MOVE }, puis LIGHT.",
+        "en": "First beacon at (6, 0) after LOOP(6) { MOVE }, then LIGHT."
+      },
+      {
+        "fr": "Tourne à droite, LOOP(3) { MOVE } jusqu'en (6, 3), puis LIGHT.",
+        "en": "Turn right, LOOP(3) { MOVE } down to (6, 3), then LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l17_1",
+          "type": "LOOP",
+          "iterations": 6,
+          "children": [
+            {
+              "id": "l17_2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l17_3",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        },
+        {
+          "id": "l17_4",
+          "type": "COMMAND",
+          "command": "TURN_R"
+        },
+        {
+          "id": "l17_5",
+          "type": "LOOP",
+          "iterations": 3,
+          "children": [
+            {
+              "id": "l17_6",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l17_7",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 18,
+    "title": {
+      "fr": "Le Prisme du Portail",
+      "en": "The Gate Prism"
+    },
+    "description": {
+      "fr": "L'interrupteur est sur une dalle surélevée : saute dessus grâce à la rune ○, puis redescends.",
+      "en": "The switch sits on a raised tile: jump onto it via the ○ rune, then hop back down."
+    },
+    "worldId": "sunken-jade",
+    "gridSize": 5,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "switch",
+        "height": 1,
+        "id": "sw1",
+        "targetId": "door1",
+        "sensorRune": "circle",
+        "linkRune": "circle"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "door",
+        "height": 0,
+        "id": "door1",
+        "state": false,
+        "linkRune": "circle"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 4,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "JUMP", "IF_RUNE", "LIGHT"],
+    "maxCommands": 10,
+    "parCommands": 7,
+    "parSteps": 5,
+    "parTimeSec": 40,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 7,
+      "maxSteps": 5,
+      "requireBlock": "IF_RUNE",
+      "tooltip": {
+        "fr": "Deux sauts gardés par ○ pour activer l'interrupteur et ouvrir la porte.",
+        "en": "Two ○-gated jumps to trigger the switch and open the gate."
+      }
+    },
+    "hints": [
+      {
+        "fr": "SI ○ { SAUTER } monte sur l'interrupteur surélevé en (1, 0), ce qui ouvre la porte (3, 0).",
+        "en": "IF ○ { JUMP } climbs onto the raised switch at (1, 0), which opens the gate (3, 0)."
+      },
+      {
+        "fr": "SI ○ { SAUTER }, SI ○ { SAUTER }, MOVE, MOVE, LIGHT.",
+        "en": "IF ○ { JUMP }, IF ○ { JUMP }, MOVE, MOVE, LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l18_1",
+          "type": "IF_RUNE",
+          "conditionRune": "circle",
+          "children": [
+            {
+              "id": "l18_2",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
+        },
+        {
+          "id": "l18_3",
+          "type": "IF_RUNE",
+          "conditionRune": "circle",
+          "children": [
+            {
+              "id": "l18_4",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
+        },
+        {
+          "id": "l18_5",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l18_6",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l18_7",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    }
+  },
+  {
+    "id": 19,
+    "title": {
+      "fr": "La Procédure du Jade",
+      "en": "The Jade Procedure"
+    },
+    "description": {
+      "fr": "Une ondulation se répète trois fois : appelle P1 dans une boucle.",
+      "en": "A wave repeats three times: call P1 inside a loop."
+    },
+    "worldId": "sunken-jade",
+    "gridSize": 7,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 6,
+        "y": 0
+      }
+    ],
+    "availableBlocks": ["MOVE", "JUMP", "LOOP", "P1", "LIGHT"],
+    "maxCommands": 10,
+    "parCommands": 5,
+    "parSteps": 10,
+    "parTimeSec": 45,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 5,
+      "maxSteps": 10,
+      "requireBlock": "LOOP",
+      "tooltip": {
+        "fr": "LOOP(3) { P1 } avec P1 = SAUTER, SAUTER : 5 blocs pour 6 cases.",
+        "en": "LOOP(3) { P1 } with P1 = JUMP, JUMP: 5 blocks for 6 tiles."
+      }
+    },
+    "hints": [
+      {
+        "fr": "Chaque ondulation fait 2 cases : P1 = SAUTER, SAUTER.",
+        "en": "Each wave spans 2 tiles: P1 = JUMP, JUMP."
+      },
+      {
+        "fr": "MAIN : LOOP(3) { P1 }, LIGHT.",
+        "en": "MAIN: LOOP(3) { P1 }, LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l19_1",
+          "type": "LOOP",
+          "iterations": 3,
+          "children": [
+            {
+              "id": "l19_2",
+              "type": "COMMAND",
+              "command": "P1"
+            }
+          ]
+        },
+        {
+          "id": "l19_3",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ],
+      "proc1": [
+        {
+          "id": "l19_4",
+          "type": "COMMAND",
+          "command": "JUMP"
+        },
+        {
+          "id": "l19_5",
+          "type": "COMMAND",
+          "command": "JUMP"
+        }
+      ]
+    }
+  },
+  {
+    "id": 20,
+    "title": {
+      "fr": "Le Sanctuaire Final",
+      "en": "The Final Sanctum"
+    },
+    "description": {
+      "fr": "Pont fissuré, interrupteur, portail, téléporteur et rune : mobilise tout ce que tu as appris.",
+      "en": "Cracked bridge, switch, gate, teleporter and rune: use everything you have learned."
+    },
+    "worldId": "sunken-jade",
+    "gridSize": 7,
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c1"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "type": "cracked",
+        "height": 0,
+        "id": "c2"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "type": "switch",
+        "height": 0,
+        "id": "sw1",
+        "targetId": "door1",
+        "linkRune": "hexagon"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "type": "door",
+        "height": 0,
+        "id": "door1",
+        "state": false,
+        "linkRune": "hexagon"
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "type": "teleport",
+        "height": 0,
+        "id": "tp1",
+        "targetId": "tp2",
+        "linkRune": "diamond"
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "type": "ground",
+        "height": 0,
+        "id": "tp2",
+        "sensorRune": "circle"
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "type": "ground",
+        "height": 1,
+        "sensorRune": "circle"
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 6,
+        "type": "void",
+        "height": 0
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "x": 6,
+        "y": 4
+      }
+    ],
+    "availableBlocks": ["MOVE", "JUMP", "LOOP", "IF_RUNE", "LIGHT"],
+    "maxCommands": 14,
+    "parCommands": 9,
+    "parSteps": 7,
+    "parTimeSec": 50,
+    "sealRule": {
+      "targetSeal": "O(n)",
+      "maxCommands": 9,
+      "maxSteps": 7,
+      "requireBlock": "LOOP",
+      "tooltip": {
+        "fr": "Boucle sur le pont, chaîne de mécanismes, saut runé final : 9 blocs, 7 pas.",
+        "en": "Loop across the bridge, chain of mechanisms, final runed jump: 9 blocks, 7 steps."
+      }
+    },
+    "hints": [
+      {
+        "fr": "LOOP(2) { MOVE } traverse le pont fissuré, puis l'interrupteur ouvre la porte, le téléporteur mène en (5, 4).",
+        "en": "LOOP(2) { MOVE } crosses the cracked bridge, then the switch opens the gate, the teleporter leads to (5, 4)."
+      },
+      {
+        "fr": "En (5, 4), SI ○ { SAUTER } monte sur la balise surélevée (6, 4), puis LIGHT.",
+        "en": "At (5, 4), IF ○ { JUMP } climbs onto the raised beacon (6, 4), then LIGHT."
+      }
+    ],
+    "sampleSolution": {
+      "main": [
+        {
+          "id": "l20_1",
+          "type": "LOOP",
+          "iterations": 2,
+          "children": [
+            {
+              "id": "l20_2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "l20_3",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l20_4",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l20_5",
+          "type": "COMMAND",
+          "command": "MOVE"
+        },
+        {
+          "id": "l20_6",
+          "type": "IF_RUNE",
+          "conditionRune": "circle",
+          "children": [
+            {
+              "id": "l20_7",
+              "type": "COMMAND",
+              "command": "JUMP"
+            }
+          ]
+        },
+        {
+          "id": "l20_8",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
       ]
     }
   }

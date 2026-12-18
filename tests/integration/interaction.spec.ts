@@ -127,7 +127,7 @@ describe("Interaction Integration", () => {
 
   it("should execute P1 procedures, IF_RUNE blocks, and recover from FAIL on re-run", async () => {
     const store = useGameStore();
-    store.loadLevel(3); // Level 3 has sensorRune: 'circle' at (0,0) and (2,0)
+    store.loadLevel(5); // Level 5 has sensorRune: 'circle' at (0,0) and (2,0)
     store.setSpeed(0);
 
     const engine = useGameEngine();

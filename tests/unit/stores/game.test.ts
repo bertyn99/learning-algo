@@ -350,7 +350,8 @@ describe("Game Store", () => {
 
       expect(store.hasNextLevel).toBe(false);
 
-      store.loadLevel(4);
+      const lastCampaign = store.campaignLevels[store.campaignLevels.length - 1]!;
+      store.loadLevel(lastCampaign.id);
       expect(store.hasNextLevel).toBe(false);
     });
 
