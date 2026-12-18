@@ -111,11 +111,42 @@ const heroRobotStyle = computed(() => {
   };
 });
 
+// Center of the actual rendered content (tiles + robot) in scene coordinates,
+// so the preview centers the level itself instead of anchoring it top-left.
+const heroContentCenter = computed(() => {
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const tile of heroLevel.value.layout) {
+    const p = isoPos(tile.x, tile.y);
+    const h = tile.height || 0;
+    minX = Math.min(minX, p.x);
+    maxX = Math.max(maxX, p.x + TILE_W);
+    minY = Math.min(minY, p.y - h * HEIGHT_STEP);
+    maxY = Math.max(maxY, p.y + TILE_H + BASE_THICKNESS);
+  }
+  const start = heroLevel.value.start;
+  const startTile = heroLevel.value.layout.find((tl) => tl.x === start.x && tl.y === start.y);
+  const sp = isoPos(start.x, start.y, startTile?.height || 0);
+  const anchorX = sp.x + TILE_W / 2;
+  const anchorY = sp.y + TILE_H / 2;
+  minX = Math.min(minX, anchorX - 34);
+  maxX = Math.max(maxX, anchorX + 34);
+  minY = Math.min(minY, anchorY - 36);
+  maxY = Math.max(maxY, anchorY + 28);
+  return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
+});
+
 const heroSceneStyle = computed(() => {
   const size = heroLevel.value.gridSize;
+  const width = size * TILE_W + 28;
+  const height = size * TILE_H + heroMaxHeight.value * HEIGHT_STEP + BASE_THICKNESS + 56;
+  const center = heroContentCenter.value;
   return {
-    width: `${size * TILE_W + 28}px`,
-    height: `${size * TILE_H + heroMaxHeight.value * HEIGHT_STEP + BASE_THICKNESS + 56}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+    transform: `translate(${width / 2 - center.x}px, ${height / 2 - center.y}px)`,
     transformOrigin: "center center",
   };
 });
