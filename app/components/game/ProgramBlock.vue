@@ -487,7 +487,7 @@ function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
     <button
       type="button"
       aria-label="Remove block"
-      class="program-block-delete absolute -top-1.5 -right-1.5 w-5 h-5 sm:w-4 sm:h-4 bg-red-600/95 hover:bg-red-500 border border-[#0B0E17] text-white rounded-full flex items-center justify-center opacity-80 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 shadow z-30 cursor-pointer"
+      class="program-block-delete absolute -top-1.5 -right-1.5 w-5 h-5 max-sm:w-11 max-sm:h-11 sm:w-4 sm:h-4 bg-red-600/95 hover:bg-red-500 border border-[#0B0E17] text-white rounded-full flex items-center justify-center opacity-80 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 shadow z-30 cursor-pointer"
       @click.stop="emit('remove', block.id)"
     >
       <UIcon name="i-ph-x-bold" class="w-2.5 h-2.5" />

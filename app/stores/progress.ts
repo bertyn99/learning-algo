@@ -1,8 +1,15 @@
 import type { ProgressRepository, TelemetryRepository } from "#shared/ports/storage.port";
+import type { CloudUserSummary } from "#shared/schemas/cloudProgress.zod";
 import type { LevelProgress, ProgressSave } from "#shared/schemas/progress.zod";
 import type { TelemetryEvent } from "#shared/schemas/telemetry.zod";
 import type { BigOSeal, RunicSealKind, WorldId } from "~/types/game";
 import { defineStore, getActivePinia } from "pinia";
+import { mergeProgressSaves } from "#shared/engine/progressMerge";
+import {
+  CloudConnectResponseSchema,
+  CloudMeResponseSchema,
+  CloudSyncResponseSchema,
+} from "#shared/schemas/cloudProgress.zod";
 import { createDefaultProgressSave } from "#shared/schemas/progress.zod";
 import { TelemetryEventSchema } from "#shared/schemas/telemetry.zod";
 import { WORLD_LIST } from "~/data/worlds";
@@ -181,6 +188,9 @@ export const useProgressStore = defineStore("progress", {
     loaded: false,
     newerVersionBlocked: false,
     attemptsByLevel: {} as Record<number, number>,
+    cloudUser: null as CloudUserSummary | null,
+    cloudSyncStatus: "idle" as "idle" | "syncing" | "synced" | "error",
+    cloudChecked: false,
   }),
 
   getters: {
@@ -318,7 +328,149 @@ export const useProgressStore = defineStore("progress", {
       }
 
       await this.save();
+      if (this.cloudUser) {
+        void this.syncCloud();
+      }
       return nextProgress;
+    },
+
+    async checkCloudSession(): Promise<void> {
+      if (typeof window === "undefined") {
+        return;
+      }
+      if (!this.loaded) {
+        await this.load();
+      }
+      try {
+        const res = await fetch("/api/progress/me", { credentials: "same-origin" });
+        if (!res.ok) {
+          this.cloudChecked = true;
+          return;
+        }
+        const json: unknown = await res.json();
+        const parsed = CloudMeResponseSchema.safeParse(json);
+        if (!parsed.success || !parsed.data.connected) {
+          this.cloudUser = null;
+          this.cloudChecked = true;
+          return;
+        }
+        const merged = mergeProgressSaves(this.saveData, parsed.data.progress);
+        const localHadMore =
+          JSON.stringify(merged.levels) !== JSON.stringify(parsed.data.progress.levels);
+        this.saveData = merged;
+        this.cloudUser = parsed.data.user;
+        this.cloudSyncStatus = "synced";
+        this.cloudChecked = true;
+        await this.save();
+        if (localHadMore) {
+          void this.syncCloud();
+        }
+      } catch {
+        this.cloudChecked = true;
+      }
+    },
+
+    async connectCloud(
+      username: string,
+      pin: string,
+    ): Promise<
+      | { ok: true; created: boolean; user: CloudUserSummary }
+      | { ok: false; errorCode: "INVALID_PIN" | "INVALID_CREDENTIALS" | "NETWORK" }
+    > {
+      if (!this.loaded) {
+        await this.load();
+      }
+      this.cloudSyncStatus = "syncing";
+      try {
+        const res = await fetch("/api/progress/connect", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username,
+            pin,
+            localProgress: this.saveData,
+          }),
+        });
+        if (res.status === 401) {
+          this.cloudSyncStatus = "idle";
+          return { ok: false, errorCode: "INVALID_PIN" };
+        }
+        if (res.status === 400) {
+          this.cloudSyncStatus = "idle";
+          return { ok: false, errorCode: "INVALID_CREDENTIALS" };
+        }
+        if (!res.ok) {
+          this.cloudSyncStatus = "error";
+          return { ok: false, errorCode: "NETWORK" };
+        }
+        const json: unknown = await res.json();
+        const parsed = CloudConnectResponseSchema.safeParse(json);
+        if (!parsed.success) {
+          this.cloudSyncStatus = "error";
+          return { ok: false, errorCode: "NETWORK" };
+        }
+        this.saveData = parsed.data.progress;
+        this.cloudUser = parsed.data.user;
+        this.cloudSyncStatus = "synced";
+        this.cloudChecked = true;
+        await this.save();
+        return { ok: true, created: parsed.data.created, user: parsed.data.user };
+      } catch {
+        this.cloudSyncStatus = "error";
+        return { ok: false, errorCode: "NETWORK" };
+      }
+    },
+
+    async syncCloud(): Promise<boolean> {
+      if (!this.cloudUser || typeof window === "undefined") {
+        return false;
+      }
+      this.cloudSyncStatus = "syncing";
+      try {
+        const res = await fetch("/api/progress/sync", {
+          method: "PUT",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ progress: this.saveData }),
+        });
+        if (res.status === 401) {
+          this.cloudUser = null;
+          this.cloudSyncStatus = "idle";
+          return false;
+        }
+        if (!res.ok) {
+          this.cloudSyncStatus = "error";
+          return false;
+        }
+        const json: unknown = await res.json();
+        const parsed = CloudSyncResponseSchema.safeParse(json);
+        if (!parsed.success) {
+          this.cloudSyncStatus = "error";
+          return false;
+        }
+        this.saveData = parsed.data.progress;
+        this.cloudUser = parsed.data.user;
+        this.cloudSyncStatus = "synced";
+        await this.save();
+        return true;
+      } catch {
+        this.cloudSyncStatus = "error";
+        return false;
+      }
+    },
+
+    async disconnectCloud(): Promise<void> {
+      try {
+        await fetch("/api/progress/disconnect", {
+          method: "POST",
+          credentials: "same-origin",
+        });
+      } catch {
+        // Clear client state even if offline
+      }
+      this.cloudUser = null;
+      this.cloudSyncStatus = "idle";
     },
 
     async trackEvent(input: TrackEventInput): Promise<void> {

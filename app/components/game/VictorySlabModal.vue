@@ -184,7 +184,7 @@ function handleInspectTrace(): void {
           <button
             type="button"
             :aria-label="t('victory.close')"
-            class="p-1.5 rounded-md border border-[#252E4C] bg-[#0E111B] text-stone-400 hover:text-stone-100 hover:border-[var(--world-accent,#8ce5c6)] transition-colors cursor-pointer"
+            class="p-1.5 rounded-md border border-[#252E4C] bg-[#0E111B] text-stone-400 hover:text-stone-100 hover:border-[var(--world-accent,#8ce5c6)] transition-colors cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
             @click="emit('close')"
           >
             <UIcon name="i-ph-x-bold" class="w-4 h-4" />
@@ -342,7 +342,7 @@ function handleInspectTrace(): void {
             variant="outline"
             color="neutral"
             size="md"
-            class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-violet-400 font-display font-bold uppercase tracking-wider text-xs cursor-pointer"
+            class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-violet-400 font-display font-bold uppercase tracking-wider text-xs cursor-pointer max-sm:min-h-11"
             @click="handleInspectTrace"
           >
             {{ t("victory.inspectTrace") }}
@@ -353,7 +353,7 @@ function handleInspectTrace(): void {
             variant="outline"
             color="neutral"
             size="md"
-            class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-display font-bold uppercase tracking-wider text-xs cursor-pointer"
+            class="border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-display font-bold uppercase tracking-wider text-xs cursor-pointer max-sm:min-h-11"
             @click="emit('replay')"
           >
             {{ t("victory.replay") }}
@@ -365,7 +365,7 @@ function handleInspectTrace(): void {
             variant="solid"
             color="primary"
             size="md"
-            class="bg-mint-300 hover:bg-mint-200 text-[#0E111B] font-display font-bold uppercase tracking-wider text-xs cursor-pointer"
+            class="bg-mint-300 hover:bg-mint-200 text-[#0E111B] font-display font-bold uppercase tracking-wider text-xs cursor-pointer max-sm:min-h-11"
             @click="emit('next')"
           >
             {{ t("victory.nextLevel") }}

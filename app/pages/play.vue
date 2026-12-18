@@ -4,6 +4,7 @@ import { computed, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
+import CloudProfileButton from "~/components/game/CloudProfileButton.vue";
 import LiveCodeDrawer from "~/components/game/LiveCodeDrawer.vue";
 import MemoryCrystalHud from "~/components/game/MemoryCrystalHud.vue";
 import PromptOrb from "~/components/game/PromptOrb.vue";
@@ -326,13 +327,13 @@ useHead({
     <template v-if="!isFullscreen">
       <!-- Minimal 3-Slot Carved Top Bar (44px) -->
       <header
-        class="relative z-20 h-11 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 bg-[#181D2E] border-b-2 border-[#252E4C]"
+        class="relative z-20 h-11 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 bg-[#181D2E] border-b-2 border-[#252E4C] overflow-x-auto"
       >
         <!-- Left: Quit + World Dot + LVL + Title -->
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <NuxtLink
             to="/"
-            class="group flex items-center gap-1 text-stone-300 hover:text-[var(--world-accent)] transition-colors font-display font-bold uppercase tracking-wider text-xs shrink-0"
+            class="group flex items-center gap-1 text-stone-300 hover:text-[var(--world-accent)] transition-colors font-display font-bold uppercase tracking-wider text-xs shrink-0 max-sm:min-h-11 max-sm:px-2"
           >
             <UIcon
               name="i-ph-caret-left-bold"
@@ -400,42 +401,47 @@ useHead({
           </span>
         </div>
 
-        <!-- Right: 3 Uniform Carved-Stone Utility Buttons -->
+        <!-- Right: Uniform 28px Carved-Stone Utility Strip (Icon-only on mobile) -->
         <div class="flex items-center gap-1.5 shrink-0 flex-1 justify-end">
-          <UButton
-            icon="i-ph-code-bold"
-            :variant="isCodeDrawerOpen ? 'soft' : 'outline'"
-            :color="isCodeDrawerOpen ? 'primary' : 'neutral'"
-            size="xs"
+          <CloudProfileButton compact />
+          <button
+            type="button"
             :aria-expanded="isCodeDrawerOpen"
-            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
+            :aria-label="t('codeDrawer.button')"
+            :title="t('codeDrawer.button')"
+            class="h-7 w-7 max-sm:h-11 max-sm:w-11 sm:w-auto sm:px-2 rounded-md border flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
+            :class="
+              isCodeDrawerOpen
+                ? 'border-[var(--world-accent)] bg-[var(--world-accent)]/15 text-[var(--world-accent)]'
+                : 'border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)]'
+            "
             @click="isCodeDrawerOpen = !isCodeDrawerOpen"
           >
+            <UIcon name="i-ph-code-bold" class="w-3.5 h-3.5 shrink-0" />
             <span class="hidden sm:inline">{{ t("codeDrawer.button") }}</span>
-          </UButton>
-          <UButton
-            icon="i-ph-translate-bold"
-            variant="outline"
-            color="neutral"
-            size="xs"
-            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
+          </button>
+          <button
+            type="button"
+            :aria-label="t('common.langToggle')"
+            :title="t('common.langToggle')"
+            class="h-7 w-7 max-sm:h-11 max-sm:w-11 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
             @click="toggleLocale"
           >
-            {{ t("common.langToggle") }}
-          </UButton>
-          <UButton
+            <UIcon name="i-ph-translate-bold" class="w-3.5 h-3.5 shrink-0" />
+            <span class="hidden sm:inline">{{ t("common.langToggle") }}</span>
+          </button>
+          <button
+            type="button"
             data-testid="toggle-fullscreen-btn"
-            icon="i-ph-arrows-out-bold"
-            variant="outline"
-            color="neutral"
-            size="xs"
             :aria-pressed="isFullscreen"
             :aria-label="t('controls.fullscreenEnter')"
-            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
+            :title="t('controls.fullscreenEnter')"
+            class="h-7 w-7 max-sm:h-11 max-sm:w-11 md:w-auto md:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
             @click="toggleFullscreen"
           >
+            <UIcon name="i-ph-arrows-out-bold" class="w-3.5 h-3.5 shrink-0" />
             <span class="hidden md:inline">{{ t("controls.fullscreenEnter") }}</span>
-          </UButton>
+          </button>
         </div>
       </header>
 
@@ -494,7 +500,7 @@ useHead({
               :aria-expanded="!isProgramCollapsed"
               :aria-label="t('controls.expandProgram')"
               :title="t('controls.expandProgram')"
-              class="flex items-center gap-1.5 px-2 py-1 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
+              class="flex items-center gap-1.5 px-2 py-1 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors max-sm:min-h-11 max-sm:px-3"
               @click="toggleProgramCollapsed"
             >
               <UIcon name="i-ph-caret-up-bold" class="w-3.5 h-3.5 lg:hidden" />
@@ -513,7 +519,7 @@ useHead({
                     ? t('common.retry')
                     : t('common.execute')
               "
-              class="w-8 h-8 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed"
+              class="w-8 h-8 max-sm:w-11 max-sm:h-11 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed"
               :class="
                 store.status === 'RUNNING'
                   ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
@@ -541,11 +547,11 @@ useHead({
           <!-- Expanded Console -->
           <div
             v-else
-            class="flex-1 flex flex-col min-h-0 p-2.5 gap-2 overflow-y-auto overflow-x-hidden custom-scrollbar"
+            class="flex-1 flex flex-col min-h-0 p-2 gap-1.5 sm:p-2.5 sm:gap-2 overflow-y-auto overflow-x-hidden custom-scrollbar"
           >
-            <div class="flex items-center justify-between gap-2 shrink-0">
+            <div class="flex items-center justify-between gap-2 shrink-0 h-6">
               <span
-                class="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-400 px-1"
+                class="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-400 px-0.5 tabular-nums"
               >
                 {{ t("editor.mainProgram") }} · {{ store.programLength }}
               </span>
@@ -555,12 +561,12 @@ useHead({
                 :aria-expanded="!isProgramCollapsed"
                 :aria-label="t('controls.collapseProgram')"
                 :title="t('controls.collapseProgram')"
-                class="flex items-center gap-1 px-2 py-0.5 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
+                class="h-6 w-6 max-sm:h-11 max-sm:w-11 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] flex items-center justify-center gap-1 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
                 @click="toggleProgramCollapsed"
               >
                 <UIcon name="i-ph-caret-down-bold" class="w-3 h-3 lg:hidden" />
                 <UIcon name="i-ph-caret-right-bold" class="w-3 h-3 hidden lg:inline" />
-                <span>{{ t("controls.collapseProgram") }}</span>
+                <span class="hidden sm:inline">{{ t("controls.collapseProgram") }}</span>
               </button>
             </div>
 
@@ -570,7 +576,9 @@ useHead({
               @open-victory="isVictoryOpen = true"
             />
 
-            <div class="flex-1 flex flex-col min-h-[240px] lg:min-h-0 min-w-0 stone-card p-2.5">
+            <div
+              class="flex-1 flex flex-col min-h-[200px] lg:min-h-0 min-w-0 stone-card p-2 sm:p-2.5"
+            >
               <GameEditor layout="vertical" />
             </div>
           </div>
@@ -626,7 +634,7 @@ useHead({
       <div
         v-if="store.currentLevel"
         data-testid="hud-zone-pill"
-        class="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#0E111B]/90 border-2 border-[#252E4C] shadow-lg max-w-[calc(100vw-160px)]"
+        class="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 flex flex-wrap items-center gap-2.5 px-3 py-1.5 rounded-lg bg-[#0E111B]/90 border-2 border-[#252E4C] shadow-lg max-w-[calc(100vw-160px)] max-sm:max-w-[168px]"
       >
         <div class="flex items-center gap-1.5">
           <span
@@ -695,7 +703,7 @@ useHead({
             size="xs"
             :aria-label="t('common.quit')"
             :title="t('common.quit')"
-            class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
+            class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
           />
         </NuxtLink>
         <UButton
@@ -705,7 +713,7 @@ useHead({
           size="xs"
           :aria-label="t('codeDrawer.button')"
           :title="t('codeDrawer.button')"
-          class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
           @click="isCodeDrawerOpen = !isCodeDrawerOpen"
         />
         <UButton
@@ -715,7 +723,7 @@ useHead({
           size="xs"
           :aria-label="t('common.langToggle')"
           :title="t('common.langToggle')"
-          class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
           @click="toggleLocale"
         />
         <UButton
@@ -727,7 +735,7 @@ useHead({
           :aria-label="t('controls.fullscreenExit')"
           :title="t('controls.fullscreenExit')"
           :aria-pressed="isFullscreen"
-          class="rounded-md border border-[var(--world-accent)] bg-[#0E111B]/90 text-[var(--world-accent)] cursor-pointer"
+          class="rounded-md border border-[var(--world-accent)] bg-[#0E111B]/90 text-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
           @click="toggleFullscreen"
         />
       </div>
@@ -833,7 +841,7 @@ useHead({
                 variant="outline"
                 :aria-label="t('common.reset')"
                 :title="t('common.reset')"
-                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
+                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
                 @click="engine.stop()"
               />
               <UButton
@@ -841,7 +849,7 @@ useHead({
                 size="xs"
                 color="neutral"
                 variant="outline"
-                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-[10px] tabular-nums cursor-pointer"
+                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-[10px] tabular-nums cursor-pointer max-sm:min-h-10 max-sm:px-2"
                 @click="cycleSpeed"
               >
                 {{ currentSpeed?.label }}
@@ -855,7 +863,7 @@ useHead({
                 :aria-expanded="showFullscreenDebugger"
                 :aria-label="t('controls.debugToggle')"
                 :title="t('controls.debugToggle')"
-                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] cursor-pointer"
+                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
                 @click="isDebuggerExpanded = !isDebuggerExpanded"
               />
             </div>

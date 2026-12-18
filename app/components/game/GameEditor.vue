@@ -433,7 +433,7 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
       <button
         type="button"
         data-testid="main-header"
-        class="text-[11px] font-display font-bold uppercase tracking-[0.16em] text-stone-200 flex items-center gap-1.5 cursor-pointer rounded-md px-1.5 py-0.5 transition-colors hover:bg-[#252E4C]/50"
+        class="text-[11px] font-display font-bold uppercase tracking-[0.16em] text-stone-200 flex items-center gap-1.5 cursor-pointer rounded-md px-1.5 py-0.5 max-sm:min-h-11 max-sm:px-2 transition-colors hover:bg-[#252E4C]/50"
         @click="focusRoot('main')"
       >
         <UIcon name="i-ph-terminal-window-fill" class="text-[var(--world-accent,#8ce5c6)]" />
@@ -454,7 +454,7 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
             :aria-label="tLabel('editor.undo')"
             :title="`${tLabel('editor.undo')} (Ctrl+Z)`"
             :disabled="isRunning || !store.canUndo"
-            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] max-sm:min-h-11 max-sm:min-w-11 px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
             @click="store.undo()"
           >
             <UIcon name="i-ph-arrow-u-up-left-bold" class="w-3.5 h-3.5" />
@@ -465,7 +465,7 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
             :aria-label="tLabel('editor.redo')"
             :title="`${tLabel('editor.redo')} (Ctrl+Y)`"
             :disabled="isRunning || !store.canRedo"
-            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] max-sm:min-h-11 max-sm:min-w-11 px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
             @click="store.redo()"
           >
             <UIcon name="i-ph-arrow-u-up-right-bold" class="w-3.5 h-3.5" />
@@ -476,7 +476,7 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
             :aria-label="tLabel('editor.clear')"
             :title="tLabel('editor.clear')"
             :disabled="isRunning || commandCount === 0"
-            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] px-2 rounded-md bg-[#181D2E] text-stone-300 hover:text-red-300 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] max-sm:min-h-11 max-sm:min-w-11 px-2 rounded-md bg-[#181D2E] text-stone-300 hover:text-red-300 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
             @click="store.clearProgram()"
           >
             <UIcon name="i-ph-trash-bold" class="w-3.5 h-3.5" />
@@ -580,7 +580,7 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
           <button
             type="button"
             data-testid="proc1-header"
-            class="flex items-center gap-2 text-[11px] font-display font-bold uppercase tracking-[0.16em] text-emerald-300 cursor-pointer"
+            class="flex items-center gap-2 text-[11px] font-display font-bold uppercase tracking-[0.16em] text-emerald-300 cursor-pointer max-sm:min-h-11 max-sm:px-2"
             @click.stop="focusRoot('proc1')"
           >
             <RuneMedallion family="procedure" size="sm" />

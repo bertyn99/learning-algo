@@ -158,7 +158,7 @@ function handleScrub(event: Event) {
           :disabled="!canStepBack"
           :aria-label="tLabel('debugger.stepBack')"
           :title="tLabel('debugger.stepBack')"
-          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed max-sm:min-h-10 max-sm:min-w-10"
           @click="handleStepBack"
         />
 
@@ -171,7 +171,7 @@ function handleScrub(event: Event) {
           :disabled="!canPlayOrPause"
           :aria-label="isExecuting ? tLabel('debugger.pause') : tLabel('debugger.play')"
           :title="isExecuting ? tLabel('debugger.pause') : tLabel('debugger.play')"
-          class="rounded-md bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer disabled:opacity-100 disabled:stone-btn-disabled disabled:cursor-not-allowed"
+          class="rounded-md bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer disabled:opacity-100 disabled:stone-btn-disabled disabled:cursor-not-allowed max-sm:min-h-10 max-sm:min-w-10"
           @click="handlePlayPause"
         />
 
@@ -184,7 +184,7 @@ function handleScrub(event: Event) {
           :disabled="!canStepForward"
           :aria-label="tLabel('debugger.stepForward')"
           :title="tLabel('debugger.stepForward')"
-          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed max-sm:min-h-10 max-sm:min-w-10"
           @click="handleStepForward"
         />
 
@@ -196,7 +196,7 @@ function handleScrub(event: Event) {
           variant="outline"
           :aria-label="tLabel('common.reset')"
           :title="tLabel('common.reset')"
-          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer"
+          class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10"
           @click="handleReset"
         />
 
@@ -208,7 +208,7 @@ function handleScrub(event: Event) {
           variant="outline"
           :aria-label="`${tLabel('debugger.speedLabel')}: ${currentSpeedLabel}`"
           :title="tLabel('debugger.speedLabel')"
-          class="border-[#3E4C6E] bg-[#0E111B] text-violet-300 font-mono font-bold text-[10px] tabular-nums min-w-[44px] justify-center hover:border-mint-300 cursor-pointer"
+          class="border-[#3E4C6E] bg-[#0E111B] text-violet-300 font-mono font-bold text-[10px] tabular-nums min-w-[44px] max-sm:min-h-10 justify-center hover:border-mint-300 cursor-pointer"
           @click="handleCycleSpeed"
         >
           {{ currentSpeedLabel }}

@@ -222,5 +222,28 @@
       "subtitle": "Acte Bonus // Épreuves de Maîtrise",
       "description": "Récursion gardée, recherche binaire O(log n) et algorithmes d'architecte."
     }
+  },
+  "cloud": {
+    "connect": "Connexion",
+    "modalTitle": "Sauvegarde Cloud",
+    "modalDesc": "Sauvegarde ta progression, tes runes et ton score avec un pseudo et un code PIN à 4 chiffres.",
+    "usernameLabel": "Pseudo",
+    "usernamePlaceholder": "ex. Léo_42",
+    "pinLabel": "Code PIN (4 chiffres)",
+    "pinPlaceholder": "1234",
+    "mergeNote": "Ta progression locale sera automatiquement fusionnée avec ton profil cloud.",
+    "submit": "Sauvegarder / Charger",
+    "syncNow": "Synchroniser",
+    "disconnect": "Déconnexion",
+    "synced": "Synchronisé",
+    "points": "Points",
+    "stars": "Étoiles",
+    "levels": "Niveaux",
+    "runes": "Sceaux Runiques",
+    "errorInvalidPin": "Code PIN incorrect pour ce pseudo.",
+    "errorInvalidCredentials": "Pseudo (2-20 caractères, lettres/chiffres/_/-) et PIN à 4 chiffres requis.",
+    "errorNetwork": "Impossible de joindre la sauvegarde cloud. Réessaie plus tard.",
+    "welcomeNew": "Profil créé et progression locale sauvegardée !",
+    "welcomeBack": "Progression chargée et fusionnée avec succès !"
   }
 }

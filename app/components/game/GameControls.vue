@@ -173,7 +173,7 @@ function handleNextLevel() {
         <UButton
           size="sm"
           :disabled="!canExecute"
-          class="flex-1 min-w-0 py-1.5 rounded-md font-display font-bold uppercase tracking-[0.12em] transition-colors duration-150 cursor-pointer disabled:opacity-100 disabled:cursor-not-allowed"
+          class="flex-1 min-w-0 py-1.5 max-sm:min-h-11 rounded-md font-display font-bold uppercase tracking-[0.12em] transition-colors duration-150 cursor-pointer disabled:opacity-100 disabled:cursor-not-allowed"
           :class="
             canExecute
               ? 'bg-mint-300 hover:bg-mint-200 text-[#0E111B] border-b-[3px] border-mint-500'
@@ -198,7 +198,7 @@ function handleNextLevel() {
             size="sm"
             :aria-label="tLabel('common.reset')"
             :title="tLabel('common.reset')"
-            class="rounded-md border border-[#3E4C6E] bg-[#181D2E] hover:border-[var(--world-accent,#8ce5c6)] hover:bg-[#252E4C] text-stone-200 transition-colors duration-150 cursor-pointer"
+            class="rounded-md border border-[#3E4C6E] bg-[#181D2E] hover:border-[var(--world-accent,#8ce5c6)] hover:bg-[#252E4C] text-stone-200 transition-colors duration-150 cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
             @click="handleReset"
           />
 
@@ -209,7 +209,7 @@ function handleNextLevel() {
             color="neutral"
             variant="outline"
             size="sm"
-            class="rounded-md border border-[#3E4C6E] bg-[#181D2E] hover:border-[var(--world-accent,#8ce5c6)] hover:bg-[#252E4C] text-stone-200 font-mono font-bold uppercase tracking-wider text-[10px] tabular-nums min-w-[50px] justify-center transition-colors duration-150 cursor-pointer"
+            class="rounded-md border border-[#3E4C6E] bg-[#181D2E] hover:border-[var(--world-accent,#8ce5c6)] hover:bg-[#252E4C] text-stone-200 font-mono font-bold uppercase tracking-wider text-[10px] tabular-nums min-w-[50px] max-sm:min-h-11 max-sm:min-w-11 justify-center transition-colors duration-150 cursor-pointer"
             @click="toggleSpeed"
           >
             {{ currentSpeed?.label }}
@@ -225,7 +225,7 @@ function handleNextLevel() {
             :aria-expanded="showDebugger"
             :aria-label="tLabel('controls.debugToggle')"
             :title="tLabel('controls.debugToggle')"
-            class="rounded-md border border-[#3E4C6E] bg-[#181D2E] hover:border-[var(--world-accent,#8ce5c6)] text-stone-200 transition-colors duration-150 cursor-pointer"
+            class="rounded-md border border-[#3E4C6E] bg-[#181D2E] hover:border-[var(--world-accent,#8ce5c6)] text-stone-200 transition-colors duration-150 cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
             @click="toggleDebugger"
           />
         </div>

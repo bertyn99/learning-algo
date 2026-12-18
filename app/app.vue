@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import CloudProfileButton from "~/components/game/CloudProfileButton.vue";
 
 const route = useRoute();
 const { locale, setLocale, t } = useI18n();
@@ -77,7 +78,11 @@ const menuLinks = computed(() => [
         class="pointer-events-auto flex w-full max-w-4xl items-center justify-between gap-3 rounded-full bg-[#0B0E17]/70 py-2 pl-4 pr-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.7)] ring-1 ring-white/10 backdrop-blur-xl"
         aria-label="Primary"
       >
-        <NuxtLink to="/" class="nav-logo shrink-0" aria-label="Algorune - home">
+        <NuxtLink
+          to="/"
+          class="nav-logo shrink-0 max-sm:flex max-sm:min-h-11 max-sm:items-center"
+          aria-label="Algorune - home"
+        >
           <AppLogo />
         </NuxtLink>
 
@@ -87,6 +92,8 @@ const menuLinks = computed(() => [
         </div>
 
         <div class="flex items-center gap-2">
+          <CloudProfileButton />
+
           <button
             type="button"
             class="hidden h-9 items-center rounded-full px-3.5 font-mono text-xs font-bold text-stone-300 ring-1 ring-white/15 transition-all duration-500 ease-[var(--ease-premium)] hover:bg-white/5 hover:text-white active:scale-[0.97] sm:inline-flex"
@@ -102,7 +109,7 @@ const menuLinks = computed(() => [
           >
             <span class="hidden min-[420px]:inline">{{ t("common.play") }}</span>
             <span
-              class="flex h-7 w-7 items-center justify-center rounded-full bg-[#0B0E17]/10 transition-transform duration-500 ease-[var(--ease-premium)] group-hover:-rotate-12 group-hover:scale-110"
+              class="flex h-7 w-7 max-[420px]:h-9 max-[420px]:w-9 items-center justify-center rounded-full bg-[#0B0E17]/10 transition-transform duration-500 ease-[var(--ease-premium)] group-hover:-rotate-12 group-hover:scale-110"
             >
               <UIcon name="i-ph-play-fill" class="h-3.5 w-3.5" />
             </span>
@@ -110,7 +117,7 @@ const menuLinks = computed(() => [
 
           <button
             type="button"
-            class="relative flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-white/15 transition-colors duration-500 ease-[var(--ease-premium)] hover:bg-white/5 active:scale-[0.97] md:hidden"
+            class="relative flex h-10 w-10 max-sm:h-11 max-sm:w-11 items-center justify-center rounded-full ring-1 ring-white/15 transition-colors duration-500 ease-[var(--ease-premium)] hover:bg-white/5 active:scale-[0.97] md:hidden"
             :aria-expanded="menuOpen"
             aria-controls="mobile-menu"
             aria-label="Toggle menu"
@@ -139,7 +146,7 @@ const menuLinks = computed(() => [
         <AppLogo />
         <button
           type="button"
-          class="relative flex h-10 w-10 items-center justify-center rounded-full ring-1 ring-white/15 active:scale-[0.97]"
+          class="relative flex h-10 w-10 max-sm:h-11 max-sm:w-11 items-center justify-center rounded-full ring-1 ring-white/15 active:scale-[0.97]"
           aria-label="Close menu"
           @click="menuOpen = false"
         >
@@ -169,7 +176,7 @@ const menuLinks = computed(() => [
       <div class="flex items-center justify-between px-8 pb-10">
         <button
           type="button"
-          class="inline-flex h-10 items-center rounded-full px-4 font-mono text-xs font-bold text-stone-300 ring-1 ring-white/15 transition-all duration-500 ease-[var(--ease-premium)] hover:bg-white/5 hover:text-white active:scale-[0.97]"
+          class="inline-flex h-10 max-sm:h-11 items-center rounded-full px-4 font-mono text-xs font-bold text-stone-300 ring-1 ring-white/15 transition-all duration-500 ease-[var(--ease-premium)] hover:bg-white/5 hover:text-white active:scale-[0.97]"
           @click="
             toggleLocale();
             menuOpen = false;
@@ -209,7 +216,7 @@ const menuLinks = computed(() => [
         </p>
         <NuxtLink
           to="/play"
-          class="group inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-mint-300 transition-colors duration-500 ease-[var(--ease-premium)] hover:text-mint-200"
+          class="group inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-mint-300 transition-colors duration-500 ease-[var(--ease-premium)] hover:text-mint-200 max-sm:min-h-11 max-sm:px-2"
         >
           {{ t("nav.playNow") }}
           <UIcon

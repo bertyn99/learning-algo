@@ -345,12 +345,12 @@ useHead({
 
     <!-- Top Bar -->
     <header
-      class="relative z-20 h-12 flex items-center justify-between px-4 bg-[#181D2E]/95 backdrop-blur-md border-b border-[#252E4C]"
+      class="relative z-20 h-12 flex items-center justify-between gap-2 px-4 bg-[#181D2E]/95 backdrop-blur-md border-b border-[#252E4C] overflow-x-auto"
     >
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-3 shrink-0">
         <NuxtLink
           to="/play"
-          class="flex items-center gap-1.5 text-stone-300 hover:text-mint-300 transition-colors font-display font-bold uppercase tracking-wider text-xs"
+          class="flex items-center gap-1.5 text-stone-300 hover:text-mint-300 transition-colors font-display font-bold uppercase tracking-wider text-xs max-sm:min-h-11 max-sm:px-2"
         >
           <UIcon name="i-ph-caret-left-bold" class="w-3.5 h-3.5" />
           <span>{{ t("common.play") }}</span>
@@ -371,7 +371,7 @@ useHead({
         <div class="flex items-center gap-1 p-0.5 rounded-lg bg-[#0E111B] border border-[#252E4C]">
           <button
             type="button"
-            class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition-colors cursor-pointer max-sm:min-h-11 max-sm:min-w-11 max-sm:px-3"
             :class="
               builderMode === 'level'
                 ? 'bg-[#252E4C] text-mint-300'
@@ -380,11 +380,13 @@ useHead({
             @click="builderMode = 'level'"
           >
             <UIcon name="i-ph-map-trifold-bold" class="w-3.5 h-3.5" />
-            <span>{{ locale.startsWith("en") ? "Level Builder" : "Éditeur Niveau" }}</span>
+            <span class="max-[420px]:hidden">{{
+              locale.startsWith("en") ? "Level Builder" : "Éditeur Niveau"
+            }}</span>
           </button>
           <button
             type="button"
-            class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition-colors cursor-pointer"
+            class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-display font-bold uppercase tracking-wider transition-colors cursor-pointer max-sm:min-h-11 max-sm:min-w-11 max-sm:px-3"
             :class="
               builderMode === 'assets'
                 ? 'bg-[#252E4C] text-mint-300'
@@ -393,18 +395,20 @@ useHead({
             @click="builderMode = 'assets'"
           >
             <UIcon name="i-ph-shapes-bold" class="w-3.5 h-3.5" />
-            <span>{{ locale.startsWith("en") ? "Assets" : "Assets" }}</span>
+            <span class="max-[420px]:hidden">{{
+              locale.startsWith("en") ? "Assets" : "Assets"
+            }}</span>
           </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 shrink-0">
         <UButton
           icon="i-ph-translate-bold"
           variant="outline"
           color="neutral"
           size="xs"
-          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono font-bold text-xs cursor-pointer"
+          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono font-bold text-xs cursor-pointer max-sm:min-h-11 max-sm:px-3"
           @click="toggleLocale"
         >
           {{ t("common.langToggle") }}
@@ -415,7 +419,7 @@ useHead({
           variant="outline"
           color="neutral"
           size="xs"
-          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-violet-400 font-mono font-bold uppercase tracking-wider cursor-pointer"
+          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-violet-400 font-mono font-bold uppercase tracking-wider cursor-pointer max-sm:min-h-11 max-sm:px-3"
           @click="openExportModal"
         >
           JSON
@@ -424,7 +428,7 @@ useHead({
           v-if="builderMode === 'level'"
           icon="i-ph-play-fill"
           size="xs"
-          class="font-display font-bold uppercase tracking-wider bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer"
+          class="font-display font-bold uppercase tracking-wider bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer max-sm:min-h-11 max-sm:px-3"
           @click="handleTestLevel"
         >
           {{ t("builder.test") }}
@@ -475,7 +479,7 @@ useHead({
               v-for="world in WORLD_LIST"
               :key="world.id"
               type="button"
-              class="flex items-center gap-2 p-2 rounded-lg border text-left transition-all focus:outline-none cursor-pointer"
+              class="flex items-center gap-2 p-2 rounded-lg border text-left transition-all focus:outline-none cursor-pointer max-sm:min-h-11"
               :class="
                 level.worldId === world.id
                   ? 'bg-[#252E4C] border-mint-300 text-stone-100'
@@ -509,6 +513,7 @@ useHead({
                 size="xs"
                 variant="ghost"
                 color="neutral"
+                class="max-sm:min-h-11 max-sm:min-w-11"
                 @click="resizeGrid(level.topology.gridWidth - 1)"
               />
               <span class="text-xs font-mono font-bold text-stone-100 tabular-nums"
@@ -519,6 +524,7 @@ useHead({
                 size="xs"
                 variant="ghost"
                 color="neutral"
+                class="max-sm:min-h-11 max-sm:min-w-11"
                 @click="resizeGrid(level.topology.gridWidth + 1)"
               />
             </div>
@@ -529,7 +535,7 @@ useHead({
               v-for="tool in tileTools"
               :key="tool.id"
               type="button"
-              class="flex flex-col items-center justify-center gap-1 p-2 rounded-lg border transition-all focus:outline-none cursor-pointer"
+              class="flex flex-col items-center justify-center gap-1 p-2 rounded-lg border transition-all focus:outline-none cursor-pointer max-sm:min-h-11 max-sm:min-w-[64px]"
               :class="
                 selectedTool === tool.id
                   ? 'bg-mint-300/15 border-mint-300 text-mint-200'
@@ -554,7 +560,7 @@ useHead({
               v-for="r in runeOptions"
               :key="r.id"
               type="button"
-              class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border transition-all cursor-pointer flex items-center gap-1"
+              class="px-2.5 py-1 rounded-md text-[11px] font-mono font-bold border transition-all cursor-pointer flex items-center gap-1 max-sm:min-h-11 max-sm:min-w-11 max-sm:px-3"
               :class="
                 selectedRune === r.id
                   ? 'border-mint-300 text-white scale-105'
@@ -599,7 +605,7 @@ useHead({
                 type="number"
                 min="0"
                 max="4"
-                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 font-mono"
+                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 font-mono max-sm:min-h-11 max-sm:text-base"
               />
             </label>
 
@@ -609,7 +615,7 @@ useHead({
               </span>
               <select
                 v-model="inspectorTile.sensorRune"
-                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100"
+                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 max-sm:min-h-11 max-sm:text-base"
               >
                 <option :value="undefined">
                   {{ locale.startsWith("en") ? "None" : "Aucune" }}
@@ -629,7 +635,7 @@ useHead({
               </span>
               <select
                 v-model="inspectorTile.linkRune"
-                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100"
+                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 max-sm:min-h-11 max-sm:text-base"
               >
                 <option :value="undefined">
                   {{ locale.startsWith("en") ? "None" : "Aucune" }}
@@ -649,7 +655,7 @@ useHead({
                 v-model="inspectorTile.id"
                 type="text"
                 placeholder="ex: door_1"
-                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 font-mono"
+                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 font-mono max-sm:min-h-11 max-sm:text-base"
               />
             </label>
 
@@ -662,7 +668,7 @@ useHead({
                 v-model="inspectorTile.targetId"
                 type="text"
                 placeholder="ex: door_1"
-                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 font-mono"
+                class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 font-mono max-sm:min-h-11 max-sm:text-base"
               />
             </label>
           </div>
@@ -684,7 +690,7 @@ useHead({
               <input
                 v-model="titleText"
                 type="text"
-                class="bg-[#0E111B] border border-[#252E4C] rounded px-2.5 py-1.5 text-xs text-stone-100"
+                class="bg-[#0E111B] border border-[#252E4C] rounded px-2.5 py-1.5 text-xs text-stone-100 max-sm:min-h-11 max-sm:text-base"
               />
             </label>
             <label class="flex flex-col gap-1">
@@ -694,7 +700,7 @@ useHead({
                 type="number"
                 min="1"
                 max="50"
-                class="bg-[#0E111B] border border-[#252E4C] rounded px-2.5 py-1.5 text-xs text-stone-100 font-mono"
+                class="bg-[#0E111B] border border-[#252E4C] rounded px-2.5 py-1.5 text-xs text-stone-100 font-mono max-sm:min-h-11 max-sm:text-base"
               />
             </label>
           </div>
@@ -704,7 +710,7 @@ useHead({
             <input
               v-model="descriptionText"
               type="text"
-              class="bg-[#0E111B] border border-[#252E4C] rounded px-2.5 py-1.5 text-xs text-stone-100"
+              class="bg-[#0E111B] border border-[#252E4C] rounded px-2.5 py-1.5 text-xs text-stone-100 max-sm:min-h-11 max-sm:text-base"
             />
           </label>
 
@@ -717,7 +723,7 @@ useHead({
                 v-for="b in blockOptions"
                 :key="b.id"
                 type="button"
-                class="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold border transition-all cursor-pointer"
+                class="px-2.5 py-1 rounded-md text-[10px] font-mono font-bold border transition-all cursor-pointer max-sm:min-h-11 max-sm:min-w-11 max-sm:px-3"
                 :class="
                   isBlockEnabled(b.id)
                     ? 'bg-violet-400/20 border-violet-400 text-violet-200'
@@ -750,19 +756,24 @@ useHead({
           <textarea
             v-model="jsonBuffer"
             rows="14"
-            class="w-full bg-[#0E111B] border border-[#252E4C] rounded-lg p-3 font-mono text-xs text-stone-100 focus:outline-none focus:border-mint-300"
+            class="w-full bg-[#0E111B] border border-[#252E4C] rounded-lg p-3 font-mono text-xs text-stone-100 focus:outline-none focus:border-mint-300 max-sm:text-base"
           />
           <div class="flex justify-end gap-2">
             <UButton
               variant="outline"
               color="neutral"
               size="sm"
-              class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 cursor-pointer"
+              class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 cursor-pointer max-sm:min-h-11"
               @click="copyJson"
             >
               {{ locale.startsWith("en") ? "Copy" : "Copier" }}
             </UButton>
-            <UButton color="primary" size="sm" class="cursor-pointer" @click="handleImportJson">
+            <UButton
+              color="primary"
+              size="sm"
+              class="cursor-pointer max-sm:min-h-11"
+              @click="handleImportJson"
+            >
               {{ t("builder.importJson") }}
             </UButton>
           </div>

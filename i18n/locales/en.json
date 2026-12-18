@@ -222,5 +222,28 @@
       "subtitle": "Bonus Act // Mastery Trials",
       "description": "Guarded recursion, O(log n) binary search, and architect capstones."
     }
+  },
+  "cloud": {
+    "connect": "Sign in",
+    "modalTitle": "Cloud Save",
+    "modalDesc": "Save your progress, runes, and best scores across devices with a username and 4-digit PIN.",
+    "usernameLabel": "Username",
+    "usernamePlaceholder": "e.g. Leo_42",
+    "pinLabel": "4-digit PIN",
+    "pinPlaceholder": "1234",
+    "mergeNote": "Your local progress will automatically merge into your cloud profile.",
+    "submit": "Save / Load",
+    "syncNow": "Sync now",
+    "disconnect": "Sign out",
+    "synced": "Synced",
+    "points": "Points",
+    "stars": "Stars",
+    "levels": "Levels",
+    "runes": "Runic Seals",
+    "errorInvalidPin": "Incorrect PIN for this username.",
+    "errorInvalidCredentials": "Username (2-20 letters/numbers/_/-) and a 4-digit PIN are required.",
+    "errorNetwork": "Could not reach cloud save right now. Please try again.",
+    "welcomeNew": "Profile created and local progress saved!",
+    "welcomeBack": "Progress loaded and merged successfully!"
   }
 }

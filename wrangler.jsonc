@@ -15,8 +15,19 @@
     "binding": "ASSETS",
     "directory": ".output/public",
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "algorune-db",
+      "database_id": "8f3c45c3-43b7-4806-9214-b35d9c00cd3b",
+      "migrations_dir": "migrations",
+    },
+  ],
   "observability": {
     "enabled": true,
+    "traces": {
+      "enabled": true,
+    },
   },
   "routes": [
     {

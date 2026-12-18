@@ -181,7 +181,7 @@ async function handleCopy(): Promise<void> {
             variant="outline"
             color="neutral"
             data-testid="copy-code-btn"
-            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] font-mono text-[11px] cursor-pointer"
+            class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent,#8ce5c6)] font-mono text-[11px] cursor-pointer max-sm:min-h-11 max-sm:px-3"
             @click="handleCopy"
           >
             {{ copied ? t("codeDrawer.copied") : t("codeDrawer.copy") }}
@@ -191,7 +191,7 @@ async function handleCopy(): Promise<void> {
             type="button"
             :aria-label="t('victory.close')"
             data-testid="close-code-drawer-btn"
-            class="p-1 rounded-md border border-[#252E4C] bg-[#0E111B] text-stone-400 hover:text-stone-100 hover:border-mint-300/50 transition-colors cursor-pointer"
+            class="p-1 rounded-md border border-[#252E4C] bg-[#0E111B] text-stone-400 hover:text-stone-100 hover:border-mint-300/50 transition-colors cursor-pointer max-sm:min-h-11 max-sm:min-w-11"
             @click="emit('close')"
           >
             <UIcon name="i-ph-x-bold" class="w-3.5 h-3.5" />

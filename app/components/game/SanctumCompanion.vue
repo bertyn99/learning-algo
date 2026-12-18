@@ -213,9 +213,9 @@ function handleDebug(): void {
       props.placement === 'stage-bottom-left'
         ? 'absolute left-3 bottom-3 z-20'
         : props.placement === 'above-dock-expanded'
-          ? 'fixed left-3 sm:left-4 bottom-[295px] sm:bottom-[285px]'
+          ? 'fixed left-3 sm:left-4 bottom-[295px] sm:bottom-[285px] max-sm:bottom-auto max-sm:top-[140px] max-sm:flex-col-reverse'
           : props.placement === 'above-dock'
-            ? 'fixed left-3 sm:left-4 bottom-[215px] sm:bottom-[205px]'
+            ? 'fixed left-3 sm:left-4 bottom-[215px] sm:bottom-[205px] max-sm:bottom-auto max-sm:top-[140px] max-sm:flex-col-reverse'
             : 'fixed left-3 sm:left-4 bottom-3 sm:bottom-4'
     "
   >
