@@ -13,7 +13,7 @@ import type { RuneGlyph } from "#shared/schemas/world.zod";
 type PrimitiveCommand = Exclude<Command, "P1">;
 import { computed } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
-import { useSafeI18n } from "~/composables/useLocalize";
+import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
 import { useGameStore } from "~/stores/game";
 import RuneMedallion from "./RuneMedallion.vue";
 
@@ -46,6 +46,7 @@ const emit = defineEmits<{
 }>();
 
 const store = useGameStore();
+const { localize } = useLocalize();
 
 const { t } = useSafeI18n({
   "editor.limitReached": "Limite atteinte",
@@ -275,6 +276,53 @@ function selectRune(rune: RuneGlyph) {
         : { kind: "on_rune", rune };
     emit("update:block", { ...props.block, condition: cond });
   }
+}
+
+const isCompareWord = computed<boolean>(() => {
+  return (
+    props.block.type === "IF_ELSE" &&
+    props.block.condition.kind === "compare_word" &&
+    props.block.condition.right.kind === "literal"
+  );
+});
+
+const compareWordValue = computed<string>(() => {
+  if (
+    props.block.type === "IF_ELSE" &&
+    props.block.condition.kind === "compare_word" &&
+    props.block.condition.right.kind === "literal"
+  ) {
+    return props.block.condition.right.value;
+  }
+  return "";
+});
+
+const compareWordOptions = computed<Array<{ value: string; label: string }>>(() => {
+  const specs = store.currentLevel?.inputSpecs ?? [];
+  const seen = new Set<string>();
+  const out: Array<{ value: string; label: string }> = [];
+  for (const spec of specs) {
+    if (spec.kind === "choice") {
+      for (const opt of spec.options) {
+        if (!seen.has(opt.value)) {
+          seen.add(opt.value);
+          out.push({ value: opt.value, label: localize(opt.label) });
+        }
+      }
+    }
+  }
+  return out;
+});
+
+function updateCompareWord(nextWord: string) {
+  if (props.block.type !== "IF_ELSE" || props.block.condition.kind !== "compare_word") return;
+  emit("update:block", {
+    ...props.block,
+    condition: {
+      ...props.block.condition,
+      right: { kind: "literal", value: nextWord },
+    },
+  });
 }
 
 function adjustIterations(delta: number) {
@@ -670,8 +718,37 @@ function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
           <div class="flex items-center gap-1.5 min-w-0">
             <RuneMedallion family="condition" :active="isActive" size="sm" />
             <span class="font-mono font-bold uppercase text-[10px] tracking-wider text-violet-200">
-              IF {{ resolvedRune ? resolvedRune : formatCondition(block.condition) }}
+              {{
+                isCompareWord
+                  ? "IF [E] ="
+                  : `IF ${resolvedRune ? resolvedRune : formatCondition(block.condition)}`
+              }}
             </span>
+            <input
+              v-if="isCompareWord"
+              type="text"
+              data-testid="compare-word-input"
+              :value="compareWordValue"
+              aria-label="Word to compare"
+              class="w-20 px-1.5 py-0.5 rounded bg-[#0E111B] border border-violet-400/50 text-[10px] font-mono font-bold text-stone-100 focus:outline-none focus:border-violet-300"
+              @click.stop
+              @input="updateCompareWord(($event.target as HTMLInputElement).value)"
+            />
+            <button
+              v-for="opt in isCompareWord ? compareWordOptions : []"
+              :key="opt.value"
+              type="button"
+              :data-testid="`compare-word-chip-${opt.value}`"
+              class="px-1.5 py-0.5 rounded border text-[9px] font-mono font-bold uppercase tracking-wider cursor-pointer transition-colors"
+              :class="
+                compareWordValue === opt.value
+                  ? 'bg-violet-400/30 border-violet-300 text-violet-100'
+                  : 'bg-[#0E111B] border-[#3E4C6E] text-stone-300 hover:border-violet-400/60'
+              "
+              @click.stop="updateCompareWord(opt.value)"
+            >
+              {{ opt.label }}
+            </button>
             <span
               v-if="isFocusedContainer"
               class="px-1.5 py-0.5 rounded bg-violet-400/20 border border-violet-400/60 font-mono text-[9px] font-bold uppercase tracking-wider text-violet-200"

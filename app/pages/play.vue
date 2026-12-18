@@ -2,7 +2,7 @@
 import type { RobotMood } from "#shared/ports/stage.port";
 import { computed, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
 import LiveCodeDrawer from "~/components/game/LiveCodeDrawer.vue";
 import MemoryCrystalHud from "~/components/game/MemoryCrystalHud.vue";
@@ -20,6 +20,7 @@ import { useGameStore } from "~/stores/game";
 const store = useGameStore();
 const engine = useGameEngine();
 const route = useRoute();
+const router = useRouter();
 const { locale, setLocale, t } = useI18n();
 const { localize } = useLocalize();
 const { formattedElapsed } = useElapsedTimer();
@@ -196,6 +197,41 @@ function toggleFullscreen(): void {
   isFullscreen.value = !isFullscreen.value;
 }
 
+function resolveLevelIdFromQuery(raw: unknown): number {
+  const parsed = raw ? Number(raw) : 1;
+  return store.levels.some((l) => l.id === parsed) ? parsed : 1;
+}
+
+if (route.query.custom !== "1") {
+  const initialLevelId = resolveLevelIdFromQuery(route.query.level);
+  engine.loadLevel(initialLevelId);
+}
+
+watch(
+  () => route.query.level,
+  (rawLevel) => {
+    if (route.query.custom === "1") {
+      return;
+    }
+    const targetLevel = resolveLevelIdFromQuery(rawLevel);
+    if (store.currentLevelId !== targetLevel) {
+      engine.loadLevel(targetLevel);
+    }
+  },
+);
+
+watch(
+  () => store.currentLevelId,
+  (id) => {
+    if (!import.meta.client || route.query.custom === "1" || id >= 90) {
+      return;
+    }
+    if (String(route.query.level ?? "") !== String(id)) {
+      void router.replace({ query: { ...route.query, level: String(id) } });
+    }
+  },
+);
+
 onMounted(() => {
   if (route.query.custom === "1" && import.meta.client) {
     const raw = localStorage.getItem("logicbot_custom_level");
@@ -208,10 +244,8 @@ onMounted(() => {
         // Fallback to default level
       }
     }
+    engine.loadLevel(resolveLevelIdFromQuery(route.query.level));
   }
-  const levelId = route.query.level ? Number(route.query.level) : 1;
-  const validLevel = store.levels.some((l) => l.id === levelId) ? levelId : 1;
-  engine.loadLevel(validLevel);
 });
 
 const pageTitle = computed(() =>
@@ -352,7 +386,7 @@ useHead({
       <main class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <!-- Left: Unboxed Hero Sanctum Canvas -->
         <section
-          class="relative flex-1 min-w-0 min-h-0 flex items-center justify-center p-2.5 sm:p-4"
+          class="relative flex-1 min-w-0 min-h-[42vh] lg:min-h-0 flex items-center justify-center p-2.5 sm:p-4"
         >
           <LogicBotStage
             :level="store.currentLevel"
@@ -375,11 +409,16 @@ useHead({
             :shards-collected="store.shardsCollected"
             class="absolute top-4 left-4 z-20"
           />
+          <SanctumCompanion
+            placement="stage-bottom-left"
+            @open-victory="isVictoryOpen = true"
+            @open-debugger="handleOpenDebugger"
+          />
         </section>
 
         <!-- Right: Compact Carved-Stone Console -->
         <aside
-          class="w-full lg:w-[340px] xl:w-[360px] lg:shrink-0 min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0"
+          class="w-full lg:w-[340px] xl:w-[360px] max-h-[52vh] lg:max-h-none lg:shrink-0 min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0"
         >
           <div
             class="flex-1 flex flex-col min-h-0 p-2.5 gap-2.5 overflow-y-auto overflow-x-hidden custom-scrollbar"
@@ -698,21 +737,25 @@ useHead({
       </div>
     </main>
 
-    <!-- Unified Sanctum Companion (Idle tip / FAIL diagnostic / 2-Fail DDA / WIN celebration) -->
+    <!-- Unified Sanctum Companion (Fullscreen Dock Placement) -->
     <SanctumCompanion
-      :placement="
-        isFullscreen ? (isDebuggerExpanded ? 'above-dock-expanded' : 'above-dock') : 'bottom-left'
-      "
+      v-if="isFullscreen"
+      :placement="isDebuggerExpanded ? 'above-dock-expanded' : 'above-dock'"
       @open-victory="isVictoryOpen = true"
       @open-debugger="handleOpenDebugger"
     />
 
     <!-- Interactive Input Prompt Orb (ASK / LISTEN) -->
-    <PromptOrb
+    <div
       v-if="store.status === 'WAITING_FOR_INPUT' && store.pendingPrompt"
-      :prompt="store.pendingPrompt"
-      @submit="engine.submitInput"
-    />
+      class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-[#070A12]/55 backdrop-blur-[2px]"
+    >
+      <PromptOrb
+        :prompt="store.pendingPrompt"
+        class="w-full max-w-md shadow-2xl"
+        @submit="engine.submitInput"
+      />
+    </div>
 
     <!-- Victory Slab Modal -->
     <VictorySlabModal

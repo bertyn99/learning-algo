@@ -9,7 +9,7 @@ type CompanionExpression = "idle" | "spark" | "swirl" | "curious" | "celebrate";
 
 const props = withDefaults(
   defineProps<{
-    placement?: "bottom-left" | "above-dock" | "above-dock-expanded";
+    placement?: "bottom-left" | "stage-bottom-left" | "above-dock" | "above-dock-expanded";
   }>(),
   {
     placement: "bottom-left",
@@ -208,13 +208,15 @@ function handleDebug(): void {
 <template>
   <div
     data-testid="sanctum-companion"
-    class="fixed left-3 sm:left-4 z-30 flex flex-col items-start gap-2 pointer-events-none transition-[bottom] duration-200"
+    class="z-30 flex flex-col items-start gap-2 pointer-events-none transition-[bottom] duration-200"
     :class="
-      props.placement === 'above-dock-expanded'
-        ? 'bottom-[295px] sm:bottom-[285px]'
-        : props.placement === 'above-dock'
-          ? 'bottom-[215px] sm:bottom-[205px]'
-          : 'bottom-3 sm:bottom-4'
+      props.placement === 'stage-bottom-left'
+        ? 'absolute left-3 bottom-3 z-20'
+        : props.placement === 'above-dock-expanded'
+          ? 'fixed left-3 sm:left-4 bottom-[295px] sm:bottom-[285px]'
+          : props.placement === 'above-dock'
+            ? 'fixed left-3 sm:left-4 bottom-[215px] sm:bottom-[205px]'
+            : 'fixed left-3 sm:left-4 bottom-3 sm:bottom-4'
     "
   >
     <!-- Speech Bubble -->
