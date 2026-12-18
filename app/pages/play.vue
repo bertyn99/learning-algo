@@ -312,7 +312,7 @@ useHead({
 <template>
   <div
     :style="worldCssVars"
-    class="game-page h-screen w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset"
+    class="game-page h-dvh w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset"
   >
     <!-- Subtle Monolith Atmospheric Radial Backdrop (World-Reactive) -->
     <div
@@ -327,13 +327,13 @@ useHead({
     <template v-if="!isFullscreen">
       <!-- Minimal 3-Slot Carved Top Bar (44px) -->
       <header
-        class="relative z-20 h-11 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 bg-[#181D2E] border-b-2 border-[#252E4C] overflow-x-auto"
+        class="relative z-20 h-11 shrink-0 flex items-center justify-between gap-2 px-3 sm:px-4 bg-[#181D2E] border-b-2 border-[#252E4C] overflow-hidden"
       >
         <!-- Left: Quit + World Dot + LVL + Title -->
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <NuxtLink
             to="/"
-            class="group flex items-center gap-1 text-stone-300 hover:text-[var(--world-accent)] transition-colors font-display font-bold uppercase tracking-wider text-xs shrink-0 max-sm:min-h-11 max-sm:px-2"
+            class="group flex items-center gap-1 h-7 px-1 text-stone-300 hover:text-[var(--world-accent)] transition-colors font-display font-bold uppercase tracking-wider text-xs shrink-0"
           >
             <UIcon
               name="i-ph-caret-left-bold"
@@ -409,7 +409,7 @@ useHead({
             :aria-expanded="isCodeDrawerOpen"
             :aria-label="t('codeDrawer.button')"
             :title="t('codeDrawer.button')"
-            class="h-7 w-7 max-sm:h-11 max-sm:w-11 sm:w-auto sm:px-2 rounded-md border flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
+            class="h-7 w-7 sm:w-auto sm:px-2 rounded-md border flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
             :class="
               isCodeDrawerOpen
                 ? 'border-[var(--world-accent)] bg-[var(--world-accent)]/15 text-[var(--world-accent)]'
@@ -424,7 +424,7 @@ useHead({
             type="button"
             :aria-label="t('common.langToggle')"
             :title="t('common.langToggle')"
-            class="h-7 w-7 max-sm:h-11 max-sm:w-11 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
+            class="h-7 w-7 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
             @click="toggleLocale"
           >
             <UIcon name="i-ph-translate-bold" class="w-3.5 h-3.5 shrink-0" />
@@ -436,7 +436,7 @@ useHead({
             :aria-pressed="isFullscreen"
             :aria-label="t('controls.fullscreenEnter')"
             :title="t('controls.fullscreenEnter')"
-            class="h-7 w-7 max-sm:h-11 max-sm:w-11 md:w-auto md:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
+            class="h-7 w-7 md:w-auto md:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
             @click="toggleFullscreen"
           >
             <UIcon name="i-ph-arrows-out-bold" class="w-3.5 h-3.5 shrink-0" />
@@ -561,7 +561,7 @@ useHead({
                 :aria-expanded="!isProgramCollapsed"
                 :aria-label="t('controls.collapseProgram')"
                 :title="t('controls.collapseProgram')"
-                class="h-6 w-6 max-sm:h-11 max-sm:w-11 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] flex items-center justify-center gap-1 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
+                class="h-6 w-6 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] flex items-center justify-center gap-1 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
                 @click="toggleProgramCollapsed"
               >
                 <UIcon name="i-ph-caret-down-bold" class="w-3 h-3 lg:hidden" />

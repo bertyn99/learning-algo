@@ -104,8 +104,8 @@ async function handleDisconnect(): Promise<void> {
       class="relative inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
       :class="
         props.compact
-          ? 'w-7 h-7 max-sm:w-11 max-sm:h-11 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)]'
-          : 'w-9 h-9 max-sm:w-11 max-sm:h-11 rounded-full bg-white/5 text-stone-100 ring-1 ring-white/15 hover:bg-white/10 hover:ring-mint-300/40'
+          ? 'w-7 h-7 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)]'
+          : 'w-9 h-9 rounded-full bg-white/5 text-stone-100 ring-1 ring-white/15 hover:bg-white/10 hover:ring-mint-300/40'
       "
       @click="openModal"
     >
