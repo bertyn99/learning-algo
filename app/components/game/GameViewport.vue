@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import type { CameraRotation } from "#shared/engine/isoCamera";
 import type { StageEvents, StageProps } from "#shared/ports/stage.port";
 import type { Floor, Tile } from "#shared/schemas/level.zod";
+import { rotateDirection, rotateGridCoords, stepCameraRotation } from "#shared/engine/isoCamera";
 import { getTileStateKey } from "#shared/engine/tiles";
-import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import IsometricRobot from "~/components/game/assets/IsometricRobot.vue";
 import IsometricTile from "~/components/game/assets/IsometricTile.vue";
 import TileGoalBeacon from "~/components/game/assets/tiles/TileGoalBeacon.vue";
@@ -33,6 +35,37 @@ const { t } = useSafeI18n();
 const { localize } = useLocalize();
 
 const level = computed(() => props.level);
+const cameraRotation = shallowRef<CameraRotation>(0);
+
+watch(
+  () => level.value?.id,
+  () => {
+    cameraRotation.value = 0;
+  },
+);
+
+function rotateCameraLeft(): void {
+  cameraRotation.value = stepCameraRotation(cameraRotation.value, -1);
+}
+
+function rotateCameraRight(): void {
+  cameraRotation.value = stepCameraRotation(cameraRotation.value, 1);
+}
+
+function resetCameraRotation(): void {
+  cameraRotation.value = 0;
+}
+
+const rotatedRobotDir = computed(() => rotateDirection(props.robot.dir, cameraRotation.value));
+const rotatedStartDir = computed(() =>
+  level.value ? rotateDirection(level.value.start.dir, cameraRotation.value) : null,
+);
+
+function getRotatedGridPos(x: number, y: number) {
+  const w = level.value?.topology.gridWidth ?? 1;
+  const h = level.value?.topology.gridHeight ?? 1;
+  return rotateGridCoords(x, y, w, h, cameraRotation.value);
+}
 
 const theme = computed(() => getWorldTheme(level.value?.worldId));
 const worldVisuals = computed(() => getWorldTileVisuals(theme.value.id));
@@ -171,8 +204,13 @@ function isSelectedCell(x: number, y: number, floor: Floor = 0): boolean {
 
 const sortedTiles = computed(() => {
   if (!level.value) return [];
+  const w = level.value.topology.gridWidth;
+  const h = level.value.topology.gridHeight;
+  const rot = cameraRotation.value;
   return [...level.value.layout].sort((a, b) => {
-    const depthDiff = a.x + a.y - (b.x + b.y);
+    const ra = rotateGridCoords(a.x, a.y, w, h, rot);
+    const rb = rotateGridCoords(b.x, b.y, w, h, rot);
+    const depthDiff = ra.rx + ra.ry - (rb.rx + rb.ry);
     if (depthDiff !== 0) return depthDiff;
     if (a.floor !== b.floor) return a.floor - b.floor;
     return a.height - b.height;
@@ -219,10 +257,11 @@ function handleTileSelect(tile: Tile): void {
 }
 
 function getTileStyle(tile: Tile) {
-  const { isoX, isoY } = getIsoPos(tile.x, tile.y, 0);
+  const { rx, ry } = getRotatedGridPos(tile.x, tile.y);
+  const { isoX, isoY } = getIsoPos(rx, ry, 0);
   return {
     transform: `translate(${isoX}px, ${isoY}px)`,
-    zIndex: Math.round((tile.x + tile.y) * 100 + tile.floor * 20 + tile.height * 4),
+    zIndex: Math.round((rx + ry) * 100 + tile.floor * 20 + tile.height * 4),
     opacity: tile.cutaway ? 0.55 : 1,
   };
 }
@@ -232,10 +271,11 @@ const goalTiles = computed(() =>
 );
 
 function getGoalBeaconStyle(tile: Tile) {
-  const { isoX, isoY } = getIsoPos(tile.x, tile.y, tile.height || 0);
+  const { rx, ry } = getRotatedGridPos(tile.x, tile.y);
+  const { isoX, isoY } = getIsoPos(rx, ry, tile.height || 0);
   return {
     transform: `translate(${isoX}px, ${isoY}px)`,
-    zIndex: Math.round((tile.x + tile.y) * 100 + tile.floor * 20 + (tile.height || 0) * 4 + 3),
+    zIndex: Math.round((rx + ry) * 100 + tile.floor * 20 + (tile.height || 0) * 4 + 3),
   };
 }
 
@@ -247,14 +287,13 @@ const robotStyle = computed(() => {
   );
   const height = currentTile?.height ?? props.robot.floor * 2;
 
-  const { isoX, isoY } = getIsoPos(props.robot.x, props.robot.y, height);
+  const { rx, ry } = getRotatedGridPos(props.robot.x, props.robot.y);
+  const { isoX, isoY } = getIsoPos(rx, ry, height);
   const goalBackOffsetY = isGoalCell(props.robot.x, props.robot.y, props.robot.floor) ? -6 : 0;
 
   return {
     transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2 + goalBackOffsetY}px)`,
-    zIndex: Math.round(
-      (props.robot.x + props.robot.y) * 100 + props.robot.floor * 20 + height * 4 + 2,
-    ),
+    zIndex: Math.round((rx + ry) * 100 + props.robot.floor * 20 + height * 4 + 2),
     transition: `transform ${stepAnimMs.value}ms var(--ease-in-out)`,
   };
 });
@@ -263,8 +302,9 @@ const gridSceneStyle = computed(() => {
   if (!level.value) return {};
   const w = level.value.topology.gridWidth;
   const h = level.value.topology.gridHeight;
+  const { rw, rh } = rotateGridCoords(0, 0, w, h, cameraRotation.value);
   const span = gridSpan.value;
-  const centerX = ((w - h) * TILE_WIDTH) / 4 + TILE_WIDTH / 2;
+  const centerX = ((rw - rh) * TILE_WIDTH) / 4 + TILE_WIDTH / 2;
   const midpointY =
     (span * TILE_HEIGHT + BASE_THICKNESS - maxTileHeight.value * HEIGHT_STEP - 8) / 2;
   const zoomFactor = props.zoom && props.zoom > 0 ? props.zoom : 1;
@@ -339,7 +379,7 @@ const stoneGridStyle = computed(() => ({
             :dynamic-sensor-word="getDynamicSensorWord(tile)"
             :show-void-grid="showVoidGrid"
             :interactive="interactive"
-            :start-dir="isStartCell(tile.x, tile.y, tile.floor) ? level.start.dir : null"
+            :start-dir="isStartCell(tile.x, tile.y, tile.floor) ? rotatedStartDir : null"
             :hide-goal-beacon="true"
             @select="handleTileSelect"
           />
@@ -356,7 +396,7 @@ const stoneGridStyle = computed(() => ({
             {{ props.spokenBubble }}
           </div>
           <IsometricRobot
-            :dir="robot.dir"
+            :dir="rotatedRobotDir"
             :active-action="props.activeAction"
             :robot-mood="props.robotMood"
             :accent-color="theme.accentColor"
@@ -377,6 +417,50 @@ const stoneGridStyle = computed(() => ({
           />
         </div>
       </div>
+    </div>
+
+    <!-- Camera Rotation Controls (4 isometric angles) -->
+    <div
+      v-if="containerWidth === 0 || containerWidth >= 220"
+      data-testid="camera-rotate-pill"
+      class="absolute z-20 flex items-center gap-1 px-1.5 py-1 rounded-md bg-[#0E111B]/90 border border-[#252E4C] shadow-lg"
+      :class="props.fullBleed ? 'bottom-16 right-3 sm:bottom-14 sm:right-4' : 'bottom-3 right-3'"
+    >
+      <button
+        type="button"
+        data-testid="camera-rotate-left-btn"
+        :aria-label="t('controls.rotateLeft')"
+        :title="t('controls.rotateLeft')"
+        class="w-6 h-6 rounded-sm flex items-center justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-[#181D2E] transition-colors cursor-pointer"
+        @click="rotateCameraLeft"
+      >
+        <UIcon name="i-ph-arrow-counter-clockwise-bold" class="w-3.5 h-3.5" />
+      </button>
+      <button
+        type="button"
+        data-testid="camera-rotate-reset-btn"
+        :aria-label="t('controls.rotateReset')"
+        :title="t('controls.rotateReset')"
+        class="px-1 text-[10px] font-mono font-bold tabular-nums cursor-pointer transition-colors"
+        :class="
+          cameraRotation === 0
+            ? 'text-stone-400 hover:text-stone-200'
+            : 'text-[var(--world-accent)] hover:opacity-80'
+        "
+        @click="resetCameraRotation"
+      >
+        {{ cameraRotation * 90 }}°
+      </button>
+      <button
+        type="button"
+        data-testid="camera-rotate-right-btn"
+        :aria-label="t('controls.rotateRight')"
+        :title="t('controls.rotateRight')"
+        class="w-6 h-6 rounded-sm flex items-center justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-[#181D2E] transition-colors cursor-pointer"
+        @click="rotateCameraRight"
+      >
+        <UIcon name="i-ph-arrow-clockwise-bold" class="w-3.5 h-3.5" />
+      </button>
     </div>
   </div>
 </template>

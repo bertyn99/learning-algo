@@ -94,7 +94,10 @@
     "zoomOut": "Dézoomer",
     "zoomReset": "Recentrer la vue",
     "collapseProgram": "Réduire le programme",
-    "expandProgram": "Afficher le programme"
+    "expandProgram": "Afficher le programme",
+    "rotateLeft": "Pivoter à gauche",
+    "rotateRight": "Pivoter à droite",
+    "rotateReset": "Réinitialiser l'angle"
   },
   "debugger": {
     "title": "Débogueur",

@@ -94,7 +94,10 @@
     "zoomOut": "Zoom out",
     "zoomReset": "Reset zoom",
     "collapseProgram": "Collapse program",
-    "expandProgram": "Show program"
+    "expandProgram": "Show program",
+    "rotateLeft": "Rotate left",
+    "rotateRight": "Rotate right",
+    "rotateReset": "Reset camera angle"
   },
   "debugger": {
     "title": "Debugger",
