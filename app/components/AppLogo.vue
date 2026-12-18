@@ -1,7 +1,13 @@
+<script setup lang="ts">
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+</script>
+
 <template>
   <div class="logo-container group">
-    <UIcon name="i-ph-robot-fill" class="logo-icon ruin-glow-mint" />
-    <span class="logo-text">LogicBot</span>
+    <SpriteBotFace class="logo-face" />
+    <span class="logo-text">{{ t("app.title") }}</span>
   </div>
 </template>
 
@@ -14,10 +20,9 @@
   font-size: 1.25rem;
 }
 
-.logo-icon {
+.logo-face {
   width: 32px;
   height: 32px;
-  color: var(--color-mint-300);
   filter: drop-shadow(0 0 5px var(--color-mint-300));
 }
 

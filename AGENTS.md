@@ -1,10 +1,10 @@
-# AGENTS.md - LogicBot Codebase Guide
+# AGENTS.md - Algorune Codebase Guide
 
 This document provides essential context for AI coding agents working in this repository.
 
 ## Project Overview
 
-LogicBot is an educational visual programming game built with Nuxt 4. Players drag command blocks to control a robot navigating a grid.
+Algorune is an educational visual programming game built with Nuxt 4. Players drag command blocks to control a robot navigating a grid.
 
 **Tech Stack:** Nuxt 4, Vue 3, Nuxt UI v4, Tailwind CSS, Pinia, VueUse, Vitest, pnpm
 

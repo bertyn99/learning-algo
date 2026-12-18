@@ -1,218 +1,215 @@
 <script setup lang="ts">
-import type { RobotMood } from '#shared/ports/stage.port'
-import { computed, onMounted, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
-import { PLAYBACK_SPEEDS } from '#shared/engine/constants'
-import LiveCodeDrawer from '~/components/game/LiveCodeDrawer.vue'
-import SanctumCompanion from '~/components/game/SanctumCompanion.vue'
-import TimeTravelBar from '~/components/game/TimeTravelBar.vue'
-import VictorySlabModal from '~/components/game/VictorySlabModal.vue'
-import { useElapsedTimer } from '~/composables/game/useElapsedTimer'
-import { useGameShortcuts } from '~/composables/game/useGameShortcuts'
-import { useGameEngine } from '~/composables/useGameEngine'
-import { useLocalize } from '~/composables/useLocalize'
-import { getWorldTheme } from '~/data/worlds'
-import { useGameStore } from '~/stores/game'
+import type { RobotMood } from "#shared/ports/stage.port";
+import { computed, onMounted, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
+import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
+import LiveCodeDrawer from "~/components/game/LiveCodeDrawer.vue";
+import SanctumCompanion from "~/components/game/SanctumCompanion.vue";
+import TimeTravelBar from "~/components/game/TimeTravelBar.vue";
+import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
+import { useElapsedTimer } from "~/composables/game/useElapsedTimer";
+import { useGameShortcuts } from "~/composables/game/useGameShortcuts";
+import { useGameEngine } from "~/composables/useGameEngine";
+import { useLocalize } from "~/composables/useLocalize";
+import { getWorldTheme } from "~/data/worlds";
+import { useGameStore } from "~/stores/game";
 
-const store = useGameStore()
-const engine = useGameEngine()
-const route = useRoute()
-const { locale, setLocale, t } = useI18n()
-const { localize } = useLocalize()
-const { formattedElapsed } = useElapsedTimer()
+const store = useGameStore();
+const engine = useGameEngine();
+const route = useRoute();
+const { locale, setLocale, t } = useI18n();
+const { localize } = useLocalize();
+const { formattedElapsed } = useElapsedTimer();
 
-const isCodeDrawerOpen = ref(false)
-const isVictoryOpen = ref(false)
-const isFullscreen = ref(false)
-const isDebuggerExpanded = ref(false)
-const stageZoom = ref(1)
+const isCodeDrawerOpen = ref(false);
+const isVictoryOpen = ref(false);
+const isFullscreen = ref(false);
+const isDebuggerExpanded = ref(false);
+const stageZoom = ref(1);
 
 useGameShortcuts({
   onEscape: () => {
     if (isFullscreen.value) {
-      isFullscreen.value = false
+      isFullscreen.value = false;
     }
   },
-})
+});
 
-watch(() => store.levelLoadedAt, () => {
-  isDebuggerExpanded.value = false
-  stageZoom.value = 1
-})
+watch(
+  () => store.levelLoadedAt,
+  () => {
+    isDebuggerExpanded.value = false;
+    stageZoom.value = 1;
+  },
+);
 
-watch(() => store.isPaused, (paused) => {
-  if (paused) {
-    isDebuggerExpanded.value = true
-  }
-})
+watch(
+  () => store.isPaused,
+  (paused) => {
+    if (paused) {
+      isDebuggerExpanded.value = true;
+    }
+  },
+);
 
-watch(() => store.traceCursor, (cursor) => {
-  if (cursor >= 0 && store.status !== 'RUNNING') {
-    isDebuggerExpanded.value = true
-  }
-})
+watch(
+  () => store.traceCursor,
+  (cursor) => {
+    if (cursor >= 0 && store.status !== "RUNNING") {
+      isDebuggerExpanded.value = true;
+    }
+  },
+);
 
-const theme = computed(() => getWorldTheme(store.currentLevel?.worldId))
+const theme = computed(() => getWorldTheme(store.currentLevel?.worldId));
 const worldCssVars = computed(() => ({
-  '--world-accent': theme.value.accentColor,
-  '--world-secondary': theme.value.secondaryColor,
-  '--world-glow': theme.value.viewportGlow,
-}))
+  "--world-accent": theme.value.accentColor,
+  "--world-secondary": theme.value.secondaryColor,
+  "--world-glow": theme.value.viewportGlow,
+}));
 const worldName = computed(() => {
-  const key = `worlds.${theme.value.id}.name`
-  const translated = t(key)
-  return translated === key
-    ? theme.value.name
-    : translated
-})
+  const key = `worlds.${theme.value.id}.name`;
+  const translated = t(key);
+  return translated === key ? theme.value.name : translated;
+});
 
-const levelTitle = computed(() => localize(store.currentLevel?.title))
+const levelTitle = computed(() => localize(store.currentLevel?.title));
 
 const beaconPips = computed<boolean[]>(() => {
-  const level = store.currentLevel
+  const level = store.currentLevel;
   if (!level) {
-    return []
+    return [];
   }
-  return level.goals.map(goal =>
-    store.litGoals.some(lit => lit.x === goal.x && lit.y === goal.y),
-  )
-})
+  return level.goals.map((goal) =>
+    store.litGoals.some((lit) => lit.x === goal.x && lit.y === goal.y),
+  );
+});
 
 const currentSpeedIndex = computed<number>(() => {
-  const idx = PLAYBACK_SPEEDS.findIndex(s => s.value === store.executionSpeed)
-  return idx >= 0
-    ? idx
-    : 1
-})
+  const idx = PLAYBACK_SPEEDS.findIndex((s) => s.value === store.executionSpeed);
+  return idx >= 0 ? idx : 1;
+});
 
-const currentSpeed = computed(() => PLAYBACK_SPEEDS[currentSpeedIndex.value] ?? PLAYBACK_SPEEDS[1])
+const currentSpeed = computed(() => PLAYBACK_SPEEDS[currentSpeedIndex.value] ?? PLAYBACK_SPEEDS[1]);
 
 function cycleSpeed(): void {
-  const nextIndex = (currentSpeedIndex.value + 1) % PLAYBACK_SPEEDS.length
-  const next = PLAYBACK_SPEEDS[nextIndex]
+  const nextIndex = (currentSpeedIndex.value + 1) % PLAYBACK_SPEEDS.length;
+  const next = PLAYBACK_SPEEDS[nextIndex];
   if (next) {
-    engine.setSpeed(next.value)
+    engine.setSpeed(next.value);
   }
 }
 
-const showFullscreenDebugger = computed<boolean>(() => isDebuggerExpanded.value)
+const showFullscreenDebugger = computed<boolean>(() => isDebuggerExpanded.value);
 
 function handleOpenDebugger(): void {
-  isDebuggerExpanded.value = true
+  isDebuggerExpanded.value = true;
 }
 
 function zoomOut(): void {
-  stageZoom.value = Math.max(0.75, Math.round((stageZoom.value - 0.15) * 100) / 100)
+  stageZoom.value = Math.max(0.75, Math.round((stageZoom.value - 0.15) * 100) / 100);
 }
 
 function zoomIn(): void {
-  stageZoom.value = Math.min(1.5, Math.round((stageZoom.value + 0.15) * 100) / 100)
+  stageZoom.value = Math.min(1.5, Math.round((stageZoom.value + 0.15) * 100) / 100);
 }
 
 function zoomReset(): void {
-  stageZoom.value = 1
+  stageZoom.value = 1;
 }
 
 function handleMorphExecute(): void {
-  if (store.status === 'RUNNING' || engine.isExecuting.value) {
-    engine.pause()
-    return
+  if (store.status === "RUNNING" || engine.isExecuting.value) {
+    engine.pause();
+    return;
   }
-  if (store.status === 'WIN') {
-    isVictoryOpen.value = true
-    return
+  if (store.status === "WIN") {
+    isVictoryOpen.value = true;
+    return;
   }
-  if (store.status === 'FAIL') {
-    engine.stop()
-    return
+  if (store.status === "FAIL") {
+    engine.stop();
+    return;
   }
   if (store.canExecute) {
-    void engine.execute()
+    void engine.execute();
   }
 }
 
 const robotMood = computed<RobotMood>(() => {
-  if (store.status === 'WIN') {
-    return 'win'
+  if (store.status === "WIN") {
+    return "win";
   }
-  if (store.status === 'FAIL') {
-    const reason = store.lastRunResult?.failReason
-    if (reason === 'INVALID_MOVE' || reason === 'INVALID_JUMP') {
-      return 'bonk'
+  if (store.status === "FAIL") {
+    const reason = store.lastRunResult?.failReason;
+    if (reason === "INVALID_MOVE" || reason === "INVALID_JUMP") {
+      return "bonk";
     }
-    if (reason === 'STEP_LIMIT' || reason === 'RECURSION_LIMIT') {
-      return 'dizzy'
+    if (reason === "STEP_LIMIT" || reason === "RECURSION_LIMIT") {
+      return "dizzy";
     }
-    return 'confused'
+    return "confused";
   }
-  return 'idle'
-})
+  return "idle";
+});
 
 watch(
   () => store.status,
   (status, prevStatus) => {
-    if (status === 'WIN' && prevStatus !== 'WIN' && store.lastRunResult?.score) {
-      isVictoryOpen.value = true
-    }
-    else if (status === 'IDLE') {
-      isVictoryOpen.value = false
+    if (status === "WIN" && prevStatus !== "WIN" && store.lastRunResult?.score) {
+      isVictoryOpen.value = true;
+    } else if (status === "IDLE") {
+      isVictoryOpen.value = false;
     }
   },
-)
+);
 
 function handleVictoryNext(): void {
-  isVictoryOpen.value = false
-  store.nextLevel()
+  isVictoryOpen.value = false;
+  store.nextLevel();
 }
 
 function handleVictoryReplay(): void {
-  engine.stop()
-  isVictoryOpen.value = false
+  engine.stop();
+  isVictoryOpen.value = false;
 }
 
 function toggleLocale() {
-  setLocale(locale.value.startsWith('en')
-    ? 'fr'
-    : 'en')
+  setLocale(locale.value.startsWith("en") ? "fr" : "en");
 }
 
 function toggleFullscreen(): void {
-  isFullscreen.value = !isFullscreen.value
+  isFullscreen.value = !isFullscreen.value;
 }
 
 onMounted(() => {
-  if (route.query.custom === '1' && import.meta.client) {
-    const raw = localStorage.getItem('logicbot_custom_level')
+  if (route.query.custom === "1" && import.meta.client) {
+    const raw = localStorage.getItem("logicbot_custom_level");
     if (raw) {
       try {
-        const parsed = JSON.parse(raw)
-        store.loadCustomLevel(parsed)
-        return
-      }
-      catch {
+        const parsed = JSON.parse(raw);
+        store.loadCustomLevel(parsed);
+        return;
+      } catch {
         // Fallback to default level
       }
     }
   }
-  const levelId = route.query.level
-    ? Number(route.query.level)
-    : 1
-  const validLevel = store.levels.some(l => l.id === levelId)
-    ? levelId
-    : 1
-  engine.loadLevel(validLevel)
-})
+  const levelId = route.query.level ? Number(route.query.level) : 1;
+  const validLevel = store.levels.some((l) => l.id === levelId) ? levelId : 1;
+  engine.loadLevel(validLevel);
+});
 
 const pageTitle = computed(() =>
-  locale.value.startsWith('en')
-    ? `Level ${store.currentLevelId} - LogicBot`
-    : `Niveau ${store.currentLevelId} - LogicBot`,
-)
+  locale.value.startsWith("en")
+    ? `Level ${store.currentLevelId} - ${t("app.title")}`
+    : `Niveau ${store.currentLevelId} - ${t("app.title")}`,
+);
 
 useHead({
   title: pageTitle,
-})
+});
 </script>
 
 <template>
@@ -224,7 +221,8 @@ useHead({
     <div
       class="fixed inset-0 pointer-events-none z-0"
       :style="{
-        background: 'radial-gradient(ellipse 70% 55% at 35% 45%, var(--world-glow), rgba(14, 17, 27, 0.96) 72%)',
+        background:
+          'radial-gradient(ellipse 70% 55% at 35% 45%, var(--world-glow), rgba(14, 17, 27, 0.96) 72%)',
       }"
     />
 
@@ -240,8 +238,11 @@ useHead({
             to="/"
             class="group flex items-center gap-1 text-stone-300 hover:text-[var(--world-accent)] transition-colors font-display font-bold uppercase tracking-wider text-xs shrink-0"
           >
-            <UIcon name="i-ph-caret-left-bold" class="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
-            <span>{{ t('common.quit') }}</span>
+            <UIcon
+              name="i-ph-caret-left-bold"
+              class="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform"
+            />
+            <span>{{ t("common.quit") }}</span>
           </NuxtLink>
 
           <span class="text-stone-600 text-xs shrink-0">·</span>
@@ -255,21 +256,23 @@ useHead({
             v-if="store.currentLevel"
             class="text-[10px] font-mono font-bold text-stone-300 uppercase tracking-wider bg-[#0E111B] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums shrink-0"
           >
-            {{ store.currentLevel.id >= 90 ? 'CUSTOM' : `LVL ${store.currentLevel.id}/${store.campaignLevels.length}` }}
+            {{
+              store.currentLevel.id >= 90
+                ? "CUSTOM"
+                : `LVL ${store.currentLevel.id}/${store.campaignLevels.length}`
+            }}
           </span>
 
-          <h1 class="hidden sm:block text-xs sm:text-sm font-display font-bold text-stone-100 truncate min-w-0">
+          <h1
+            class="hidden sm:block text-xs sm:text-sm font-display font-bold text-stone-100 truncate min-w-0"
+          >
             {{ levelTitle }}
           </h1>
         </div>
 
         <!-- Center: Live Beacon Pips + Muted Timer -->
         <div class="flex items-center gap-2.5 shrink-0">
-          <div
-            v-if="beaconPips.length > 0"
-            class="flex items-center gap-1"
-            aria-label="Beacons"
-          >
+          <div v-if="beaconPips.length > 0" class="flex items-center gap-1" aria-label="Beacons">
             <template v-if="beaconPips.length <= 5">
               <span
                 v-for="(lit, idx) in beaconPips"
@@ -277,13 +280,10 @@ useHead({
                 class="text-xs leading-none transition-colors"
                 :class="lit ? 'text-amber-300' : 'text-stone-500'"
               >
-                {{ lit ? '◆' : '◇' }}
+                {{ lit ? "◆" : "◇" }}
               </span>
             </template>
-            <span
-              v-else
-              class="text-[11px] font-mono font-bold text-amber-300 tabular-nums"
-            >
+            <span v-else class="text-[11px] font-mono font-bold text-amber-300 tabular-nums">
               ◆ {{ store.litGoals.length }}/{{ beaconPips.length }}
             </span>
           </div>
@@ -307,7 +307,7 @@ useHead({
             class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
             @click="isCodeDrawerOpen = !isCodeDrawerOpen"
           >
-            <span class="hidden sm:inline">{{ t('codeDrawer.button') }}</span>
+            <span class="hidden sm:inline">{{ t("codeDrawer.button") }}</span>
           </UButton>
           <UButton
             icon="i-ph-translate-bold"
@@ -317,7 +317,7 @@ useHead({
             class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
             @click="toggleLocale"
           >
-            {{ t('common.langToggle') }}
+            {{ t("common.langToggle") }}
           </UButton>
           <UButton
             data-testid="toggle-fullscreen-btn"
@@ -330,7 +330,7 @@ useHead({
             class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] font-mono font-bold text-xs cursor-pointer"
             @click="toggleFullscreen"
           >
-            <span class="hidden md:inline">{{ t('controls.fullscreenEnter') }}</span>
+            <span class="hidden md:inline">{{ t("controls.fullscreenEnter") }}</span>
           </UButton>
         </div>
       </header>
@@ -353,8 +353,12 @@ useHead({
         </section>
 
         <!-- Right: Compact Carved-Stone Console -->
-        <aside class="w-full lg:w-[340px] xl:w-[360px] lg:shrink-0 min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0">
-          <div class="flex-1 flex flex-col min-h-0 p-2.5 gap-2.5 overflow-y-auto overflow-x-hidden custom-scrollbar">
+        <aside
+          class="w-full lg:w-[340px] xl:w-[360px] lg:shrink-0 min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0"
+        >
+          <div
+            class="flex-1 flex flex-col min-h-0 p-2.5 gap-2.5 overflow-y-auto overflow-x-hidden custom-scrollbar"
+          >
             <GameControls
               v-model:debugger-expanded="isDebuggerExpanded"
               compact
@@ -368,10 +372,7 @@ useHead({
         </aside>
 
         <!-- Collapsible Live Code Drawer -->
-        <LiveCodeDrawer
-          :open="isCodeDrawerOpen"
-          @close="isCodeDrawerOpen = false"
-        />
+        <LiveCodeDrawer :open="isCodeDrawerOpen" @close="isCodeDrawerOpen = false" />
       </main>
     </template>
 
@@ -430,19 +431,24 @@ useHead({
 
         <span class="text-stone-600 text-xs">•</span>
 
-        <span class="text-xs font-display font-bold text-stone-100 truncate max-w-[180px] sm:max-w-[260px]">
+        <span
+          class="text-xs font-display font-bold text-stone-100 truncate max-w-[180px] sm:max-w-[260px]"
+        >
           {{ levelTitle }}
         </span>
 
-        <span class="text-[10px] font-mono font-bold text-stone-300 bg-[#181D2E] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums">
-          {{ store.currentLevel.id >= 90 ? 'CUSTOM' : `LVL ${store.currentLevel.id} / ${store.campaignLevels.length}` }}
+        <span
+          class="text-[10px] font-mono font-bold text-stone-300 bg-[#181D2E] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums"
+        >
+          {{
+            store.currentLevel.id >= 90
+              ? "CUSTOM"
+              : `LVL ${store.currentLevel.id} / ${store.campaignLevels.length}`
+          }}
         </span>
 
         <!-- Live Beacon Pips -->
-        <div
-          class="flex items-center gap-1"
-          aria-label="Beacons"
-        >
+        <div class="flex items-center gap-1" aria-label="Beacons">
           <template v-if="beaconPips.length <= 5">
             <span
               v-for="(lit, idx) in beaconPips"
@@ -450,13 +456,10 @@ useHead({
               class="text-xs leading-none transition-colors"
               :class="lit ? 'text-amber-300' : 'text-stone-500'"
             >
-              {{ lit ? '◆' : '◇' }}
+              {{ lit ? "◆" : "◇" }}
             </span>
           </template>
-          <span
-            v-else
-            class="text-[11px] font-mono font-bold text-amber-300 tabular-nums"
-          >
+          <span v-else class="text-[11px] font-mono font-bold text-amber-300 tabular-nums">
             ◆ {{ store.litGoals.length }}/{{ beaconPips.length }}
           </span>
         </div>
@@ -560,42 +563,54 @@ useHead({
         class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[min(94vw,820px)] md:max-w-[calc(100vw-11rem)] flex flex-col gap-2"
       >
         <!-- Slim Time-Travel Scrubber (revealed above dock only when active) -->
-        <TimeTravelBar
-          v-if="showFullscreenDebugger"
-          compact
-          class="shadow-2xl"
-        />
+        <TimeTravelBar v-if="showFullscreenDebugger" compact class="shadow-2xl" />
 
         <!-- Dock Shell -->
-        <div class="rounded-lg bg-[#141928]/95 border-2 border-[#252E4C] p-2.5 sm:p-3 shadow-[0_20px_50px_-12px_rgba(4,6,12,0.95)] flex flex-col sm:flex-row items-stretch gap-3">
+        <div
+          class="rounded-lg bg-[#141928]/95 border-2 border-[#252E4C] p-2.5 sm:p-3 shadow-[0_20px_50px_-12px_rgba(4,6,12,0.95)] flex flex-col sm:flex-row items-stretch gap-3"
+        >
           <!-- Left Cluster: Morphing Execute Block + Reset + Speed + Debug -->
-          <div class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 shrink-0 sm:pr-3 sm:border-r-2 border-[#252E4C]">
+          <div
+            class="flex sm:flex-col items-center justify-between sm:justify-center gap-2 shrink-0 sm:pr-3 sm:border-r-2 border-[#252E4C]"
+          >
             <!-- Morphing Execute Block -->
             <button
               type="button"
               data-testid="morph-execute-btn"
               :disabled="store.status === 'IDLE' && !store.canExecute"
-              :aria-label="store.status === 'RUNNING' ? t('debugger.pause') : store.status === 'WIN' ? t('controls.openVictory') : store.status === 'FAIL' ? t('common.retry') : t('common.execute')"
+              :aria-label="
+                store.status === 'RUNNING'
+                  ? t('debugger.pause')
+                  : store.status === 'WIN'
+                    ? t('controls.openVictory')
+                    : store.status === 'FAIL'
+                      ? t('common.retry')
+                      : t('common.execute')
+              "
               class="relative w-12 h-12 rounded-lg border-2 border-b-[3px] flex items-center justify-center transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed"
-              :class="store.status === 'RUNNING'
-                ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
-                : store.status === 'WIN'
-                  ? 'bg-amber-300 hover:bg-amber-200 border-amber-500 text-[#0E111B]'
-                  : store.status === 'FAIL'
-                    ? 'bg-violet-400 hover:bg-violet-300 border-violet-600 text-[#0E111B]'
-                    : store.canExecute
-                      ? 'bg-mint-300 hover:bg-mint-200 border-mint-500 text-[#0E111B]'
-                      : 'stone-btn-disabled'"
+              :class="
+                store.status === 'RUNNING'
+                  ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
+                  : store.status === 'WIN'
+                    ? 'bg-amber-300 hover:bg-amber-200 border-amber-500 text-[#0E111B]'
+                    : store.status === 'FAIL'
+                      ? 'bg-violet-400 hover:bg-violet-300 border-violet-600 text-[#0E111B]'
+                      : store.canExecute
+                        ? 'bg-mint-300 hover:bg-mint-200 border-mint-500 text-[#0E111B]'
+                        : 'stone-btn-disabled'
+              "
               @click="handleMorphExecute"
             >
               <UIcon
-                :name="store.status === 'RUNNING'
-                  ? 'i-ph-pause-bold'
-                  : store.status === 'WIN'
-                    ? 'i-ph-trophy-fill'
-                    : store.status === 'FAIL'
-                      ? 'i-ph-arrow-clockwise-bold'
-                      : 'i-ph-play-fill'"
+                :name="
+                  store.status === 'RUNNING'
+                    ? 'i-ph-pause-bold'
+                    : store.status === 'WIN'
+                      ? 'i-ph-trophy-fill'
+                      : store.status === 'FAIL'
+                        ? 'i-ph-arrow-clockwise-bold'
+                        : 'i-ph-play-fill'
+                "
                 class="w-6 h-6"
               />
             </button>
@@ -645,10 +660,7 @@ useHead({
       </section>
 
       <!-- Collapsible Live Code Drawer (overlay on right in Fullscreen) -->
-      <div
-        v-if="isCodeDrawerOpen"
-        class="fixed top-14 right-3 bottom-4 z-30 flex"
-      >
+      <div v-if="isCodeDrawerOpen" class="fixed top-14 right-3 bottom-4 z-30 flex">
         <LiveCodeDrawer
           :open="isCodeDrawerOpen"
           class="rounded-lg border-2 border-[#252E4C] shadow-2xl"
@@ -659,7 +671,9 @@ useHead({
 
     <!-- Unified Sanctum Companion (Idle tip / FAIL diagnostic / 2-Fail DDA / WIN celebration) -->
     <SanctumCompanion
-      :placement="isFullscreen ? (isDebuggerExpanded ? 'above-dock-expanded' : 'above-dock') : 'bottom-left'"
+      :placement="
+        isFullscreen ? (isDebuggerExpanded ? 'above-dock-expanded' : 'above-dock') : 'bottom-left'
+      "
       @open-victory="isVictoryOpen = true"
       @open-debugger="handleOpenDebugger"
     />
