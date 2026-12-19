@@ -11,6 +11,7 @@
     "next": "Suivant",
     "retry": "Réessayer",
     "execute": "Exécuter",
+    "close": "Fermer",
     "langToggle": "EN"
   },
   "nav": {
@@ -26,7 +27,10 @@
     "winTitle": "Sanctuaire éveillé !",
     "winDesc": "Toutes les balises brillent. Consulte ton score et ton sceau !",
     "debug": "Déboguer",
-    "close": "Masquer"
+    "close": "Masquer",
+    "runningTitle": "Exécution en cours...",
+    "runningDesc": "J'observe ton programme étape par étape.",
+    "showHint": "Indice"
   },
   "editor": {
     "mainProgram": "Programme Principal",
@@ -95,6 +99,8 @@
     "zoomReset": "Recentrer la vue",
     "collapseProgram": "Réduire le programme",
     "expandProgram": "Afficher le programme",
+    "collapseDock": "Réduire le dock",
+    "expandDock": "Afficher le dock",
     "rotateLeft": "Pivoter à gauche",
     "rotateRight": "Pivoter à droite",
     "rotateReset": "Réinitialiser l'angle"
@@ -247,6 +253,46 @@
     "errorInvalidCredentials": "Pseudo (2-20 caractères, lettres/chiffres/_/-) et PIN à 4 chiffres requis.",
     "errorNetwork": "Impossible de joindre la sauvegarde cloud. Réessaie plus tard.",
     "welcomeNew": "Profil créé et progression locale sauvegardée !",
-    "welcomeBack": "Progression chargée et fusionnée avec succès !"
+    "welcomeBack": "Progression chargée et fusionnée avec succès !",
+    "language": "Langue"
+  },
+  "audio": {
+    "controlsLabel": "Contrôles audio",
+    "title": "Audio & Musique",
+    "masterMute": "Son principal",
+    "muted": "Muet",
+    "active": "Actif",
+    "volume": "Volume",
+    "ambient": "Musique du monde",
+    "ambientDesc": "Bande-son adaptative par sanctuaire"
+  },
+  "achievements": {
+    "buttonLabel": "Badges & Certificat",
+    "modalTitle": "Sceaux & Maîtrise",
+    "tabBadges": "Badges Runiques",
+    "tabCertificate": "Certificat",
+    "unlockedCount": "débloqués",
+    "unlocked": "Débloqué",
+    "locked": "Verrouillé",
+    "toastUnlocked": "Badge Runique débloqué !",
+    "certBrand": "ALGORUNE · SANCTUAIRE ALGORITHMIQUE",
+    "certTitle": "Certificat de Maîtrise Algorithmique",
+    "certSubtitle": "Décerné par le Sanctuaire d'Algorune à",
+    "certDefaultName": "Apprenti Runique",
+    "certNamePlaceholder": "Ton prénom ou pseudo",
+    "certLockedTitle": "Certificat verrouillé",
+    "certLockedDesc": "Termine au moins un sanctuaire complet (6 niveaux) pour débloquer ton Certificat de Maîtrise.",
+    "certGrandTitle": "Grand Archimage — 40/40 Niveaux",
+    "certWorldMaster": "Maître de Sanctuaire",
+    "certStars": "Étoiles",
+    "certScore": "Score total",
+    "certBadges": "Badges",
+    "certWorlds": "Sanctuaires maîtrisés",
+    "downloadPng": "Télécharger PNG",
+    "print": "Imprimer"
+  },
+  "pwa": {
+    "install": "Installer",
+    "offline": "Mode hors ligne — synchro auto au retour"
   }
 }

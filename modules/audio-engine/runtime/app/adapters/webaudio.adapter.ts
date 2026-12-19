@@ -1,4 +1,65 @@
 import type { AudioPort, SoundId } from "#shared/ports/audio.port";
+import type { WorldId } from "#shared/schemas/world.zod";
+
+interface AmbientProfile {
+  droneFreqs: readonly [number, number];
+  chimeScale: readonly number[];
+  filterHz: number;
+  chimeIntervalMs: number;
+  waveform: OscillatorType;
+}
+
+const AMBIENT_PROFILES: Record<WorldId, AmbientProfile> = {
+  "abyssal-sanctum": {
+    droneFreqs: [110, 164.81],
+    chimeScale: [293.66, 329.63, 392, 440, 523.25],
+    filterHz: 420,
+    chimeIntervalMs: 5200,
+    waveform: "sine",
+  },
+  "sunken-jade": {
+    droneFreqs: [116.54, 174.61],
+    chimeScale: [311.13, 349.23, 415.3, 466.16, 554.37],
+    filterHz: 460,
+    chimeIntervalMs: 5000,
+    waveform: "sine",
+  },
+  "ember-forge": {
+    droneFreqs: [98, 146.83],
+    chimeScale: [261.63, 293.66, 349.23, 392, 440],
+    filterHz: 380,
+    chimeIntervalMs: 5600,
+    waveform: "triangle",
+  },
+  "echo-caverns": {
+    droneFreqs: [138.59, 207.65],
+    chimeScale: [369.99, 415.3, 493.88, 554.37, 659.25],
+    filterHz: 620,
+    chimeIntervalMs: 4600,
+    waveform: "triangle",
+  },
+  "astral-observatory": {
+    droneFreqs: [123.47, 185],
+    chimeScale: [329.63, 369.99, 440, 493.88, 659.25],
+    filterHz: 520,
+    chimeIntervalMs: 5100,
+    waveform: "sine",
+  },
+  "runestone-citadel": {
+    droneFreqs: [130.81, 196],
+    chimeScale: [392, 440, 493.88, 587.33, 659.25],
+    filterHz: 560,
+    chimeIntervalMs: 4900,
+    waveform: "sine",
+  },
+  "masters-sanctum": {
+    droneFreqs: [146.83, 220],
+    chimeScale: [440, 493.88, 587.33, 659.25, 783.99],
+    filterHz: 640,
+    chimeIntervalMs: 4700,
+    waveform: "sine",
+  },
+};
 
 interface ToneProfile {
   frequencies: readonly number[];
@@ -100,6 +161,13 @@ const SOUND_PROFILES: Record<SoundId, ToneProfile> = {
     waveform: "sine",
     gainScale: 0.8,
   },
+  badge: {
+    frequencies: [523.25, 659.25, 783.99, 1046.5, 1318.5],
+    durationSec: 0.13,
+    stepGapSec: 0.07,
+    waveform: "sine",
+    gainScale: 0.85,
+  },
   win: {
     frequencies: [523.25, 659.25, 783.99, 1046.5],
     durationSec: 0.14,
@@ -133,8 +201,14 @@ interface WindowWithWebkitAudio {
 export class WebAudioAdapter implements AudioPort {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private ambientGain: GainNode | null = null;
+  private ambientOscs: OscillatorNode[] = [];
+  private ambientFilter: BiquadFilterNode | null = null;
+  private ambientChimeTimer: ReturnType<typeof setInterval> | null = null;
+  private activeWorldId: WorldId | null = null;
   private muted = false;
-  private volume = 0.35;
+  private ambientMuted = false;
+  private volume = 0.45;
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") {
@@ -216,6 +290,10 @@ export class WebAudioAdapter implements AudioPort {
     }
   }
 
+  getVolume(): number {
+    return this.volume;
+  }
+
   setMuted(muted: boolean): void {
     this.muted = muted;
     if (this.masterGain && this.ctx) {
@@ -231,7 +309,154 @@ export class WebAudioAdapter implements AudioPort {
     return this.muted;
   }
 
+  private playAmbientChime(profile: AmbientProfile): void {
+    if (this.muted || this.ambientMuted || !this.ctx || !this.ambientGain) {
+      return;
+    }
+    if (this.ctx.state !== "running") {
+      return;
+    }
+    const freq =
+      profile.chimeScale[Math.floor(Math.random() * profile.chimeScale.length)] ??
+      profile.chimeScale[0] ??
+      392;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const noteGain = this.ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(freq, now);
+
+    noteGain.gain.setValueAtTime(0.0001, now);
+    noteGain.gain.exponentialRampToValueAtTime(0.18, now + 0.35);
+    noteGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+    osc.connect(noteGain);
+    noteGain.connect(this.ambientGain);
+    osc.onended = () => {
+      osc.disconnect();
+      noteGain.disconnect();
+    };
+    osc.start(now);
+    osc.stop(now + 2.5);
+  }
+
+  startAmbient(worldId: WorldId): void {
+    if (this.activeWorldId === worldId && this.ambientOscs.length > 0) {
+      if (this.ambientGain && this.ctx) {
+        this.ambientGain.gain.setTargetAtTime(
+          this.ambientMuted ? 0 : 0.14,
+          this.ctx.currentTime,
+          0.25,
+        );
+      }
+      return;
+    }
+
+    this.stopAmbient();
+    this.activeWorldId = worldId;
+
+    if (this.ambientMuted) {
+      return;
+    }
+
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) {
+      return;
+    }
+
+    const profile = AMBIENT_PROFILES[worldId] ?? AMBIENT_PROFILES["abyssal-sanctum"];
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(profile.filterHz, ctx.currentTime);
+
+    const ambGain = ctx.createGain();
+    ambGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    ambGain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 1.2);
+
+    filter.connect(ambGain);
+    ambGain.connect(this.masterGain);
+
+    const oscs: OscillatorNode[] = [];
+    for (const [idx, freq] of profile.droneFreqs.entries()) {
+      const osc = ctx.createOscillator();
+      osc.type = profile.waveform;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      osc.detune.setValueAtTime(idx === 0 ? -4 : 4, ctx.currentTime);
+      osc.connect(filter);
+      osc.start(ctx.currentTime);
+      oscs.push(osc);
+    }
+
+    this.ambientFilter = filter;
+    this.ambientGain = ambGain;
+    this.ambientOscs = oscs;
+    this.ambientChimeTimer = setInterval(() => {
+      this.playAmbientChime(profile);
+    }, profile.chimeIntervalMs);
+  }
+
+  stopAmbient(): void {
+    if (this.ambientChimeTimer !== null) {
+      clearInterval(this.ambientChimeTimer);
+      this.ambientChimeTimer = null;
+    }
+    for (const osc of this.ambientOscs) {
+      try {
+        osc.stop();
+        osc.disconnect();
+      } catch {
+        // Ignore already-stopped oscillator
+      }
+    }
+    this.ambientOscs = [];
+    if (this.ambientFilter) {
+      try {
+        this.ambientFilter.disconnect();
+      } catch {
+        // Ignore
+      }
+      this.ambientFilter = null;
+    }
+    if (this.ambientGain) {
+      try {
+        this.ambientGain.disconnect();
+      } catch {
+        // Ignore
+      }
+      this.ambientGain = null;
+    }
+    this.activeWorldId = null;
+  }
+
+  setAmbientMuted(muted: boolean): void {
+    this.ambientMuted = muted;
+    if (muted) {
+      const prevWorld = this.activeWorldId;
+      this.stopAmbient();
+      this.activeWorldId = prevWorld;
+    } else if (this.activeWorldId) {
+      const worldId = this.activeWorldId;
+      this.activeWorldId = null;
+      this.startAmbient(worldId);
+    }
+  }
+
+  isAmbientMuted(): boolean {
+    return this.ambientMuted;
+  }
+
+  setMusicIntensity(_intensity: number): void {
+    // Procedural fallback ignores stem intensity
+  }
+
+  setMusicDucked(ducked: boolean): void {
+    if (this.ambientGain && this.ctx && !this.ambientMuted) {
+      this.ambientGain.gain.setTargetAtTime(ducked ? 0.045 : 0.14, this.ctx.currentTime, 0.18);
+    }
+  }
+
   dispose(): void {
+    this.stopAmbient();
     if (this.ctx) {
       this.masterGain?.disconnect();
       void this.ctx.close().catch(() => {});

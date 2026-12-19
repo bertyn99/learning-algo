@@ -1,7 +1,7 @@
 import { addPlugin, createResolver, defineNuxtModule } from "@nuxt/kit";
 
 export interface AudioEngineOptions {
-  driver: "webaudio" | "silent";
+  driver: "nkzw" | "webaudio" | "silent";
 }
 
 export default defineNuxtModule<AudioEngineOptions>({
@@ -10,7 +10,7 @@ export default defineNuxtModule<AudioEngineOptions>({
     configKey: "logicbotAudio",
   },
   defaults: {
-    driver: "webaudio",
+    driver: "nkzw",
   },
   setup(options, nuxt) {
     const resolver = createResolver(import.meta.url);

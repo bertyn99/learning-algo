@@ -6,6 +6,7 @@ export default defineNuxtConfig({
     "@pinia/nuxt",
     "@vueuse/nuxt",
     "@nuxtjs/i18n",
+    "@vite-pwa/nuxt",
     "vite-hub/nuxt",
   ],
 
@@ -91,6 +92,57 @@ export default defineNuxtConfig({
   },
 
   logicbotAudio: {
-    driver: "webaudio",
+    driver: "nkzw",
+  },
+
+  pwa: {
+    registerType: "autoUpdate",
+    manifest: {
+      name: "Algorune — Sanctuaire Algorithmique",
+      short_name: "Algorune",
+      description:
+        "Apprends l'algorithmique par le jeu au cœur de sanctuaires runiques : boucles, conditions, variables et commandes vocales.",
+      start_url: "/",
+      scope: "/",
+      display: "standalone",
+      orientation: "any",
+      background_color: "#0B0E17",
+      theme_color: "#0B0E17",
+      categories: ["education", "games"],
+      icons: [
+        {
+          src: "/icon.svg",
+          sizes: "any",
+          type: "image/svg+xml",
+          purpose: "any maskable",
+        },
+      ],
+      shortcuts: [
+        {
+          name: "Jouer / Play",
+          short_name: "Jouer",
+          url: "/play",
+          icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+        },
+      ],
+    },
+    workbox: {
+      globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,json}"],
+      navigateFallback: null,
+      navigateFallbackDenylist: [/^\/api\//],
+      runtimeCaching: [
+        {
+          urlPattern: ({ url }) => url.pathname.startsWith("/api/"),
+          handler: "NetworkOnly",
+        },
+      ],
+    },
+    client: {
+      installPrompt: true,
+    },
+    devOptions: {
+      enabled: false,
+      type: "module",
+    },
   },
 });

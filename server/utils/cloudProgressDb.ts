@@ -2,6 +2,7 @@ import type { H3Event } from "h3";
 import type { CloudUserSummary } from "#shared/schemas/cloudProgress.zod";
 import type { ProgressSave } from "#shared/schemas/progress.zod";
 import { deleteCookie, getCookie, setCookie } from "h3";
+import { evaluateAchievements } from "#shared/engine/achievements";
 import { computeProgressStats, mergeProgressSaves } from "#shared/engine/progressMerge";
 import { createDefaultProgressSave, migrateProgress } from "#shared/schemas/progress.zod";
 
@@ -29,6 +30,7 @@ export interface StoredUserRecord {
   total_stars: number;
   completed_levels: number;
   runic_seals_count: number;
+  achievements_count?: number;
   progress_json: string;
   created_at: string;
   updated_at: string;
@@ -162,6 +164,7 @@ export function toCloudUserSummary(record: StoredUserRecord): CloudUserSummary {
     totalStars: record.total_stars,
     completedLevels: record.completed_levels,
     runicSealsCount: record.runic_seals_count,
+    achievementsCount: record.achievements_count ?? 0,
     updatedAt: record.updated_at,
   };
 }
@@ -246,6 +249,26 @@ function buildLevelScoreUpserts(
   return stmts;
 }
 
+function buildAchievementUpserts(
+  db: D1DatabaseLike,
+  userId: string,
+  progress: ProgressSave,
+): D1PreparedStatementLike[] {
+  const stmts: D1PreparedStatementLike[] = [];
+  for (const item of progress.achievements ?? []) {
+    stmts.push(
+      db
+        .prepare(
+          `INSERT INTO user_achievements (user_id, badge_id, unlocked_at)
+           VALUES (?, ?, ?)
+           ON CONFLICT(user_id, badge_id) DO NOTHING`,
+        )
+        .bind(userId, item.id, item.unlockedAt),
+    );
+  }
+  return stmts;
+}
+
 export async function createUserWithProgress(
   event: H3Event,
   params: {
@@ -258,7 +281,12 @@ export async function createUserWithProgress(
   const now = new Date().toISOString();
   const displayName = params.username.trim();
   const lower = displayName.toLowerCase();
-  const stats = computeProgressStats(params.progress);
+  const { achievements } = evaluateAchievements(params.progress, now);
+  const normalizedProgress: ProgressSave = {
+    ...params.progress,
+    achievements,
+  };
+  const stats = computeProgressStats(normalizedProgress);
   const record: StoredUserRecord = {
     id: crypto.randomUUID(),
     username_lower: lower,
@@ -269,7 +297,8 @@ export async function createUserWithProgress(
     total_stars: stats.totalStars,
     completed_levels: stats.completedLevels,
     runic_seals_count: stats.runicSealsCount,
-    progress_json: JSON.stringify(params.progress),
+    achievements_count: achievements.length,
+    progress_json: JSON.stringify(normalizedProgress),
     created_at: now,
     updated_at: now,
   };
@@ -284,9 +313,9 @@ export async function createUserWithProgress(
     .prepare(
       `INSERT INTO users (
         id, username_lower, display_name, pin_hash, session_token_hash,
-        total_points, total_stars, completed_levels, runic_seals_count,
+        total_points, total_stars, completed_levels, runic_seals_count, achievements_count,
         progress_json, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       record.id,
@@ -298,13 +327,15 @@ export async function createUserWithProgress(
       record.total_stars,
       record.completed_levels,
       record.runic_seals_count,
+      record.achievements_count ?? 0,
       record.progress_json,
       record.created_at,
       record.updated_at,
     );
 
-  const scoreStmts = buildLevelScoreUpserts(db, record.id, params.progress);
-  await db.batch([insertUser, ...scoreStmts]);
+  const scoreStmts = buildLevelScoreUpserts(db, record.id, normalizedProgress);
+  const badgeStmts = buildAchievementUpserts(db, record.id, normalizedProgress);
+  await db.batch([insertUser, ...scoreStmts, ...badgeStmts]);
   return record;
 }
 
@@ -329,6 +360,7 @@ export async function mergeAndUpdateUserProgress(
     total_stars: stats.totalStars,
     completed_levels: stats.completedLevels,
     runic_seals_count: stats.runicSealsCount,
+    achievements_count: mergedProgress.achievements?.length ?? 0,
     progress_json: JSON.stringify(mergedProgress),
     updated_at: now,
   };
@@ -347,6 +379,7 @@ export async function mergeAndUpdateUserProgress(
         total_stars = ?,
         completed_levels = ?,
         runic_seals_count = ?,
+        achievements_count = ?,
         progress_json = ?,
         updated_at = ?
       WHERE id = ?`,
@@ -357,13 +390,15 @@ export async function mergeAndUpdateUserProgress(
       updated.total_stars,
       updated.completed_levels,
       updated.runic_seals_count,
+      updated.achievements_count ?? 0,
       updated.progress_json,
       updated.updated_at,
       updated.id,
     );
 
   const scoreStmts = buildLevelScoreUpserts(db, updated.id, mergedProgress);
-  await db.batch([updateUser, ...scoreStmts]);
+  const badgeStmts = buildAchievementUpserts(db, updated.id, mergedProgress);
+  await db.batch([updateUser, ...scoreStmts, ...badgeStmts]);
   return { record: updated, mergedProgress };
 }
 

@@ -30,6 +30,7 @@ export const CloudUserSummarySchema = z.object({
   totalStars: z.number().int().min(0),
   completedLevels: z.number().int().min(0),
   runicSealsCount: z.number().int().min(0),
+  achievementsCount: z.number().int().min(0).default(0),
   updatedAt: z.string(),
 });
 

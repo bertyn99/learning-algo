@@ -2,19 +2,27 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
+import AchievementsButton from "~/components/game/AchievementsButton.vue";
+import AudioControlButton from "~/components/game/AudioControlButton.vue";
 import CloudProfileButton from "~/components/game/CloudProfileButton.vue";
+import { usePwaOffline } from "~/composables/usePwaOffline";
 
 const route = useRoute();
 const { locale, setLocale, t } = useI18n();
 const localeHead = useLocaleHead({ dir: true, lang: true, seo: true });
+const { isOnline, canInstall, promptInstall } = usePwaOffline();
 
 useHead(() => ({
   meta: [
     { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+    { name: "apple-mobile-web-app-capable", content: "yes" },
+    { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+    { name: "apple-mobile-web-app-title", content: "Algorune" },
     ...(localeHead.value.meta ?? []),
   ],
   link: [
     { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
+    { rel: "apple-touch-icon", href: "/icon.svg" },
     { rel: "icon", href: "/favicon.ico" },
     ...(localeHead.value.link ?? []),
   ],
@@ -69,6 +77,18 @@ const menuLinks = computed(() => [
 
 <template>
   <UApp>
+    <NuxtPwaManifest />
+    <!-- Subtle Offline Indicator Pill -->
+    <div
+      v-if="!isOnline"
+      data-testid="offline-banner"
+      role="status"
+      class="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] right-3 z-50 inline-flex items-center gap-1.5 rounded-full border border-amber-400/50 bg-[#141928]/95 px-3 py-1 font-mono text-[11px] font-bold text-amber-200 shadow-lg backdrop-blur-md"
+    >
+      <UIcon name="i-ph-wifi-slash-bold" class="w-3.5 h-3.5 text-amber-300" />
+      <span>{{ t("pwa.offline") }}</span>
+    </div>
+
     <!-- Floating glass island nav (landing only) -->
     <header
       v-if="!isWorkspacePage"
@@ -92,6 +112,20 @@ const menuLinks = computed(() => [
         </div>
 
         <div class="flex items-center gap-2">
+          <button
+            v-if="canInstall"
+            type="button"
+            data-testid="pwa-install-btn"
+            :title="t('pwa.install')"
+            class="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-full px-3 font-mono text-xs font-bold text-mint-200 bg-mint-300/10 ring-1 ring-mint-300/35 transition-colors hover:bg-mint-300/20 cursor-pointer"
+            @click="promptInstall"
+          >
+            <UIcon name="i-ph-download-simple-bold" class="h-3.5 w-3.5" />
+            <span>{{ t("pwa.install") }}</span>
+          </button>
+
+          <AudioControlButton />
+          <AchievementsButton />
           <CloudProfileButton />
 
           <button

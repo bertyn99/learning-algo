@@ -1,3 +1,5 @@
+import type { WorldId } from "../schemas/world.zod";
+
 export type SoundId =
   | "move"
   | "turn"
@@ -12,6 +14,7 @@ export type SoundId =
   | "if_false"
   | "crystal"
   | "whisper_unlock"
+  | "badge"
   | "win"
   | "fail"
   | "click";
@@ -21,4 +24,11 @@ export interface AudioPort {
   setMuted: (muted: boolean) => void;
   isMuted: () => boolean;
   setVolume: (volume: number) => void;
+  getVolume: () => number;
+  startAmbient: (worldId: WorldId) => void;
+  stopAmbient: () => void;
+  setAmbientMuted: (muted: boolean) => void;
+  isAmbientMuted: () => boolean;
+  setMusicIntensity: (intensity: number) => void;
+  setMusicDucked: (ducked: boolean) => void;
 }

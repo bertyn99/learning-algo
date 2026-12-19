@@ -1,4 +1,5 @@
-import { getCurrentScope, onScopeDispose, ref } from "vue";
+import { getCurrentScope, onScopeDispose, ref, watch } from "vue";
+import { useAudioSettings } from "~/composables/useAudioSettings";
 
 interface TtsApiResponse {
   ok?: boolean;
@@ -10,6 +11,11 @@ interface TtsApiResponse {
 export function useVoiceOutput() {
   const isSpeaking = ref(false);
   const muted = ref(false);
+  const audioSettings = useAudioSettings();
+
+  watch(isSpeaking, (speaking) => {
+    audioSettings.setMusicDucked(speaking);
+  });
 
   let activeAudio: HTMLAudioElement | null = null;
   let activeAbort: AbortController | null = null;
@@ -35,9 +41,10 @@ export function useVoiceOutput() {
       }
     }
     isSpeaking.value = false;
+    audioSettings.setMusicDucked(false);
   }
 
-  function speakWithBrowser(text: string, lang: "fr" | "en", seq: number): void {
+  function speakWithBrowser(text: string, lang: "fr" | "en", seq: number, volume = 1): void {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       if (seq === speakSeq) {
         isSpeaking.value = false;
@@ -48,7 +55,8 @@ export function useVoiceOutput() {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = lang === "en" ? "en-US" : "fr-FR";
-      utter.rate = 1.02;
+      utter.rate = 0.98;
+      utter.volume = Math.max(0, Math.min(1, volume));
       utter.onend = () => {
         if (seq === speakSeq) {
           isSpeaking.value = false;
@@ -69,7 +77,13 @@ export function useVoiceOutput() {
 
   async function speak(text: string, lang: "fr" | "en" = "fr"): Promise<void> {
     const trimmed = text.trim().slice(0, 80);
-    if (muted.value || !trimmed || typeof window === "undefined") {
+    if (
+      muted.value ||
+      audioSettings.muted.value ||
+      audioSettings.volume.value <= 0 ||
+      !trimmed ||
+      typeof window === "undefined"
+    ) {
       return;
     }
 
@@ -78,6 +92,7 @@ export function useVoiceOutput() {
     const controller = new AbortController();
     activeAbort = controller;
     isSpeaking.value = true;
+    const effectiveVolume = Math.max(0, Math.min(1, audioSettings.volume.value));
 
     let data: TtsApiResponse | null = null;
     try {
@@ -103,7 +118,7 @@ export function useVoiceOutput() {
       if (seq !== speakSeq) {
         return;
       }
-      speakWithBrowser(trimmed, lang, seq);
+      speakWithBrowser(trimmed, lang, seq, effectiveVolume);
       return;
     }
 
@@ -119,6 +134,7 @@ export function useVoiceOutput() {
 
     if (data?.url) {
       const audio = new Audio(data.url);
+      audio.volume = effectiveVolume;
       activeAudio = audio;
       audio.onended = () => {
         if (seq === speakSeq) {
@@ -129,7 +145,7 @@ export function useVoiceOutput() {
       audio.onerror = () => {
         if (seq === speakSeq) {
           activeAudio = null;
-          speakWithBrowser(trimmed, lang, seq);
+          speakWithBrowser(trimmed, lang, seq, effectiveVolume);
         }
       };
       try {
@@ -140,12 +156,12 @@ export function useVoiceOutput() {
           return;
         }
         activeAudio = null;
-        speakWithBrowser(trimmed, lang, seq);
+        speakWithBrowser(trimmed, lang, seq, effectiveVolume);
         return;
       }
     }
 
-    speakWithBrowser(trimmed, lang, seq);
+    speakWithBrowser(trimmed, lang, seq, effectiveVolume);
   }
 
   if (getCurrentScope()) {

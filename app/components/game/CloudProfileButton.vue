@@ -12,7 +12,7 @@ const props = withDefaults(
   },
 );
 
-const { t } = useI18n();
+const { locale, setLocale, t } = useI18n();
 const progressStore = useProgressStore();
 const toast = useToast();
 
@@ -92,36 +92,38 @@ async function handleDisconnect(): Promise<void> {
 
 <template>
   <div class="inline-flex items-center">
-    <button
-      type="button"
+    <UButton
       data-testid="cloud-profile-btn"
+      :icon="cloudUser ? 'i-ph-user-check-bold' : 'i-ph-user-circle-bold'"
+      variant="ghost"
+      color="neutral"
+      size="xs"
       :aria-label="
         cloudUser ? `@${cloudUser.username} (${cloudUser.totalPoints} pts)` : t('cloud.connect')
       "
       :title="
         cloudUser ? `@${cloudUser.username} · ${cloudUser.totalPoints} pts` : t('cloud.connect')
       "
-      class="relative inline-flex items-center justify-center transition-colors cursor-pointer shrink-0"
+      class="relative justify-center cursor-pointer shrink-0 p-0"
       :class="
         props.compact
-          ? 'w-7 h-7 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)]'
-          : 'w-9 h-9 rounded-full bg-white/5 text-stone-100 ring-1 ring-white/15 hover:bg-white/10 hover:ring-mint-300/40'
+          ? 'w-7 h-7 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] hover:bg-[#0E111B] active:bg-[#0E111B] tap-target-expand'
+          : 'w-9 h-9 rounded-full bg-white/5 text-stone-100 ring-1 ring-white/15 hover:bg-white/10 hover:ring-mint-300/40 active:bg-white/5'
       "
-      @click="openModal"
-    >
-      <UIcon
-        :name="cloudUser ? 'i-ph-user-check-bold' : 'i-ph-user-circle-bold'"
-        :class="[
+      :ui="{
+        leadingIcon: [
           props.compact ? 'w-3.5 h-3.5' : 'w-4 h-4',
           cloudUser ? 'text-mint-300' : 'text-stone-200',
-        ]"
-      />
+        ],
+      }"
+      @click="openModal"
+    >
       <span
         v-if="cloudUser"
         class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-[#0E111B]"
         :class="isSyncing ? 'animate-pulse' : ''"
       />
-    </button>
+    </UButton>
 
     <UModal
       v-model:open="isModalOpen"
@@ -268,6 +270,42 @@ async function handleDisconnect(): Promise<void> {
             {{ t("cloud.submit") }}
           </UButton>
         </form>
+
+        <!-- Profile Preferences: Language Switcher -->
+        <div class="mt-4 pt-3 border-t border-[#252E4C] flex items-center justify-between gap-2">
+          <span class="flex items-center gap-1.5 text-xs font-mono text-stone-300">
+            <UIcon name="i-ph-translate-bold" class="w-3.5 h-3.5 text-mint-300" />
+            {{ t("cloud.language") }}
+          </span>
+          <div class="inline-flex rounded-lg border border-[#2C3757] bg-[#0E111B] p-0.5">
+            <button
+              type="button"
+              data-testid="profile-lang-fr"
+              class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition-colors cursor-pointer"
+              :class="
+                locale.startsWith('fr')
+                  ? 'bg-mint-300 text-[#0B0E17]'
+                  : 'text-stone-400 hover:text-stone-200'
+              "
+              @click="setLocale('fr')"
+            >
+              FR
+            </button>
+            <button
+              type="button"
+              data-testid="profile-lang-en"
+              class="px-2.5 py-1 rounded-md font-mono text-[11px] font-bold transition-colors cursor-pointer"
+              :class="
+                locale.startsWith('en')
+                  ? 'bg-mint-300 text-[#0B0E17]'
+                  : 'text-stone-400 hover:text-stone-200'
+              "
+              @click="setLocale('en')"
+            >
+              EN
+            </button>
+          </div>
+        </div>
       </template>
     </UModal>
   </div>

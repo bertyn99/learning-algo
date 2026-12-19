@@ -1,9 +1,11 @@
+import type { AchievementId } from "#shared/engine/achievements";
 import type { ProgressRepository, TelemetryRepository } from "#shared/ports/storage.port";
 import type { CloudUserSummary } from "#shared/schemas/cloudProgress.zod";
-import type { LevelProgress, ProgressSave } from "#shared/schemas/progress.zod";
+import type { AchievementUnlock, LevelProgress, ProgressSave } from "#shared/schemas/progress.zod";
 import type { TelemetryEvent } from "#shared/schemas/telemetry.zod";
 import type { BigOSeal, RunicSealKind, WorldId } from "~/types/game";
 import { defineStore, getActivePinia } from "pinia";
+import { evaluateAchievements } from "#shared/engine/achievements";
 import { mergeProgressSaves } from "#shared/engine/progressMerge";
 import {
   CloudConnectResponseSchema,
@@ -191,6 +193,8 @@ export const useProgressStore = defineStore("progress", {
     cloudUser: null as CloudUserSummary | null,
     cloudSyncStatus: "idle" as "idle" | "syncing" | "synced" | "error",
     cloudChecked: false,
+    pendingCloudSync: false,
+    recentBadgeUnlocks: [] as AchievementId[],
   }),
 
   getters: {
@@ -205,6 +209,10 @@ export const useProgressStore = defineStore("progress", {
       (levelId: number): number => {
         return state.attemptsByLevel[levelId] ?? 0;
       },
+
+    unlockedAchievements: (state): AchievementUnlock[] => {
+      return state.saveData.achievements ?? [];
+    },
   },
 
   actions: {
@@ -220,7 +228,11 @@ export const useProgressStore = defineStore("progress", {
           this.newerVersionBlocked = true;
         } else {
           this.newerVersionBlocked = false;
-          this.saveData = loaded;
+          const { achievements } = evaluateAchievements(loaded);
+          this.saveData = {
+            ...loaded,
+            achievements,
+          };
         }
         this.loaded = true;
         return this.saveData;
@@ -327,11 +339,27 @@ export const useProgressStore = defineStore("progress", {
         }
       }
 
+      const { achievements, newlyUnlocked } = evaluateAchievements(this.saveData, nowIso);
+      this.saveData.achievements = achievements;
+      if (newlyUnlocked.length > 0) {
+        this.recentBadgeUnlocks = [...this.recentBadgeUnlocks, ...newlyUnlocked];
+      }
+
       await this.save();
       if (this.cloudUser) {
-        void this.syncCloud();
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          this.pendingCloudSync = true;
+        } else {
+          void this.syncCloud();
+        }
       }
       return nextProgress;
+    },
+
+    consumeRecentBadgeUnlocks(): AchievementId[] {
+      const copy = [...this.recentBadgeUnlocks];
+      this.recentBadgeUnlocks = [];
+      return copy;
     },
 
     async checkCloudSession(): Promise<void> {
@@ -356,7 +384,10 @@ export const useProgressStore = defineStore("progress", {
         }
         const merged = mergeProgressSaves(this.saveData, parsed.data.progress);
         const localHadMore =
-          JSON.stringify(merged.levels) !== JSON.stringify(parsed.data.progress.levels);
+          JSON.stringify(merged.levels) !== JSON.stringify(parsed.data.progress.levels) ||
+          JSON.stringify(merged.achievements) !==
+            JSON.stringify(parsed.data.progress.achievements) ||
+          merged.streak.count !== parsed.data.progress.streak.count;
         this.saveData = merged;
         this.cloudUser = parsed.data.user;
         this.cloudSyncStatus = "synced";
@@ -441,21 +472,26 @@ export const useProgressStore = defineStore("progress", {
         }
         if (!res.ok) {
           this.cloudSyncStatus = "error";
+          this.pendingCloudSync = true;
           return false;
         }
         const json: unknown = await res.json();
         const parsed = CloudSyncResponseSchema.safeParse(json);
         if (!parsed.success) {
           this.cloudSyncStatus = "error";
+          this.pendingCloudSync = true;
           return false;
         }
-        this.saveData = parsed.data.progress;
+        // Merge instead of overwriting so completions recorded while PUT was in flight are never lost
+        this.saveData = mergeProgressSaves(this.saveData, parsed.data.progress);
         this.cloudUser = parsed.data.user;
         this.cloudSyncStatus = "synced";
+        this.pendingCloudSync = false;
         await this.save();
         return true;
       } catch {
         this.cloudSyncStatus = "error";
+        this.pendingCloudSync = true;
         return false;
       }
     },

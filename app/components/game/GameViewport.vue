@@ -424,14 +424,14 @@ const stoneGridStyle = computed(() => ({
       v-if="containerWidth === 0 || containerWidth >= 220"
       data-testid="camera-rotate-pill"
       class="absolute z-20 flex items-center gap-1 px-1.5 py-1 rounded-md bg-[#0E111B]/90 border border-[#252E4C] shadow-lg"
-      :class="props.fullBleed ? 'bottom-16 right-3 sm:bottom-14 sm:right-4' : 'bottom-3 right-3'"
+      :class="props.fullBleed ? 'bottom-[96px] right-3 sm:bottom-[88px] sm:right-4' : 'bottom-3 right-3'"
     >
       <button
         type="button"
         data-testid="camera-rotate-left-btn"
         :aria-label="t('controls.rotateLeft')"
         :title="t('controls.rotateLeft')"
-        class="w-6 h-6 rounded-sm flex items-center justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-[#181D2E] transition-colors cursor-pointer"
+        class="w-6 h-6 rounded-sm flex items-center justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-[#181D2E] transition-colors cursor-pointer max-sm:w-11 max-sm:h-11"
         @click="rotateCameraLeft"
       >
         <UIcon name="i-ph-arrow-counter-clockwise-bold" class="w-3.5 h-3.5" />
@@ -441,7 +441,7 @@ const stoneGridStyle = computed(() => ({
         data-testid="camera-rotate-reset-btn"
         :aria-label="t('controls.rotateReset')"
         :title="t('controls.rotateReset')"
-        class="px-1 text-[10px] font-mono font-bold tabular-nums cursor-pointer transition-colors"
+        class="px-1 text-[10px] font-mono font-bold tabular-nums cursor-pointer transition-colors max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2"
         :class="
           cameraRotation === 0
             ? 'text-stone-400 hover:text-stone-200'
@@ -456,7 +456,7 @@ const stoneGridStyle = computed(() => ({
         data-testid="camera-rotate-right-btn"
         :aria-label="t('controls.rotateRight')"
         :title="t('controls.rotateRight')"
-        class="w-6 h-6 rounded-sm flex items-center justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-[#181D2E] transition-colors cursor-pointer"
+        class="w-6 h-6 rounded-sm flex items-center justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-[#181D2E] transition-colors cursor-pointer max-sm:w-11 max-sm:h-11"
         @click="rotateCameraRight"
       >
         <UIcon name="i-ph-arrow-clockwise-bold" class="w-3.5 h-3.5" />

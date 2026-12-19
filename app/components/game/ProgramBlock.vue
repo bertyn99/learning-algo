@@ -453,9 +453,9 @@ function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
 
 <template>
   <div
-    class="stone-chip program-block-card flex flex-col p-2 rounded-md cursor-move group relative min-h-[40px] min-w-0"
-    :data-focused-container="isFocusedContainer ? 'true' : undefined"
+    class="stone-chip program-block-card flex flex-col cursor-move group relative min-w-0"
     :class="[
+      block.type === 'COMMAND' ? 'p-1.5 rounded-full min-h-[36px]' : 'p-2 rounded-md min-h-[40px]',
       blockSurfaceClass,
       isDragging && draggedIndex === index ? 'opacity-50 scale-95' : 'hover:brightness-110',
       isActive
@@ -468,6 +468,7 @@ function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
         ? 'ring-2 ring-violet-400 shadow-[0_0_16px_rgba(192,132,252,0.32)] z-10'
         : '',
     ]"
+    :data-focused-container="isFocusedContainer ? 'true' : undefined"
   >
     <!-- Step number badge -->
     <div
@@ -487,27 +488,25 @@ function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
     <button
       type="button"
       aria-label="Remove block"
-      class="program-block-delete absolute -top-1.5 -right-1.5 w-5 h-5 max-sm:w-11 max-sm:h-11 sm:w-4 sm:h-4 bg-red-600/95 hover:bg-red-500 border border-[#0B0E17] text-white rounded-full flex items-center justify-center opacity-80 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 shadow z-30 cursor-pointer"
+      class="program-block-delete absolute -top-1 -right-1 w-4 h-4 bg-red-600/95 hover:bg-red-500 border border-[#0B0E17] text-white rounded-full flex items-center justify-center opacity-80 sm:opacity-0 group-hover:opacity-100 focus:opacity-100 shadow z-30 cursor-pointer"
       @click.stop="emit('remove', block.id)"
     >
-      <UIcon name="i-ph-x-bold" class="w-2.5 h-2.5" />
+      <UIcon name="i-ph-x-bold" class="w-2 h-2" />
     </button>
 
     <!-- Block Content -->
     <div class="flex flex-col flex-1 pl-1 min-w-0">
-      <!-- 1. Primitive Command -->
+      <!-- 1. Primitive Command (compact: icon + medallion only) -->
       <template v-if="block.type === 'COMMAND'">
-        <div class="flex items-center gap-2 py-0.5 pr-5">
+        <div
+          class="flex items-center justify-center gap-1.5 py-0.5 pr-5"
+          :title="commandConfig[block.command].label"
+        >
           <RuneMedallion family="sequence" :active="isActive" size="sm" />
           <UIcon
             :name="commandConfig[block.command].icon"
             class="w-4 h-4 text-stone-100 shrink-0"
           />
-          <span
-            class="font-mono font-bold uppercase text-[10px] tracking-wider text-stone-100 leading-none truncate"
-          >
-            {{ commandConfig[block.command].label }}
-          </span>
         </div>
       </template>
 

@@ -199,6 +199,26 @@
   padding-left: env(safe-area-inset-left, 0px);
 }
 
+/* Keeps compact header buttons visually small on mobile while extending their
+   invisible touch target to a full 44x44px. Sibling buttons use a 16px gap on
+   mobile (max-sm:gap-4) so adjacent hit areas exactly touch at the gap
+   midpoint without overlapping. Disabled from the sm breakpoint up. */
+.tap-target-expand {
+  position: relative;
+}
+
+.tap-target-expand::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+
+@media (min-width: 640px) {
+  .tap-target-expand::after {
+    content: none;
+  }
+}
+
 .ruin-glow-mint,
 .glow-cyan {
   text-shadow: 0 0 14px rgba(140, 229, 198, 0.25);

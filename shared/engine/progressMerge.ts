@@ -2,6 +2,7 @@ import type { BigOSeal } from "../schemas/level.zod";
 import type { LevelProgress, ProgressSave, WorldProgress } from "../schemas/progress.zod";
 import type { WorldId } from "../schemas/world.zod";
 import { CURRENT_SAVE_VERSION } from "../schemas/progress.zod";
+import { evaluateAchievements, mergeAchievements } from "./achievements";
 
 const BIG_O_SEAL_RANK: Record<BigOSeal, number> = {
   "O(n^2)": 0,
@@ -78,7 +79,7 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
         : remote.streak.lastPlayedDate
       : (local.streak.lastPlayedDate ?? remote.streak.lastPlayedDate);
 
-  return {
+  const combined: ProgressSave = {
     version: CURRENT_SAVE_VERSION,
     worlds: mergedWorlds,
     levels: mergedLevels,
@@ -93,6 +94,13 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
     claimedChests: Array.from(new Set([...remote.claimedChests, ...local.claimedChests])).sort(
       (x, y) => x - y,
     ),
+    achievements: mergeAchievements(local.achievements, remote.achievements),
+  };
+
+  const { achievements } = evaluateAchievements(combined);
+  return {
+    ...combined,
+    achievements,
   };
 }
 

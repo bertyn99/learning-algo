@@ -117,10 +117,10 @@ Each world is a distinct ancient ruin civilization built in the exact same hand-
 
 | Variant                              | Visual Specification (World 5)                                                                                                                                                                     |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Crystal Limestone (`H0`)**         | 2-tone checkerboard pairing muted plum-limestone (`#4B3B5E`) with deep cavern indigo (`#2B213B`), hairline acoustic crystal striations, and beveled stone edges.                                    |
+| **Crystal Limestone (`H0`)**         | 2-tone checkerboard pairing muted plum-limestone (`#4B3B5E`) with deep cavern indigo (`#2B213B`), hairline acoustic crystal striations, and beveled stone edges.                                   |
 | **Resonant Monolith (`H1`)**         | Carved indigo limestone block etched with concentric sound-ripple arcs faintly rimmed in electric coral (`#FB7185`).                                                                               |
-| **Stepped Cavern Shelf (`H2–H3`)**   | Multi-tiered crystalline limestone ledge with striated strata seams and tiny overhanging stalactite chips along the shadow edge.                                                                    |
-| **Teal Resonance Goal (`goal`)**     | Stepped plum-stone pedestal. **Unlit**: muted crimson-violet crystal bud. **Lit**: radiant resonant-teal (`#2DD4BF`) tuning crystal with coral (`#FB7185`) acoustic veins down the base.            |
+| **Stepped Cavern Shelf (`H2–H3`)**   | Multi-tiered crystalline limestone ledge with striated strata seams and tiny overhanging stalactite chips along the shadow edge.                                                                   |
+| **Teal Resonance Goal (`goal`)**     | Stepped plum-stone pedestal. **Unlit**: muted crimson-violet crystal bud. **Lit**: radiant resonant-teal (`#2DD4BF`) tuning crystal with coral (`#FB7185`) acoustic veins down the base.           |
 | **Echo Monolith (`echo_monolith`)**  | Carved standing acoustic obelisk with floating electric-coral (`#FB7185`) waveform rings; pulses gently when awaiting player `ASK` / `LISTEN` input.                                               |
 | **Whisper Gate (`whisper_gate`)**    | Twin striated limestone pillars holding a shimmering coral-and-teal (`#FB7185` / `#2DD4BF`) harmonic veil etched with speech-ripple glyphs; dissolves when the matching value is spoken via `SAY`. |
 | **Sensor Prism Tile (`sensorRune`)** | Recessed geometric glyph (`○ △ ◇ ⬡`) glowing in electric coral (`#FB7185`) and resonant teal (`#2DD4BF`) framed by acoustic corner chevrons.                                                       |
@@ -136,17 +136,17 @@ Each world is a distinct ancient ruin civilization built in the exact same hand-
 ![World 6 — Runestone Citadel](./assets/art-direction/world6_runestone_citadel.png)
 ![World 6 — Tile Variants Catalog](./assets/art-direction/world6_tiles_catalog.jpg)
 
-| Variant                                 | Visual Specification (World 6)                                                                                                                                                             |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Alabaster & Citadel Stone (`H0`)**    | 2-tone checkerboard contrasting cool alabaster-slate (`#5A526E`) with deep citadel stone (`#342F45`), edged with crisp gilded corner bevels (`#FBBF24`).                                     |
-| **Gilded Runestone Block (`H1`)**       | Monumental carved block inlaid with nested geometric procedure sigils and fine gold (`#FBBF24`) hairline channels.                                                                         |
-| **Stepped Citadel Spire (`H2–H3`)**     | Multi-tiered temple stonework with gilded horizontal band seams and chamfered alabaster corners; uses translucent cutaway arches when bridging `floor: 0`.                                 |
-| **Golden Spire Goal (`goal`)**          | Stepped alabaster-and-gold pedestal. **Unlit**: dormant bronze-slate spire. **Lit**: blazing radiant-gold (`#FBBF24`) and prismatic-cyan (`#E0F2FE`) crystal beacon.                       |
-| **Citadel Rune Switch (`switch`)**      | Raised gilded plinth featuring a nested procedure emblem glowing in gold (`#FBBF24`) with 4 prismatic-cyan (`#E0F2FE`) floor conduits.                                                     |
-| **Sovereign Barrier Gate (`door`)**     | Twin gilded alabaster pillars anchoring a translucent gold-and-ice (`#FBBF24` / `#E0F2FE`) lattice barrier etched with logic-gate runes.                                                   |
-| **Sensor Prism Tile (`sensorRune`)**    | Sharp recessed geometric rune (`○ △ ◇ ⬡`) outlined in high-contrast radiant gold (`#FBBF24`) and prismatic cyan (`#E0F2FE`).                                                               |
-| **Citadel Teleporter Pad (`teleport`)** | Concentric astrolabe-gold and prismatic-cyan rings inlaid with nested diamond cardinal markers.                                                                                            |
-| **Cracked Alabaster Slab (`cracked`)**  | Fractured citadel stone shards separated by bright gilded-cyan (`#FBBF24` / `#E0F2FE`) fissures that collapse after being stepped off.                                                     |
+| Variant                                 | Visual Specification (World 6)                                                                                                                                       |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Alabaster & Citadel Stone (`H0`)**    | 2-tone checkerboard contrasting cool alabaster-slate (`#5A526E`) with deep citadel stone (`#342F45`), edged with crisp gilded corner bevels (`#FBBF24`).             |
+| **Gilded Runestone Block (`H1`)**       | Monumental carved block inlaid with nested geometric procedure sigils and fine gold (`#FBBF24`) hairline channels.                                                   |
+| **Stepped Citadel Spire (`H2–H3`)**     | Multi-tiered temple stonework with gilded horizontal band seams and chamfered alabaster corners; uses translucent cutaway arches when bridging `floor: 0`.           |
+| **Golden Spire Goal (`goal`)**          | Stepped alabaster-and-gold pedestal. **Unlit**: dormant bronze-slate spire. **Lit**: blazing radiant-gold (`#FBBF24`) and prismatic-cyan (`#E0F2FE`) crystal beacon. |
+| **Citadel Rune Switch (`switch`)**      | Raised gilded plinth featuring a nested procedure emblem glowing in gold (`#FBBF24`) with 4 prismatic-cyan (`#E0F2FE`) floor conduits.                               |
+| **Sovereign Barrier Gate (`door`)**     | Twin gilded alabaster pillars anchoring a translucent gold-and-ice (`#FBBF24` / `#E0F2FE`) lattice barrier etched with logic-gate runes.                             |
+| **Sensor Prism Tile (`sensorRune`)**    | Sharp recessed geometric rune (`○ △ ◇ ⬡`) outlined in high-contrast radiant gold (`#FBBF24`) and prismatic cyan (`#E0F2FE`).                                         |
+| **Citadel Teleporter Pad (`teleport`)** | Concentric astrolabe-gold and prismatic-cyan rings inlaid with nested diamond cardinal markers.                                                                      |
+| **Cracked Alabaster Slab (`cracked`)**  | Fractured citadel stone shards separated by bright gilded-cyan (`#FBBF24` / `#E0F2FE`) fissures that collapse after being stepped off.                               |
 
 ### World 7 (Bonus Act) — The Master's Sanctum / Sanctuaire du Maître (`masters-sanctum`, Levels 37–40)
 
@@ -157,17 +157,17 @@ Each world is a distinct ancient ruin civilization built in the exact same hand-
 ![World 7 — The Master's Sanctum](./assets/art-direction/world7_masters_sanctum.png)
 ![World 7 — Tile Variants Catalog](./assets/art-direction/world7_tiles_catalog.jpg)
 
-| Variant                                 | Visual Specification (World 7)                                                                                                                                                                     |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Starlit Obsidian (`H0`)**             | 2-tone checkerboard pairing starlit slate (`#363A59`) with deep astral obsidian (`#1E2138`), flecked with sparse deterministic starlight pinpoints (`#E0F2FE`).                                    |
-| **Astral Monolith (`H1`)**              | Tall dark obsidian monolith carved with self-similar recursive spiral reliefs softly traced in iridescent violet (`#A78BFA`).                                                                      |
-| **Floating Void Terrace (`H2–H3`)**     | Multi-tiered suspended obsidian column with crisp starlight horizontal seams and subtle levitating stone motes beneath the base.                                                                   |
-| **Prismatic Crown Goal (`goal`)**       | Stepped starlit-obsidian pedestal. **Unlit**: dormant indigo prism. **Lit**: radiant starlight-prism (`#E0F2FE`) crystal crowned with an iridescent violet (`#A78BFA`) halo.                       |
-| **Probe Monolith (`probeMode: true`)**  | Faceted obsidian-and-starlight obelisk displaying live binary feedback glyphs (`+` / `−` / `✓`) in `#E0F2FE` and `#A78BFA` for the `O(log n)` Binary Vault.                                        |
-| **Astral Threshold Gate (`door`)**      | Twin obsidian pillars etched with binary halving ticks framing a translucent iridescent-violet (`#A78BFA`) and starlight (`#E0F2FE`) energy curtain.                                               |
-| **Sensor Prism Tile (`sensorRune`)**    | High-contrast recessed geometric glyph (`○ △ ◇ ⬡`) glowing in iridescent violet (`#A78BFA`) and crisp starlight (`#E0F2FE`).                                                                       |
-| **Sanctum Teleporter Pad (`teleport`)** | Concentric recursive-star rings in violet & starlight with 4 diamond void anchors.                                                                                                                 |
-| **Cracked Void Slab (`cracked`)**       | Shattered dark obsidian shards revealing bright starlight-violet (`#E0F2FE` / `#A78BFA`) abyssal light between the fractures.                                                                      |
+| Variant                                 | Visual Specification (World 7)                                                                                                                                               |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Starlit Obsidian (`H0`)**             | 2-tone checkerboard pairing starlit slate (`#363A59`) with deep astral obsidian (`#1E2138`), flecked with sparse deterministic starlight pinpoints (`#E0F2FE`).              |
+| **Astral Monolith (`H1`)**              | Tall dark obsidian monolith carved with self-similar recursive spiral reliefs softly traced in iridescent violet (`#A78BFA`).                                                |
+| **Floating Void Terrace (`H2–H3`)**     | Multi-tiered suspended obsidian column with crisp starlight horizontal seams and subtle levitating stone motes beneath the base.                                             |
+| **Prismatic Crown Goal (`goal`)**       | Stepped starlit-obsidian pedestal. **Unlit**: dormant indigo prism. **Lit**: radiant starlight-prism (`#E0F2FE`) crystal crowned with an iridescent violet (`#A78BFA`) halo. |
+| **Probe Monolith (`probeMode: true`)**  | Faceted obsidian-and-starlight obelisk displaying live binary feedback glyphs (`+` / `−` / `✓`) in `#E0F2FE` and `#A78BFA` for the `O(log n)` Binary Vault.                  |
+| **Astral Threshold Gate (`door`)**      | Twin obsidian pillars etched with binary halving ticks framing a translucent iridescent-violet (`#A78BFA`) and starlight (`#E0F2FE`) energy curtain.                         |
+| **Sensor Prism Tile (`sensorRune`)**    | High-contrast recessed geometric glyph (`○ △ ◇ ⬡`) glowing in iridescent violet (`#A78BFA`) and crisp starlight (`#E0F2FE`).                                                 |
+| **Sanctum Teleporter Pad (`teleport`)** | Concentric recursive-star rings in violet & starlight with 4 diamond void anchors.                                                                                           |
+| **Cracked Void Slab (`cracked`)**       | Shattered dark obsidian shards revealing bright starlight-violet (`#E0F2FE` / `#A78BFA`) abyssal light between the fractures.                                                |
 
 _(Extensible for future community/seasonal worlds using the exact same World JSON schema and tile visual contract in `tileVisuals.ts`.)_
 
@@ -191,11 +191,11 @@ Every tile across all seven worlds shares a strict isometric geometry and state 
 
 ### B. Tile Schema & Interactive States
 
-| Schema / State       | `TileType` / Prop         | Idle / Default                                                      | Active / Triggered                                                     |
-| -------------------- | ------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| **Standard Ground**  | `ground` (`height: 0`)    | 2-tone light/dark checkerboard slab                                 | Subtle highlight rim when hovered/selected in Builder                  |
-| **Carved Monolith**  | `ground` (`height: 1`)    | Full-height block with carved top + side reliefs                    | Jumpable from `h=0` via `JUMP`                                         |
-| **Stepped Monolith** | `ground` (`height: 2..3`) | Multi-tier stepped stone seams (`20px` per tier)                    | Climbed step-by-step (`Δh = ±1`)                                       |
+| Schema / State       | `TileType` / Prop                   | Idle / Default                                                                               | Active / Triggered                                                                           |
+| -------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| **Standard Ground**  | `ground` (`height: 0`)              | 2-tone light/dark checkerboard slab                                                          | Subtle highlight rim when hovered/selected in Builder                                        |
+| **Carved Monolith**  | `ground` (`height: 1`)              | Full-height block with carved top + side reliefs                                             | Jumpable from `h=0` via `JUMP`                                                               |
+| **Stepped Monolith** | `ground` (`height: 2..3`)           | Multi-tier stepped stone seams (`20px` per tier)                                             | Climbed step-by-step (`Δh = ±1`)                                                             |
 | **Crystal Beacon**   | `isGoal: true` (`targetLit: true`)  | Dormant dark crystal on stepped pedestal (optional bonus beacons add a subtle gold star rim) | `isLit: true` — glowing world-accent crystal + pedestal veins                                |
 | **Eclipse Lamp**     | `isGoal: true` (`targetLit: false`) | Lit cursed/eclipse crystal (`initialLit: true`) with dark violet/coral eclipse ring          | Toggled OFF (`isLit: false`) via `LIGHT` in `toggle` mode with distinct extinguish sparks    |
 | **Pressure Switch**  | `switch`                            | Dim engraved rune plinth (`linkRune`)                                                        | `isInteractiveOn: true` — lit rune plate + glowing conduits                                  |
@@ -220,14 +220,14 @@ Runes are **functional visual semiotics**, not mere decoration — uniting wordl
 
 ### A. Programming Concept Runes (Block Family Identity)
 
-| Rune               | Visual Glyph                               | Programming Family                                          | Pedagogical Cue                                                   |
-| ------------------ | ------------------------------------------ | ----------------------------------------------------------- | ----------------------------------------------------------------- |
-| **Sequence Rune**  | Mint forward chevron (`>`)                 | `MOVE`, `TURN_L`, `TURN_R`, `JUMP`, `LIGHT`                 | Directional flow & ordered steps                                  |
-| **Loop Rune**      | Amber Ouroboros ring + glowing pip dots    | `REPEAT (N / [A])`, `WHILE (cond)`                          | Lit pip count visually mirrors loop iterations                    |
-| **Condition Rune** | Violet forked diamond split                | `IF_RUNE`, `IF / ELSE`, `IF_WORD`, `AND / OR / NOT`         | Visualizes conditional branching & compound boolean gates         |
-| **Variable Rune**  | Faceted Memory Crystal (`[A]` `[B]` `[E]`) | `READ_TILE`, `SET`, `CHANGE (±)`, `DIV 2`                   | Glowing crystal vessel holding a live mutable Number or Word      |
-| **Echo / Voice**   | Coral-teal soundwave sigil                 | `ASK` (keyboard/chips), `LISTEN` (mic/chips), `SAY` (Voipi) | Connects player input and spoken TTS output to the world          |
-| **Procedure Rune** | Gold-emerald nested sigil-within-sigil     | `DEFINE P1`, `CALL P1(n)`, Guarded Recursion                | Self-similar glyph intuitively teaches encapsulation & recursion  |
+| Rune               | Visual Glyph                               | Programming Family                                          | Pedagogical Cue                                                  |
+| ------------------ | ------------------------------------------ | ----------------------------------------------------------- | ---------------------------------------------------------------- |
+| **Sequence Rune**  | Mint forward chevron (`>`)                 | `MOVE`, `TURN_L`, `TURN_R`, `JUMP`, `LIGHT`                 | Directional flow & ordered steps                                 |
+| **Loop Rune**      | Amber Ouroboros ring + glowing pip dots    | `REPEAT (N / [A])`, `WHILE (cond)`                          | Lit pip count visually mirrors loop iterations                   |
+| **Condition Rune** | Violet forked diamond split                | `IF_RUNE`, `IF / ELSE`, `IF_WORD`, `AND / OR / NOT`         | Visualizes conditional branching & compound boolean gates        |
+| **Variable Rune**  | Faceted Memory Crystal (`[A]` `[B]` `[E]`) | `READ_TILE`, `SET`, `CHANGE (±)`, `DIV 2`                   | Glowing crystal vessel holding a live mutable Number or Word     |
+| **Echo / Voice**   | Coral-teal soundwave sigil                 | `ASK` (keyboard/chips), `LISTEN` (mic/chips), `SAY` (Voipi) | Connects player input and spoken TTS output to the world         |
+| **Procedure Rune** | Gold-emerald nested sigil-within-sigil     | `DEFINE P1`, `CALL P1(n)`, Guarded Recursion                | Self-similar glyph intuitively teaches encapsulation & recursion |
 
 ### B. Tile Runes vs. Memory Crystals (Rule Zero: Zero Visual Collision)
 

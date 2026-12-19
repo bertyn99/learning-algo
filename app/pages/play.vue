@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import type { AudioPort } from "#shared/ports/audio.port";
 import type { RobotMood } from "#shared/ports/stage.port";
-import { computed, onMounted, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
+import { getAchievementById } from "#shared/engine/achievements";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
+import { computeMusicIntensity } from "#shared/engine/musicIntensity";
+import AchievementsButton from "~/components/game/AchievementsButton.vue";
+import AudioControlButton from "~/components/game/AudioControlButton.vue";
 import CloudProfileButton from "~/components/game/CloudProfileButton.vue";
 import LiveCodeDrawer from "~/components/game/LiveCodeDrawer.vue";
 import MemoryCrystalHud from "~/components/game/MemoryCrystalHud.vue";
@@ -14,6 +19,7 @@ import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
 import { useElapsedTimer } from "~/composables/game/useElapsedTimer";
 import { useGameShortcuts } from "~/composables/game/useGameShortcuts";
 import { useProgramDrafts } from "~/composables/game/useProgramDrafts";
+import { useAudioSettings } from "~/composables/useAudioSettings";
 import { useGameEngine } from "~/composables/useGameEngine";
 import { useLocalize } from "~/composables/useLocalize";
 import { getWorldTheme } from "~/data/worlds";
@@ -25,16 +31,19 @@ const progressStore = useProgressStore();
 const engine = useGameEngine();
 const route = useRoute();
 const router = useRouter();
-const { locale, setLocale, t } = useI18n();
+const { locale, t } = useI18n();
 const { localize } = useLocalize();
 const { formattedElapsed } = useElapsedTimer();
 const { loadDraft, saveDraft } = useProgramDrafts();
+const audioSettings = useAudioSettings();
+const toast = useToast();
 
 const isCodeDrawerOpen = shallowRef(false);
 const isVictoryOpen = shallowRef(false);
 const isFullscreen = shallowRef(false);
 const isDebuggerExpanded = shallowRef(false);
 const isProgramCollapsed = shallowRef(false);
+const isDockCollapsed = shallowRef(false);
 const stageZoom = shallowRef(1);
 let isRestoringDraft = false;
 
@@ -47,9 +56,37 @@ useGameShortcuts({
 });
 
 watch(
+  () => progressStore.recentBadgeUnlocks.length,
+  (len) => {
+    if (len === 0) {
+      return;
+    }
+    const unlockedIds = progressStore.consumeRecentBadgeUnlocks();
+    const nuxtApp = tryUseNuxtApp();
+    const gameAudio = nuxtApp && "$gameAudio" in nuxtApp ? (nuxtApp.$gameAudio as AudioPort) : null;
+    gameAudio?.play("badge");
+    for (const badgeId of unlockedIds) {
+      const def = getAchievementById(badgeId);
+      if (!def) continue;
+      toast.add({
+        title: t("achievements.toastUnlocked"),
+        description: localize(def.title),
+        icon: def.icon,
+        color: "warning",
+      });
+    }
+  },
+);
+
+onBeforeUnmount(() => {
+  audioSettings.setBiomeAmbient(null);
+});
+
+watch(
   () => store.levelLoadedAt,
   () => {
     isDebuggerExpanded.value = false;
+    isDockCollapsed.value = false;
     stageZoom.value = 1;
   },
 );
@@ -73,6 +110,32 @@ watch(
 );
 
 const theme = computed(() => getWorldTheme(store.currentLevel?.worldId));
+const musicIntensity = computed(() =>
+  computeMusicIntensity({
+    level: store.currentLevel,
+    status: store.status,
+    consecutiveFails: store.consecutiveFails,
+  }),
+);
+
+watch(
+  () => theme.value.id,
+  (worldId) => {
+    if (import.meta.client) {
+      audioSettings.setBiomeAmbient(worldId);
+    }
+  },
+);
+
+watch(
+  musicIntensity,
+  (intensity) => {
+    if (import.meta.client) {
+      audioSettings.setMusicIntensity(intensity);
+    }
+  },
+  { immediate: true },
+);
 const worldCssVars = computed(() => ({
   "--world-accent": theme.value.accentColor,
   "--world-secondary": theme.value.secondaryColor,
@@ -200,16 +263,19 @@ function handleVictoryReplay(): void {
   isVictoryOpen.value = false;
 }
 
-function toggleLocale() {
-  setLocale(locale.value.startsWith("en") ? "fr" : "en");
-}
-
 function toggleFullscreen(): void {
   isFullscreen.value = !isFullscreen.value;
+  if (!isFullscreen.value) {
+    isDockCollapsed.value = false;
+  }
 }
 
 function toggleProgramCollapsed(): void {
   isProgramCollapsed.value = !isProgramCollapsed.value;
+}
+
+function toggleDockCollapsed(): void {
+  isDockCollapsed.value = !isDockCollapsed.value;
 }
 
 function restoreDraftForCurrentLevel(): void {
@@ -262,6 +328,7 @@ watch(
 );
 
 onMounted(() => {
+  audioSettings.init();
   void progressStore.load();
   if (route.query.custom === "1" && import.meta.client) {
     const raw = localStorage.getItem("logicbot_custom_level");
@@ -269,14 +336,17 @@ onMounted(() => {
       try {
         const parsed = JSON.parse(raw);
         store.loadCustomLevel(parsed);
+        audioSettings.setBiomeAmbient(theme.value.id);
         return;
       } catch {
         // Fallback to default level
       }
     }
     engine.loadLevel(resolveLevelIdFromQuery(route.query.level));
+    audioSettings.setBiomeAmbient(theme.value.id);
     return;
   }
+  audioSettings.setBiomeAmbient(theme.value.id);
   restoreDraftForCurrentLevel();
 });
 
@@ -312,7 +382,7 @@ useHead({
 <template>
   <div
     :style="worldCssVars"
-    class="game-page h-dvh w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset"
+    class="game-page h-dvh w-full bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset"
   >
     <!-- Subtle Monolith Atmospheric Radial Backdrop (World-Reactive) -->
     <div
@@ -331,27 +401,30 @@ useHead({
       >
         <!-- Left: Quit + World Dot + LVL + Title -->
         <div class="flex items-center gap-2 min-w-0 flex-1">
-          <NuxtLink
+          <UButton
             to="/"
-            class="group flex items-center gap-1 h-7 px-1 text-stone-300 hover:text-[var(--world-accent)] transition-colors font-display font-bold uppercase tracking-wider text-xs shrink-0"
+            icon="i-ph-caret-left-bold"
+            variant="ghost"
+            color="neutral"
+            size="xs"
+            :aria-label="t('common.quit')"
+            :title="t('common.quit')"
+            class="group h-7 px-1 py-0 gap-1 rounded-none max-sm:w-7 max-sm:justify-center text-stone-300 hover:text-[var(--world-accent)] hover:bg-transparent active:bg-transparent font-display font-bold uppercase tracking-wider text-xs shrink-0 tap-target-expand"
+            :ui="{ leadingIcon: 'w-3.5 h-3.5 transition-transform group-hover:-translate-x-0.5' }"
           >
-            <UIcon
-              name="i-ph-caret-left-bold"
-              class="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform"
-            />
-            <span>{{ t("common.quit") }}</span>
-          </NuxtLink>
+            <span class="max-sm:hidden">{{ t("common.quit") }}</span>
+          </UButton>
 
-          <span class="text-stone-600 text-xs shrink-0">·</span>
+          <span class="text-stone-600 text-xs shrink-0 max-sm:hidden">·</span>
 
           <span
-            class="w-2 h-2 rounded-full shrink-0"
+            class="w-2 h-2 rounded-full shrink-0 max-sm:hidden"
             :style="{ backgroundColor: 'var(--world-accent)' }"
           />
 
           <span
             v-if="store.currentLevel"
-            class="text-[10px] font-mono font-bold text-stone-300 uppercase tracking-wider bg-[#0E111B] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums shrink-0"
+            class="text-[10px] font-mono font-bold text-stone-300 uppercase tracking-wider bg-[#0E111B] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums shrink-0 max-sm:hidden"
           >
             {{
               store.currentLevel.id >= 90
@@ -402,46 +475,44 @@ useHead({
         </div>
 
         <!-- Right: Uniform 28px Carved-Stone Utility Strip (Icon-only on mobile) -->
-        <div class="flex items-center gap-1.5 shrink-0 flex-1 justify-end">
+        <div class="flex items-center gap-1.5 max-sm:gap-4 shrink-0 flex-1 justify-end">
+          <AudioControlButton compact />
+          <AchievementsButton compact />
           <CloudProfileButton compact />
-          <button
-            type="button"
+          <UButton
+            icon="i-ph-code-bold"
+            variant="ghost"
+            color="neutral"
+            size="xs"
             :aria-expanded="isCodeDrawerOpen"
             :aria-label="t('codeDrawer.button')"
             :title="t('codeDrawer.button')"
-            class="h-7 w-7 sm:w-auto sm:px-2 rounded-md border flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
+            class="h-7 w-7 sm:w-auto justify-center gap-1.5 p-0 sm:px-2 rounded-md border font-mono font-bold text-[11px] cursor-pointer tap-target-expand"
             :class="
               isCodeDrawerOpen
-                ? 'border-[var(--world-accent)] bg-[var(--world-accent)]/15 text-[var(--world-accent)]'
-                : 'border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)]'
+                ? 'border-[var(--world-accent)] bg-[var(--world-accent)]/15 text-[var(--world-accent)] hover:bg-[var(--world-accent)]/15 active:bg-[var(--world-accent)]/15'
+                : 'border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:bg-[#0E111B] active:bg-[#0E111B]'
             "
+            :ui="{ leadingIcon: 'w-3.5 h-3.5' }"
             @click="isCodeDrawerOpen = !isCodeDrawerOpen"
           >
-            <UIcon name="i-ph-code-bold" class="w-3.5 h-3.5 shrink-0" />
             <span class="hidden sm:inline">{{ t("codeDrawer.button") }}</span>
-          </button>
-          <button
-            type="button"
-            :aria-label="t('common.langToggle')"
-            :title="t('common.langToggle')"
-            class="h-7 w-7 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
-            @click="toggleLocale"
-          >
-            <UIcon name="i-ph-translate-bold" class="w-3.5 h-3.5 shrink-0" />
-            <span class="hidden sm:inline">{{ t("common.langToggle") }}</span>
-          </button>
-          <button
-            type="button"
+          </UButton>
+          <UButton
             data-testid="toggle-fullscreen-btn"
+            icon="i-ph-arrows-out-bold"
+            variant="ghost"
+            color="neutral"
+            size="xs"
             :aria-pressed="isFullscreen"
             :aria-label="t('controls.fullscreenEnter')"
             :title="t('controls.fullscreenEnter')"
-            class="h-7 w-7 md:w-auto md:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] flex items-center justify-center gap-1.5 font-mono font-bold text-[11px] cursor-pointer transition-colors"
+            class="h-7 w-7 md:w-auto justify-center gap-1.5 p-0 md:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:bg-[#0E111B] active:bg-[#0E111B] font-mono font-bold text-[11px] cursor-pointer tap-target-expand"
+            :ui="{ leadingIcon: 'w-3.5 h-3.5' }"
             @click="toggleFullscreen"
           >
-            <UIcon name="i-ph-arrows-out-bold" class="w-3.5 h-3.5 shrink-0" />
             <span class="hidden md:inline">{{ t("controls.fullscreenEnter") }}</span>
-          </button>
+          </UButton>
         </div>
       </header>
 
@@ -561,7 +632,7 @@ useHead({
                 :aria-expanded="!isProgramCollapsed"
                 :aria-label="t('controls.collapseProgram')"
                 :title="t('controls.collapseProgram')"
-                class="h-6 w-6 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] flex items-center justify-center gap-1 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
+                class="h-6 w-6 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] flex items-center justify-center gap-1 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors max-sm:min-h-11 max-sm:min-w-11"
                 @click="toggleProgramCollapsed"
               >
                 <UIcon name="i-ph-caret-down-bold" class="w-3 h-3 lg:hidden" />
@@ -590,11 +661,7 @@ useHead({
     </template>
 
     <!-- FULLSCREEN VIEW ("Dofus-Inspired Floating HUD") -->
-    <main
-      v-else
-      data-testid="fullscreen-hud"
-      class="relative z-10 flex-1 w-screen h-screen overflow-hidden"
-    >
+    <main v-else data-testid="fullscreen-hud" class="relative z-10 flex-1 w-full overflow-hidden">
       <!-- Full-Bleed Plateau -->
       <div class="absolute inset-0">
         <LogicBotStage
@@ -717,16 +784,6 @@ useHead({
           @click="isCodeDrawerOpen = !isCodeDrawerOpen"
         />
         <UButton
-          icon="i-ph-translate-bold"
-          variant="outline"
-          color="neutral"
-          size="xs"
-          :aria-label="t('common.langToggle')"
-          :title="t('common.langToggle')"
-          class="rounded-md border border-[#3E4C6E] bg-[#0E111B]/90 text-stone-200 hover:border-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
-          @click="toggleLocale"
-        />
-        <UButton
           data-testid="toggle-fullscreen-btn"
           icon="i-ph-arrows-in-bold"
           variant="outline"
@@ -774,16 +831,82 @@ useHead({
         </button>
       </div>
 
-      <!-- Bottom-Center Floating Stone Dock -->
+      <!-- Bottom-Center Floating Stone Dock (Collapsible) -->
       <section
         data-testid="fullscreen-command-dock"
-        class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 w-[min(94vw,820px)] md:max-w-[calc(100vw-11rem)] flex flex-col gap-2"
+        class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col gap-2 transition-all duration-200"
+        :class="
+          isDockCollapsed
+            ? 'w-auto'
+            : 'w-[min(94vw,820px)] md:max-w-[calc(100vw-11rem)]'
+        "
       >
         <!-- Slim Time-Travel Scrubber (revealed above dock only when active) -->
-        <TimeTravelBar v-if="showFullscreenDebugger" compact class="shadow-2xl" />
+        <TimeTravelBar v-if="showFullscreenDebugger && !isDockCollapsed" compact class="shadow-2xl" />
 
-        <!-- Dock Shell -->
+        <!-- Collapsed Bar -->
         <div
+          v-if="isDockCollapsed"
+          class="rounded-lg bg-[#141928]/95 border-2 border-[#252E4C] px-3 py-2 shadow-[0_20px_50px_-12px_rgba(4,6,12,0.95)] flex items-center gap-2"
+        >
+          <button
+            type="button"
+            data-testid="dock-expand-btn"
+            :aria-expanded="false"
+            :aria-label="t('controls.expandDock')"
+            :title="t('controls.expandDock')"
+            class="flex items-center gap-1.5 px-2 py-1 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors"
+            @click="toggleDockCollapsed"
+          >
+            <UIcon name="i-ph-caret-up-bold" class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">{{ t("controls.expandDock") }}</span>
+          </button>
+
+          <button
+            type="button"
+            data-testid="collapsed-dock-execute-btn"
+            :disabled="store.status === 'IDLE' && !store.canExecute"
+            :aria-label="
+              store.status === 'RUNNING'
+                ? t('debugger.pause')
+                : store.status === 'WIN'
+                  ? t('controls.openVictory')
+                  : store.status === 'FAIL'
+                    ? t('common.retry')
+                    : t('common.execute')
+            "
+            class="w-10 h-10 rounded-lg border-2 border-b-[3px] flex items-center justify-center transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed"
+            :class="
+              store.status === 'RUNNING'
+                ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
+                : store.status === 'WIN'
+                  ? 'bg-amber-300 hover:bg-amber-200 border-amber-500 text-[#0E111B]'
+                  : store.status === 'FAIL'
+                    ? 'bg-violet-400 hover:bg-violet-300 border-violet-600 text-[#0E111B]'
+                    : store.canExecute
+                      ? 'bg-mint-300 hover:bg-mint-200 border-mint-500 text-[#0E111B]'
+                      : 'stone-btn-disabled'
+            "
+            @click="handleMorphExecute"
+          >
+            <UIcon
+              :name="
+                store.status === 'RUNNING'
+                  ? 'i-ph-pause-bold'
+                  : store.status === 'WIN'
+                    ? 'i-ph-trophy-fill'
+                    : store.status === 'FAIL'
+                      ? 'i-ph-arrow-clockwise-bold'
+                      : 'i-ph-play-fill'
+              "
+              class="w-5 h-5"
+            />
+          </button>
+        </div>
+
+        <!-- Expanded Dock Shell -->
+        <div
+          v-else
           class="rounded-lg bg-[#141928]/95 border-2 border-[#252E4C] p-2.5 sm:p-3 shadow-[0_20px_50px_-12px_rgba(4,6,12,0.95)] flex flex-col sm:flex-row items-stretch gap-3"
         >
           <!-- Left Cluster: Morphing Execute Block + Reset + Speed + Debug -->
@@ -866,6 +989,18 @@ useHead({
                 class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
                 @click="isDebuggerExpanded = !isDebuggerExpanded"
               />
+              <UButton
+                data-testid="dock-collapse-btn"
+                icon="i-ph-caret-down-bold"
+                size="xs"
+                color="neutral"
+                variant="outline"
+                :aria-expanded="true"
+                :aria-label="t('controls.collapseDock')"
+                :title="t('controls.collapseDock')"
+                class="rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] cursor-pointer max-sm:min-h-10 max-sm:min-w-10 max-sm:px-2"
+                @click="toggleDockCollapsed"
+              />
             </div>
           </div>
 
@@ -877,7 +1012,10 @@ useHead({
       </section>
 
       <!-- Collapsible Live Code Drawer (overlay on right in Fullscreen) -->
-      <div v-if="isCodeDrawerOpen" class="fixed top-14 right-3 bottom-4 z-30 flex">
+      <div
+        v-if="isCodeDrawerOpen"
+        class="fixed top-14 right-3 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-30 flex"
+      >
         <LiveCodeDrawer
           :open="isCodeDrawerOpen"
           class="rounded-lg border-2 border-[#252E4C] shadow-2xl"

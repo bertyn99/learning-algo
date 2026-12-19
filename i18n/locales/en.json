@@ -11,6 +11,7 @@
     "next": "Next",
     "retry": "Retry",
     "execute": "Run",
+    "close": "Close",
     "langToggle": "FR"
   },
   "nav": {
@@ -26,7 +27,10 @@
     "winTitle": "Sanctuary Awakened!",
     "winDesc": "Every beacon is lit. Check your score and Big-O seal!",
     "debug": "Debug",
-    "close": "Hide"
+    "close": "Hide",
+    "runningTitle": "Running Program...",
+    "runningDesc": "Watching your robot execute step by step.",
+    "showHint": "Hint"
   },
   "editor": {
     "mainProgram": "Main Program",
@@ -95,6 +99,8 @@
     "zoomReset": "Reset zoom",
     "collapseProgram": "Collapse program",
     "expandProgram": "Show program",
+    "collapseDock": "Collapse dock",
+    "expandDock": "Show dock",
     "rotateLeft": "Rotate left",
     "rotateRight": "Rotate right",
     "rotateReset": "Reset camera angle"
@@ -247,6 +253,46 @@
     "errorInvalidCredentials": "Username (2-20 letters/numbers/_/-) and a 4-digit PIN are required.",
     "errorNetwork": "Could not reach cloud save right now. Please try again.",
     "welcomeNew": "Profile created and local progress saved!",
-    "welcomeBack": "Progress loaded and merged successfully!"
+    "welcomeBack": "Progress loaded and merged successfully!",
+    "language": "Language"
+  },
+  "audio": {
+    "controlsLabel": "Audio controls",
+    "title": "Audio & Music",
+    "masterMute": "Master sound",
+    "muted": "Muted",
+    "active": "Active",
+    "volume": "Volume",
+    "ambient": "World Soundtrack",
+    "ambientDesc": "Adaptive music per sanctum"
+  },
+  "achievements": {
+    "buttonLabel": "Badges & Certificate",
+    "modalTitle": "Rune Badges & Mastery",
+    "tabBadges": "Rune Badges",
+    "tabCertificate": "Certificate",
+    "unlockedCount": "unlocked",
+    "unlocked": "Unlocked",
+    "locked": "Locked",
+    "toastUnlocked": "Rune Badge Unlocked!",
+    "certBrand": "ALGORUNE · ALGORITHMIC SANCTUM",
+    "certTitle": "Certificate of Algorithmic Mastery",
+    "certSubtitle": "Awarded by the Algorune Sanctum to",
+    "certDefaultName": "Runic Apprentice",
+    "certNamePlaceholder": "Your name or handle",
+    "certLockedTitle": "Certificate Locked",
+    "certLockedDesc": "Complete at least one full sanctum (6 levels) to unlock your Mastery Certificate.",
+    "certGrandTitle": "Grand Archmage — 40/40 Levels",
+    "certWorldMaster": "Sanctum Master",
+    "certStars": "Stars",
+    "certScore": "Total Score",
+    "certBadges": "Badges",
+    "certWorlds": "Sanctums Mastered",
+    "downloadPng": "Download PNG",
+    "print": "Print"
+  },
+  "pwa": {
+    "install": "Install",
+    "offline": "Offline mode — auto-sync when online"
   }
 }

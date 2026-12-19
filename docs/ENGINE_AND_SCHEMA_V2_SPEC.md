@@ -9,6 +9,7 @@
 ## 1. v2 Block Palette, Memory Crystals & Shape-Coded AST
 
 ### 1.1 Memory Crystals & Type Safety by Construction
+
 - **Floor Sensor Runes** remain geometric glyphs (`○ circle`, `△ triangle`, `◇ diamond`, `⬡ hexagon`).
 - **Memory Crystals** are distinct labeled faceted gem badges with **2 shape-coded types**:
   - **Number Crystals (`NumberCrystal = "A" | "B"`):** `[A]` Sapphire, `[B]` Amber — signed integers clamped to `[-999, 999]` (initial value `0`).
@@ -16,6 +17,7 @@
 - **Procedure Parameter (`n`):** Inside `PROC 1(n)`, `{ kind: "param" }` resolves to the integer argument passed to `PROC_CALL` (clamped to `[-999, 999]`, defaults to `0` if called without argument or referenced outside `PROC 1`).
 
 ### 1.2 Expression & Condition AST (`shared/schemas/program.zod.ts`)
+
 Splitting `shared/schemas/program.zod.ts` from `shared/schemas/level.zod.ts` keeps schemas modular and avoids circular bloat. All recursive getters MUST declare explicit return types to satisfy `tsrs` (`strict: true`) without TS7022 circular inference errors.
 
 ```ts
@@ -46,6 +48,7 @@ export const WordCompareOpSchema = z.enum(["=", "!="]);
 ```
 
 **Recursive `ConditionExpr` (with explicit getter annotations in Zod v4):**
+
 ```ts
 export type ConditionExpr =
   | { kind: "on_rune"; rune: RuneGlyph }
@@ -103,6 +106,7 @@ export const ConditionExprSchema: z.ZodType<ConditionExpr> = z.discriminatedUnio
 ```
 
 ### 1.3 Strict Discriminated `ProgramBlock` Union (12 AST Nodes)
+
 Replacing the legacy optional-property bag with a strict discriminated union guarantees exhaustive `switch (block.type)` checking across `vm.ts`, `ast.ts`, `history.ts`, and `codegen.ts`:
 
 ```ts
@@ -138,32 +142,34 @@ export type ProgramBlock =
 > **`VAR_CHANGE.op` (`"add" | "sub"`):** Supports `[A] = [A] + [B]` and `[A] = [A] - [B]` directly, solving both **Level 35 (6.5 Sovereign Trial)** computed sums/differences and **Level 38 (M2 Binary Vault)** midpoint stepping cleanly.
 
 ### 1.4 Palette Tokens (`PaletteToken`) vs. AST Node Types
+
 `level.availableBlocks` controls which kid-friendly pills appear in each level while sharing the 12 clean AST nodes:
 
-| Palette Token | Instantiates AST Node / Unlocks Capability | Unlocked In |
-| :--- | :--- | :--- |
-| `MOVE`, `TURN_L`, `TURN_R`, `JUMP`, `LIGHT` | `COMMAND` | W1 (1.1–1.2) |
-| `LOOP` | `LOOP` (`count: literal 2`) | W2 (2.1) |
-| `IF_RUNE` | `IF_ELSE` (`condition: on_rune`, no `elseChildren`) | W3 (3.1) |
-| `IF_ELSE` | `IF_ELSE` (`condition: on_rune`, `elseChildren: []`) | W3 (3.2) |
-| `VAR_READ`, `VAR_SET`, `VAR_CHANGE` | `VAR_READ` / `VAR_SET` / `VAR_CHANGE` (`add`/`sub`) | W4 (4.1–4.2) |
-| `LOOP_VAR` | Enables Crystal `[A]`/`[B]` picker inside `LOOP.count` | W4 (4.1) |
-| `IF_COMPARE` | `IF_ELSE` (`condition: compare_num`) | W4 (4.2) |
-| `WHILE` | `WHILE` with pre-negated presets (`not(on_rune)`, `not(on_exit)`, `not(on_lamp)`, `front_clear`) | W4 (4.4) |
-| `INPUT_ASK` | `INPUT_ASK` | W5 (5.1) |
-| `INPUT_LISTEN` | `INPUT_LISTEN` | W5 (5.2) |
-| `IF_WORD` | `IF_ELSE` (`condition: compare_word`) | W5 (5.3) |
-| `OUTPUT_SAY` | `OUTPUT_SAY` | W5 (5.1) |
-| `PROC_1` | `PROC_CALL` (no `arg`) + unlocks `P1` tab | W6 (6.1) |
-| `PROC_1_ARG` | `PROC_CALL` with `arg: NumberExpr` + `n` pill inside `P1` | W6 (6.2) |
-| `BOOL_OPS` | General `AND` / `OR` / `NOT` combinators (depth ≤ 2) in `IF_ELSE` / `WHILE` | W6 (6.3) |
-| `VAR_DIV2` | `VAR_DIV2` (`[A] = Math.floor([A] / 2)`) | W7 (M2 / Lv 38) |
+| Palette Token                               | Instantiates AST Node / Unlocks Capability                                                       | Unlocked In     |
+| :------------------------------------------ | :----------------------------------------------------------------------------------------------- | :-------------- |
+| `MOVE`, `TURN_L`, `TURN_R`, `JUMP`, `LIGHT` | `COMMAND`                                                                                        | W1 (1.1–1.2)    |
+| `LOOP`                                      | `LOOP` (`count: literal 2`)                                                                      | W2 (2.1)        |
+| `IF_RUNE`                                   | `IF_ELSE` (`condition: on_rune`, no `elseChildren`)                                              | W3 (3.1)        |
+| `IF_ELSE`                                   | `IF_ELSE` (`condition: on_rune`, `elseChildren: []`)                                             | W3 (3.2)        |
+| `VAR_READ`, `VAR_SET`, `VAR_CHANGE`         | `VAR_READ` / `VAR_SET` / `VAR_CHANGE` (`add`/`sub`)                                              | W4 (4.1–4.2)    |
+| `LOOP_VAR`                                  | Enables Crystal `[A]`/`[B]` picker inside `LOOP.count`                                           | W4 (4.1)        |
+| `IF_COMPARE`                                | `IF_ELSE` (`condition: compare_num`)                                                             | W4 (4.2)        |
+| `WHILE`                                     | `WHILE` with pre-negated presets (`not(on_rune)`, `not(on_exit)`, `not(on_lamp)`, `front_clear`) | W4 (4.4)        |
+| `INPUT_ASK`                                 | `INPUT_ASK`                                                                                      | W5 (5.1)        |
+| `INPUT_LISTEN`                              | `INPUT_LISTEN`                                                                                   | W5 (5.2)        |
+| `IF_WORD`                                   | `IF_ELSE` (`condition: compare_word`)                                                            | W5 (5.3)        |
+| `OUTPUT_SAY`                                | `OUTPUT_SAY`                                                                                     | W5 (5.1)        |
+| `PROC_1`                                    | `PROC_CALL` (no `arg`) + unlocks `P1` tab                                                        | W6 (6.1)        |
+| `PROC_1_ARG`                                | `PROC_CALL` with `arg: NumberExpr` + `n` pill inside `P1`                                        | W6 (6.2)        |
+| `BOOL_OPS`                                  | General `AND` / `OR` / `NOT` combinators (depth ≤ 2) in `IF_ELSE` / `WHILE`                      | W6 (6.3)        |
+| `VAR_DIV2`                                  | `VAR_DIV2` (`[A] = Math.floor([A] / 2)`)                                                         | W7 (M2 / Lv 38) |
 
 ---
 
 ## 2. Zod v4 Schemas (`world.zod.ts` & `level.zod.ts`)
 
 ### 2.1 `shared/schemas/world.zod.ts` (7 Worlds)
+
 ```ts
 export const WorldIdSchema = z.enum([
   "abyssal-sanctum",
@@ -193,6 +199,7 @@ export const WorldThemeSchema = z.object({
 ```
 
 ### 2.2 Spatial Topology & 2-Floor Tile Model (`shared/schemas/level.zod.ts`)
+
 Replacing single `gridSize` with explicit `gridWidth` & `gridHeight` keeps 1–5 lane corridors compact and visually tight:
 
 ```ts
@@ -272,6 +279,7 @@ export const TileSchema = z.object({
 ```
 
 ### 2.3 Goal Lamps & Exploit-Proof Win Conditions
+
 `GoalLamp.optional: true` is the **single source of truth** for bonus lamps in `hybrid` levels (no duplicate `bonusLampIds` array):
 
 ```ts
@@ -321,6 +329,7 @@ export const WinConditionSchema = z.discriminatedUnion("mode", [
 ```
 
 ### 2.4 Bounded `inputSpecs`, `oracleCases`, `sealRules` & `sampleSolutions`
+
 ```ts
 export const InputSpecSchema = z
   .discriminatedUnion("kind", [
@@ -403,6 +412,7 @@ export const GameStatusSchema = z.enum(["IDLE", "RUNNING", "WAITING_FOR_INPUT", 
 ```
 
 **`LevelSchema` v2 Top-Level Additions:**
+
 - `schemaVersion: z.literal(2).default(2)`
 - `code: z.string()` (`"1.1"` .. `"6.6"`, `"M1"` .. `"M4"`)
 - `worldId: WorldIdSchema`
@@ -424,6 +434,7 @@ export const GameStatusSchema = z.enum(["IDLE", "RUNNING", "WAITING_FOR_INPUT", 
 ## 3. Pure Input-Tape Replay VM Contract (`shared/engine/vm.ts`)
 
 ### 3.1 Safety Caps & Explicit `FailReason`s
+
 ```ts
 export const MAX_STEPS = 250;
 export const MAX_DEPTH = 64;
@@ -447,6 +458,7 @@ export type FailReason =
 ```
 
 ### 3.2 Immutable `SimulationState` & `initSimulationState`
+
 ```ts
 export type InputValue = number | string;
 
@@ -484,11 +496,13 @@ export interface SimulationState {
   inputCursor: number;
 }
 ```
+
 - **`initSimulationState(level)`:**
   - `litLampIds`: initialized from `level.goals.filter((g) => g.initialLit).map((g) => g.id)` (critical for Eclipse Lamps!).
   - `interactiveState`: initializes `door` (`false`), `cracked` (`true`), `shard` (`true`, key `tile.id ?? shard:${x}:${y}:${floor}`), and `whisper_gate` (`tile.state ?? false`, key `tile.id ?? whisper:${x}:${y}:${floor}`).
 
 ### 3.3 `runProgram` & Input-Tape Replay Semantics
+
 ```ts
 export interface RunProgramOptions {
   isOracleMode?: boolean;
@@ -522,6 +536,7 @@ export type SimulationResult =
 ```
 
 **Input-Tape Replay Flow:**
+
 1. Every `INPUT_ASK` / `INPUT_LISTEN` checks `inputCount > MAX_INPUTS` → `FAIL("INPUT_LIMIT")`.
 2. Reads `inputTape[state.inputCursor]`:
    - If `undefined`:
@@ -531,6 +546,7 @@ export type SimulationResult =
 3. **Zero-Reanimation Resume:** When `submitInput(val)` appends to `inputTape` and re-runs `runProgram`, `useExecution.ts` resumes playback from `promptFrameIndex` (never re-animating frames `0..promptFrameIndex-1`). If triggered from `stepForward`, it applies `promptFrameIndex` and stays paused.
 
 ### 3.4 2-Floor Physics, Tile Context & True `O(log n)` Probe Mode (`shared/engine/tiles.ts`)
+
 - **`TileWalkContext`:** `{ interactiveState: Readonly<Record<string, boolean>>; vars: Readonly<MemoryState>; shardsCollected: number }`. Both `vm.ts` and `GameViewport.vue` pass this to `isTileWalkable(tile, ctx)`.
 - **`getTileAt(level, x, y, floor)`:** Matches `(x, y, floor)` within `0 <= x < gridWidth`, `0 <= y < gridHeight`.
 - **`MOVE`:** Targets `(newX, newY, currentFloor)`. Valid iff tile exists, `tile.type !== "void"`, `isTileWalkable(target, ctx)`, and `target.height === current.height`.
@@ -558,6 +574,7 @@ export type SimulationResult =
     - **True `O(log n)`:** Finds any `T ∈ [1..15]` in **≤ 4 probes** (`O(log n)`), whereas linear scan takes up to **15 probes** (`O(n)`).
 
 ### 3.5 Single-Source-of-Truth Win Evaluation (`evaluateWinCondition`)
+
 - **`all_lit`:** All non-optional lamps in `level.goals` are in `litLampIds`.
 - **`at_least(minLit)`:** Count of lit non-optional lamps `>= minLit`.
 - **`exact_state`:** Every non-optional lamp satisfies `isLit === lamp.targetLit` (else `WRONG_LAMP_STATE`).
@@ -587,11 +604,11 @@ export type SimulationResult =
 
 ## 5. Subsystem Integration Boundaries
 
-| Subsystem | Concrete Contract & Required Updates |
-| :--- | :--- |
-| **`app/stores/game.ts` & `useExecution.ts`** | Delete `store.isWin` getter (`game.ts:92`) and duplicate check (`useExecution.ts:132`). Add `vars`, `shardsCollected`, `inputTape`, `pendingPrompt`, `promptFrameIndex`, `promptTriggeredByStep`, `spokenBubble`, `oracleState`. Update `InsertTarget` with `branch?: "then" | "else"`. Update `clearTraceState()` to reset `inputTape`, `pendingPrompt`, `vars`, `shardsCollected`, `spokenBubble`, and `oracleState`. Guard `stepForward` when hitting `WAITING_FOR_INPUT`. |
-| **`shared/schemas/progress.zod.ts` & `app/stores/progress.ts`** | Bump `CURRENT_SAVE_VERSION` to `2`. Add `runicSeals: RunicSealKind[]` (`"swift" \| "compact" \| "architect"`) alongside `bigOSeal?: BigOSeal` on `LevelProgressSchema`, with a v1→v2 migration defaulting `runicSeals: []`. |
-| **`shared/ports/stage.port.ts` & `GameViewport.vue`** | Replace `litGoals: Position[]` with `litLampIds: string[]`, add `vars`, `shardsCollected`, `spokenBubble`, and `floor` on `selectedTilePos`. Update `GameViewport.vue` HTML/CSS-transform renderer: `:key="${tile.x}-${tile.y}-${tile.floor}"`, floor-aware `robotStyle` / `isGoalCell` / `isGoalLit`, widened `zIndex = (x + y) * 100 + floor * 20 + height * 4` (robot `+2`, beacon `+3`), translucent cutaway arches (`cutaway: true`), and rectangular `fitScale` from `(gridWidth + gridHeight)`. |
-| **`shared/engine/phonetic.ts`** | Pure zero-latency FR/EN homophone & number normalizer for opt-in `LISTEN` (`"deux"/"de" -> 2`, `"trois"/"toi" -> 3`, `"two"/"to" -> 2`, `"four"/"for" -> 4`, `"avance"/"avancer" -> "avance"`), merged with per-`InputSpec` `aliases`. |
+| Subsystem                                                                           | Concrete Contract & Required Updates                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| :---------------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`app/stores/game.ts` & `useExecution.ts`**                                        | Delete `store.isWin` getter (`game.ts:92`) and duplicate check (`useExecution.ts:132`). Add `vars`, `shardsCollected`, `inputTape`, `pendingPrompt`, `promptFrameIndex`, `promptTriggeredByStep`, `spokenBubble`, `oracleState`. Update `InsertTarget` with `branch?: "then"                                                                                                                                                                                                                                                                                     | "else"`. Update `clearTraceState()`to reset`inputTape`, `pendingPrompt`, `vars`, `shardsCollected`, `spokenBubble`, and `oracleState`. Guard `stepForward`when hitting`WAITING_FOR_INPUT`. |
+| **`shared/schemas/progress.zod.ts` & `app/stores/progress.ts`**                     | Bump `CURRENT_SAVE_VERSION` to `2`. Add `runicSeals: RunicSealKind[]` (`"swift" \| "compact" \| "architect"`) alongside `bigOSeal?: BigOSeal` on `LevelProgressSchema`, with a v1→v2 migration defaulting `runicSeals: []`.                                                                                                                                                                                                                                                                                                                                      |
+| **`shared/ports/stage.port.ts` & `GameViewport.vue`**                               | Replace `litGoals: Position[]` with `litLampIds: string[]`, add `vars`, `shardsCollected`, `spokenBubble`, and `floor` on `selectedTilePos`. Update `GameViewport.vue` HTML/CSS-transform renderer: `:key="${tile.x}-${tile.y}-${tile.floor}"`, floor-aware `robotStyle` / `isGoalCell` / `isGoalLit`, widened `zIndex = (x + y) * 100 + floor * 20 + height * 4` (robot `+2`, beacon `+3`), translucent cutaway arches (`cutaway: true`), and rectangular `fitScale` from `(gridWidth + gridHeight)`.                                                           |
+| **`shared/engine/phonetic.ts`**                                                     | Pure zero-latency FR/EN homophone & number normalizer for opt-in `LISTEN` (`"deux"/"de" -> 2`, `"trois"/"toi" -> 3`, `"two"/"to" -> 2`, `"four"/"for" -> 4`, `"avance"/"avancer" -> "avance"`), merged with per-`InputSpec` `aliases`.                                                                                                                                                                                                                                                                                                                           |
 | **`shared/ports/audio.port.ts`, `modules/audio-engine` & `server/api/tts.post.ts`** | Extend `SoundId` with `crack`, `shard`, `if_true`, `if_false`, `crystal`, `whisper_unlock`, `light_off`. Serve static Gemini SFX/ambience + pre-baked Voipi phrasebook (`0..20` + rune words) from `public/audio/`. Implement `server/api/tts.post.ts` (length ≤ 80 chars, allowlist/profanity filter, rate-limited) cached via Cloudflare Cache API (`caches.default`) by `sha256(lang + normalizedText)` so zero extra Wrangler bindings are required for initial deploy. Mute Voipi TTS during `4×` Oracle Echoes; speak at most 1 diagnostic on Oracle fail. |
-| **`/builder` & CI Validation** | Export `validateTwoFloorVisibility(level)` in `shared/engine/tiles.ts` (enforces no completely occluded walkable `F0` tiles and no `F0 H0` directly under a `F1 H2` stair entry). Upgrade `/builder` publish to **Mario Maker Clear Check** (runs `runProgram` + `runOracleSuite`, auto-computing verified `parCommands` & `parSteps`). |
+| **`/builder` & CI Validation**                                                      | Export `validateTwoFloorVisibility(level)` in `shared/engine/tiles.ts` (enforces no completely occluded walkable `F0` tiles and no `F0 H0` directly under a `F1 H2` stair entry). Upgrade `/builder` publish to **Mario Maker Clear Check** (runs `runProgram` + `runOracleSuite`, auto-computing verified `parCommands` & `parSteps`).                                                                                                                                                                                                                          |

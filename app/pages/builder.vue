@@ -329,7 +329,7 @@ useHead({
 
 <template>
   <div
-    class="h-screen w-screen bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset"
+    class="h-dvh w-full bg-[#0E111B] text-stone-100 flex flex-col overflow-hidden select-none safe-area-inset"
   >
     <!-- Subtle Monolith Atmospheric Radial Backdrop -->
     <div
@@ -350,10 +350,10 @@ useHead({
       <div class="flex items-center gap-3 shrink-0">
         <NuxtLink
           to="/play"
-          class="flex items-center gap-1.5 text-stone-300 hover:text-mint-300 transition-colors font-display font-bold uppercase tracking-wider text-xs max-sm:min-h-11 max-sm:px-2"
+          class="flex items-center gap-1.5 text-stone-300 hover:text-mint-300 transition-colors font-display font-bold uppercase tracking-wider text-xs max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2"
         >
           <UIcon name="i-ph-caret-left-bold" class="w-3.5 h-3.5" />
-          <span>{{ t("common.play") }}</span>
+          <span class="max-sm:hidden">{{ t("common.play") }}</span>
         </NuxtLink>
 
         <div class="h-4 w-px bg-[#252E4C]" />
@@ -408,10 +408,10 @@ useHead({
           variant="outline"
           color="neutral"
           size="xs"
-          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono font-bold text-xs cursor-pointer max-sm:min-h-11 max-sm:px-3"
+          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-mint-300 font-mono font-bold text-xs cursor-pointer max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2"
           @click="toggleLocale"
         >
-          {{ t("common.langToggle") }}
+          <span class="max-sm:hidden">{{ t("common.langToggle") }}</span>
         </UButton>
         <UButton
           v-if="builderMode === 'level'"
@@ -419,19 +419,19 @@ useHead({
           variant="outline"
           color="neutral"
           size="xs"
-          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-violet-400 font-mono font-bold uppercase tracking-wider cursor-pointer max-sm:min-h-11 max-sm:px-3"
+          class="border-[#252E4C] bg-[#0E111B] text-stone-200 hover:border-violet-400 font-mono font-bold uppercase tracking-wider cursor-pointer max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2"
           @click="openExportModal"
         >
-          JSON
+          <span class="max-sm:hidden">JSON</span>
         </UButton>
         <UButton
           v-if="builderMode === 'level'"
           icon="i-ph-play-fill"
           size="xs"
-          class="font-display font-bold uppercase tracking-wider bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer max-sm:min-h-11 max-sm:px-3"
+          class="font-display font-bold uppercase tracking-wider bg-mint-300 hover:bg-mint-200 text-[#0E111B] cursor-pointer max-sm:min-h-11 max-sm:min-w-11 max-sm:px-2"
           @click="handleTestLevel"
         >
-          {{ t("builder.test") }}
+          <span class="max-sm:hidden">{{ t("builder.test") }}</span>
         </UButton>
       </div>
     </header>
