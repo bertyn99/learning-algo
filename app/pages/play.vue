@@ -520,7 +520,7 @@ useHead({
       <main class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <!-- Left: Unboxed Hero Sanctum Canvas -->
         <section
-          class="relative flex-1 min-w-0 min-h-[42vh] lg:min-h-0 flex items-center justify-center p-2.5 sm:p-4"
+          class="relative flex-1 min-w-0 min-h-[28vh] lg:min-h-0 flex items-center justify-center p-2.5 sm:p-4"
         >
           <LogicBotStage
             :level="store.currentLevel"
@@ -535,6 +535,7 @@ useHead({
             :robot-mood="robotMood"
             :step-duration-ms="store.executionSpeed"
             :hide-world-badge="true"
+            v-model:zoom="stageZoom"
             class="w-full h-full"
           />
           <MemoryCrystalHud
@@ -557,13 +558,13 @@ useHead({
           :class="
             isProgramCollapsed
               ? 'w-full h-12 lg:h-auto lg:w-14 shrink-0'
-              : 'w-full lg:w-[340px] xl:w-[360px] max-h-[52vh] lg:max-h-none lg:shrink-0'
+              : 'w-full lg:w-[340px] xl:w-[360px] max-h-[68vh] lg:max-h-none lg:shrink-0'
           "
         >
           <!-- Collapsed Bar / Rail -->
           <div
             v-if="isProgramCollapsed"
-            class="flex lg:flex-col items-center justify-between lg:justify-start gap-2 px-3 py-2 lg:py-3 h-full"
+            class="flex lg:flex-col items-center gap-2 px-3 py-2 lg:py-3 h-full"
           >
             <button
               type="button"
@@ -571,7 +572,7 @@ useHead({
               :aria-expanded="!isProgramCollapsed"
               :aria-label="t('controls.expandProgram')"
               :title="t('controls.expandProgram')"
-              class="flex items-center gap-1.5 px-2 py-1 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors max-sm:min-h-11 max-sm:px-3"
+              class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3 py-1.5 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] hover:bg-[var(--world-accent)]/5 active:bg-[var(--world-accent)]/10 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-all max-sm:min-h-11"
               @click="toggleProgramCollapsed"
             >
               <UIcon name="i-ph-caret-up-bold" class="w-3.5 h-3.5 lg:hidden" />
@@ -590,7 +591,7 @@ useHead({
                     ? t('common.retry')
                     : t('common.execute')
               "
-              class="w-8 h-8 max-sm:w-11 max-sm:h-11 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed"
+              class="w-8 h-8 max-sm:w-11 max-sm:h-11 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed"
               :class="
                 store.status === 'RUNNING'
                   ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
@@ -620,7 +621,7 @@ useHead({
             v-else
             class="flex-1 flex flex-col min-h-0 p-2 gap-1.5 sm:p-2.5 sm:gap-2 overflow-y-auto overflow-x-hidden custom-scrollbar"
           >
-            <div class="flex items-center justify-between gap-2 shrink-0 h-6">
+            <div class="flex items-center justify-between gap-2 shrink-0 h-6 max-sm:h-9">
               <span
                 class="text-[10px] font-mono font-bold uppercase tracking-widest text-stone-400 px-0.5 tabular-nums"
               >
@@ -632,7 +633,7 @@ useHead({
                 :aria-expanded="!isProgramCollapsed"
                 :aria-label="t('controls.collapseProgram')"
                 :title="t('controls.collapseProgram')"
-                class="h-6 w-6 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] flex items-center justify-center gap-1 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors max-sm:min-h-11 max-sm:min-w-11"
+                class="h-6 w-6 sm:w-auto sm:px-2 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-300 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] flex items-center justify-center gap-1 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-colors max-sm:h-9 max-sm:w-9"
                 @click="toggleProgramCollapsed"
               >
                 <UIcon name="i-ph-caret-down-bold" class="w-3 h-3 lg:hidden" />
@@ -648,7 +649,7 @@ useHead({
             />
 
             <div
-              class="flex-1 flex flex-col min-h-[200px] lg:min-h-0 min-w-0 stone-card p-2 sm:p-2.5"
+              class="flex-1 flex flex-col min-h-[140px] sm:min-h-[200px] lg:min-h-0 min-w-0 stone-card px-2 pb-2 pt-1.5 sm:px-2.5 sm:pb-2.5 sm:pt-2"
             >
               <GameEditor layout="vertical" />
             </div>
@@ -677,7 +678,7 @@ useHead({
           :robot-mood="robotMood"
           :step-duration-ms="store.executionSpeed"
           :full-bleed="true"
-          :zoom="stageZoom"
+          v-model:zoom="stageZoom"
         />
       </div>
 

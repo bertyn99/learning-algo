@@ -1,5 +1,6 @@
 import type { Level, Tile } from "#shared/schemas/level.zod";
-import { mount } from "@vue/test-utils";
+import { mount, type VueWrapper } from "@vue/test-utils";
+import { nextTick } from "vue";
 import { describe, expect, it } from "vitest";
 import GameViewport from "~/components/game/GameViewport.vue";
 
@@ -149,5 +150,110 @@ describe("gameViewport Component (Decoupled)", () => {
     });
 
     expect(wrapper.attributes("style")).toContain("--step-duration: 150ms");
+  });
+});
+
+describe("gameViewport zoom gesture", () => {
+  function mountViewport(extraProps: Record<string, unknown> = {}): VueWrapper {
+    return mount(GameViewport, {
+      props: {
+        level: makeTestLevel(),
+        robot: { x: 0, y: 0, floor: 0, dir: "E" },
+        litLampIds: [],
+        ...extraProps,
+      },
+      global: { stubs: { UIcon: true } },
+    });
+  }
+
+  function sceneDiv(wrapper: VueWrapper) {
+    const el = wrapper.findAll("div").find((d) => (d.attributes("style") || "").includes("scale("));
+    if (!el) throw new Error("scene div not found");
+    return el;
+  }
+
+  function sceneScale(wrapper: VueWrapper): number {
+    const style = sceneDiv(wrapper).attributes("style") || "";
+    const match = style.match(/scale\(([\d.]+)\)/);
+    return match?.[1] ? Number(match[1]) : Number.NaN;
+  }
+
+  function firePointer(wrapper: VueWrapper, type: string, pointerId: number, x: number, y: number) {
+    const event = new Event(type, { bubbles: true, cancelable: true });
+    Object.assign(event, { pointerId, pointerType: "touch", clientX: x, clientY: y });
+    wrapper.element.dispatchEvent(event);
+  }
+
+  function fireWheel(wrapper: VueWrapper, deltaY: number) {
+    const event = new Event("wheel", { bubbles: true, cancelable: true });
+    Object.assign(event, { deltaY, deltaMode: 0 });
+    wrapper.element.dispatchEvent(event);
+  }
+
+  it("zooms with the wheel and emits update:zoom after the debounce", async () => {
+    const wrapper = mountViewport();
+    expect(sceneScale(wrapper)).toBe(1);
+
+    fireWheel(wrapper, -100);
+    await nextTick();
+    expect(sceneScale(wrapper)).toBeCloseTo(1.16, 2);
+    expect(wrapper.emitted("update:zoom")).toBeUndefined();
+
+    await new Promise((r) => setTimeout(r, 150));
+    expect(wrapper.emitted("update:zoom")?.at(-1)).toEqual([1.16]);
+  });
+
+  it("tracks pinch 1:1 without transition, then settles and emits on release", async () => {
+    const wrapper = mountViewport();
+    expect(sceneDiv(wrapper).classes()).toContain("transition-transform");
+
+    firePointer(wrapper, "pointerdown", 1, 100, 100);
+    firePointer(wrapper, "pointerdown", 2, 200, 100);
+    await nextTick();
+    expect(sceneDiv(wrapper).classes()).not.toContain("transition-transform");
+
+    // spread 100 -> 120 means zoom 1 -> 1.2, 1:1 with finger distance
+    firePointer(wrapper, "pointermove", 2, 220, 100);
+    await nextTick();
+    expect(sceneScale(wrapper)).toBeCloseTo(1.2, 2);
+    expect(wrapper.emitted("update:zoom")).toBeUndefined();
+
+    firePointer(wrapper, "pointerup", 2, 220, 100);
+    await nextTick();
+    expect(sceneDiv(wrapper).classes()).toContain("transition-transform");
+    expect(sceneScale(wrapper)).toBeCloseTo(1.2, 2);
+    expect(wrapper.emitted("update:zoom")?.at(-1)).toEqual([1.2]);
+
+    firePointer(wrapper, "pointerup", 1, 100, 100);
+  });
+
+  it("rubber-bands past the max zoom and snaps back on release", async () => {
+    const wrapper = mountViewport();
+    firePointer(wrapper, "pointerdown", 1, 100, 100);
+    firePointer(wrapper, "pointerdown", 2, 200, 100);
+
+    // spread 100 -> 200 means raw zoom 2.0, rubber-banded to 1.5 + 0.5 * 0.35
+    firePointer(wrapper, "pointermove", 2, 300, 100);
+    await nextTick();
+    expect(sceneScale(wrapper)).toBeCloseTo(1.675, 2);
+
+    firePointer(wrapper, "pointerup", 2, 300, 100);
+    await nextTick();
+    expect(sceneScale(wrapper)).toBeCloseTo(1.5, 2);
+    expect(wrapper.emitted("update:zoom")?.at(-1)).toEqual([1.5]);
+  });
+
+  it("follows the zoom prop and clamps the wheel at the bounds", async () => {
+    const wrapper = mountViewport({ zoom: 1.5 });
+    expect(sceneScale(wrapper)).toBeCloseTo(1.5, 2);
+
+    fireWheel(wrapper, -100);
+    await nextTick();
+    expect(sceneScale(wrapper)).toBeCloseTo(1.5, 2);
+    await new Promise((r) => setTimeout(r, 150));
+    expect(wrapper.emitted("update:zoom")).toBeUndefined();
+
+    await wrapper.setProps({ zoom: 0.9 });
+    expect(sceneScale(wrapper)).toBeCloseTo(0.9, 2);
   });
 });

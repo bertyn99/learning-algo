@@ -23,8 +23,12 @@ function handleTileClick(tile: StageEvents["tile-click"][0]): void {
   // eslint-disable-next-line vue/custom-event-name-casing
   emit("tile-click", tile);
 }
+
+function handleZoomUpdate(zoom: number): void {
+  emit("update:zoom", zoom);
+}
 </script>
 
 <template>
-  <GameViewport v-bind="props" @tile-click="handleTileClick" />
+  <GameViewport v-bind="props" @tile-click="handleTileClick" @update:zoom="handleZoomUpdate" />
 </template>

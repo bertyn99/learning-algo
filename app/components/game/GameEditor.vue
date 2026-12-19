@@ -427,34 +427,23 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
 </script>
 
 <template>
-  <div v-if="level" class="flex flex-col gap-3 h-full min-h-0">
-    <!-- Zone Programme Principal Header & Carved-Stone Toolbar -->
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <button
-        type="button"
-        data-testid="main-header"
-        class="text-[11px] font-display font-bold uppercase tracking-[0.16em] text-stone-200 flex items-center gap-1.5 cursor-pointer rounded-md px-1.5 py-0.5 max-sm:min-h-11 max-sm:px-2 transition-colors hover:bg-[#252E4C]/50"
-        @click="focusRoot('main')"
-      >
-        <UIcon name="i-ph-terminal-window-fill" class="text-[var(--world-accent,#8ce5c6)]" />
-        <span>{{ tLabel("editor.mainProgram") }}</span>
-        <span
-          v-if="isMainRootFocused && showTargetBadge"
-          class="px-1.5 py-0.5 rounded-md bg-mint-300/15 border border-mint-300/50 font-mono text-[9px] text-mint-200 tracking-wider"
-        >
-          {{ tLabel("editor.targetSlot") }}
-        </span>
-      </button>
-
+  <div v-if="level" class="flex flex-col gap-2 h-full min-h-0">
+    <!-- Zone Programme Principal Toolbar -->
+    <div class="flex flex-wrap items-center justify-end gap-2">
+      <!-- Right: grouped tools + counter -->
       <div class="flex items-center gap-2">
-        <div class="flex items-center gap-1" role="toolbar" aria-label="Editor history">
+        <div
+          class="flex items-center gap-0.5 p-0.5 rounded-lg bg-[#0E111B]/60 border border-[#252E4C]/80"
+          role="toolbar"
+          aria-label="Editor history"
+        >
           <button
             type="button"
             data-testid="editor-undo"
             :aria-label="tLabel('editor.undo')"
             :title="`${tLabel('editor.undo')} (Ctrl+Z)`"
             :disabled="isRunning || !store.canUndo"
-            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] max-sm:min-h-11 max-sm:min-w-11 px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+            class="editor-tool-btn min-w-[28px] min-h-[26px] max-sm:min-h-9 max-sm:min-w-9 px-1.5 rounded-md text-stone-200 hover:text-mint-200 hover:bg-[#181D2E] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-colors"
             @click="store.undo()"
           >
             <UIcon name="i-ph-arrow-u-up-left-bold" class="w-3.5 h-3.5" />
@@ -465,38 +454,42 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
             :aria-label="tLabel('editor.redo')"
             :title="`${tLabel('editor.redo')} (Ctrl+Y)`"
             :disabled="isRunning || !store.canRedo"
-            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] max-sm:min-h-11 max-sm:min-w-11 px-2 rounded-md bg-[#181D2E] text-stone-200 hover:text-mint-200 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+            class="editor-tool-btn min-w-[28px] min-h-[26px] max-sm:min-h-9 max-sm:min-w-9 px-1.5 rounded-md text-stone-200 hover:text-mint-200 hover:bg-[#181D2E] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-colors"
             @click="store.redo()"
           >
             <UIcon name="i-ph-arrow-u-up-right-bold" class="w-3.5 h-3.5" />
           </button>
+          <div class="w-px h-4 bg-[#252E4C] mx-0.5" />
           <button
             type="button"
             data-testid="editor-clear"
             :aria-label="tLabel('editor.clear')"
             :title="tLabel('editor.clear')"
             :disabled="isRunning || commandCount === 0"
-            class="stone-chip editor-tool-btn min-w-[32px] min-h-[30px] max-sm:min-h-11 max-sm:min-w-11 px-2 rounded-md bg-[#181D2E] text-stone-300 hover:text-red-300 disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer"
+            class="editor-tool-btn min-w-[28px] min-h-[26px] max-sm:min-h-9 max-sm:min-w-9 px-1.5 rounded-md text-stone-300 hover:text-red-300 hover:bg-[#181D2E] disabled:opacity-35 disabled:cursor-not-allowed flex items-center justify-center cursor-pointer transition-colors"
             @click="store.clearProgram()"
           >
             <UIcon name="i-ph-trash-bold" class="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5 pl-1">
+        <div class="flex items-center gap-1.5">
           <span
             v-if="level.parCommands"
             data-testid="par-commands-badge"
-            class="text-[10px] font-mono text-stone-400 tabular-nums"
+            class="px-1.5 py-0.5 rounded-md bg-[#0E111B] border border-[#252E4C] text-[9px] font-mono font-bold text-stone-400 uppercase tracking-wider tabular-nums"
           >
             Par {{ level.parCommands }}
           </span>
-          <div class="text-xs font-mono font-bold text-stone-300 tabular-nums">
-            <span :class="canAddMore ? 'text-mint-300 font-bold' : 'text-amber-400'">{{
-              commandCount
-            }}</span>
-            <span class="text-stone-500">/</span>
-            <span>{{ maxCommands }}</span>
+          <div
+            class="px-2 py-0.5 rounded-md bg-[#0E111B] border text-xs font-mono font-bold tabular-nums transition-colors"
+            :class="
+              canAddMore
+                ? 'border-mint-300/30 text-mint-300'
+                : 'border-amber-400/40 text-amber-400'
+            "
+          >
+            {{ commandCount }}<span class="text-stone-500 font-normal">/</span>{{ maxCommands }}
           </div>
         </div>
       </div>
@@ -517,7 +510,7 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
         data-testid="main-panel"
         class="stone-well p-2 overflow-y-auto custom-scrollbar relative transition-colors duration-150"
         :class="[
-          isHorizontal ? 'min-h-[60px] max-h-[112px]' : 'flex-1 min-h-[120px]',
+          isHorizontal ? 'min-h-[60px] max-h-[112px]' : 'flex-1 min-h-[72px] sm:min-h-[120px]',
           isDragging ? 'border-mint-300/60' : '',
           isMainRootFocused && showTargetBadge ? 'ring-1 ring-mint-300/45' : '',
         ]"
@@ -529,7 +522,11 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
           :animation="200"
           handle=".drag-handle"
           class="min-h-full"
-          :class="isHorizontal ? 'flex flex-wrap items-start gap-2' : 'flex flex-col gap-2'"
+          :class="
+            isHorizontal
+              ? 'flex flex-wrap items-start gap-2'
+              : 'flex flex-wrap items-start gap-2 lg:flex-col lg:items-stretch'
+          "
           @add="onAddMain"
           @start="onDragStart"
           @end="onDragEnd"
@@ -653,7 +650,12 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
       </section>
     </div>
 
-    <div class="h-px bg-[#252E4C]" />
+    <!-- Decorative divider -->
+    <div class="flex items-center gap-2 py-0.5" aria-hidden="true">
+      <div class="flex-1 h-px bg-gradient-to-r from-transparent via-[#252E4C] to-[#252E4C]" />
+      <UIcon name="i-ph-diamond-fill" class="w-2 h-2 text-stone-600 shrink-0" />
+      <div class="flex-1 h-px bg-gradient-to-l from-transparent via-[#252E4C] to-[#252E4C]" />
+    </div>
 
     <!-- Toolbox - Available Algorithmic Runes -->
     <div>
@@ -661,47 +663,57 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
         <h3
           class="text-[10px] font-display font-bold uppercase tracking-[0.18em] text-[var(--world-accent,#8ce5c6)] flex items-center gap-1.5"
         >
-          <UIcon name="i-ph-stack-fill" />
+          <span
+            class="flex items-center justify-center w-4 h-4 rounded bg-[var(--world-accent,#8ce5c6)]/10 border border-[var(--world-accent,#8ce5c6)]/20"
+          >
+            <UIcon name="i-ph-stack-fill" class="w-2.5 h-2.5" />
+          </span>
           {{ tLabel("editor.toolbox") }}
         </h3>
+        <span class="text-[9px] font-mono font-bold text-stone-500 tabular-nums">
+          {{ availableBlocks.length }}
+        </span>
       </div>
 
-      <VueDraggable
-        :model-value="availableBlocks"
-        :group="{ name: 'program', pull: 'clone', put: false }"
-        :sort="false"
-        :clone="cloneBlock"
-        class="flex flex-wrap gap-1.5"
-      >
-        <button
-          v-for="command in availableBlocks"
-          :key="command"
-          type="button"
-          :disabled="!canAddMore"
-          class="stone-chip toolbox-rune-btn flex flex-col items-center justify-center gap-1 px-2.5 py-2 min-h-[44px] min-w-[72px] rounded-md font-mono font-bold uppercase text-[9px] tracking-wider relative"
-          :class="[
-            getToolboxSurfaceClass(command),
-            !canAddMore
-              ? 'opacity-40 cursor-not-allowed grayscale'
-              : 'hover:brightness-110 group cursor-pointer',
-          ]"
-          @click="addBlock(command)"
+      <div class="p-2 rounded-lg bg-[#0E111B]/40 border border-[#252E4C]/50">
+        <VueDraggable
+          :model-value="availableBlocks"
+          :group="{ name: 'program', pull: 'clone', put: false }"
+          :sort="false"
+          :clone="cloneBlock"
+          class="flex flex-wrap gap-1.5"
         >
-          <div class="flex items-center gap-1">
-            <RuneMedallion
-              :family="getToolboxFamily(command)"
-              class="toolbox-medallion"
-              size="sm"
-            />
-            <UIcon :name="getToolboxIcon(command)" class="w-3.5 h-3.5 text-stone-100" />
-          </div>
-          <span
-            class="text-stone-200 group-hover:text-white transition-colors leading-tight text-center"
+          <button
+            v-for="(command, idx) in availableBlocks"
+            :key="command"
+            type="button"
+            :disabled="!canAddMore"
+            class="stone-chip toolbox-rune-btn flex flex-col items-center justify-center gap-1 px-2.5 py-2 min-h-[44px] min-w-[72px] rounded-md font-mono font-bold uppercase text-[9px] tracking-wider relative max-sm:min-h-[40px] max-sm:min-w-[64px] max-sm:px-2 max-sm:py-1.5 max-sm:text-[8px] max-sm:tracking-normal"
+            :class="[
+              getToolboxSurfaceClass(command),
+              !canAddMore
+                ? 'opacity-40 cursor-not-allowed grayscale'
+                : 'hover:brightness-110 group cursor-pointer',
+            ]"
+            :style="{ '--stagger-index': idx }"
+            @click="addBlock(command)"
           >
-            {{ getToolboxLabel(command) }}
-          </span>
-        </button>
-      </VueDraggable>
+            <div class="flex items-center gap-1">
+              <RuneMedallion
+                :family="getToolboxFamily(command)"
+                class="toolbox-medallion"
+                size="sm"
+              />
+              <UIcon :name="getToolboxIcon(command)" class="w-3.5 h-3.5 text-stone-100" />
+            </div>
+            <span
+              class="text-stone-200 group-hover:text-white transition-colors leading-tight text-center"
+            >
+              {{ getToolboxLabel(command) }}
+            </span>
+          </button>
+        </VueDraggable>
+      </div>
     </div>
   </div>
 </template>
@@ -713,7 +725,8 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
     transform 160ms var(--ease-out),
     opacity 150ms ease,
     border-color 150ms ease,
-    color 150ms ease;
+    color 150ms ease,
+    background-color 150ms ease;
 }
 
 .toolbox-rune-btn:not(:disabled):active,
@@ -723,6 +736,30 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
 
 .toolbox-rune-btn .toolbox-medallion {
   transition: transform 150ms var(--ease-out);
+}
+
+/* Staggered entrance for toolbox runes */
+@starting-style {
+  .toolbox-rune-btn {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+}
+
+.toolbox-rune-btn {
+  animation: toolbox-rune-enter 280ms var(--ease-out) both;
+  animation-delay: calc(var(--stagger-index, 0) * 30ms);
+}
+
+@keyframes toolbox-rune-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -750,7 +787,9 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
     transition:
       opacity 150ms ease,
       color 150ms ease,
-      border-color 150ms ease;
+      border-color 150ms ease,
+      background-color 150ms ease;
+    animation: none;
   }
 
   .toolbox-rune-btn:not(:disabled):hover,
@@ -758,6 +797,13 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
   .editor-tool-btn:not(:disabled):active,
   .toolbox-rune-btn:not(:disabled):hover .toolbox-medallion {
     transform: none;
+  }
+
+  @starting-style {
+    .toolbox-rune-btn {
+      opacity: 0;
+      transform: none;
+    }
   }
 }
 </style>

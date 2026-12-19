@@ -190,7 +190,7 @@ describe("gameEditor Component", () => {
       expect(store.proc1[0]?.command).toBe("MOVE");
 
       // 2. Focus main, add LOOP, focus that LOOP container, tap Avancer -> inserts inside LOOP children
-      await wrapper.find('[data-testid="main-header"]').trigger("click");
+      await wrapper.find('[data-testid="main-panel"]').trigger("click");
       const loopBtn = wrapper.findAll("button").find((b) => b.text().includes("Répéter"));
       expect(loopBtn).toBeDefined();
       await loopBtn!.trigger("click");

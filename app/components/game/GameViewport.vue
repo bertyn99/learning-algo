@@ -37,10 +37,29 @@ const { localize } = useLocalize();
 const level = computed(() => props.level);
 const cameraRotation = shallowRef<CameraRotation>(0);
 
+// Zoom: local state is the live source of truth during gestures (pinch/wheel) so
+// tracking patches only the scene transform; 'update:zoom' keeps parents (zoom
+// pill, buttons) in sync while the prop stays the external source of truth.
+const MIN_ZOOM = 0.75;
+const MAX_ZOOM = 1.5;
+const localZoom = shallowRef(props.zoom && props.zoom > 0 ? props.zoom : 1);
+const pinchActive = shallowRef(false);
+const effectiveZoom = computed(() => (localZoom.value > 0 ? localZoom.value : 1));
+
+watch(
+  () => props.zoom,
+  (z) => {
+    if (z && z > 0 && Math.abs(z - localZoom.value) > 0.001) {
+      localZoom.value = z;
+    }
+  },
+);
+
 watch(
   () => level.value?.id,
   () => {
     cameraRotation.value = 0;
+    localZoom.value = props.zoom && props.zoom > 0 ? props.zoom : 1;
   },
 );
 
@@ -298,6 +317,109 @@ const robotStyle = computed(() => {
   };
 });
 
+function clampZoom(z: number): number {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+}
+
+// Rubber-band: past the bounds the stage only yields 35% of the overflow and
+// snaps back on release, so the gesture resists instead of hitting a hard wall.
+function rubberBandZoom(raw: number): number {
+  if (raw < MIN_ZOOM) return MIN_ZOOM - (MIN_ZOOM - raw) * 0.35;
+  if (raw > MAX_ZOOM) return MAX_ZOOM + (raw - MAX_ZOOM) * 0.35;
+  return raw;
+}
+
+const activePointers = new Map<number, { x: number; y: number }>();
+let pinchStartDistance = 0;
+let pinchStartZoom = 1;
+
+function pointerSpread(): number {
+  const pts = [...activePointers.values()];
+  const a = pts[0];
+  const b = pts[1];
+  if (!a || !b) return 0;
+  return Math.hypot(a.x - b.x, a.y - b.y);
+}
+
+function rebasePinch(): void {
+  pinchStartDistance = pointerSpread();
+  pinchStartZoom = effectiveZoom.value;
+}
+
+function handlePointerDown(event: PointerEvent): void {
+  if (event.pointerType === "mouse") return; // mouse zooms via wheel
+  activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (activePointers.size === 2) {
+    pinchActive.value = true;
+    const el = viewportRef.value;
+    if (el) {
+      for (const id of activePointers.keys()) {
+        try {
+          el.setPointerCapture(id);
+        } catch {
+          // pointer already released; moves still bubble to the viewport
+        }
+      }
+    }
+    rebasePinch();
+  } else if (pinchActive.value) {
+    // a third finger joined: re-baseline so the remaining pair stays 1:1
+    rebasePinch();
+  }
+}
+
+function handlePointerMove(event: PointerEvent): void {
+  if (!activePointers.has(event.pointerId)) return;
+  activePointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+  if (!pinchActive.value || pinchStartDistance <= 0) return;
+  const spread = pointerSpread();
+  if (spread <= 0) return;
+  // Track phase: 1:1 with finger distance, no transition (scene div class).
+  localZoom.value = rubberBandZoom(pinchStartZoom * (spread / pinchStartDistance));
+}
+
+function handlePointerEnd(event: PointerEvent): void {
+  if (!activePointers.has(event.pointerId)) return;
+  activePointers.delete(event.pointerId);
+  const el = viewportRef.value;
+  if (el && typeof el.hasPointerCapture === "function" && el.hasPointerCapture(event.pointerId)) {
+    el.releasePointerCapture(event.pointerId);
+  }
+  if (!pinchActive.value) return;
+  if (activePointers.size >= 2) {
+    rebasePinch();
+    return;
+  }
+  // Release phase: settle inside the bounds; the re-enabled transition
+  // animates any rubber-band snap-back.
+  pinchActive.value = false;
+  pinchStartDistance = 0;
+  const settled = Math.round(clampZoom(localZoom.value) * 100) / 100;
+  localZoom.value = settled;
+  emit("update:zoom", settled);
+}
+
+let wheelEmitTimer: ReturnType<typeof setTimeout> | null = null;
+
+function handleWheel(event: WheelEvent): void {
+  const base = effectiveZoom.value;
+  const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+  const next = Math.round(clampZoom(base * Math.exp(-delta * 0.0015)) * 100) / 100;
+  if (next === base) return;
+  localZoom.value = next;
+  // Batch the parent sync so a momentum flick doesn't re-render the page per event.
+  if (wheelEmitTimer) clearTimeout(wheelEmitTimer);
+  wheelEmitTimer = setTimeout(() => {
+    wheelEmitTimer = null;
+    emit("update:zoom", localZoom.value);
+  }, 120);
+}
+
+onBeforeUnmount(() => {
+  if (wheelEmitTimer) clearTimeout(wheelEmitTimer);
+  activePointers.clear();
+});
+
 const gridSceneStyle = computed(() => {
   if (!level.value) return {};
   const w = level.value.topology.gridWidth;
@@ -307,7 +429,7 @@ const gridSceneStyle = computed(() => {
   const centerX = ((rw - rh) * TILE_WIDTH) / 4 + TILE_WIDTH / 2;
   const midpointY =
     (span * TILE_HEIGHT + BASE_THICKNESS - maxTileHeight.value * HEIGHT_STEP - 8) / 2;
-  const zoomFactor = props.zoom && props.zoom > 0 ? props.zoom : 1;
+  const zoomFactor = effectiveZoom.value;
   return {
     transform: `scale(${fitScale.value * zoomFactor}) translate(-${centerX}px, -${midpointY}px)`,
     transformOrigin: "center center",
@@ -326,12 +448,18 @@ const stoneGridStyle = computed(() => ({
     v-if="level"
     ref="viewportRef"
     :style="rootStyle"
-    class="relative w-full h-full bg-[#0E111B]/90 overflow-hidden"
+    class="relative w-full h-full bg-[#0E111B]/90 overflow-hidden touch-none"
     :class="
       props.fullBleed
         ? ''
         : 'rounded-lg shadow-[inset_0_0_60px_rgba(7,9,15,0.85)] border-2 border-[#252E4C]'
     "
+    @pointerdown="handlePointerDown"
+    @pointermove="handlePointerMove"
+    @pointerup="handlePointerEnd"
+    @pointercancel="handlePointerEnd"
+    @lostpointercapture="handlePointerEnd"
+    @wheel.prevent="handleWheel"
   >
     <!-- Subtle Monolith Stone Radial Atmosphere -->
     <div
@@ -358,7 +486,11 @@ const stoneGridStyle = computed(() => ({
 
     <!-- Scene container -->
     <div class="absolute inset-0 flex items-center justify-center overflow-hidden">
-      <div class="relative transition-transform duration-300 ease-out" :style="gridSceneStyle">
+      <div
+        class="relative"
+        :class="pinchActive ? '' : 'transition-transform duration-300 ease-out'"
+        :style="gridSceneStyle"
+      >
         <!-- Tiles -->
         <div
           v-for="tile in sortedTiles"

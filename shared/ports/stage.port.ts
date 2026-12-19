@@ -27,4 +27,5 @@ export interface StageProps {
 
 export interface StageEvents {
   "tile-click": [tile: Tile];
+  "update:zoom": [zoom: number];
 }

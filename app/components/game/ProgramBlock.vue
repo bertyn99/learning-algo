@@ -372,6 +372,14 @@ function cycleCrystalTarget() {
   }
 }
 
+function cycleSayTarget() {
+  if (props.block.type !== "OUTPUT_SAY") return;
+  const current = props.block.value.kind === "var" ? props.block.value.slot : CRYSTAL_SLOTS[0];
+  const idx = CRYSTAL_SLOTS.indexOf(current);
+  const next = CRYSTAL_SLOTS[(idx + 1) % CRYSTAL_SLOTS.length] ?? "A";
+  emit("update:block", { ...props.block, value: { kind: "var", slot: next } });
+}
+
 function adjustVarLiteral(delta: number) {
   if (props.block.type === "VAR_SET" && props.block.value.kind === "literal") {
     const nextVal = Math.max(-99, Math.min(99, props.block.value.value + delta));
@@ -456,6 +464,7 @@ function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
     class="stone-chip program-block-card flex flex-col cursor-move group relative min-w-0"
     :class="[
       block.type === 'COMMAND' ? 'p-1.5 rounded-full min-h-[36px]' : 'p-2 rounded-md min-h-[40px]',
+      isContainer ? 'max-lg:w-full' : '',
       blockSurfaceClass,
       isDragging && draggedIndex === index ? 'opacity-50 scale-95' : 'hover:brightness-110',
       isActive
@@ -960,12 +969,15 @@ function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
       </template>
 
       <template v-else-if="block.type === 'OUTPUT_SAY'">
-        <div
-          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-sky-200"
+        <button
+          type="button"
+          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-sky-200 cursor-pointer text-left hover:text-sky-100"
+          :title="formatSayExpr(block.value)"
+          @click.stop="cycleSayTarget"
         >
           <UIcon name="i-ph-speaker-high-bold" class="w-4 h-4 text-sky-300 shrink-0" />
           <span>SAY ({{ formatSayExpr(block.value) }})</span>
-        </div>
+        </button>
       </template>
     </div>
   </div>
