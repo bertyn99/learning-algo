@@ -253,12 +253,12 @@ const fitScale = computed(() => {
   const sceneHeight = span * TILE_HEIGHT + maxTileHeight.value * HEIGHT_STEP + BASE_THICKNESS + 56;
 
   if (containerWidth.value <= 0 || containerHeight.value <= 0) {
-    return Math.min(1, Math.max(0.48, 340 / sceneWidth));
+    return Math.min(1, Math.max(0.16, 340 / sceneWidth));
   }
 
   const availW = Math.max(120, containerWidth.value - 24);
   const availH = Math.max(120, containerHeight.value - 24);
-  return Math.min(1.65, Math.max(0.42, Math.min(availW / sceneWidth, availH / sceneHeight)));
+  return Math.min(1.65, Math.max(0.14, Math.min(availW / sceneWidth, availH / sceneHeight)));
 });
 
 const stepAnimMs = computed(() => {
@@ -556,7 +556,9 @@ const stoneGridStyle = computed(() => ({
       v-if="containerWidth === 0 || containerWidth >= 220"
       data-testid="camera-rotate-pill"
       class="absolute z-20 flex items-center gap-1 px-1.5 py-1 rounded-md bg-[#0E111B]/90 border border-[#252E4C] shadow-lg"
-      :class="props.fullBleed ? 'bottom-[96px] right-3 sm:bottom-[88px] sm:right-4' : 'bottom-3 right-3'"
+      :class="
+        props.fullBleed ? 'bottom-[96px] right-3 sm:bottom-[88px] sm:right-4' : 'bottom-3 right-3'
+      "
     >
       <button
         type="button"

@@ -104,7 +104,7 @@ export function useLevelBuilder() {
   };
 
   const resizeGrid = (newSize: number) => {
-    const clamped = Math.max(3, Math.min(8, newSize));
+    const clamped = Math.max(3, Math.min(32, newSize));
     const newLayout: Tile[] = [];
 
     for (let y = 0; y < clamped; y++) {

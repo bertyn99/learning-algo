@@ -67,10 +67,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT"],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 4,
@@ -210,13 +207,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 10,
     "parCommands": 7,
     "parSteps": 7,
@@ -357,13 +348,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 4,
@@ -666,13 +651,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 15,
     "parCommands": 12,
     "parSteps": 12,
@@ -876,13 +855,7 @@
       "mode": "at_least",
       "minLit": 1
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 10,
     "parCommands": 6,
     "parSteps": 6,
@@ -1101,13 +1074,7 @@
         "mode": "all_lit"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 14,
     "parCommands": 10,
     "parSteps": 10,
@@ -1316,11 +1283,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP"],
     "maxCommands": 8,
     "parCommands": 3,
     "parSteps": 7,
@@ -1495,12 +1458,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "JUMP",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "JUMP", "LIGHT", "LOOP"],
     "maxCommands": 9,
     "parCommands": 3,
     "parSteps": 8,
@@ -1635,11 +1593,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP"],
     "maxCommands": 5,
     "parCommands": 3,
     "parSteps": 4,
@@ -1878,13 +1832,7 @@
       "mode": "at_least",
       "minLit": 2
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT", "LOOP"],
     "maxCommands": 12,
     "parCommands": 5,
     "parSteps": 5,
@@ -2163,12 +2111,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_R",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "TURN_R", "LIGHT", "LOOP"],
     "maxCommands": 12,
     "parCommands": 5,
     "parSteps": 20,
@@ -2409,14 +2352,7 @@
         "mode": "all_lit"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT", "LOOP"],
     "maxCommands": 12,
     "parCommands": 8,
     "parSteps": 10,
@@ -2631,12 +2567,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE"],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 7,
@@ -2774,12 +2705,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_ELSE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_ELSE"],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 4,
@@ -2994,13 +2920,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE",
-      "IF_ELSE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE", "IF_ELSE"],
     "maxCommands": 8,
     "parCommands": 3,
     "parSteps": 8,
@@ -3148,12 +3068,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_ELSE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_ELSE"],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 4,
@@ -3386,13 +3301,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "JUMP",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE"
-    ],
+    "availableBlocks": ["MOVE", "JUMP", "LIGHT", "LOOP", "IF_RUNE"],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 5,
@@ -3651,12 +3560,7 @@
         "mode": "exact_state"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE"],
     "maxCommands": 8,
     "parCommands": 6,
     "parSteps": 6,
@@ -3916,13 +3820,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "LOOP_VAR",
-      "VAR_READ"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "LOOP_VAR", "VAR_READ"],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 5,
@@ -4085,15 +3983,7 @@
         "kind": "shards_total"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_R",
-      "LIGHT",
-      "LOOP",
-      "LOOP_VAR",
-      "VAR_SET",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "TURN_R", "LIGHT", "LOOP", "LOOP_VAR", "VAR_SET", "VAR_CHANGE"],
     "maxCommands": 14,
     "parCommands": 11,
     "parSteps": 10,
@@ -4359,14 +4249,7 @@
         "kind": "shards_total"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "LOOP_VAR",
-      "VAR_SET",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "LOOP_VAR", "VAR_SET", "VAR_CHANGE"],
     "maxCommands": 9,
     "parCommands": 7,
     "parSteps": 5,
@@ -4581,10 +4464,7 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "WHILE"
-    ],
+    "availableBlocks": ["MOVE", "WHILE"],
     "maxCommands": 4,
     "parCommands": 2,
     "parSteps": 4,
@@ -4761,12 +4641,7 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "WHILE",
-      "VAR_SET",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "WHILE", "VAR_SET", "VAR_CHANGE"],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 5,
@@ -5132,14 +5007,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "WHILE",
-      "IF_ELSE",
-      "VAR_READ",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "WHILE", "IF_ELSE", "VAR_READ", "VAR_CHANGE"],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 7,
@@ -5361,22 +5229,71 @@
     "worldId": "echo-caverns",
     "topology": {
       "archetype": "lanes",
-      "lanes": 1,
+      "lanes": 3,
       "floors": 1,
-      "gridWidth": 3,
-      "gridHeight": 1
+      "gridWidth": 6,
+      "gridHeight": 3
     },
     "layout": [
       {
         "x": 0,
         "y": 0,
         "floor": 0,
-        "type": "echo_monolith",
-        "height": 0
+        "type": "ground",
+        "height": 1
       },
       {
         "x": 1,
         "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "echo_monolith",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
         "floor": 0,
         "type": "whisper_gate",
         "height": 0,
@@ -5388,16 +5305,58 @@
         }
       },
       {
-        "x": 2,
-        "y": 0,
+        "x": 3,
+        "y": 1,
         "floor": 0,
         "type": "exit",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
         "height": 0
       }
     ],
     "start": {
-      "x": 0,
-      "y": 0,
+      "x": 1,
+      "y": 1,
       "floor": 0,
       "dir": "E"
     },
@@ -5411,11 +5370,7 @@
       },
       "gateId": "wg25"
     },
-    "availableBlocks": [
-      "INPUT_ASK",
-      "OUTPUT_SAY",
-      "MOVE"
-    ],
+    "availableBlocks": ["INPUT_ASK", "OUTPUT_SAY", "MOVE"],
     "maxCommands": 6,
     "parCommands": 2,
     "parSteps": 2,
@@ -5451,9 +5406,7 @@
           "fr": "Mot : open",
           "en": "Word: open"
         },
-        "inputTape": [
-          "open"
-        ]
+        "inputTape": ["open"]
       },
       {
         "id": "c2",
@@ -5461,9 +5414,7 @@
           "fr": "Mot : lumière",
           "en": "Word: lumière"
         },
-        "inputTape": [
-          "lumière"
-        ]
+        "inputTape": ["lumière"]
       }
     ],
     "antiHardcodeProgram": {
@@ -5505,9 +5456,7 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": [
-          "open"
-        ],
+        "inputTape": ["open"],
         "program": {
           "main": [
             {
@@ -5680,13 +5629,7 @@
         "index": 0
       }
     },
-    "availableBlocks": [
-      "INPUT_LISTEN",
-      "LOOP",
-      "LOOP_VAR",
-      "MOVE",
-      "LIGHT"
-    ],
+    "availableBlocks": ["INPUT_LISTEN", "LOOP", "LOOP_VAR", "MOVE", "LIGHT"],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 10,
@@ -5695,13 +5638,7 @@
         "kind": "integer",
         "min": 1,
         "max": 5,
-        "chips": [
-          1,
-          2,
-          3,
-          4,
-          5
-        ],
+        "chips": [1, 2, 3, 4, 5],
         "prompt": {
           "fr": "Combien de balises ?",
           "en": "How many beacons?"
@@ -5715,9 +5652,7 @@
           "fr": "Nombre n = 2",
           "en": "Number n = 2"
         },
-        "inputTape": [
-          2
-        ],
+        "inputTape": [2],
         "expectedLitCount": 2
       },
       {
@@ -5726,9 +5661,7 @@
           "fr": "Nombre n = 5",
           "en": "Number n = 5"
         },
-        "inputTape": [
-          5
-        ],
+        "inputTape": [5],
         "expectedLitCount": 5
       }
     ],
@@ -5783,9 +5716,7 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": [
-          3
-        ],
+        "inputTape": [3],
         "program": {
           "main": [
             {
@@ -5835,36 +5766,64 @@
       "archetype": "lanes",
       "lanes": 3,
       "floors": 1,
-      "gridWidth": 3,
-      "gridHeight": 3
+      "gridWidth": 6,
+      "gridHeight": 4
     },
     "layout": [
       {
         "x": 0,
         "y": 0,
         "floor": 0,
-        "type": "exit",
-        "height": 0
+        "type": "ground",
+        "height": 1
       },
       {
         "x": 1,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
       },
       {
         "x": 0,
         "y": 1,
         "floor": 0,
-        "type": "echo_monolith",
+        "type": "ground",
         "height": 0
       },
       {
         "x": 1,
         "y": 1,
         "floor": 0,
-        "type": "ground",
+        "type": "exit",
         "height": 0
       },
       {
@@ -5875,6 +5834,20 @@
         "height": 0
       },
       {
+        "x": 3,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
         "x": 0,
         "y": 2,
         "floor": 0,
@@ -5885,13 +5858,69 @@
         "x": 1,
         "y": 2,
         "floor": 0,
+        "type": "echo_monolith",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "floor": 0,
         "type": "ground",
         "height": 0
       }
     ],
     "start": {
-      "x": 0,
-      "y": 1,
+      "x": 1,
+      "y": 2,
       "floor": 0,
       "dir": "E"
     },
@@ -5900,12 +5929,7 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": [
-      "INPUT_ASK",
-      "IF_WORD",
-      "TURN_L",
-      "MOVE"
-    ],
+    "availableBlocks": ["INPUT_ASK", "IF_WORD", "TURN_L", "MOVE"],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 3,
@@ -5989,9 +6013,7 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": [
-          "gauche"
-        ],
+        "inputTape": ["gauche"],
         "program": {
           "main": [
             {
@@ -6047,23 +6069,114 @@
     "worldId": "echo-caverns",
     "topology": {
       "archetype": "lanes",
-      "lanes": 2,
+      "lanes": 3,
       "floors": 2,
-      "gridWidth": 3,
-      "gridHeight": 2
+      "gridWidth": 6,
+      "gridHeight": 4
     },
     "layout": [
       {
         "x": 0,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 0,
         "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
         "floor": 0,
         "type": "echo_monolith",
         "height": 0,
         "tileValue": 5
       },
       {
-        "x": 1,
-        "y": 1,
+        "x": 2,
+        "y": 2,
         "floor": 0,
         "type": "whisper_gate",
         "height": 0,
@@ -6074,37 +6187,58 @@
         }
       },
       {
-        "x": 2,
-        "y": 1,
+        "x": 3,
+        "y": 2,
         "floor": 0,
         "type": "exit",
         "height": 0
       },
       {
-        "x": 0,
-        "y": 0,
+        "x": 4,
+        "y": 2,
         "floor": 0,
         "type": "ground",
-        "height": 1
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
       },
       {
         "x": 1,
-        "y": 0,
-        "floor": 1,
+        "y": 3,
+        "floor": 0,
         "type": "ground",
-        "height": 2
+        "height": 0
       },
       {
         "x": 2,
-        "y": 0,
-        "floor": 1,
+        "y": 3,
+        "floor": 0,
         "type": "ground",
-        "height": 2
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
       }
     ],
     "start": {
-      "x": 0,
-      "y": 1,
+      "x": 1,
+      "y": 2,
       "floor": 0,
       "dir": "E"
     },
@@ -6113,12 +6247,7 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": [
-      "VAR_READ",
-      "VAR_CHANGE",
-      "OUTPUT_SAY",
-      "MOVE"
-    ],
+    "availableBlocks": ["VAR_READ", "VAR_CHANGE", "OUTPUT_SAY", "MOVE"],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 3,
@@ -6131,8 +6260,8 @@
         },
         "tileOverrides": [
           {
-            "x": 0,
-            "y": 1,
+            "x": 1,
+            "y": 2,
             "floor": 0,
             "tileValue": 5
           }
@@ -6148,8 +6277,8 @@
         },
         "tileOverrides": [
           {
-            "x": 0,
-            "y": 1,
+            "x": 1,
+            "y": 2,
             "floor": 0,
             "tileValue": 9
           }
@@ -6379,14 +6508,7 @@
         "mode": "reach_exit"
       }
     },
-    "availableBlocks": [
-      "WHILE",
-      "INPUT_LISTEN",
-      "IF_WORD",
-      "MOVE",
-      "TURN_R",
-      "LIGHT"
-    ],
+    "availableBlocks": ["WHILE", "INPUT_LISTEN", "IF_WORD", "MOVE", "TURN_R", "LIGHT"],
     "maxCommands": 12,
     "parCommands": 8,
     "parSteps": 6,
@@ -6429,12 +6551,7 @@
           "fr": "Pilotage direct",
           "en": "Direct pilot"
         },
-        "inputTape": [
-          "avance",
-          "allume",
-          "avance",
-          "avance"
-        ]
+        "inputTape": ["avance", "allume", "avance", "avance"]
       },
       {
         "id": "p2",
@@ -6442,15 +6559,7 @@
           "fr": "Détour vocal",
           "en": "Voice detour"
         },
-        "inputTape": [
-          "avance",
-          "droite",
-          "droite",
-          "droite",
-          "droite",
-          "avance",
-          "avance"
-        ]
+        "inputTape": ["avance", "droite", "droite", "droite", "droite", "avance", "avance"]
       }
     ],
     "antiHardcodeProgram": {
@@ -6499,12 +6608,7 @@
     "sampleSolutions": [
       {
         "tier": "architect",
-        "inputTape": [
-          "avance",
-          "allume",
-          "avance",
-          "avance"
-        ],
+        "inputTape": ["avance", "allume", "avance", "avance"],
         "program": {
           "main": [
             {
@@ -6613,9 +6717,10 @@
     "worldId": "echo-caverns",
     "topology": {
       "archetype": "islands",
+      "lanes": 3,
       "floors": 2,
       "gridWidth": 8,
-      "gridHeight": 1
+      "gridHeight": 4
     },
     "layout": [
       {
@@ -6623,11 +6728,102 @@
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
       },
       {
         "x": 1,
         "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 7,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0,
@@ -6635,7 +6831,7 @@
       },
       {
         "x": 2,
-        "y": 0,
+        "y": 2,
         "floor": 0,
         "type": "teleport",
         "height": 0,
@@ -6644,7 +6840,7 @@
       },
       {
         "x": 4,
-        "y": 0,
+        "y": 2,
         "floor": 1,
         "type": "echo_monolith",
         "height": 2,
@@ -6653,7 +6849,7 @@
       },
       {
         "x": 5,
-        "y": 0,
+        "y": 2,
         "floor": 1,
         "type": "whisper_gate",
         "height": 2,
@@ -6665,15 +6861,57 @@
       },
       {
         "x": 6,
-        "y": 0,
+        "y": 2,
         "floor": 1,
         "type": "exit",
+        "height": 2
+      },
+      {
+        "x": 7,
+        "y": 2,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 6,
+        "y": 3,
+        "floor": 1,
+        "type": "ground",
         "height": 2
       }
     ],
     "start": {
       "x": 0,
-      "y": 0,
+      "y": 2,
       "floor": 0,
       "dir": "E"
     },
@@ -6685,14 +6923,7 @@
         "kind": "oracle_expected"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "WHILE",
-      "IF_RUNE",
-      "VAR_SET",
-      "VAR_CHANGE",
-      "OUTPUT_SAY"
-    ],
+    "availableBlocks": ["MOVE", "WHILE", "IF_RUNE", "VAR_SET", "VAR_CHANGE", "OUTPUT_SAY"],
     "maxCommands": 10,
     "parCommands": 6,
     "parSteps": 6,
@@ -6704,7 +6935,8 @@
           "en": "Short (n = 2, 1 △)"
         },
         "expectedSpeech": 1,
-        "n": 2
+        "n": 2,
+        "tileOverrides": []
       },
       {
         "id": "c2",
@@ -6717,7 +6949,7 @@
         "tileOverrides": [
           {
             "x": 4,
-            "y": 0,
+            "y": 2,
             "floor": 1,
             "type": "ground",
             "height": 2,
@@ -6725,7 +6957,7 @@
           },
           {
             "x": 5,
-            "y": 0,
+            "y": 2,
             "floor": 1,
             "type": "ground",
             "height": 2,
@@ -6734,7 +6966,7 @@
           },
           {
             "x": 6,
-            "y": 0,
+            "y": 2,
             "floor": 1,
             "type": "echo_monolith",
             "height": 2,
@@ -6742,7 +6974,7 @@
           },
           {
             "x": 7,
-            "y": 0,
+            "y": 2,
             "floor": 1,
             "type": "whisper_gate",
             "height": 2,
@@ -7041,14 +7273,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "LIGHT",
-      "LOOP",
-      "PROC_1"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT", "LOOP", "PROC_1"],
     "maxCommands": 16,
     "parCommands": 12,
     "parSteps": 30,
@@ -7339,12 +7564,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "PROC_1_ARG"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "PROC_1_ARG"],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 8,
@@ -7589,15 +7809,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE",
-      "BOOL_OPS",
-      "VAR_SET",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE", "BOOL_OPS", "VAR_SET", "VAR_CHANGE"],
     "maxCommands": 8,
     "parCommands": 6,
     "parSteps": 7,
@@ -7844,14 +8056,7 @@
         "minLit": 1
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "LOOP_VAR",
-      "VAR_READ",
-      "PROC_1_ARG"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "LOOP_VAR", "VAR_READ", "PROC_1_ARG"],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 5,
@@ -8162,13 +8367,7 @@
       },
       "gateId": "wg35"
     },
-    "availableBlocks": [
-      "MOVE",
-      "VAR_READ",
-      "VAR_CHANGE",
-      "OUTPUT_SAY",
-      "PROC_1_ARG"
-    ],
+    "availableBlocks": ["MOVE", "VAR_READ", "VAR_CHANGE", "OUTPUT_SAY", "PROC_1_ARG"],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 3,
@@ -8297,31 +8496,32 @@
     "worldId": "runestone-citadel",
     "topology": {
       "archetype": "hybrid",
+      "lanes": 3,
       "floors": 2,
-      "gridWidth": 5,
-      "gridHeight": 1
+      "gridWidth": 7,
+      "gridHeight": 4
     },
     "layout": [
       {
         "x": 0,
         "y": 0,
         "floor": 0,
-        "type": "echo_monolith",
-        "height": 0
+        "type": "ground",
+        "height": 1
       },
       {
         "x": 1,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
       },
       {
         "x": 2,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
       },
       {
         "x": 3,
@@ -8336,25 +8536,158 @@
         "floor": 1,
         "type": "ground",
         "height": 2
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "floor": 0,
+        "type": "echo_monolith",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
       }
     ],
     "start": {
-      "x": 0,
-      "y": 0,
+      "x": 1,
+      "y": 2,
       "floor": 0,
       "dir": "E"
     },
     "goals": [
       {
         "id": "g1",
-        "x": 4,
-        "y": 0,
+        "x": 5,
+        "y": 2,
         "floor": 1
       },
       {
         "id": "opt1",
-        "x": 3,
-        "y": 0,
+        "x": 4,
+        "y": 2,
         "floor": 0,
         "optional": true
       }
@@ -8383,10 +8716,7 @@
         "kind": "integer",
         "min": 3,
         "max": 4,
-        "chips": [
-          3,
-          4
-        ],
+        "chips": [3, 4],
         "prompt": {
           "fr": "Note finale (3 ou 4) :",
           "en": "Final note (3 or 4):"
@@ -8420,9 +8750,7 @@
     "sampleSolutions": [
       {
         "tier": "clear",
-        "inputTape": [
-          4
-        ],
+        "inputTape": [4],
         "program": {
           "proc1": [
             {
@@ -8473,9 +8801,7 @@
       },
       {
         "tier": "architect",
-        "inputTape": [
-          3
-        ],
+        "inputTape": [3],
         "program": {
           "proc1": [
             {
@@ -8550,9 +8876,10 @@
     "worldId": "masters-sanctum",
     "topology": {
       "archetype": "islands",
+      "lanes": 3,
       "floors": 2,
-      "gridWidth": 6,
-      "gridHeight": 1
+      "gridWidth": 7,
+      "gridHeight": 4
     },
     "layout": [
       {
@@ -8560,18 +8887,102 @@
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
       },
       {
         "x": 1,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
       },
       {
         "x": 2,
         "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 6,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 3
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
         "floor": 0,
         "type": "teleport",
         "height": 0,
@@ -8579,7 +8990,7 @@
       },
       {
         "x": 4,
-        "y": 0,
+        "y": 2,
         "floor": 1,
         "type": "ground",
         "height": 2,
@@ -8587,16 +8998,37 @@
       },
       {
         "x": 5,
-        "y": 0,
+        "y": 2,
         "floor": 1,
         "type": "ground",
         "height": 2,
         "sensorRune": "hexagon"
+      },
+      {
+        "x": 6,
+        "y": 2,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
       }
     ],
     "start": {
       "x": 0,
-      "y": 0,
+      "y": 2,
       "floor": 0,
       "dir": "E"
     },
@@ -8604,19 +9036,19 @@
       {
         "id": "g1",
         "x": 1,
-        "y": 0,
+        "y": 2,
         "floor": 0
       },
       {
         "id": "g2",
         "x": 4,
-        "y": 0,
+        "y": 2,
         "floor": 1
       },
       {
         "id": "g3",
         "x": 5,
-        "y": 0,
+        "y": 2,
         "floor": 1
       }
     ],
@@ -8624,13 +9056,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "IF_RUNE",
-      "BOOL_OPS",
-      "PROC_1"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "IF_RUNE", "BOOL_OPS", "PROC_1"],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 10,
@@ -8718,10 +9144,10 @@
     "worldId": "masters-sanctum",
     "topology": {
       "archetype": "lanes",
-      "lanes": 4,
+      "lanes": 5,
       "floors": 1,
-      "gridWidth": 3,
-      "gridHeight": 4
+      "gridWidth": 6,
+      "gridHeight": 5
     },
     "layout": [
       {
@@ -8729,25 +9155,102 @@
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
       },
       {
         "x": 1,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
       },
       {
         "x": 2,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
       },
       {
         "x": 0,
         "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
         "floor": 0,
         "type": "echo_monolith",
         "height": 0,
@@ -8755,28 +9258,21 @@
         "probeMode": true
       },
       {
-        "x": 1,
-        "y": 1,
+        "x": 3,
+        "y": 2,
         "floor": 0,
         "type": "exit",
         "height": 0
       },
       {
-        "x": 0,
+        "x": 4,
         "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
+        "x": 5,
         "y": 2,
         "floor": 0,
         "type": "ground",
@@ -8799,14 +9295,77 @@
       {
         "x": 2,
         "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
         "floor": 0,
         "type": "ground",
         "height": 0
       }
     ],
     "start": {
-      "x": 0,
-      "y": 1,
+      "x": 2,
+      "y": 2,
       "floor": 0,
       "dir": "E"
     },

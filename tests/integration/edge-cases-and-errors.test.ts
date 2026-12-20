@@ -41,9 +41,9 @@ describe("Edge Cases and Error Handling Tests", () => {
         store.loadLevel(i);
         const level = store.currentLevel!;
         expect(level.topology.gridWidth).toBeGreaterThan(0);
-        expect(level.topology.gridWidth).toBeLessThanOrEqual(20);
+        expect(level.topology.gridWidth).toBeLessThanOrEqual(32);
         expect(level.topology.gridHeight).toBeGreaterThan(0);
-        expect(level.topology.gridHeight).toBeLessThanOrEqual(20);
+        expect(level.topology.gridHeight).toBeLessThanOrEqual(32);
         expect(level.layout.length).toBeGreaterThan(0);
       }
     });

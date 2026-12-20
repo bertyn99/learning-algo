@@ -372,12 +372,20 @@ function cycleCrystalTarget() {
   }
 }
 
-function cycleSayTarget() {
+const isSayPickerOpen = ref(false);
+
+function isSayVarSelected(slot: CrystalSlot): boolean {
+  return (
+    props.block.type === "OUTPUT_SAY" &&
+    props.block.value.kind === "var" &&
+    props.block.value.slot === slot
+  );
+}
+
+function selectSayVar(slot: CrystalSlot) {
   if (props.block.type !== "OUTPUT_SAY") return;
-  const current = props.block.value.kind === "var" ? props.block.value.slot : CRYSTAL_SLOTS[0];
-  const idx = CRYSTAL_SLOTS.indexOf(current);
-  const next = CRYSTAL_SLOTS[(idx + 1) % CRYSTAL_SLOTS.length] ?? "A";
-  emit("update:block", { ...props.block, value: { kind: "var", slot: next } });
+  emit("update:block", { ...props.block, value: { kind: "var", slot } });
+  isSayPickerOpen.value = false;
 }
 
 function adjustVarLiteral(delta: number) {
@@ -969,15 +977,56 @@ function updateElseChildBlock(childIdx: number, val: ProgramBlock) {
       </template>
 
       <template v-else-if="block.type === 'OUTPUT_SAY'">
-        <button
-          type="button"
-          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-sky-200 cursor-pointer text-left hover:text-sky-100"
-          :title="formatSayExpr(block.value)"
-          @click.stop="cycleSayTarget"
+        <div
+          class="flex items-center gap-2 py-0.5 pr-5 font-mono font-bold text-[10px] tracking-wider text-sky-200"
+          @click.stop
         >
           <UIcon name="i-ph-speaker-high-bold" class="w-4 h-4 text-sky-300 shrink-0" />
-          <span>SAY ({{ formatSayExpr(block.value) }})</span>
-        </button>
+          <span>SAY</span>
+          <UPopover
+            v-model:open="isSayPickerOpen"
+            :content="{ align: 'start', sideOffset: 8, collisionPadding: 12 }"
+            :ui="{
+              content:
+                'bg-slate-950/95 border border-sky-500/30 backdrop-blur-md shadow-2xl shadow-black/70 rounded-xl p-2.5 w-44 ring-0',
+            }"
+          >
+            <button
+              type="button"
+              class="inline-flex items-center gap-1 rounded-md border border-sky-400/45 bg-slate-950/80 px-2 py-1 font-mono font-bold text-[10px] tracking-wider text-emerald-300 transition-transform duration-100 active:scale-95 hover:border-sky-300/75 cursor-pointer"
+              :aria-label="`SAY ${formatSayExpr(block.value)}`"
+            >
+              <span>{{ formatSayExpr(block.value) }}</span>
+              <UIcon name="i-ph-caret-down-bold" class="w-2.5 h-2.5 text-sky-400/80" />
+            </button>
+
+            <template #content>
+              <div class="flex flex-col gap-1.5 select-none">
+                <span
+                  class="text-[9px] font-mono font-bold uppercase tracking-[0.16em] text-sky-400/80"
+                >
+                  Variables
+                </span>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button
+                    v-for="slot in CRYSTAL_SLOTS"
+                    :key="`var-${slot}`"
+                    type="button"
+                    class="h-10 rounded-lg border font-mono text-xs font-bold tracking-wider transition-transform duration-100 active:scale-95 cursor-pointer flex items-center justify-center"
+                    :class="
+                      isSayVarSelected(slot)
+                        ? 'border-emerald-400/80 bg-emerald-500/20 text-emerald-200 shadow-inner shadow-emerald-400/20'
+                        : 'border-sky-500/25 bg-slate-900/80 text-emerald-300 hover:border-sky-400/60 hover:bg-sky-500/15'
+                    "
+                    @click="selectSayVar(slot)"
+                  >
+                    [{{ slot }}]
+                  </button>
+                </div>
+              </div>
+            </template>
+          </UPopover>
+        </div>
       </template>
     </div>
   </div>

@@ -59,8 +59,8 @@ export const TopologySchema = z.object({
   archetype: TopologyArchetypeSchema,
   lanes: z.number().int().min(1).max(5).optional(),
   floors: z.union([z.literal(1), z.literal(2)]).default(1),
-  gridWidth: z.number().int().min(1).max(12),
-  gridHeight: z.number().int().min(1).max(12),
+  gridWidth: z.number().int().min(1).max(32),
+  gridHeight: z.number().int().min(1).max(32),
 });
 
 export const TileTypeSchema = z.enum([
