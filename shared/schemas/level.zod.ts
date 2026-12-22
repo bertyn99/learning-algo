@@ -59,8 +59,8 @@ export const TopologySchema = z.object({
   archetype: TopologyArchetypeSchema,
   lanes: z.number().int().min(1).max(5).optional(),
   floors: z.union([z.literal(1), z.literal(2)]).default(1),
-  gridWidth: z.number().int().min(1).max(32),
-  gridHeight: z.number().int().min(1).max(32),
+  gridWidth: z.number().int().min(1).max(40),
+  gridHeight: z.number().int().min(1).max(40),
 });
 
 export const TileTypeSchema = z.enum([
@@ -115,6 +115,8 @@ export const TileSchema = z
     probeMode: z.boolean().default(false),
     /** Renders translucent cutaway arch when floor=1 sits above a walkable floor=0 tile */
     cutaway: z.boolean().optional(),
+    /** Non-walkable architectural ruin block placed solely for world silhouette & visual depth */
+    decorative: z.boolean().optional(),
     id: z.string().optional(),
     targetId: z.string().optional(),
     state: z.boolean().optional(),

@@ -66,6 +66,12 @@ describe("useExecution", () => {
       status: "FAIL",
       failReason: "INCOMPLETE_GOALS",
       steps: 1,
+      nearMissHint: {
+        kind: "fail_beacons_lit",
+        lit: 0,
+        required: 1,
+        step: 1,
+      },
     });
   });
 

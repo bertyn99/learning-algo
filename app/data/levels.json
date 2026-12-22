@@ -67,7 +67,10 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "LIGHT"],
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT"
+    ],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 4,
@@ -181,6 +184,14 @@
         "floor": 1,
         "type": "ground",
         "height": 2
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -207,7 +218,13 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "JUMP",
+      "LIGHT"
+    ],
     "maxCommands": 10,
     "parCommands": 7,
     "parSteps": 7,
@@ -348,7 +365,13 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "JUMP",
+      "LIGHT"
+    ],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 4,
@@ -437,15 +460,15 @@
       "en": "The Arcane Gate"
     },
     "description": {
-      "fr": "Active l'interrupteur pour ouvrir la porte de pierre.",
-      "en": "Step on the switch to open the stone gate."
+      "fr": "Ouvre la porte via l'interrupteur pour un raccourci rapide, ou contourne par le sud.",
+      "en": "Trigger the switch to cut through the arcane gate, or detour around the south wall."
     },
     "worldId": "abyssal-sanctum",
     "topology": {
       "archetype": "open-field",
       "floors": 1,
       "gridWidth": 5,
-      "gridHeight": 5
+      "gridHeight": 4
     },
     "layout": [
       {
@@ -466,83 +489,34 @@
         "x": 2,
         "y": 0,
         "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
         "type": "switch",
         "height": 0,
         "targetId": "door1"
       },
       {
-        "x": 3,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 0,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 1,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 2,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 3,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "door",
         "height": 0,
@@ -551,21 +525,28 @@
       },
       {
         "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
         "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
-        "x": 0,
-        "y": 3,
+        "x": 2,
+        "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
-        "x": 1,
-        "y": 3,
+        "x": 4,
+        "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -592,44 +573,17 @@
         "height": 0
       },
       {
-        "x": 0,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 4,
-        "y": 4,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
       "x": 0,
-      "y": 2,
+      "y": 1,
       "floor": 0,
       "dir": "E"
     },
@@ -643,7 +597,7 @@
       {
         "id": "g2",
         "x": 4,
-        "y": 2,
+        "y": 1,
         "floor": 0
       }
     ],
@@ -651,8 +605,14 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
-    "maxCommands": 15,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "JUMP",
+      "LIGHT"
+    ],
+    "maxCommands": 16,
     "parCommands": 12,
     "parSteps": 12,
     "sealRules": [
@@ -660,28 +620,28 @@
         "kind": "swift",
         "maxSteps": 12,
         "tooltip": {
-          "fr": "Trajet optimal en 12 étapes",
-          "en": "Optimal route in 12 steps"
+          "fr": "Raccourci de la porte en ≤ 12 étapes",
+          "en": "Gate shortcut in <= 12 steps"
         }
       }
     ],
     "hints": [
       {
-        "fr": "La porte en (3,2) est fermée au départ : marche d'abord sur l'interrupteur.",
-        "en": "The door at (3,2) starts closed: step on the switch first."
+        "fr": "Deux chemins existent : contourner par le sud, ou ouvrir la porte en (3,1).",
+        "en": "Two routes exist: detour around the south wall, or unlock the gate at (3,1)."
       },
       {
-        "fr": "L'interrupteur se trouve aussi sous la première balise en (2,1).",
-        "en": "The switch also holds the first beacon at (2,1)."
+        "fr": "L’interrupteur en (2,0) ouvre la porte (3,1) pour le Sceau Rapide (≤ 12 étapes).",
+        "en": "The switch at (2,0) opens the gate at (3,1) for the Swift Seal (<= 12 steps)."
       },
       {
-        "fr": "Passe par (2,1) pour allumer et ouvrir, puis traverse la porte vers (4,2).",
-        "en": "Visit (2,1) to light and open the door, then cross to (4,2)."
+        "fr": "Passe par (2,0) avant d’allumer (2,1), puis traverse la porte vers (4,1).",
+        "en": "Step on (2,0) before lighting (2,1), then cut straight through the gate to (4,1)."
       }
     ],
     "sampleSolutions": [
       {
-        "tier": "swift",
+        "tier": "clear",
         "program": {
           "main": [
             {
@@ -697,17 +657,89 @@
             {
               "id": "3",
               "type": "COMMAND",
-              "command": "TURN_L"
+              "command": "LIGHT"
             },
             {
               "id": "4",
               "type": "COMMAND",
-              "command": "MOVE"
+              "command": "TURN_R"
             },
             {
               "id": "5",
               "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "6",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "7",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "8",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "9",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "10",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "11",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "12",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "13",
+              "type": "COMMAND",
               "command": "LIGHT"
+            }
+          ]
+        }
+      },
+      {
+        "tier": "swift",
+        "program": {
+          "main": [
+            {
+              "id": "1",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "2",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "3",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "4",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "5",
+              "type": "COMMAND",
+              "command": "MOVE"
             },
             {
               "id": "6",
@@ -722,17 +754,17 @@
             {
               "id": "8",
               "type": "COMMAND",
-              "command": "TURN_R"
+              "command": "LIGHT"
             },
             {
               "id": "9",
               "type": "COMMAND",
-              "command": "MOVE"
+              "command": "TURN_L"
             },
             {
               "id": "10",
               "type": "COMMAND",
-              "command": "TURN_L"
+              "command": "MOVE"
             },
             {
               "id": "11",
@@ -828,6 +860,14 @@
         "floor": 1,
         "type": "ground",
         "height": 2
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -855,7 +895,13 @@
       "mode": "at_least",
       "minLit": 1
     },
-    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "JUMP",
+      "LIGHT"
+    ],
     "maxCommands": 10,
     "parCommands": 6,
     "parSteps": 6,
@@ -975,12 +1021,13 @@
       "en": "Sanctum Awakening"
     },
     "description": {
-      "fr": "Allume les 2 balises principales. La balise de la falaise est un bonus d'architecte.",
-      "en": "Light the 2 main beacons. The cliff beacon is an architect bonus."
+      "fr": "Allume les 2 balises du bas via la porte, puis grimpe sur l'arche suspendue pour le bonus !",
+      "en": "Light the 2 lower beacons through the gate, then climb the cutaway overpass for the Architect bonus!"
     },
     "worldId": "abyssal-sanctum",
     "topology": {
-      "archetype": "islands",
+      "archetype": "hybrid",
+      "lanes": 2,
       "floors": 2,
       "gridWidth": 5,
       "gridHeight": 2
@@ -999,7 +1046,7 @@
         "floor": 0,
         "type": "switch",
         "height": 0,
-        "targetId": "b6"
+        "targetId": "d6"
       },
       {
         "x": 2,
@@ -1007,7 +1054,7 @@
         "floor": 0,
         "type": "door",
         "height": 0,
-        "id": "b6",
+        "id": "d6",
         "state": false
       },
       {
@@ -1018,14 +1065,28 @@
         "height": 0
       },
       {
-        "x": 3,
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
         "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 1
       },
       {
-        "x": 4,
+        "x": 3,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 2,
         "y": 0,
         "floor": 1,
         "type": "ground",
@@ -1055,14 +1116,14 @@
       },
       {
         "id": "g2",
-        "x": 3,
+        "x": 4,
         "y": 1,
         "floor": 0
       },
       {
         "id": "opt1",
-        "x": 4,
-        "y": 0,
+        "x": 2,
+        "y": 1,
         "floor": 1,
         "optional": true
       }
@@ -1074,32 +1135,38 @@
         "mode": "all_lit"
       }
     },
-    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
-    "maxCommands": 14,
-    "parCommands": 10,
-    "parSteps": 10,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "JUMP",
+      "LIGHT"
+    ],
+    "maxCommands": 18,
+    "parCommands": 14,
+    "parSteps": 14,
     "sealRules": [
       {
         "kind": "architect",
         "requireAllOptionalLamps": true,
         "tooltip": {
-          "fr": "Toutes les balises + falaise",
-          "en": "All beacons + cliff"
+          "fr": "Balises principales + arche suspendue",
+          "en": "Main beacons + cutaway overpass"
         }
       }
     ],
     "hints": [
       {
-        "fr": "Les deux balises du bas suffisent pour terminer le niveau.",
-        "en": "The two lower beacons are enough to clear the level."
+        "fr": "Les deux balises du bas en (1,1) et (4,1) suffisent pour valider le niveau.",
+        "en": "The two lower beacons at (1,1) and (4,1) are enough to clear the level."
       },
       {
-        "fr": "L'interrupteur en (1,1) ouvre la porte sous l'arche.",
-        "en": "The switch at (1,1) opens the gate under the arch."
+        "fr": "L’interrupteur en (1,1) ouvre la porte située juste sous l’arche suspendue.",
+        "en": "The switch at (1,1) opens the gate right beneath the cutaway overpass."
       },
       {
-        "fr": "Pour le Sceau d'Architecte, tourne à gauche en (3,1) et saute jusqu'à la falaise en (4,0).",
-        "en": "For the Architect Seal, turn left at (3,1) and jump up to the cliff at (4,0)."
+        "fr": "Pour l’Architecte, grimpe depuis (4,1) vers (4,0), traverse l’étage et saute sur l’arche (2,1).",
+        "en": "For Architect, climb from (4,1) up to (4,0), cross the upper bridge, and jump onto the arch at (2,1)."
       }
     ],
     "sampleSolutions": [
@@ -1129,6 +1196,11 @@
             },
             {
               "id": "5",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "6",
               "type": "COMMAND",
               "command": "LIGHT"
             }
@@ -1162,30 +1234,50 @@
             {
               "id": "5",
               "type": "COMMAND",
-              "command": "LIGHT"
+              "command": "MOVE"
             },
             {
               "id": "6",
               "type": "COMMAND",
-              "command": "TURN_L"
+              "command": "LIGHT"
             },
             {
               "id": "7",
               "type": "COMMAND",
-              "command": "JUMP"
+              "command": "TURN_L"
             },
             {
               "id": "8",
               "type": "COMMAND",
-              "command": "TURN_R"
+              "command": "JUMP"
             },
             {
               "id": "9",
               "type": "COMMAND",
-              "command": "JUMP"
+              "command": "TURN_L"
             },
             {
               "id": "10",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "11",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "12",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "13",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "14",
               "type": "COMMAND",
               "command": "LIGHT"
             }
@@ -1283,7 +1375,11 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP"],
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT",
+      "LOOP"
+    ],
     "maxCommands": 8,
     "parCommands": 3,
     "parSteps": 7,
@@ -1420,6 +1516,14 @@
         "floor": 0,
         "type": "ground",
         "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -1458,7 +1562,12 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "JUMP", "LIGHT", "LOOP"],
+    "availableBlocks": [
+      "MOVE",
+      "JUMP",
+      "LIGHT",
+      "LOOP"
+    ],
     "maxCommands": 9,
     "parCommands": 3,
     "parSteps": 8,
@@ -1593,7 +1702,11 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP"],
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT",
+      "LOOP"
+    ],
     "maxCommands": 5,
     "parCommands": 3,
     "parSteps": 4,
@@ -1793,6 +1906,14 @@
         "floor": 0,
         "type": "ground",
         "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -1832,7 +1953,13 @@
       "mode": "at_least",
       "minLit": 2
     },
-    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT", "LOOP"],
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "LIGHT",
+      "LOOP"
+    ],
     "maxCommands": 12,
     "parCommands": 5,
     "parSteps": 5,
@@ -1958,46 +2085,11 @@
     "topology": {
       "archetype": "open-field",
       "floors": 1,
-      "gridWidth": 4,
-      "gridHeight": 4
+      "gridWidth": 6,
+      "gridHeight": 6
     },
     "layout": [
       {
-        "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 1,
         "y": 1,
         "floor": 0,
@@ -2019,8 +2111,8 @@
         "height": 0
       },
       {
-        "x": 0,
-        "y": 2,
+        "x": 4,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -2047,8 +2139,8 @@
         "height": 0
       },
       {
-        "x": 0,
-        "y": 3,
+        "x": 4,
+        "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -2073,37 +2165,120 @@
         "floor": 0,
         "type": "ground",
         "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2,
+        "decorative": true
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "floor": 1,
+        "type": "ground",
+        "height": 2,
+        "decorative": true
       }
     ],
     "start": {
-      "x": 0,
-      "y": 0,
+      "x": 1,
+      "y": 1,
       "floor": 0,
       "dir": "E"
     },
     "goals": [
       {
         "id": "g1",
-        "x": 3,
-        "y": 0,
+        "x": 4,
+        "y": 1,
         "floor": 0
       },
       {
         "id": "g2",
-        "x": 3,
-        "y": 3,
+        "x": 4,
+        "y": 4,
         "floor": 0
       },
       {
         "id": "g3",
-        "x": 0,
-        "y": 3,
+        "x": 1,
+        "y": 4,
         "floor": 0
       },
       {
         "id": "g4",
-        "x": 0,
-        "y": 0,
+        "x": 1,
+        "y": 1,
         "floor": 0
       }
     ],
@@ -2111,7 +2286,12 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "TURN_R", "LIGHT", "LOOP"],
+    "availableBlocks": [
+      "MOVE",
+      "TURN_R",
+      "LIGHT",
+      "LOOP"
+    ],
     "maxCommands": 12,
     "parCommands": 5,
     "parSteps": 20,
@@ -2140,6 +2320,48 @@
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "outer",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 4
+              },
+              "children": [
+                {
+                  "id": "m1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "m2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "m3",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "lg",
+                  "type": "COMMAND",
+                  "command": "LIGHT"
+                },
+                {
+                  "id": "tr",
+                  "type": "COMMAND",
+                  "command": "TURN_R"
+                }
+              ]
+            }
+          ]
+        }
+      },
       {
         "tier": "compact",
         "program": {
@@ -2193,16 +2415,16 @@
       "en": "Spire of the Anvil"
     },
     "description": {
-      "fr": "Allume la cour et grimpe sur l'enclume pour le bonus.",
-      "en": "Light the courtyard and climb the anvil for the bonus."
+      "fr": "Allume la cour principale, ou emprunte les dalles fissurées / la rampe sud vers la Flèche de l'Enclume.",
+      "en": "Light the main forge lane, or climb the cracked shortcut / south ramp to the Anvil Spire for the bonus."
     },
     "worldId": "ember-forge",
     "topology": {
       "archetype": "hybrid",
-      "lanes": 4,
+      "lanes": 2,
       "floors": 2,
       "gridWidth": 4,
-      "gridHeight": 4
+      "gridHeight": 3
     },
     "layout": [
       {
@@ -2241,74 +2463,34 @@
         "height": 0
       },
       {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
         "x": 1,
-        "y": 1,
+        "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 1,
+        "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 1
       },
       {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 3,
-        "y": 3,
+        "y": 1,
         "floor": 0,
-        "type": "ground",
-        "height": 0
+        "type": "cracked",
+        "height": 1,
+        "id": "c12_1",
+        "state": true
       },
       {
         "x": 3,
@@ -2316,6 +2498,14 @@
         "floor": 1,
         "type": "ground",
         "height": 2
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -2352,10 +2542,17 @@
         "mode": "all_lit"
       }
     },
-    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT", "LOOP"],
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "JUMP",
+      "LIGHT",
+      "LOOP"
+    ],
     "maxCommands": 12,
     "parCommands": 8,
-    "parSteps": 10,
+    "parSteps": 12,
     "sealRules": [
       {
         "kind": "architect",
@@ -2567,7 +2764,12 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE"],
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT",
+      "LOOP",
+      "IF_RUNE"
+    ],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 7,
@@ -2644,15 +2846,16 @@
       "en": "Fork of the Prisms"
     },
     "description": {
-      "fr": "Utilise SI / SINON et les téléporteurs entre les îlots.",
-      "en": "Use IF / ELSE and teleporters across the islands."
+      "fr": "Deux voies vers l'Est : le pont de pierre au sud, ou le téléporteur prisme avec SI / SINON !",
+      "en": "Two routes east: cross the safe southern stone bridge, or leap via the prism teleporter with IF / ELSE!"
     },
     "worldId": "astral-observatory",
     "topology": {
       "archetype": "islands",
+      "lanes": 2,
       "floors": 1,
-      "gridWidth": 5,
-      "gridHeight": 1
+      "gridWidth": 6,
+      "gridHeight": 2
     },
     "layout": [
       {
@@ -2669,22 +2872,73 @@
         "type": "teleport",
         "height": 0,
         "sensorRune": "diamond",
-        "targetId": "tp2"
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0,
-        "id": "tp2"
+        "targetId": "tp14"
       },
       {
         "x": 4,
         "y": 0,
         "floor": 0,
         "type": "ground",
+        "height": 0,
+        "id": "tp14",
+        "sensorRune": "diamond"
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
         "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -2696,17 +2950,31 @@
     "goals": [
       {
         "id": "g1",
-        "x": 4,
+        "x": 5,
         "y": 0,
+        "floor": 0
+      },
+      {
+        "id": "g2",
+        "x": 5,
+        "y": 1,
         "floor": 0
       }
     ],
     "lightMode": "ignite_only",
     "winCondition": {
-      "mode": "all_lit"
+      "mode": "at_least",
+      "minLit": 1
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_ELSE"],
-    "maxCommands": 8,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "LIGHT",
+      "LOOP",
+      "IF_ELSE"
+    ],
+    "maxCommands": 10,
     "parCommands": 5,
     "parSteps": 4,
     "sealRules": [
@@ -2714,30 +2982,77 @@
         "kind": "compact",
         "maxCommands": 5,
         "tooltip": {
-          "fr": "SI/SINON compact",
-          "en": "Compact IF/ELSE"
+          "fr": "Raccourci prisme SI/SINON ≤ 5 blocs",
+          "en": "Prism IF/ELSE shortcut <= 5 blocks"
         }
       }
     ],
     "hints": [
       {
-        "fr": "La dalle (1,0) te téléporte immédiatement sur l'îlot suivant en (3,0).",
-        "en": "Tile (1,0) immediately teleports you to the next island at (3,0)."
+        "fr": "Le pont sud en y=1 offre une voie directe et sûre sans téléporteur.",
+        "en": "The southern stone bridge on y=1 offers a safe direct route without teleporters."
       },
       {
-        "fr": "Après le téléporteur, tu n'es plus sur un losange ◇.",
-        "en": "After teleporting, you are no longer standing on a diamond ◇."
+        "fr": "Sur la voie nord, (1,0) téléporte sur le losange ◇ en (4,0) ; avance puis allume !",
+        "en": "On the north route, (1,0) teleports onto the ◇ landing pad at (4,0); move then light!"
       },
       {
-        "fr": "Utilise RÉPÉTER 2 [ AVANCER, SI (◇) [AVANCER] SINON [ALLUMER] ] ou AVANCER×2 + ALLUMER.",
-        "en": "Use REPEAT 2 [ MOVE, IF (◇) [MOVE] ELSE [LIGHT] ]."
+        "fr": "Pour le Sceau Compact : AVANCER, puis RÉPÉTER 2 [ SI (◇) [AVANCER] SINON [ALLUMER] ].",
+        "en": "For Compact: MOVE, then REPEAT 2 [ IF (◇) [MOVE] ELSE [LIGHT] ]."
       }
     ],
     "sampleSolutions": [
       {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "tr",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "m0",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "tl",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "l1",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 5
+              },
+              "children": [
+                {
+                  "id": "m1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "lg",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            }
+          ]
+        }
+      },
+      {
         "tier": "compact",
         "program": {
           "main": [
+            {
+              "id": "m1",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
             {
               "id": "l1",
               "type": "LOOP",
@@ -2746,11 +3061,6 @@
                 "value": 2
               },
               "children": [
-                {
-                  "id": "m1",
-                  "type": "COMMAND",
-                  "command": "MOVE"
-                },
                 {
                   "id": "if1",
                   "type": "IF_ELSE",
@@ -2789,8 +3099,8 @@
       "en": "Eclipse Lamps"
     },
     "description": {
-      "fr": "Éteins les lampes maudites ○ et allume les triangles △.",
-      "en": "Extinguish cursed ○ lamps and ignite △ lamps."
+      "fr": "Éteins les lampes ○ maudites et allume les lampes △ sur les deux galeries sans toucher aux autres.",
+      "en": "Extinguish cursed ○ lamps and ignite △ lamps across both observatory lanes without toggling neutral tiles."
     },
     "worldId": "astral-observatory",
     "topology": {
@@ -2841,39 +3151,44 @@
         "sensorRune": "triangle"
       },
       {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 4,
         "y": 1,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
+        "height": 0,
+        "sensorRune": "diamond"
       },
       {
         "x": 3,
         "y": 1,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 0,
+        "sensorRune": "triangle"
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "diamond"
+      },
+      {
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "triangle"
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "diamond"
       }
     ],
     "start": {
@@ -2914,43 +3229,74 @@
         "floor": 0,
         "initialLit": false,
         "targetLit": true
+      },
+      {
+        "id": "g5",
+        "x": 2,
+        "y": 1,
+        "floor": 0,
+        "initialLit": false,
+        "targetLit": false
+      },
+      {
+        "id": "g6",
+        "x": 3,
+        "y": 1,
+        "floor": 0,
+        "initialLit": false,
+        "targetLit": true
+      },
+      {
+        "id": "g7",
+        "x": 1,
+        "y": 1,
+        "floor": 0,
+        "initialLit": false,
+        "targetLit": true
       }
     ],
     "lightMode": "toggle",
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE", "IF_ELSE"],
-    "maxCommands": 8,
-    "parCommands": 3,
-    "parSteps": 8,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_R",
+      "LIGHT",
+      "LOOP",
+      "IF_RUNE",
+      "IF_ELSE"
+    ],
+    "maxCommands": 18,
+    "parCommands": 8,
+    "parSteps": 22,
     "sealRules": [
       {
         "kind": "compact",
-        "maxCommands": 3,
+        "maxCommands": 8,
         "tooltip": {
-          "fr": "3 blocs",
-          "en": "3 blocks"
+          "fr": "Balayage des 2 galeries ≤ 8 blocs",
+          "en": "2-lane sweep <= 8 blocks"
         }
       }
     ],
     "hints": [
       {
-        "fr": "En mode bascule (toggle), ALLUMER éteint une lampe déjà allumée !",
-        "en": "In toggle mode, LIGHT extinguishes an already-lit lamp!"
+        "fr": "En mode bascule (toggle), ALLUMER éteint les ○ maudites et allume les △.",
+        "en": "In toggle mode, LIGHT extinguishes cursed ○ lamps and ignites △ lamps."
       },
       {
-        "fr": "Chaque lampe sur la ligne doit inverser son état.",
-        "en": "Every lamp on the row needs its state flipped."
+        "fr": "Ne touche jamais aux dalles neutres ◇ sur la galerie sud : utilise SI (◇) [] SINON [ALLUMER] !",
+        "en": "Never toggle neutral ◇ tiles on the south lane: use IF (◇) [] ELSE [LIGHT]!"
       },
       {
-        "fr": "Une simple boucle RÉPÉTER 4 [AVANCER, ALLUMER] suffit en 3 blocs.",
-        "en": "A simple REPEAT 4 [MOVE, LIGHT] solves it in 3 blocks."
+        "fr": "Boucle 2 fois : RÉPÉTER 4 [ AVANCER, SI (◇) [] SINON [ALLUMER] ], puis DROITE, AVANCER, DROITE.",
+        "en": "Loop twice: REPEAT 4 [ MOVE, IF (◇) [] ELSE [LIGHT] ], then TURN_R, MOVE, TURN_R."
       }
     ],
     "sampleSolutions": [
       {
-        "tier": "compact",
+        "tier": "clear",
         "program": {
           "main": [
             {
@@ -2962,14 +3308,117 @@
               },
               "children": [
                 {
-                  "id": "m",
+                  "id": "m1",
                   "type": "COMMAND",
                   "command": "MOVE"
                 },
                 {
-                  "id": "lg",
+                  "id": "lg1",
                   "type": "COMMAND",
                   "command": "LIGHT"
+                }
+              ]
+            },
+            {
+              "id": "tr1",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "m2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "tr2",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "m3",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "lg2",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            },
+            {
+              "id": "m4",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "m5",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "lg3",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            }
+          ]
+        }
+      },
+      {
+        "tier": "compact",
+        "program": {
+          "main": [
+            {
+              "id": "outer",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "children": [
+                {
+                  "id": "inner",
+                  "type": "LOOP",
+                  "count": {
+                    "kind": "literal",
+                    "value": 4
+                  },
+                  "children": [
+                    {
+                      "id": "m1",
+                      "type": "COMMAND",
+                      "command": "MOVE"
+                    },
+                    {
+                      "id": "if1",
+                      "type": "IF_ELSE",
+                      "condition": {
+                        "kind": "on_rune",
+                        "rune": "diamond"
+                      },
+                      "children": [],
+                      "elseChildren": [
+                        {
+                          "id": "lg1",
+                          "type": "COMMAND",
+                          "command": "LIGHT"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "tr1",
+                  "type": "COMMAND",
+                  "command": "TURN_R"
+                },
+                {
+                  "id": "m2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "tr2",
+                  "type": "COMMAND",
+                  "command": "TURN_R"
                 }
               ]
             }
@@ -3068,7 +3517,12 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_ELSE"],
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT",
+      "LOOP",
+      "IF_ELSE"
+    ],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 4,
@@ -3184,23 +3638,23 @@
     },
     "worldId": "astral-observatory",
     "topology": {
-      "archetype": "lanes",
-      "lanes": 3,
+      "archetype": "multi-floor",
+      "lanes": 1,
       "floors": 2,
       "gridWidth": 4,
-      "gridHeight": 3
+      "gridHeight": 1
     },
     "layout": [
       {
         "x": 0,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 1,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0,
@@ -3208,7 +3662,7 @@
       },
       {
         "x": 2,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 1,
@@ -3216,58 +3670,16 @@
       },
       {
         "x": 3,
-        "y": 1,
+        "y": 0,
         "floor": 1,
         "type": "ground",
         "height": 2,
         "sensorRune": "triangle"
-      },
-      {
-        "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
       }
     ],
     "start": {
       "x": 0,
-      "y": 1,
+      "y": 0,
       "floor": 0,
       "dir": "E"
     },
@@ -3275,7 +3687,7 @@
       {
         "id": "g1",
         "x": 1,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "initialLit": false,
         "targetLit": true
@@ -3283,7 +3695,7 @@
       {
         "id": "g2",
         "x": 2,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "initialLit": false,
         "targetLit": false
@@ -3291,7 +3703,7 @@
       {
         "id": "g3",
         "x": 3,
-        "y": 1,
+        "y": 0,
         "floor": 1,
         "initialLit": false,
         "targetLit": true
@@ -3301,8 +3713,16 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": ["MOVE", "JUMP", "LIGHT", "LOOP", "IF_RUNE"],
-    "maxCommands": 8,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "JUMP",
+      "LIGHT",
+      "LOOP",
+      "IF_RUNE"
+    ],
+    "maxCommands": 10,
     "parCommands": 4,
     "parSteps": 5,
     "oracleCases": [
@@ -3322,13 +3742,13 @@
         "tileOverrides": [
           {
             "x": 1,
-            "y": 1,
+            "y": 0,
             "floor": 0,
             "sensorRune": "circle"
           },
           {
             "x": 2,
-            "y": 1,
+            "y": 0,
             "floor": 0,
             "sensorRune": "triangle"
           }
@@ -3337,7 +3757,7 @@
           {
             "id": "g1",
             "x": 1,
-            "y": 1,
+            "y": 0,
             "floor": 0,
             "initialLit": false,
             "targetLit": false
@@ -3345,7 +3765,7 @@
           {
             "id": "g2",
             "x": 2,
-            "y": 1,
+            "y": 0,
             "floor": 0,
             "initialLit": false,
             "targetLit": true
@@ -3353,7 +3773,7 @@
           {
             "id": "g3",
             "x": 3,
-            "y": 1,
+            "y": 0,
             "floor": 1,
             "initialLit": false,
             "targetLit": true
@@ -3416,6 +3836,73 @@
     ],
     "sampleSolutions": [
       {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "j1",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "i1",
+              "type": "IF_ELSE",
+              "condition": {
+                "kind": "on_rune",
+                "rune": "triangle"
+              },
+              "children": [
+                {
+                  "id": "l1",
+                  "type": "COMMAND",
+                  "command": "LIGHT"
+                }
+              ]
+            },
+            {
+              "id": "j2",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "i2",
+              "type": "IF_ELSE",
+              "condition": {
+                "kind": "on_rune",
+                "rune": "triangle"
+              },
+              "children": [
+                {
+                  "id": "l2",
+                  "type": "COMMAND",
+                  "command": "LIGHT"
+                }
+              ]
+            },
+            {
+              "id": "j3",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "i3",
+              "type": "IF_ELSE",
+              "condition": {
+                "kind": "on_rune",
+                "rune": "triangle"
+              },
+              "children": [
+                {
+                  "id": "l3",
+                  "type": "COMMAND",
+                  "command": "LIGHT"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
         "tier": "compact",
         "program": {
           "main": [
@@ -3463,27 +3950,28 @@
       "en": "The Astrolabe Core"
     },
     "description": {
-      "fr": "Maîtrise prismes, Oracle, téléporteur et balise bonus en hauteur.",
-      "en": "Master prisms, the Oracle, teleporter, and upper bonus beacon."
+      "fr": "Déjoue l'Oracle sur la voie des prismes, puis téléporte-toi sur l'arche astrale suspendue pour le bonus !",
+      "en": "Outsmart the Oracle along the prism lane, then teleport onto the upper cutaway arch for the bonus beacon!"
     },
     "worldId": "astral-observatory",
     "topology": {
       "archetype": "hybrid",
+      "lanes": 1,
       "floors": 2,
-      "gridWidth": 5,
-      "gridHeight": 1
+      "gridWidth": 4,
+      "gridHeight": 3
     },
     "layout": [
       {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 1,
-        "y": 0,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0,
@@ -3491,7 +3979,7 @@
       },
       {
         "x": 2,
-        "y": 0,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0,
@@ -3499,32 +3987,65 @@
       },
       {
         "x": 3,
-        "y": 0,
+        "y": 1,
         "floor": 0,
         "type": "teleport",
         "height": 0,
         "targetId": "tp18"
       },
       {
+        "x": 1,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 3,
+        "cutaway": true,
+        "id": "tp18"
+      },
+      {
         "x": 2,
-        "y": 0,
+        "y": 1,
         "floor": 1,
         "type": "ground",
         "height": 3,
         "cutaway": true
       },
       {
-        "x": 4,
+        "x": 0,
         "y": 0,
-        "floor": 1,
+        "floor": 0,
         "type": "ground",
-        "height": 2,
-        "id": "tp18"
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
       "x": 0,
-      "y": 0,
+      "y": 1,
       "floor": 0,
       "dir": "E"
     },
@@ -3532,7 +4053,7 @@
       {
         "id": "g1",
         "x": 1,
-        "y": 0,
+        "y": 1,
         "floor": 0,
         "initialLit": false,
         "targetLit": true
@@ -3540,15 +4061,15 @@
       {
         "id": "g2",
         "x": 2,
-        "y": 0,
+        "y": 1,
         "floor": 0,
         "initialLit": false,
         "targetLit": false
       },
       {
         "id": "opt1",
-        "x": 4,
-        "y": 0,
+        "x": 2,
+        "y": 1,
         "floor": 1,
         "optional": true
       }
@@ -3560,10 +4081,16 @@
         "mode": "exact_state"
       }
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE"],
-    "maxCommands": 8,
-    "parCommands": 6,
-    "parSteps": 6,
+    "availableBlocks": [
+      "MOVE",
+      "JUMP",
+      "LIGHT",
+      "LOOP",
+      "IF_RUNE"
+    ],
+    "maxCommands": 10,
+    "parCommands": 7,
+    "parSteps": 8,
     "oracleCases": [
       {
         "id": "a1",
@@ -3581,13 +4108,13 @@
         "tileOverrides": [
           {
             "x": 1,
-            "y": 0,
+            "y": 1,
             "floor": 0,
             "sensorRune": "circle"
           },
           {
             "x": 2,
-            "y": 0,
+            "y": 1,
             "floor": 0,
             "sensorRune": "triangle"
           }
@@ -3596,7 +4123,7 @@
           {
             "id": "g1",
             "x": 1,
-            "y": 0,
+            "y": 1,
             "floor": 0,
             "initialLit": false,
             "targetLit": false
@@ -3604,15 +4131,15 @@
           {
             "id": "g2",
             "x": 2,
-            "y": 0,
+            "y": 1,
             "floor": 0,
             "initialLit": false,
             "targetLit": true
           },
           {
             "id": "opt1",
-            "x": 4,
-            "y": 0,
+            "x": 2,
+            "y": 1,
             "floor": 1,
             "optional": true
           }
@@ -3645,16 +4172,16 @@
     ],
     "hints": [
       {
-        "fr": "Filtre les deux premières dalles avec SI (sur △) pour résister à l'Oracle.",
-        "en": "Filter the first two tiles with IF (on △) to pass the Oracle."
+        "fr": "Filtre les deux premières dalles avec SI (sur △) pour résister à l’Oracle.",
+        "en": "Filter the first two tiles with IF (on △) to pass both Oracle phases."
       },
       {
-        "fr": "Continue jusqu'au téléporteur en (3,0) pour rejoindre l'étage supérieur.",
-        "en": "Continue to the teleporter at (3,0) to reach the upper floor."
+        "fr": "Continue sur le téléporteur en (3,1) pour rejoindre l’arche astrale suspendue au-dessus.",
+        "en": "Continue onto the teleporter at (3,1) to land on the upper cutaway arch above."
       },
       {
-        "fr": "Allume la balise bonus en (4,0) après la téléportation pour le Sceau d'Architecte.",
-        "en": "Light the bonus beacon at (4,0) after teleporting for the Architect Seal."
+        "fr": "Avance d’un pas sur l’arche jusqu’en (2,1) et allume la balise bonus pour l’Architecte.",
+        "en": "Step east across the cutaway arch to (2,1) and light the bonus beacon for Architect."
       }
     ],
     "sampleSolutions": [
@@ -3731,6 +4258,11 @@
             },
             {
               "id": "m2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "m3",
               "type": "COMMAND",
               "command": "MOVE"
             },
@@ -3820,7 +4352,13 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "LOOP_VAR", "VAR_READ"],
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT",
+      "LOOP",
+      "LOOP_VAR",
+      "VAR_READ"
+    ],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 5,
@@ -3954,6 +4492,14 @@
         "floor": 0,
         "type": "ground",
         "height": 0
+      },
+      {
+        "x": 0,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -3983,7 +4529,15 @@
         "kind": "shards_total"
       }
     },
-    "availableBlocks": ["MOVE", "TURN_R", "LIGHT", "LOOP", "LOOP_VAR", "VAR_SET", "VAR_CHANGE"],
+    "availableBlocks": [
+      "MOVE",
+      "TURN_R",
+      "LIGHT",
+      "LOOP",
+      "LOOP_VAR",
+      "VAR_SET",
+      "VAR_CHANGE"
+    ],
     "maxCommands": 14,
     "parCommands": 11,
     "parSteps": 10,
@@ -4109,10 +4663,11 @@
     },
     "worldId": "sunken-jade",
     "topology": {
-      "archetype": "open-field",
+      "archetype": "lanes",
+      "lanes": 1,
       "floors": 1,
       "gridWidth": 5,
-      "gridHeight": 3
+      "gridHeight": 1
     },
     "layout": [
       {
@@ -4126,97 +4681,27 @@
         "x": 1,
         "y": 0,
         "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
         "type": "shard",
         "height": 0,
         "id": "s1"
       },
       {
         "x": 2,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 3,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 4,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 2,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -4224,7 +4709,7 @@
     ],
     "start": {
       "x": 0,
-      "y": 1,
+      "y": 0,
       "floor": 0,
       "dir": "E"
     },
@@ -4232,13 +4717,13 @@
       {
         "id": "g1",
         "x": 3,
-        "y": 1,
+        "y": 0,
         "floor": 0
       },
       {
         "id": "g2",
         "x": 4,
-        "y": 1,
+        "y": 0,
         "floor": 0
       }
     ],
@@ -4249,7 +4734,14 @@
         "kind": "shards_total"
       }
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "LOOP_VAR", "VAR_SET", "VAR_CHANGE"],
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT",
+      "LOOP",
+      "LOOP_VAR",
+      "VAR_SET",
+      "VAR_CHANGE"
+    ],
     "maxCommands": 9,
     "parCommands": 7,
     "parSteps": 5,
@@ -4464,7 +4956,10 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": ["MOVE", "WHILE"],
+    "availableBlocks": [
+      "MOVE",
+      "WHILE"
+    ],
     "maxCommands": 4,
     "parCommands": 2,
     "parSteps": 4,
@@ -4529,28 +5024,28 @@
       "en": "The Endless Bridge"
     },
     "description": {
-      "fr": "Compte les éclats en un seul passage O(n) pour ouvrir la porte de seuil.",
-      "en": "Count shards in a single O(n) pass to open the threshold gate."
+      "fr": "Compte les éclats en un passage O(n) pour ouvrir la porte-seuil, ou contourne par la passerelle sud.",
+      "en": "Count shards in a single O(n) pass to unlock the threshold gate shortcut, or take the longer southern bypass."
     },
     "worldId": "sunken-jade",
     "topology": {
       "archetype": "lanes",
-      "lanes": 3,
-      "floors": 2,
+      "lanes": 2,
+      "floors": 1,
       "gridWidth": 8,
-      "gridHeight": 3
+      "gridHeight": 2
     },
     "layout": [
       {
         "x": 0,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 1,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "shard",
         "height": 0,
@@ -4558,7 +5053,7 @@
       },
       {
         "x": 2,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "shard",
         "height": 0,
@@ -4566,7 +5061,7 @@
       },
       {
         "x": 3,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "shard",
         "height": 0,
@@ -4574,10 +5069,11 @@
       },
       {
         "x": 4,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "threshold_gate",
         "height": 0,
+        "id": "tg23",
         "sensorRune": "hexagon",
         "threshold": {
           "slot": "A",
@@ -4588,35 +5084,21 @@
       },
       {
         "x": 5,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "type": "exit",
         "height": 0
       },
       {
         "x": 0,
-        "y": 0,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -4624,15 +5106,36 @@
       {
         "x": 2,
         "y": 1,
-        "floor": 1,
+        "floor": 0,
         "type": "ground",
-        "height": 3,
-        "cutaway": true
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "hexagon"
       }
     ],
     "start": {
       "x": 0,
-      "y": 1,
+      "y": 0,
       "floor": 0,
       "dir": "E"
     },
@@ -4641,10 +5144,17 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": ["MOVE", "WHILE", "VAR_SET", "VAR_CHANGE"],
-    "maxCommands": 8,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "WHILE",
+      "VAR_SET",
+      "VAR_CHANGE"
+    ],
+    "maxCommands": 10,
     "parCommands": 5,
-    "parSteps": 5,
+    "parSteps": 8,
     "oracleCases": [
       {
         "id": "n3",
@@ -4664,7 +5174,7 @@
         "tileOverrides": [
           {
             "x": 4,
-            "y": 1,
+            "y": 0,
             "floor": 0,
             "type": "shard",
             "sensorRune": null,
@@ -4672,13 +5182,13 @@
           },
           {
             "x": 5,
-            "y": 1,
+            "y": 0,
             "floor": 0,
             "type": "shard"
           },
           {
             "x": 6,
-            "y": 1,
+            "y": 0,
             "floor": 0,
             "type": "threshold_gate",
             "sensorRune": "hexagon",
@@ -4691,9 +5201,29 @@
           },
           {
             "x": 7,
-            "y": 1,
+            "y": 0,
             "floor": 0,
             "type": "exit"
+          },
+          {
+            "x": 5,
+            "y": 1,
+            "floor": 0,
+            "type": "ground",
+            "sensorRune": null
+          },
+          {
+            "x": 6,
+            "y": 1,
+            "floor": 0,
+            "type": "ground"
+          },
+          {
+            "x": 7,
+            "y": 1,
+            "floor": 0,
+            "type": "ground",
+            "sensorRune": "hexagon"
           }
         ]
       }
@@ -4745,26 +5275,76 @@
           "n5": 8
         },
         "tooltip": {
-          "fr": "Passage unique O(n)",
-          "en": "Single-pass O(n)"
+          "fr": "Raccourci porte-seuil en un passage O(n)",
+          "en": "Threshold gate shortcut in single-pass O(n)"
         }
       }
     ],
     "hints": [
       {
-        "fr": "La longueur du pont change entre n = 3 et n = 5 : utilise TANT QUE (pas sur ⬡).",
-        "en": "The bridge length changes between n = 3 and n = 5: use WHILE (not on ⬡)."
+        "fr": "La passerelle sud permet de contourner la porte jusqu’à la rune ⬡ sans compter.",
+        "en": "The southern bypass lets you walk around the threshold gate to ⬡ without counting."
       },
       {
-        "fr": "Incrémente [A] de +1 à chaque pas avant la porte de seuil.",
-        "en": "Increment [A] by +1 on each step before the threshold gate."
+        "fr": "Pour le raccourci Rapide O(n), reste sur la voie nord et incrémente [A] de +1 par éclat.",
+        "en": "For the Swift O(n) shortcut, stay on the north bridge and increment [A] by +1 per shard."
       },
       {
-        "fr": "Une fois sur la porte ⬡, ajoute un dernier AVANCER pour atteindre la sortie.",
-        "en": "Once on the ⬡ gate, add one final MOVE to reach the exit."
+        "fr": "Utilise TANT QUE (pas sur ⬡) [ AVANCER, [A] += 1 ] puis un dernier AVANCER vers la sortie.",
+        "en": "Use WHILE (not on ⬡) [ MOVE, [A] += 1 ] followed by one final MOVE into the exit."
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "tr",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "m0",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "tl",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "w1",
+              "type": "WHILE",
+              "condition": {
+                "kind": "not",
+                "expr": {
+                  "kind": "on_rune",
+                  "rune": "hexagon"
+                }
+              },
+              "children": [
+                {
+                  "id": "m1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "tl2",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "m2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        }
+      },
       {
         "tier": "swift",
         "expectedBigO": "O(n)",
@@ -4826,25 +5406,31 @@
       "en": "Vault of the Counter"
     },
     "description": {
-      "fr": "Combine TANT QUE et SI/SINON sur un couloir de longueur variable face à l'Oracle.",
-      "en": "Combine WHILE and IF/ELSE on a variable-length corridor against the Oracle."
+      "fr": "Traverse la galerie variable avec TANT QUE et SI/SINON, ou bifurque vers la balise bonus du caveau !",
+      "en": "Traverse the variable-length vault with WHILE and IF/ELSE, plus grab the side chamber beacon for Architect!"
     },
     "worldId": "sunken-jade",
     "topology": {
       "archetype": "lanes",
-      "lanes": 4,
-      "floors": 2,
+      "lanes": 2,
+      "floors": 1,
       "gridWidth": 7,
-      "gridHeight": 4
+      "gridHeight": 3
     },
     "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
       {
         "x": 0,
         "y": 1,
         "floor": 0,
         "type": "ground",
-        "height": 0,
-        "tileValue": 2
+        "height": 0
       },
       {
         "x": 1,
@@ -4879,96 +5465,44 @@
         "sensorRune": "hexagon"
       },
       {
-        "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 2,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 3,
+        "x": 4,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 0,
-        "y": 2,
+        "x": 6,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
         "x": 1,
         "y": 2,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 2,
+        "x": 5,
         "y": 2,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 3,
-        "cutaway": true
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -5001,16 +5535,35 @@
         "floor": 0,
         "initialLit": false,
         "targetLit": true
+      },
+      {
+        "id": "opt1",
+        "x": 0,
+        "y": 0,
+        "floor": 0,
+        "optional": true
       }
     ],
     "lightMode": "toggle",
     "winCondition": {
-      "mode": "exact_state"
+      "mode": "hybrid",
+      "primary": {
+        "mode": "exact_state"
+      }
     },
-    "availableBlocks": ["MOVE", "LIGHT", "WHILE", "IF_ELSE", "VAR_READ", "VAR_CHANGE"],
-    "maxCommands": 8,
-    "parCommands": 4,
-    "parSteps": 7,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "LIGHT",
+      "WHILE",
+      "IF_ELSE",
+      "VAR_READ",
+      "VAR_CHANGE"
+    ],
+    "maxCommands": 14,
+    "parCommands": 12,
+    "parSteps": 16,
     "oracleCases": [
       {
         "id": "n3",
@@ -5103,6 +5656,13 @@
             "floor": 0,
             "initialLit": false,
             "targetLit": true
+          },
+          {
+            "id": "opt1",
+            "x": 0,
+            "y": 0,
+            "floor": 0,
+            "optional": true
           }
         ]
       }
@@ -5144,37 +5704,114 @@
     "sealRules": [
       {
         "kind": "architect",
+        "requireAllOptionalLamps": true,
         "bigOBadge": "O(n)",
         "maxStepsByOracleCase": {
-          "n3": 8,
-          "n5": 12
+          "n3": 16,
+          "n5": 20
         },
         "tooltip": {
-          "fr": "Maître O(n)",
-          "en": "O(n) Master"
+          "fr": "Maître O(n) + balise du caveau",
+          "en": "O(n) Master + vault bonus beacon"
         }
       }
     ],
     "hints": [
       {
-        "fr": "La voie s'allonge entre les deux essais de l'Oracle jusqu'à la rune ⬡.",
-        "en": "The lane grows between Oracle trials until the ⬡ sentinel rune."
+        "fr": "La galerie principale change de longueur entre n=3 et n=5 jusqu’à la rune ⬡.",
+        "en": "The main vault lane changes length between n=3 and n=5 up to the ⬡ sentinel."
       },
       {
-        "fr": "Inverse chaque lampe avant ⬡, mais n'allume pas la dalle ⬡ elle-même.",
-        "en": "Toggle every lamp before ⬡, without lighting the ⬡ tile itself."
+        "fr": "Pour le Sceau Architecte, commence par allumer la balise bonus dans l’alcôve nord (0,0).",
+        "en": "For the Architect Seal, start by lighting the bonus beacon in the north alcove (0,0)."
       },
       {
-        "fr": "TANT QUE (pas sur ⬡) [ AVANCER, SI (sur ⬡) [] SINON [ALLUMER] ].",
-        "en": "WHILE (not on ⬡) [ MOVE, IF (on ⬡) [] ELSE [LIGHT] ]."
+        "fr": "Reviens en (0,1) vers l’est, puis TANT QUE (pas sur ⬡) [ AVANCER, SI (⬡) [] SINON [ALLUMER] ].",
+        "en": "Return to (0,1) facing east, then WHILE (not on ⬡) [ MOVE, IF (⬡) [] ELSE [LIGHT] ]."
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "w1",
+              "type": "WHILE",
+              "condition": {
+                "kind": "not",
+                "expr": {
+                  "kind": "on_rune",
+                  "rune": "hexagon"
+                }
+              },
+              "children": [
+                {
+                  "id": "m",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "if1",
+                  "type": "IF_ELSE",
+                  "condition": {
+                    "kind": "on_rune",
+                    "rune": "hexagon"
+                  },
+                  "children": [],
+                  "elseChildren": [
+                    {
+                      "id": "lg",
+                      "type": "COMMAND",
+                      "command": "LIGHT"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
       {
         "tier": "architect",
         "expectedBigO": "O(n)",
         "program": {
           "main": [
+            {
+              "id": "tl1",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "m0",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "lg0",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            },
+            {
+              "id": "tr1",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "tr2",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "m1",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "tl2",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
             {
               "id": "w1",
               "type": "WHILE",
@@ -5229,71 +5866,22 @@
     "worldId": "echo-caverns",
     "topology": {
       "archetype": "lanes",
-      "lanes": 3,
+      "lanes": 1,
       "floors": 1,
-      "gridWidth": 6,
-      "gridHeight": 3
+      "gridWidth": 4,
+      "gridHeight": 1
     },
     "layout": [
       {
         "x": 0,
         "y": 0,
         "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 5,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
         "type": "echo_monolith",
         "height": 0
       },
       {
-        "x": 2,
-        "y": 1,
+        "x": 1,
+        "y": 0,
         "floor": 0,
         "type": "whisper_gate",
         "height": 0,
@@ -5305,58 +5893,23 @@
         }
       },
       {
-        "x": 3,
-        "y": 1,
+        "x": 2,
+        "y": 0,
         "floor": 0,
         "type": "exit",
         "height": 0
       },
       {
-        "x": 4,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 5,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 3,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 2,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
       }
     ],
     "start": {
-      "x": 1,
-      "y": 1,
+      "x": 0,
+      "y": 0,
       "floor": 0,
       "dir": "E"
     },
@@ -5370,7 +5923,11 @@
       },
       "gateId": "wg25"
     },
-    "availableBlocks": ["INPUT_ASK", "OUTPUT_SAY", "MOVE"],
+    "availableBlocks": [
+      "INPUT_ASK",
+      "OUTPUT_SAY",
+      "MOVE"
+    ],
     "maxCommands": 6,
     "parCommands": 2,
     "parSteps": 2,
@@ -5406,7 +5963,9 @@
           "fr": "Mot : open",
           "en": "Word: open"
         },
-        "inputTape": ["open"]
+        "inputTape": [
+          "open"
+        ]
       },
       {
         "id": "c2",
@@ -5414,7 +5973,9 @@
           "fr": "Mot : lumière",
           "en": "Word: lumière"
         },
-        "inputTape": ["lumière"]
+        "inputTape": [
+          "lumière"
+        ]
       }
     ],
     "antiHardcodeProgram": {
@@ -5456,7 +6017,9 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": ["open"],
+        "inputTape": [
+          "open"
+        ],
         "program": {
           "main": [
             {
@@ -5629,7 +6192,13 @@
         "index": 0
       }
     },
-    "availableBlocks": ["INPUT_LISTEN", "LOOP", "LOOP_VAR", "MOVE", "LIGHT"],
+    "availableBlocks": [
+      "INPUT_LISTEN",
+      "LOOP",
+      "LOOP_VAR",
+      "MOVE",
+      "LIGHT"
+    ],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 10,
@@ -5638,7 +6207,13 @@
         "kind": "integer",
         "min": 1,
         "max": 5,
-        "chips": [1, 2, 3, 4, 5],
+        "chips": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
         "prompt": {
           "fr": "Combien de balises ?",
           "en": "How many beacons?"
@@ -5652,7 +6227,9 @@
           "fr": "Nombre n = 2",
           "en": "Number n = 2"
         },
-        "inputTape": [2],
+        "inputTape": [
+          2
+        ],
         "expectedLitCount": 2
       },
       {
@@ -5661,7 +6238,9 @@
           "fr": "Nombre n = 5",
           "en": "Number n = 5"
         },
-        "inputTape": [5],
+        "inputTape": [
+          5
+        ],
         "expectedLitCount": 5
       }
     ],
@@ -5716,7 +6295,9 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": [3],
+        "inputTape": [
+          3
+        ],
         "program": {
           "main": [
             {
@@ -5764,163 +6345,67 @@
     "worldId": "echo-caverns",
     "topology": {
       "archetype": "lanes",
-      "lanes": 3,
+      "lanes": 2,
       "floors": 1,
-      "gridWidth": 6,
-      "gridHeight": 4
+      "gridWidth": 4,
+      "gridHeight": 2
     },
     "layout": [
       {
-        "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
         "x": 1,
         "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 5,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
         "floor": 0,
         "type": "exit",
         "height": 0
       },
       {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 0,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 1,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "echo_monolith",
         "height": 0
       },
       {
         "x": 2,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 3,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
-        "x": 4,
-        "y": 2,
+        "x": 0,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 5,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
         "x": 3,
-        "y": 3,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
       "x": 1,
-      "y": 2,
+      "y": 1,
       "floor": 0,
       "dir": "E"
     },
@@ -5929,7 +6414,12 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": ["INPUT_ASK", "IF_WORD", "TURN_L", "MOVE"],
+    "availableBlocks": [
+      "INPUT_ASK",
+      "IF_WORD",
+      "TURN_L",
+      "MOVE"
+    ],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 3,
@@ -5998,8 +6488,8 @@
     ],
     "hints": [
       {
-        "fr": "La sortie se trouve au nord (gauche du golem) en (0,0).",
-        "en": "The exit is north (to the golem's left) at (0,0)."
+        "fr": "La sortie se trouve au nord (gauche du golem) en (1,0).",
+        "en": "The exit is north (to the golem's left) at (1,0)."
       },
       {
         "fr": "Le programme compare [E] avec 'droite' alors que le joueur choisit 'gauche'.",
@@ -6013,7 +6503,9 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": ["gauche"],
+        "inputTape": [
+          "gauche"
+        ],
         "program": {
           "main": [
             {
@@ -6063,120 +6555,29 @@
       "en": "Two Ways to Speak"
     },
     "description": {
-      "fr": "Lis la rune [A], ajoute 2 et murmure [A] à la porte pour un raccourci O(1) !",
-      "en": "Read [A], add 2, and whisper [A] at the gate for an O(1) shortcut!"
+      "fr": "Lis [A], ajoute 2 et murmure le code pour le raccourci O(1), ou contourne la porte par le sud !",
+      "en": "Read [A], add 2, and whisper it at the gate for an O(1) shortcut, or detour around the south gallery!"
     },
     "worldId": "echo-caverns",
     "topology": {
       "archetype": "lanes",
-      "lanes": 3,
-      "floors": 2,
-      "gridWidth": 6,
-      "gridHeight": 4
+      "lanes": 2,
+      "floors": 1,
+      "gridWidth": 4,
+      "gridHeight": 2
     },
     "layout": [
       {
         "x": 0,
         "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 5,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 3,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 4,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 5,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
         "floor": 0,
         "type": "echo_monolith",
         "height": 0,
         "tileValue": 5
       },
       {
-        "x": 2,
-        "y": 2,
+        "x": 1,
+        "y": 0,
         "floor": 0,
         "type": "whisper_gate",
         "height": 0,
@@ -6187,58 +6588,51 @@
         }
       },
       {
-        "x": 3,
-        "y": 2,
+        "x": 2,
+        "y": 0,
         "floor": 0,
         "type": "exit",
         "height": 0
       },
       {
-        "x": 4,
-        "y": 2,
+        "x": 3,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
-        "x": 5,
-        "y": 2,
+        "x": 0,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 1,
-        "y": 3,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 2,
-        "y": 3,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 3,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 3,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
       }
     ],
     "start": {
-      "x": 1,
-      "y": 2,
+      "x": 0,
+      "y": 0,
       "floor": 0,
       "dir": "E"
     },
@@ -6247,8 +6641,15 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": ["VAR_READ", "VAR_CHANGE", "OUTPUT_SAY", "MOVE"],
-    "maxCommands": 8,
+    "availableBlocks": [
+      "VAR_READ",
+      "VAR_CHANGE",
+      "OUTPUT_SAY",
+      "MOVE",
+      "TURN_L",
+      "TURN_R"
+    ],
+    "maxCommands": 12,
     "parCommands": 5,
     "parSteps": 3,
     "oracleCases": [
@@ -6260,8 +6661,8 @@
         },
         "tileOverrides": [
           {
-            "x": 1,
-            "y": 2,
+            "x": 0,
+            "y": 0,
             "floor": 0,
             "tileValue": 5
           }
@@ -6277,8 +6678,8 @@
         },
         "tileOverrides": [
           {
-            "x": 1,
-            "y": 2,
+            "x": 0,
+            "y": 0,
             "floor": 0,
             "tileValue": 9
           }
@@ -6318,26 +6719,68 @@
           "c9": 3
         },
         "tooltip": {
-          "fr": "Déchiffrement O(1)",
-          "en": "O(1) Cipher"
+          "fr": "Raccourci vocal O(1) en 3 étapes",
+          "en": "O(1) Whisper Shortcut in 3 steps"
         }
       }
     ],
     "hints": [
       {
-        "fr": "La porte attend toujours la valeur de la dalle + 2, peu importe le nombre affiché.",
-        "en": "The gate always expects the tile value + 2, regardless of the displayed number."
+        "fr": "La galerie sud contourne la porte fermée sans code pour réussir le niveau.",
+        "en": "The south gallery detours around the locked gate with no cipher needed to clear."
       },
       {
-        "fr": "Lis la dalle dans [A], ajoute 2 à [A], puis prononce [A].",
-        "en": "Read the tile into [A], add 2 to [A], then speak [A]."
+        "fr": "Pour le raccourci O(1), lis [A] sur le monolithe, ajoute 2, puis murmure [A].",
+        "en": "For the O(1) shortcut, read [A] on the monolith, add 2, then whisper [A]."
       },
       {
-        "fr": "Une fois la porte ouverte, avance deux fois jusqu'à la sortie : temps constant O(1) !",
-        "en": "Once the gate opens, move twice to the exit: constant time O(1)!"
+        "fr": "Une fois la porte ouverte, deux AVANCER atteignent la sortie en 3 étapes !",
+        "en": "Once the gate opens, two MOVEs reach the exit in 3 steps!"
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "1",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "3",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "4",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "5",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "6",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "7",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        }
+      },
       {
         "tier": "swift",
         "expectedBigO": "O(1)",
@@ -6496,7 +6939,7 @@
       {
         "id": "opt1",
         "x": 1,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "optional": true
       }
@@ -6508,7 +6951,14 @@
         "mode": "reach_exit"
       }
     },
-    "availableBlocks": ["WHILE", "INPUT_LISTEN", "IF_WORD", "MOVE", "TURN_R", "LIGHT"],
+    "availableBlocks": [
+      "WHILE",
+      "INPUT_LISTEN",
+      "IF_WORD",
+      "MOVE",
+      "TURN_R",
+      "LIGHT"
+    ],
     "maxCommands": 12,
     "parCommands": 8,
     "parSteps": 6,
@@ -6551,15 +7001,31 @@
           "fr": "Pilotage direct",
           "en": "Direct pilot"
         },
-        "inputTape": ["avance", "allume", "avance", "avance"]
+        "inputTape": [
+          "avance",
+          "avance",
+          "avance"
+        ]
       },
       {
         "id": "p2",
         "label": {
-          "fr": "Détour vocal",
-          "en": "Voice detour"
+          "fr": "Détour balise nord",
+          "en": "North beacon detour"
         },
-        "inputTape": ["avance", "droite", "droite", "droite", "droite", "avance", "avance"]
+        "inputTape": [
+          "avance",
+          "droite",
+          "droite",
+          "droite",
+          "avance",
+          "allume",
+          "droite",
+          "avance",
+          "avance",
+          "droite",
+          "avance"
+        ]
       }
     ],
     "antiHardcodeProgram": {
@@ -6597,18 +7063,105 @@
         "en": "Build a WHILE (not on exit) loop that listens for a command each turn."
       },
       {
-        "fr": "Ajoute un bloc SI [E] = ... pour 'avance', 'droite' et 'allume'.",
-        "en": "Add an IF [E] = ... block for 'avance', 'droite', and 'allume'."
+        "fr": "Ajoute un bloc SI [E] = ... pour ‘avance’, ‘droite’ et ‘allume’.",
+        "en": "Add an IF [E] = ... block for ‘avance’, ‘droite’, and ‘allume’."
       },
       {
-        "fr": "Allume la balise en (1,1) en chemin pour décrocher le Sceau d'Architecte.",
-        "en": "Light the beacon at (1,1) on the way for the Architect Seal."
+        "fr": "Pilote droit vers la sortie pour réussir, ou dévie au nord en (1,0) pour le Sceau Architecte !",
+        "en": "Pilot straight to the exit to clear, or detour north to (1,0) for the Architect Seal!"
       }
     ],
     "sampleSolutions": [
       {
+        "tier": "clear",
+        "inputTape": [
+          "avance",
+          "avance",
+          "avance"
+        ],
+        "program": {
+          "main": [
+            {
+              "id": "w",
+              "type": "WHILE",
+              "condition": {
+                "kind": "not",
+                "expr": {
+                  "kind": "on_exit"
+                }
+              },
+              "children": [
+                {
+                  "id": "li",
+                  "type": "INPUT_LISTEN",
+                  "target": "E"
+                },
+                {
+                  "id": "i1",
+                  "type": "IF_ELSE",
+                  "condition": {
+                    "kind": "compare_word",
+                    "left": {
+                      "kind": "var",
+                      "slot": "E"
+                    },
+                    "op": "=",
+                    "right": {
+                      "kind": "literal",
+                      "value": "avance"
+                    }
+                  },
+                  "children": [
+                    {
+                      "id": "m",
+                      "type": "COMMAND",
+                      "command": "MOVE"
+                    }
+                  ]
+                },
+                {
+                  "id": "i2",
+                  "type": "IF_ELSE",
+                  "condition": {
+                    "kind": "compare_word",
+                    "left": {
+                      "kind": "var",
+                      "slot": "E"
+                    },
+                    "op": "=",
+                    "right": {
+                      "kind": "literal",
+                      "value": "droite"
+                    }
+                  },
+                  "children": [
+                    {
+                      "id": "tr",
+                      "type": "COMMAND",
+                      "command": "TURN_R"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
         "tier": "architect",
-        "inputTape": ["avance", "allume", "avance", "avance"],
+        "inputTape": [
+          "avance",
+          "droite",
+          "droite",
+          "droite",
+          "avance",
+          "allume",
+          "droite",
+          "avance",
+          "avance",
+          "droite",
+          "avance"
+        ],
         "program": {
           "main": [
             {
@@ -6717,63 +7270,14 @@
     "worldId": "echo-caverns",
     "topology": {
       "archetype": "islands",
-      "lanes": 3,
+      "lanes": 1,
       "floors": 2,
       "gridWidth": 8,
-      "gridHeight": 4
+      "gridHeight": 3
     },
     "layout": [
       {
         "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 5,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 6,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 7,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 0,
         "y": 1,
         "floor": 0,
         "type": "ground",
@@ -6782,48 +7286,6 @@
       {
         "x": 1,
         "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 5,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 6,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0,
@@ -6831,7 +7293,7 @@
       },
       {
         "x": 2,
-        "y": 2,
+        "y": 1,
         "floor": 0,
         "type": "teleport",
         "height": 0,
@@ -6840,16 +7302,16 @@
       },
       {
         "x": 4,
-        "y": 2,
+        "y": 1,
         "floor": 1,
         "type": "echo_monolith",
         "height": 2,
-        "id": "isl30",
-        "sensorRune": "hexagon"
+        "sensorRune": "hexagon",
+        "id": "isl30"
       },
       {
         "x": 5,
-        "y": 2,
+        "y": 1,
         "floor": 1,
         "type": "whisper_gate",
         "height": 2,
@@ -6861,57 +7323,62 @@
       },
       {
         "x": 6,
-        "y": 2,
+        "y": 1,
         "floor": 1,
         "type": "exit",
         "height": 2
       },
       {
         "x": 7,
-        "y": 2,
+        "y": 1,
         "floor": 1,
         "type": "ground",
         "height": 2
       },
       {
         "x": 0,
-        "y": 3,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 1,
-        "y": 3,
+        "x": 3,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 4,
-        "y": 3,
-        "floor": 1,
+        "x": 7,
+        "y": 0,
+        "floor": 0,
         "type": "ground",
-        "height": 2
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 5,
-        "y": 3,
-        "floor": 1,
+        "x": 0,
+        "y": 2,
+        "floor": 0,
         "type": "ground",
-        "height": 2
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 6,
-        "y": 3,
-        "floor": 1,
+        "x": 3,
+        "y": 2,
+        "floor": 0,
         "type": "ground",
-        "height": 2
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
       "x": 0,
-      "y": 2,
+      "y": 1,
       "floor": 0,
       "dir": "E"
     },
@@ -6923,7 +7390,14 @@
         "kind": "oracle_expected"
       }
     },
-    "availableBlocks": ["MOVE", "WHILE", "IF_RUNE", "VAR_SET", "VAR_CHANGE", "OUTPUT_SAY"],
+    "availableBlocks": [
+      "MOVE",
+      "WHILE",
+      "IF_RUNE",
+      "VAR_SET",
+      "VAR_CHANGE",
+      "OUTPUT_SAY"
+    ],
     "maxCommands": 10,
     "parCommands": 6,
     "parSteps": 6,
@@ -6949,7 +7423,7 @@
         "tileOverrides": [
           {
             "x": 4,
-            "y": 2,
+            "y": 1,
             "floor": 1,
             "type": "ground",
             "height": 2,
@@ -6957,7 +7431,7 @@
           },
           {
             "x": 5,
-            "y": 2,
+            "y": 1,
             "floor": 1,
             "type": "ground",
             "height": 2,
@@ -6966,7 +7440,7 @@
           },
           {
             "x": 6,
-            "y": 2,
+            "y": 1,
             "floor": 1,
             "type": "echo_monolith",
             "height": 2,
@@ -6974,7 +7448,7 @@
           },
           {
             "x": 7,
-            "y": 2,
+            "y": 1,
             "floor": 1,
             "type": "whisper_gate",
             "height": 2,
@@ -7110,16 +7584,16 @@
       "en": "The Reusable Spell"
     },
     "description": {
-      "fr": "Factorise le motif de voie dans P1 et appelle-le 3 fois.",
-      "en": "Extract the lane pattern into P1 and call it 3 times."
+      "fr": "Allume les 3 bras de la citadelle : enchaîne les pas ou factorise le motif dans P1 !",
+      "en": "Light all 3 citadel arms: walk them directly or extract the reusable lane spell into P1!"
     },
     "worldId": "runestone-citadel",
     "topology": {
       "archetype": "lanes",
       "lanes": 3,
-      "floors": 2,
-      "gridWidth": 4,
-      "gridHeight": 4
+      "floors": 1,
+      "gridWidth": 3,
+      "gridHeight": 5
     },
     "layout": [
       {
@@ -7144,35 +7618,7 @@
         "height": 0
       },
       {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
         "y": 1,
         "floor": 0,
         "type": "ground",
@@ -7200,13 +7646,6 @@
         "height": 0
       },
       {
-        "x": 3,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 0,
         "y": 3,
         "floor": 0,
@@ -7214,8 +7653,22 @@
         "height": 0
       },
       {
+        "x": 0,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
         "x": 1,
-        "y": 3,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -7225,22 +7678,16 @@
         "y": 3,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 3,
-        "y": 3,
+        "x": 1,
+        "y": 1,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3,
-        "cutaway": true
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -7259,13 +7706,13 @@
       {
         "id": "g2",
         "x": 2,
-        "y": 1,
+        "y": 2,
         "floor": 0
       },
       {
         "id": "g3",
         "x": 2,
-        "y": 2,
+        "y": 4,
         "floor": 0
       }
     ],
@@ -7273,76 +7720,180 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT", "LOOP", "PROC_1"],
-    "maxCommands": 16,
-    "parCommands": 12,
-    "parSteps": 30,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "LIGHT",
+      "LOOP",
+      "PROC_1"
+    ],
+    "maxCommands": 20,
+    "parCommands": 14,
+    "parSteps": 34,
     "sealRules": [
       {
         "kind": "compact",
-        "maxCommands": 12,
+        "maxCommands": 14,
         "tooltip": {
-          "fr": "Procédure P1 (≤ 12 blocs)",
-          "en": "Procedure P1 (<= 12 blocks)"
+          "fr": "Procédure P1 (≤ 14 blocs)",
+          "en": "Procedure P1 (<= 14 blocks)"
         }
       }
     ],
     "hints": [
       {
-        "fr": "Les 3 voies ont exactement le même motif : aller-retour sur 2 dalles.",
-        "en": "All 3 lanes share the exact same pattern: out and back 2 tiles."
+        "fr": "Les 3 bras de la citadelle (y=0, 2, 4) partagent exactement le même aller-retour de 2 pas.",
+        "en": "All 3 citadel arms (y=0, 2, 4) share the exact same 2-step out-and-back pattern."
       },
       {
-        "fr": "Écris l'aller-retour dans P1 pour éviter de le recopier 3 fois.",
-        "en": "Write the out-and-back routine in P1 to avoid repeating it 3 times."
+        "fr": "Écris cet aller-retour dans P1 pour obtenir le Sceau Compact (≤ 14 blocs).",
+        "en": "Extract the out-and-back spell into P1 to earn the Compact Seal (<= 14 blocks)."
       },
       {
-        "fr": "Dans PRINCIPAL, répète 3 fois : [ P1, AVANCER, GAUCHE ].",
-        "en": "In MAIN, repeat 3 times: [ P1, MOVE, TURN_L ]."
+        "fr": "Dans PRINCIPAL, répète 2 fois [ P1, AVANCER×2, GAUCHE ] puis appelle une dernière fois P1.",
+        "en": "In MAIN, repeat twice [ P1, MOVE×2, TURN_L ], then call P1 one last time."
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "r1",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "children": [
+                {
+                  "id": "a1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "a2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "a3",
+                  "type": "COMMAND",
+                  "command": "LIGHT"
+                },
+                {
+                  "id": "a4",
+                  "type": "COMMAND",
+                  "command": "TURN_R"
+                },
+                {
+                  "id": "a5",
+                  "type": "COMMAND",
+                  "command": "TURN_R"
+                },
+                {
+                  "id": "a6",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "a7",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "a8",
+                  "type": "COMMAND",
+                  "command": "TURN_L"
+                },
+                {
+                  "id": "a9",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "a10",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "a11",
+                  "type": "COMMAND",
+                  "command": "TURN_L"
+                }
+              ]
+            },
+            {
+              "id": "b1",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "b2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "b3",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            }
+          ]
+        }
+      },
       {
         "tier": "compact",
         "program": {
           "proc1": [
             {
-              "id": "1",
-              "type": "COMMAND",
-              "command": "MOVE"
+              "id": "p_go",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "children": [
+                {
+                  "id": "pm1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
             },
             {
-              "id": "2",
-              "type": "COMMAND",
-              "command": "MOVE"
-            },
-            {
-              "id": "3",
+              "id": "plg",
               "type": "COMMAND",
               "command": "LIGHT"
             },
             {
-              "id": "4",
+              "id": "ptr1",
               "type": "COMMAND",
               "command": "TURN_R"
             },
             {
-              "id": "5",
+              "id": "ptr2",
               "type": "COMMAND",
               "command": "TURN_R"
             },
             {
-              "id": "6",
-              "type": "COMMAND",
-              "command": "MOVE"
+              "id": "p_bk",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "children": [
+                {
+                  "id": "pm2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
             },
             {
-              "id": "7",
-              "type": "COMMAND",
-              "command": "MOVE"
-            },
-            {
-              "id": "8",
+              "id": "ptl",
               "type": "COMMAND",
               "command": "TURN_L"
             }
@@ -7353,7 +7904,7 @@
               "type": "LOOP",
               "count": {
                 "kind": "literal",
-                "value": 3
+                "value": 2
               },
               "children": [
                 {
@@ -7362,7 +7913,12 @@
                   "proc": "P1"
                 },
                 {
-                  "id": "m",
+                  "id": "m1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "m2",
                   "type": "COMMAND",
                   "command": "MOVE"
                 },
@@ -7372,6 +7928,11 @@
                   "command": "TURN_L"
                 }
               ]
+            },
+            {
+              "id": "p_end",
+              "type": "PROC_CALL",
+              "proc": "P1"
             }
           ]
         }
@@ -7387,275 +7948,13 @@
       "en": "Runes with Arguments"
     },
     "description": {
-      "fr": "Passe la distance n en paramètre à P1(n) pour allumer chaque balise.",
-      "en": "Pass distance n as an argument to P1(n) for each beacon."
+      "fr": "Passe la distance n en paramètre à P1(n) pour chaque aile de la citadelle (2, 2, 3).",
+      "en": "Pass each wing's distance n as an argument to P1(n) across the asymmetric citadel perimeter."
     },
     "worldId": "runestone-citadel",
     "topology": {
       "archetype": "lanes",
-      "lanes": 4,
-      "floors": 1,
-      "gridWidth": 5,
-      "gridHeight": 4
-    },
-    "layout": [
-      {
-        "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      }
-    ],
-    "start": {
-      "x": 0,
-      "y": 0,
-      "floor": 0,
-      "dir": "E"
-    },
-    "goals": [
-      {
-        "id": "g1",
-        "x": 2,
-        "y": 0,
-        "floor": 0
-      },
-      {
-        "id": "g2",
-        "x": 4,
-        "y": 0,
-        "floor": 0
-      }
-    ],
-    "lightMode": "ignite_only",
-    "winCondition": {
-      "mode": "all_lit"
-    },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "PROC_1_ARG"],
-    "maxCommands": 8,
-    "parCommands": 5,
-    "parSteps": 8,
-    "sealRules": [
-      {
-        "kind": "compact",
-        "maxCommands": 5,
-        "tooltip": {
-          "fr": "P1(n) paramétrée",
-          "en": "Parameterized P1(n)"
-        }
-      }
-    ],
-    "hints": [
-      {
-        "fr": "Dans P1(n), utilise le paramètre n comme compteur de boucle RÉPÉTER.",
-        "en": "In P1(n), use parameter n as the REPEAT loop count."
-      },
-      {
-        "fr": "P1(n) = RÉPÉTER n [AVANCER], ALLUMER.",
-        "en": "P1(n) = REPEAT n [MOVE], LIGHT."
-      },
-      {
-        "fr": "Appelle P1(2) puis P1(2) dans PRINCIPAL.",
-        "en": "Call P1(2) then P1(2) in MAIN."
-      }
-    ],
-    "sampleSolutions": [
-      {
-        "tier": "compact",
-        "program": {
-          "proc1": [
-            {
-              "id": "l",
-              "type": "LOOP",
-              "count": {
-                "kind": "param"
-              },
-              "children": [
-                {
-                  "id": "m",
-                  "type": "COMMAND",
-                  "command": "MOVE"
-                }
-              ]
-            },
-            {
-              "id": "lg",
-              "type": "COMMAND",
-              "command": "LIGHT"
-            }
-          ],
-          "main": [
-            {
-              "id": "p1",
-              "type": "PROC_CALL",
-              "proc": "P1",
-              "arg": {
-                "kind": "literal",
-                "value": 2
-              }
-            },
-            {
-              "id": "p2",
-              "type": "PROC_CALL",
-              "proc": "P1",
-              "arg": {
-                "kind": "literal",
-                "value": 2
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
-  {
-    "schemaVersion": 2,
-    "id": 33,
-    "code": "6.3",
-    "title": {
-      "fr": "Portes de Logique",
-      "en": "Gates of Logic"
-    },
-    "description": {
-      "fr": "Allume uniquement si (sur △ ET [A] >= 3).",
-      "en": "Light only when (on △ AND [A] >= 3)."
-    },
-    "worldId": "runestone-citadel",
-    "topology": {
-      "archetype": "open-field",
+      "lanes": 3,
       "floors": 1,
       "gridWidth": 5,
       "gridHeight": 3
@@ -7697,62 +7996,14 @@
         "height": 0
       },
       {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
-        "type": "shard",
-        "height": 0,
-        "sensorRune": "triangle",
-        "id": "s1"
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "shard",
-        "height": 0,
-        "sensorRune": "circle",
-        "id": "s2"
-      },
-      {
-        "x": 3,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0,
-        "sensorRune": "triangle"
-      },
-      {
         "x": 4,
         "y": 1,
         "floor": 0,
         "type": "ground",
-        "height": 0,
-        "sensorRune": "triangle"
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
         "height": 0
       },
       {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
+        "x": 4,
         "y": 2,
         "floor": 0,
         "type": "ground",
@@ -7766,16 +8017,326 @@
         "height": 0
       },
       {
-        "x": 4,
+        "x": 2,
         "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 2,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
       "x": 0,
-      "y": 1,
+      "y": 0,
+      "floor": 0,
+      "dir": "E"
+    },
+    "goals": [
+      {
+        "id": "g1",
+        "x": 2,
+        "y": 0,
+        "floor": 0
+      },
+      {
+        "id": "g2",
+        "x": 4,
+        "y": 2,
+        "floor": 0
+      },
+      {
+        "id": "g3",
+        "x": 1,
+        "y": 2,
+        "floor": 0
+      }
+    ],
+    "lightMode": "ignite_only",
+    "winCondition": {
+      "mode": "all_lit"
+    },
+    "availableBlocks": [
+      "MOVE",
+      "TURN_R",
+      "LIGHT",
+      "LOOP",
+      "PROC_1_ARG"
+    ],
+    "maxCommands": 16,
+    "parCommands": 10,
+    "parSteps": 16,
+    "sealRules": [
+      {
+        "kind": "compact",
+        "maxCommands": 10,
+        "tooltip": {
+          "fr": "P1(n) paramétrée ≤ 10 blocs",
+          "en": "Parameterized P1(n) <= 10 blocks"
+        }
+      }
+    ],
+    "hints": [
+      {
+        "fr": "Les trois ailes ont des distances différentes : 2, 2 puis 3 pas.",
+        "en": "The three wings have different distances: 2, 2, then 3 steps."
+      },
+      {
+        "fr": "Définis P1(n) = RÉPÉTER n [AVANCER], ALLUMER.",
+        "en": "Define P1(n) = REPEAT n [MOVE], LIGHT."
+      },
+      {
+        "fr": "Appelle P1(2), rejoins le coin est, tourne à droite, puis appelle P1(2), DROITE, P1(3).",
+        "en": "Call P1(2), walk to the east corner, turn right, then call P1(2), TURN_R, P1(3)."
+      }
+    ],
+    "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "1",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "3",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            },
+            {
+              "id": "4",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "5",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "6",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "l1",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "children": [
+                {
+                  "id": "7",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "8",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            },
+            {
+              "id": "9",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "l2",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 3
+              },
+              "children": [
+                {
+                  "id": "10",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "11",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            }
+          ]
+        }
+      },
+      {
+        "tier": "compact",
+        "program": {
+          "proc1": [
+            {
+              "id": "l",
+              "type": "LOOP",
+              "count": {
+                "kind": "param"
+              },
+              "children": [
+                {
+                  "id": "m",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "lg",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            }
+          ],
+          "main": [
+            {
+              "id": "p1",
+              "type": "PROC_CALL",
+              "proc": "P1",
+              "arg": {
+                "kind": "literal",
+                "value": 2
+              }
+            },
+            {
+              "id": "m1",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "m2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "tr1",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "p2",
+              "type": "PROC_CALL",
+              "proc": "P1",
+              "arg": {
+                "kind": "literal",
+                "value": 2
+              }
+            },
+            {
+              "id": "tr2",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "p3",
+              "type": "PROC_CALL",
+              "proc": "P1",
+              "arg": {
+                "kind": "literal",
+                "value": 3
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "schemaVersion": 2,
+    "id": 33,
+    "code": "6.3",
+    "title": {
+      "fr": "Portes de Logique",
+      "en": "Gates of Logic"
+    },
+    "description": {
+      "fr": "Allume uniquement si (sur △ ET [A] >= 3).",
+      "en": "Light only when (on △ AND [A] >= 3)."
+    },
+    "worldId": "runestone-citadel",
+    "topology": {
+      "archetype": "lanes",
+      "lanes": 1,
+      "floors": 1,
+      "gridWidth": 5,
+      "gridHeight": 1
+    },
+    "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "floor": 0,
+        "type": "shard",
+        "height": 0,
+        "id": "s1",
+        "sensorRune": "triangle"
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 0,
+        "type": "shard",
+        "height": 0,
+        "id": "s2",
+        "sensorRune": "circle"
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "triangle"
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0,
+        "sensorRune": "triangle"
+      }
+    ],
+    "start": {
+      "x": 0,
+      "y": 0,
       "floor": 0,
       "dir": "E"
     },
@@ -7783,7 +8344,7 @@
       {
         "id": "g1",
         "x": 1,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "initialLit": false,
         "targetLit": false
@@ -7791,7 +8352,7 @@
       {
         "id": "g2",
         "x": 3,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "initialLit": false,
         "targetLit": true
@@ -7799,7 +8360,7 @@
       {
         "id": "g3",
         "x": 4,
-        "y": 1,
+        "y": 0,
         "floor": 0,
         "initialLit": false,
         "targetLit": true
@@ -7809,8 +8370,16 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE", "BOOL_OPS", "VAR_SET", "VAR_CHANGE"],
-    "maxCommands": 8,
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT",
+      "LOOP",
+      "IF_RUNE",
+      "BOOL_OPS",
+      "VAR_SET",
+      "VAR_CHANGE"
+    ],
+    "maxCommands": 10,
     "parCommands": 6,
     "parSteps": 7,
     "sealRules": [
@@ -7825,8 +8394,8 @@
     ],
     "hints": [
       {
-        "fr": "La première dalle △ en (1,1) ne doit PAS être allumée.",
-        "en": "The first △ tile at (1,1) must NOT be lit."
+        "fr": "La première dalle △ en (1,0) ne doit PAS être allumée.",
+        "en": "The first △ tile at (1,0) must NOT be lit."
       },
       {
         "fr": "Incrémente [A] à chaque pas pour savoir où tu en es.",
@@ -7838,6 +8407,80 @@
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "v",
+              "type": "VAR_SET",
+              "target": "A",
+              "value": {
+                "kind": "literal",
+                "value": 0
+              }
+            },
+            {
+              "id": "l",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 4
+              },
+              "children": [
+                {
+                  "id": "m",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "c",
+                  "type": "VAR_CHANGE",
+                  "target": "A",
+                  "op": "add",
+                  "delta": {
+                    "kind": "literal",
+                    "value": 1
+                  }
+                },
+                {
+                  "id": "if1",
+                  "type": "IF_ELSE",
+                  "condition": {
+                    "kind": "on_rune",
+                    "rune": "triangle"
+                  },
+                  "children": [
+                    {
+                      "id": "if2",
+                      "type": "IF_ELSE",
+                      "condition": {
+                        "kind": "compare_num",
+                        "left": {
+                          "kind": "var",
+                          "slot": "A"
+                        },
+                        "op": ">=",
+                        "right": {
+                          "kind": "literal",
+                          "value": 3
+                        }
+                      },
+                      "children": [
+                        {
+                          "id": "lg",
+                          "type": "COMMAND",
+                          "command": "LIGHT"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
       {
         "tier": "compact",
         "program": {
@@ -7920,18 +8563,60 @@
       "en": "The Three Paths of Wisdom"
     },
     "description": {
-      "fr": "Choisis ta voie : allume la balise du sommet, et celle du milieu pour le Sceau d'Architecte.",
-      "en": "Choose your path: light the summit beacon, plus the mid beacon for the Architect Seal."
+      "fr": "Trois voies mènent au Sommet : passerelle nord, téléporteur central avec P1([A]), ou détour sud vers la balise bonus !",
+      "en": "Three paths lead to the Summit: the north bridge, center teleport via P1([A]), or south detour for the Wisdom Beacon!"
     },
     "worldId": "runestone-citadel",
     "topology": {
-      "archetype": "hybrid",
+      "archetype": "lanes",
       "lanes": 3,
-      "floors": 2,
-      "gridWidth": 5,
+      "floors": 1,
+      "gridWidth": 6,
       "gridHeight": 3
     },
     "layout": [
+      {
+        "x": 0,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
       {
         "x": 0,
         "y": 1,
@@ -7960,71 +8645,65 @@
         "floor": 0,
         "type": "teleport",
         "height": 0,
-        "targetId": "tp34"
+        "targetId": "summit34"
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 0,
+        "id": "summit34"
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
       },
       {
         "x": 4,
         "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2,
-        "id": "tp34"
-      },
-      {
-        "x": 0,
-        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
@@ -8036,14 +8715,14 @@
     "goals": [
       {
         "id": "g1",
-        "x": 4,
+        "x": 5,
         "y": 1,
-        "floor": 1
+        "floor": 0
       },
       {
         "id": "opt1",
         "x": 2,
-        "y": 1,
+        "y": 2,
         "floor": 0,
         "optional": true
       }
@@ -8056,35 +8735,96 @@
         "minLit": 1
       }
     },
-    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "LOOP_VAR", "VAR_READ", "PROC_1_ARG"],
-    "maxCommands": 8,
-    "parCommands": 5,
-    "parSteps": 5,
+    "availableBlocks": [
+      "MOVE",
+      "TURN_L",
+      "TURN_R",
+      "LIGHT",
+      "LOOP",
+      "LOOP_VAR",
+      "VAR_READ",
+      "PROC_1_ARG"
+    ],
+    "maxCommands": 16,
+    "parCommands": 12,
+    "parSteps": 12,
     "sealRules": [
       {
         "kind": "architect",
         "requireAllOptionalLamps": true,
         "tooltip": {
-          "fr": "Voie de l'Architecte",
-          "en": "Architect's Path"
+          "fr": "Voie sud + Sommet (Architecte)",
+          "en": "South Wisdom Path + Summit"
         }
       }
     ],
     "hints": [
       {
-        "fr": "Allumer la balise du sommet en (4,1) suffit pour valider le niveau.",
-        "en": "Lighting the summit beacon at (4,1) is enough to clear the level."
+        "fr": "Trois voies mènent au sommet (5,1) : passerelle nord, téléporteur central, ou détour sud.",
+        "en": "Three paths reach the summit (5,1): north bridge, center teleporter, or south detour."
       },
       {
-        "fr": "La balise bonus en (2,1) se trouve juste avant le téléporteur.",
-        "en": "The bonus beacon at (2,1) sits right before the teleporter."
+        "fr": "Au centre, lis [A] = 3 et appelle P1([A]) pour franchir le téléporteur en (3,1).",
+        "en": "In the center, read [A] = 3 and call P1([A]) to hop through the teleporter at (3,1)."
       },
       {
-        "fr": "Appelle P1(2) pour allumer (2,1), puis P1(1) pour traverser le téléporteur et allumer (4,1).",
-        "en": "Call P1(2) to light (2,1), then P1(1) to enter the teleporter and light (4,1)."
+        "fr": "Pour l’Architecte, descends sur la voie sud (y=2) pour allumer (2,2) puis rejoins (5,1).",
+        "en": "For Architect, take the south lane (y=2) to light (2,2) before reaching the summit (5,1)."
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "tl",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "m0",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "tr1",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "l1",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 5
+              },
+              "children": [
+                {
+                  "id": "m1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "tr2",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "m2",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "lg",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            }
+          ]
+        }
+      },
       {
         "tier": "clear",
         "program": {
@@ -8153,6 +8893,21 @@
           ],
           "main": [
             {
+              "id": "tr",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "m0",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "tl1",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
               "id": "p1",
               "type": "PROC_CALL",
               "proc": "P1",
@@ -8162,13 +8917,34 @@
               }
             },
             {
-              "id": "p2",
-              "type": "PROC_CALL",
-              "proc": "P1",
-              "arg": {
+              "id": "l2",
+              "type": "LOOP",
+              "count": {
                 "kind": "literal",
-                "value": 1
-              }
+                "value": 3
+              },
+              "children": [
+                {
+                  "id": "m2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "tl2",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "m3",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "lg2",
+              "type": "COMMAND",
+              "command": "LIGHT"
             }
           ]
         }
@@ -8190,87 +8966,31 @@
     "worldId": "runestone-citadel",
     "topology": {
       "archetype": "lanes",
-      "lanes": 5,
+      "lanes": 1,
       "floors": 2,
-      "gridWidth": 4,
-      "gridHeight": 5
+      "gridWidth": 6,
+      "gridHeight": 3
     },
     "layout": [
       {
-        "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 1,
         "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 2,
         "floor": 0,
         "type": "echo_monolith",
         "height": 0,
         "tileValue": 4
       },
       {
-        "x": 1,
-        "y": 2,
+        "x": 2,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0,
         "tileValue": 3
       },
       {
-        "x": 2,
-        "y": 2,
+        "x": 3,
+        "y": 1,
         "floor": 0,
         "type": "whisper_gate",
         "height": 0,
@@ -8281,80 +9001,64 @@
         }
       },
       {
-        "x": 3,
-        "y": 2,
+        "x": 4,
+        "y": 1,
         "floor": 0,
         "type": "exit",
         "height": 0
       },
       {
         "x": 0,
-        "y": 3,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 1,
-        "y": 3,
+        "x": 5,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
         "x": 0,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
         "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 5,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 0,
+        "y": 1,
         "floor": 1,
         "type": "ground",
-        "height": 3,
-        "cutaway": true
+        "height": 2,
+        "decorative": true
+      },
+      {
+        "x": 5,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2,
+        "decorative": true
       }
     ],
     "start": {
-      "x": 0,
-      "y": 2,
+      "x": 1,
+      "y": 1,
       "floor": 0,
       "dir": "E"
     },
@@ -8367,7 +9071,13 @@
       },
       "gateId": "wg35"
     },
-    "availableBlocks": ["MOVE", "VAR_READ", "VAR_CHANGE", "OUTPUT_SAY", "PROC_1_ARG"],
+    "availableBlocks": [
+      "MOVE",
+      "VAR_READ",
+      "VAR_CHANGE",
+      "OUTPUT_SAY",
+      "PROC_1_ARG"
+    ],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 3,
@@ -8388,8 +9098,8 @@
         },
         "tileOverrides": [
           {
-            "x": 0,
-            "y": 2,
+            "x": 1,
+            "y": 1,
             "floor": 0,
             "tileValue": 6
           }
@@ -8490,16 +9200,16 @@
       "en": "The Awakening Symphony"
     },
     "description": {
-      "fr": "Choisis ta note vocale, appelle P1(n) et célèbre l'éveil sur l'autel supérieur !",
-      "en": "Speak your note, call P1(n), and celebrate the awakening on the upper altar!"
+      "fr": "Traverse sous l'arche vers l'autel principal, ou grimpe sur le balcon suspendu pour la balise céleste !",
+      "en": "Cross beneath the arch to the main altar, or climb onto the cutaway overpass for the upper symphony beacon!"
     },
     "worldId": "runestone-citadel",
     "topology": {
       "archetype": "hybrid",
-      "lanes": 3,
+      "lanes": 2,
       "floors": 2,
-      "gridWidth": 7,
-      "gridHeight": 4
+      "gridWidth": 5,
+      "gridHeight": 2
     },
     "layout": [
       {
@@ -8507,188 +9217,93 @@
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 1
+        "height": 0
       },
       {
         "x": 1,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 1
+        "height": 0
       },
       {
         "x": 2,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 1
+        "height": 0
       },
       {
         "x": 3,
         "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 1
+        "height": 0
       },
       {
         "x": 4,
         "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 3,
+        "y": 1,
         "floor": 1,
         "type": "ground",
         "height": 2
       },
       {
-        "x": 5,
+        "x": 3,
         "y": 0,
         "floor": 1,
         "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 6,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
+        "height": 3,
+        "cutaway": true
       },
       {
         "x": 0,
         "y": 1,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
         "x": 2,
         "y": 1,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 4,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 5,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 6,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "echo_monolith",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 5,
-        "y": 2,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 6,
-        "y": 2,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 1,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
-      "x": 1,
-      "y": 2,
+      "x": 0,
+      "y": 0,
       "floor": 0,
       "dir": "E"
     },
     "goals": [
       {
         "id": "g1",
-        "x": 5,
-        "y": 2,
-        "floor": 1
+        "x": 4,
+        "y": 0,
+        "floor": 0
       },
       {
         "id": "opt1",
-        "x": 4,
-        "y": 2,
-        "floor": 0,
+        "x": 3,
+        "y": 0,
+        "floor": 1,
         "optional": true
       }
     ],
@@ -8704,22 +9319,26 @@
       "PROC_1_ARG",
       "LOOP",
       "MOVE",
+      "TURN_L",
+      "TURN_R",
       "JUMP",
       "LIGHT",
       "OUTPUT_SAY"
     ],
-    "maxCommands": 10,
-    "parCommands": 8,
-    "parSteps": 7,
+    "maxCommands": 16,
+    "parCommands": 13,
+    "parSteps": 14,
     "inputSpecs": [
       {
         "kind": "integer",
-        "min": 3,
+        "min": 2,
         "max": 4,
-        "chips": [3, 4],
+        "chips": [
+          4
+        ],
         "prompt": {
-          "fr": "Note finale (3 ou 4) :",
-          "en": "Final note (3 or 4):"
+          "fr": "Note finale (4) :",
+          "en": "Final note (4):"
         }
       }
     ],
@@ -8735,22 +9354,24 @@
     ],
     "hints": [
       {
-        "fr": "Utilise SAUTER dans P1(n) pour gravir la marche finale vers l'étage 2.",
-        "en": "Use JUMP in P1(n) to climb the final step to floor 2."
+        "fr": "Voie basse : écoute 4, appelle P1([A]) pour allumer (4,0), puis prononce ‘éveil’.",
+        "en": "Lower path: listen to 4, call P1([A]) to light (4,0), then speak ‘éveil’."
       },
       {
-        "fr": "Pour le Sceau d'Architecte, choisis 3 puis appelle P1([A]) et P1(1) pour allumer (3,0) ET (4,0).",
-        "en": "For the Architect Seal, pick 3 then call P1([A]) and P1(1) to light both (3,0) and (4,0)."
+        "fr": "Pour l'Architecte, depuis (4,0) tourne à droite et grimpe la rampe (4,1) → (3,1).",
+        "en": "For Architect, from (4,0) turn right and climb the ramp (4,1) → (3,1)."
       },
       {
-        "fr": "Termine la symphonie avec DIRE('éveil').",
-        "en": "Finish the symphony with SAY('éveil')."
+        "fr": "Tourne à droite vers (3,0) sur l'arche suspendue, allume la balise bonus et dis ‘éveil’ !",
+        "en": "Turn right onto the cutaway arch at (3,0), light the bonus beacon, and speak ‘éveil’!"
       }
     ],
     "sampleSolutions": [
       {
         "tier": "clear",
-        "inputTape": [4],
+        "inputTape": [
+          4
+        ],
         "program": {
           "proc1": [
             {
@@ -8761,9 +9382,9 @@
               },
               "children": [
                 {
-                  "id": "j",
+                  "id": "m",
                   "type": "COMMAND",
-                  "command": "JUMP"
+                  "command": "MOVE"
                 }
               ]
             },
@@ -8801,7 +9422,9 @@
       },
       {
         "tier": "architect",
-        "inputTape": [3],
+        "inputTape": [
+          4
+        ],
         "program": {
           "proc1": [
             {
@@ -8812,9 +9435,9 @@
               },
               "children": [
                 {
-                  "id": "j",
+                  "id": "m",
                   "type": "COMMAND",
-                  "command": "JUMP"
+                  "command": "MOVE"
                 }
               ]
             },
@@ -8831,7 +9454,7 @@
               "target": "A"
             },
             {
-              "id": "p1",
+              "id": "p",
               "type": "PROC_CALL",
               "proc": "P1",
               "arg": {
@@ -8840,13 +9463,39 @@
               }
             },
             {
-              "id": "p2",
-              "type": "PROC_CALL",
-              "proc": "P1",
-              "arg": {
-                "kind": "literal",
-                "value": 1
-              }
+              "id": "tr1",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "j1",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "tr2",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "j2",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "tr3",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "j3",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "lg2",
+              "type": "COMMAND",
+              "command": "LIGHT"
             },
             {
               "id": "s",
@@ -8876,56 +9525,14 @@
     "worldId": "masters-sanctum",
     "topology": {
       "archetype": "islands",
-      "lanes": 3,
+      "lanes": 1,
       "floors": 2,
-      "gridWidth": 7,
-      "gridHeight": 4
+      "gridWidth": 6,
+      "gridHeight": 3
     },
     "layout": [
       {
         "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 5,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 6,
-        "y": 0,
-        "floor": 1,
-        "type": "ground",
-        "height": 3
-      },
-      {
-        "x": 0,
         "y": 1,
         "floor": 0,
         "type": "ground",
@@ -8941,48 +9548,6 @@
       {
         "x": 2,
         "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 5,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 6,
-        "y": 1,
-        "floor": 1,
-        "type": "ground",
-        "height": 2
-      },
-      {
-        "x": 0,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
         "floor": 0,
         "type": "teleport",
         "height": 0,
@@ -8990,7 +9555,7 @@
       },
       {
         "x": 4,
-        "y": 2,
+        "y": 1,
         "floor": 1,
         "type": "ground",
         "height": 2,
@@ -8998,37 +9563,48 @@
       },
       {
         "x": 5,
-        "y": 2,
+        "y": 1,
         "floor": 1,
         "type": "ground",
         "height": 2,
         "sensorRune": "hexagon"
       },
       {
-        "x": 6,
-        "y": 2,
-        "floor": 1,
+        "x": 0,
+        "y": 0,
+        "floor": 0,
         "type": "ground",
-        "height": 2
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       },
       {
         "x": 0,
-        "y": 3,
+        "y": 2,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 1,
-        "y": 3,
+        "x": 3,
+        "y": 2,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
       "x": 0,
-      "y": 2,
+      "y": 1,
       "floor": 0,
       "dir": "E"
     },
@@ -9036,19 +9612,19 @@
       {
         "id": "g1",
         "x": 1,
-        "y": 2,
+        "y": 1,
         "floor": 0
       },
       {
         "id": "g2",
         "x": 4,
-        "y": 2,
+        "y": 1,
         "floor": 1
       },
       {
         "id": "g3",
         "x": 5,
-        "y": 2,
+        "y": 1,
         "floor": 1
       }
     ],
@@ -9056,8 +9632,14 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": ["MOVE", "LIGHT", "IF_RUNE", "BOOL_OPS", "PROC_1"],
-    "maxCommands": 8,
+    "availableBlocks": [
+      "MOVE",
+      "LIGHT",
+      "IF_RUNE",
+      "BOOL_OPS",
+      "PROC_1"
+    ],
+    "maxCommands": 10,
     "parCommands": 5,
     "parSteps": 10,
     "sealRules": [
@@ -9085,6 +9667,43 @@
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "1",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "2",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            },
+            {
+              "id": "3",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "4",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            },
+            {
+              "id": "5",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "6",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            }
+          ]
+        }
+      },
       {
         "tier": "compact",
         "program": {
@@ -9138,68 +9757,18 @@
       "en": "The Binary Vault"
     },
     "description": {
-      "fr": "Trouve le nombre secret T ∈ [1..15] en ≤ 4 essais par dichotomie O(log n) !",
-      "en": "Find the hidden target T ∈ [1..15] in <= 4 probes via O(log n) binary halving!"
+      "fr": "Trouve la cible T ∈ [1..15] : recherche linéaire pour réussir, ou dichotomie O(log n) en ≤ 4 essais !",
+      "en": "Find the hidden target T ∈ [1..15]: linear scan clears the vault, or halve with VAR_DIV2 for O(log n) in <= 4 probes!"
     },
     "worldId": "masters-sanctum",
     "topology": {
-      "archetype": "lanes",
-      "lanes": 5,
-      "floors": 1,
-      "gridWidth": 6,
+      "archetype": "open-field",
+      "floors": 2,
+      "gridWidth": 5,
       "gridHeight": 5
     },
     "layout": [
       {
-        "x": 0,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 5,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 1
-      },
-      {
-        "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 1,
         "y": 1,
         "floor": 0,
@@ -9216,27 +9785,6 @@
       {
         "x": 3,
         "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 5,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 2,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -9255,7 +9803,8 @@
         "type": "echo_monolith",
         "height": 0,
         "id": "probe",
-        "probeMode": true
+        "probeMode": true,
+        "strictGate": false
       },
       {
         "x": 3,
@@ -9265,27 +9814,6 @@
         "height": 0
       },
       {
-        "x": 4,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 5,
-        "y": 2,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 1,
         "y": 3,
         "floor": 0,
@@ -9307,60 +9835,52 @@
         "height": 0
       },
       {
-        "x": 4,
-        "y": 3,
+        "x": 0,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 5,
-        "y": 3,
+        "x": 4,
+        "y": 0,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
         "x": 0,
         "y": 4,
         "floor": 0,
         "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
         "x": 4,
         "y": 4,
         "floor": 0,
         "type": "ground",
-        "height": 0
+        "height": 1,
+        "decorative": true
       },
       {
-        "x": 5,
-        "y": 4,
-        "floor": 0,
+        "x": 0,
+        "y": 2,
+        "floor": 1,
         "type": "ground",
-        "height": 0
+        "height": 2,
+        "decorative": true
+      },
+      {
+        "x": 4,
+        "y": 2,
+        "floor": 1,
+        "type": "ground",
+        "height": 2,
+        "decorative": true
       }
     ],
     "start": {
@@ -9459,19 +9979,76 @@
     ],
     "hints": [
       {
-        "fr": "Commence au milieu de [1..15] : [A] = 8 et pas de recherche [B] = 8.",
-        "en": "Start in the middle of [1..15]: [A] = 8 and step size [B] = 8."
+        "fr": "Une boucle linéaire de 1 à 15 valide le niveau, mais la dichotomie décroche le sceau O(log n) !",
+        "en": "A linear scan from 1 to 15 clears the vault, while binary halving earns the O(log n) seal!"
       },
       {
-        "fr": "Après DIRE([A]), lis la réponse ('plus', 'moins' ou 'ok') dans [E] et divise [B] par 2.",
-        "en": "After SAY([A]), read the reply ('plus', 'moins', or 'ok') into [E] and halve [B]."
+        "fr": "Commence au milieu [A] = 8, pas [B] = 8 ; après DIRE([A]), lis [E] et divise [B] par 2.",
+        "en": "Start at midpoint [A] = 8, step [B] = 8; after SAY([A]), read [E] and halve [B]."
       },
       {
-        "fr": "Si [E] = 'plus', fais [A] += [B] ; sinon si [E] = 'moins', fais [A] -= [B].",
-        "en": "If [E] = 'plus', do [A] += [B]; else if [E] = 'moins', do [A] -= [B]."
+        "fr": "Si [E] = ‘plus’ ajoute [B] à [A] ; si [E] = ‘moins’ soustrais [B] de [A].",
+        "en": "If [E] = ‘plus’ add [B] to [A]; if [E] = ‘moins’ subtract [B] from [A]."
       }
     ],
     "sampleSolutions": [
+      {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "1",
+              "type": "VAR_SET",
+              "target": "A",
+              "value": {
+                "kind": "literal",
+                "value": 1
+              }
+            },
+            {
+              "id": "2",
+              "type": "WHILE",
+              "condition": {
+                "kind": "compare_word",
+                "left": {
+                  "kind": "var",
+                  "slot": "E"
+                },
+                "op": "!=",
+                "right": {
+                  "kind": "literal",
+                  "value": "ok"
+                }
+              },
+              "children": [
+                {
+                  "id": "3",
+                  "type": "OUTPUT_SAY",
+                  "value": {
+                    "kind": "var",
+                    "slot": "A"
+                  }
+                },
+                {
+                  "id": "4",
+                  "type": "VAR_READ",
+                  "target": "E"
+                },
+                {
+                  "id": "5",
+                  "type": "VAR_CHANGE",
+                  "target": "A",
+                  "op": "add",
+                  "delta": {
+                    "kind": "literal",
+                    "value": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
       {
         "tier": "swift",
         "expectedBigO": "O(log n)",
@@ -9603,20 +10180,20 @@
       "en": "The Five-Lane Matrix"
     },
     "description": {
-      "fr": "Lis la largeur [A] de la matrice et balaie les 5 voies avec P1([A]) face à l'Oracle.",
-      "en": "Read matrix width [A] and sweep all 5 lanes with P1([A]) against the Oracle."
+      "fr": "Lis la largeur [A] et allume les 5 balises : balayage par ligne avec P1([A]) pour réussir, ou descente directe en colonne pour l'Architecte !",
+      "en": "Read matrix width [A] and light all 5 beacons: sweep row-by-row with P1([A]) to clear, or drop straight down column [A] for Architect!"
     },
     "worldId": "masters-sanctum",
     "topology": {
       "archetype": "open-field",
       "lanes": 5,
-      "floors": 2,
-      "gridWidth": 5,
+      "floors": 1,
+      "gridWidth": 7,
       "gridHeight": 6
     },
     "layout": [
       {
-        "x": 0,
+        "x": 1,
         "y": 0,
         "floor": 0,
         "type": "ground",
@@ -9624,13 +10201,6 @@
         "tileValue": 4
       },
       {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 2,
         "y": 0,
         "floor": 0,
@@ -9652,8 +10222,8 @@
         "height": 0
       },
       {
-        "x": 0,
-        "y": 1,
+        "x": 5,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -9687,8 +10257,8 @@
         "height": 0
       },
       {
-        "x": 0,
-        "y": 2,
+        "x": 5,
+        "y": 1,
         "floor": 0,
         "type": "ground",
         "height": 0
@@ -9722,121 +10292,152 @@
         "height": 0
       },
       {
-        "x": 0,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
-        "y": 5,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 5,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 5,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 5,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 5,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
+        "x": 5,
         "y": 2,
-        "floor": 1,
+        "floor": 0,
         "type": "ground",
-        "height": 3,
-        "cutaway": true
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 1,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 0,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 0,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 6,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
       }
     ],
     "start": {
-      "x": 0,
+      "x": 1,
       "y": 0,
       "floor": 0,
       "dir": "E"
@@ -9844,31 +10445,31 @@
     "goals": [
       {
         "id": "g0",
-        "x": 4,
+        "x": 5,
         "y": 0,
         "floor": 0
       },
       {
         "id": "g1",
-        "x": 4,
+        "x": 5,
         "y": 1,
         "floor": 0
       },
       {
         "id": "g2",
-        "x": 4,
+        "x": 5,
         "y": 2,
         "floor": 0
       },
       {
         "id": "g3",
-        "x": 4,
+        "x": 5,
         "y": 3,
         "floor": 0
       },
       {
         "id": "g4",
-        "x": 4,
+        "x": 5,
         "y": 4,
         "floor": 0
       }
@@ -9888,8 +10489,8 @@
       "PROC_1_ARG"
     ],
     "maxCommands": 16,
-    "parCommands": 13,
-    "parSteps": 55,
+    "parCommands": 10,
+    "parSteps": 16,
     "oracleCases": [
       {
         "id": "w4",
@@ -9908,7 +10509,7 @@
         "n": 3,
         "tileOverrides": [
           {
-            "x": 0,
+            "x": 1,
             "y": 0,
             "floor": 0,
             "tileValue": 3
@@ -9917,31 +10518,31 @@
         "goalOverrides": [
           {
             "id": "g0",
-            "x": 3,
+            "x": 4,
             "y": 0,
             "floor": 0
           },
           {
             "id": "g1",
-            "x": 3,
+            "x": 4,
             "y": 1,
             "floor": 0
           },
           {
             "id": "g2",
-            "x": 3,
+            "x": 4,
             "y": 2,
             "floor": 0
           },
           {
             "id": "g3",
-            "x": 3,
+            "x": 4,
             "y": 3,
             "floor": 0
           },
           {
             "id": "g4",
-            "x": 3,
+            "x": 4,
             "y": 4,
             "floor": 0
           }
@@ -10032,10 +10633,10 @@
     "sealRules": [
       {
         "kind": "architect",
-        "maxCommands": 13,
+        "maxCommands": 10,
         "tooltip": {
-          "fr": "Balayage matriciel (≤ 13 blocs)",
-          "en": "Matrix sweep (<= 13 blocks)"
+          "fr": "Descente de colonne (≤ 10 blocs)",
+          "en": "Column drop (<= 10 blocks)"
         }
       }
     ],
@@ -10045,17 +10646,17 @@
         "en": "The beacon column shifts between the Width 4 and Width 3 Oracle trials!"
       },
       {
-        "fr": "Lis la distance dans [A] sur la dalle de départ (0,0).",
-        "en": "Read the distance into [A] on the starting tile (0,0)."
+        "fr": "Lis la distance dans [A] sur la dalle de départ (1,0) et avance de [A] pas vers l'est.",
+        "en": "Read the distance into [A] on (1,0) and move [A] steps east."
       },
       {
-        "fr": "Passe [A] à P1([A]) : aller n pas, allumer, demi-tour, retour n pas, tourner à gauche.",
-        "en": "Pass [A] to P1([A]): move n steps, light, u-turn, return n steps, turn left."
+        "fr": "Pour l'Architecte (≤ 10 blocs), tourne à droite en haut de la colonne [A] et descends 4 fois en allumant !",
+        "en": "For Architect (<= 10 blocks), turn right at the top of column [A] and descend 4 times while lighting!"
       }
     ],
     "sampleSolutions": [
       {
-        "tier": "architect",
+        "tier": "clear",
         "program": {
           "proc1": [
             {
@@ -10144,6 +10745,63 @@
             }
           ]
         }
+      },
+      {
+        "tier": "architect",
+        "program": {
+          "main": [
+            {
+              "id": "r",
+              "type": "VAR_READ",
+              "target": "A"
+            },
+            {
+              "id": "go",
+              "type": "LOOP",
+              "count": {
+                "kind": "var",
+                "slot": "A"
+              },
+              "children": [
+                {
+                  "id": "m1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "lg0",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            },
+            {
+              "id": "tr",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "down",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 4
+              },
+              "children": [
+                {
+                  "id": "m2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                },
+                {
+                  "id": "lg",
+                  "type": "COMMAND",
+                  "command": "LIGHT"
+                }
+              ]
+            }
+          ]
+        }
       }
     ]
   },
@@ -10156,16 +10814,16 @@
       "en": "The Eternal Algorithm"
     },
     "description": {
-      "fr": "L'épreuve finale : combine lecture, procédure paramétrée P1(n), TANT QUE, bonus et parole pour la Couronne Runique.",
-      "en": "The grand capstone: unite reading, parameterized P1(n), WHILE, bonus beacon, and speech for the Eternal Rune Crown."
+      "fr": "Grand Capstone 16×9 : trois routes distinctes (Téléporteur Nord, Voûte Centrale, Anneau Sud) + l'Arche Suspendue Éternelle pour la Couronne !",
+      "en": "Grand 16×9 Capstone: three distinct roads (North Teleport, Center Vault, South Ring) plus the hovering Eternal Cutaway Arch for the Crown!"
     },
     "worldId": "masters-sanctum",
     "topology": {
       "archetype": "hybrid",
-      "lanes": 5,
+      "lanes": 3,
       "floors": 2,
-      "gridWidth": 6,
-      "gridHeight": 5
+      "gridWidth": 16,
+      "gridHeight": 9
     },
     "layout": [
       {
@@ -10176,63 +10834,7 @@
         "height": 0
       },
       {
-        "x": 1,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 0,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
         "x": 0,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 1,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
         "y": 1,
         "floor": 0,
         "type": "ground",
@@ -10242,143 +10844,500 @@
         "x": 0,
         "y": 2,
         "floor": 0,
-        "type": "echo_monolith",
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 3,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
         "height": 0,
-        "tileValue": 2
+        "tileValue": 4
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 6,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 7,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 0,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
       },
       {
         "x": 1,
-        "y": 2,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 2,
-        "y": 2,
+        "y": 0,
         "floor": 0,
         "type": "ground",
         "height": 0
       },
       {
         "x": 3,
+        "y": 0,
+        "floor": 0,
+        "type": "teleport",
+        "height": 0,
+        "targetId": "tp40_north"
+      },
+      {
+        "x": 11,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2,
+        "id": "tp40_north"
+      },
+      {
+        "x": 12,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 13,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 14,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 15,
+        "y": 0,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 15,
+        "y": 1,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 15,
         "y": 2,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 15,
+        "y": 3,
+        "floor": 1,
+        "type": "ground",
+        "height": 2
+      },
+      {
+        "x": 1,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 8,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 9,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 10,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 11,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 12,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 13,
+        "y": 4,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 14,
+        "y": 4,
         "floor": 0,
         "type": "ground",
         "height": 1
       },
       {
-        "x": 4,
-        "y": 2,
+        "x": 15,
+        "y": 4,
         "floor": 1,
-        "type": "ground",
+        "type": "exit",
         "height": 2,
         "sensorRune": "hexagon"
       },
       {
-        "x": 5,
-        "y": 2,
+        "x": 15,
+        "y": 5,
         "floor": 1,
-        "type": "exit",
+        "type": "ground",
         "height": 2
       },
       {
-        "x": 0,
-        "y": 3,
-        "floor": 0,
+        "x": 14,
+        "y": 5,
+        "floor": 1,
         "type": "ground",
-        "height": 0
+        "height": 2
       },
       {
-        "x": 1,
-        "y": 3,
-        "floor": 0,
+        "x": 13,
+        "y": 5,
+        "floor": 1,
         "type": "ground",
-        "height": 0
+        "height": 2
       },
       {
-        "x": 2,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 3,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 0,
+        "x": 13,
         "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 1,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 3,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 4,
-        "y": 4,
-        "floor": 0,
-        "type": "ground",
-        "height": 0
-      },
-      {
-        "x": 2,
-        "y": 2,
         "floor": 1,
         "type": "ground",
         "height": 3,
         "cutaway": true
+      },
+      {
+        "x": 12,
+        "y": 4,
+        "floor": 1,
+        "type": "ground",
+        "height": 3,
+        "cutaway": true
+      },
+      {
+        "x": 11,
+        "y": 4,
+        "floor": 1,
+        "type": "ground",
+        "height": 3,
+        "cutaway": true
+      },
+      {
+        "x": 10,
+        "y": 4,
+        "floor": 1,
+        "type": "ground",
+        "height": 3,
+        "cutaway": true
+      },
+      {
+        "x": 9,
+        "y": 4,
+        "floor": 1,
+        "type": "ground",
+        "height": 3,
+        "cutaway": true
+      },
+      {
+        "x": 8,
+        "y": 4,
+        "floor": 1,
+        "type": "ground",
+        "height": 3,
+        "cutaway": true
+      },
+      {
+        "x": 7,
+        "y": 4,
+        "floor": 1,
+        "type": "ground",
+        "height": 3,
+        "cutaway": true
+      },
+      {
+        "x": 6,
+        "y": 4,
+        "floor": 1,
+        "type": "ground",
+        "height": 3,
+        "cutaway": true
+      },
+      {
+        "x": 1,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 2,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 3,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 4,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 5,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 6,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 7,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 8,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 9,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 10,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 11,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 12,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 13,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 14,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 15,
+        "y": 8,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 15,
+        "y": 7,
+        "floor": 0,
+        "type": "ground",
+        "height": 0
+      },
+      {
+        "x": 15,
+        "y": 6,
+        "floor": 0,
+        "type": "ground",
+        "height": 1
+      },
+      {
+        "x": 6,
+        "y": 1,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 8,
+        "y": 2,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 5,
+        "y": 6,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 10,
+        "y": 6,
+        "floor": 0,
+        "type": "ground",
+        "height": 1,
+        "decorative": true
+      },
+      {
+        "x": 12,
+        "y": 2,
+        "floor": 1,
+        "type": "ground",
+        "height": 2,
+        "decorative": true
       }
     ],
     "start": {
       "x": 0,
-      "y": 2,
+      "y": 4,
       "floor": 0,
       "dir": "E"
     },
     "goals": [
       {
         "id": "g1",
-        "x": 4,
-        "y": 2,
+        "x": 15,
+        "y": 4,
         "floor": 1
       },
       {
         "id": "opt1",
-        "x": 2,
-        "y": 2,
-        "floor": 0,
+        "x": 9,
+        "y": 4,
+        "floor": 1,
         "optional": true
       }
     ],
@@ -10391,6 +11350,8 @@
     },
     "availableBlocks": [
       "MOVE",
+      "TURN_L",
+      "TURN_R",
       "JUMP",
       "LIGHT",
       "LOOP",
@@ -10400,69 +11361,86 @@
       "PROC_1_ARG",
       "OUTPUT_SAY"
     ],
-    "maxCommands": 12,
-    "parCommands": 9,
-    "parSteps": 8,
+    "maxCommands": 24,
+    "parCommands": 20,
+    "parSteps": 40,
+    "parTimeSec": 120,
+    "hints": [
+      {
+        "fr": "Trois routes mènent au Sommet (15,4) : Téléporteur Nord (3,0), Voûte Centrale (y=4) ou Anneau Sud (y=8).",
+        "en": "Three roads lead to the Summit (15,4): North Teleport (3,0), Center Vault (y=4), or South Ring (y=8)."
+      },
+      {
+        "fr": "Pour le sceau Architecte, saute sur l'Arche Suspendue au sud du sommet (15,5) puis utilise PROC 1([A]) pour atteindre la balise.",
+        "en": "For the Architect seal, hop onto the Cutaway Arch south of the summit (15,5) and call PROC 1([A]) to reach the beacon."
+      },
+      {
+        "fr": "L'Oracle déplace la balise optionnelle (x=9→8) sur l'arche : lis [A] au départ (0,4) pour adapter le saut !",
+        "en": "The Oracle shifts the optional beacon (x=9→8) on the arch: read [A] at start (0,4) to adapt your hop!"
+      }
+    ],
     "oracleCases": [
       {
         "id": "o1",
         "label": {
-          "fr": "Épreuve I (n = 2)",
-          "en": "Trial I (n = 2)"
+          "fr": "Arche [A]=4",
+          "en": "Arch [A]=4"
         },
-        "n": 2
-      },
-      {
-        "id": "o2",
-        "label": {
-          "fr": "Épreuve II (n = 3)",
-          "en": "Trial II (n = 3)"
-        },
-        "n": 3,
         "tileOverrides": [
           {
             "x": 0,
-            "y": 2,
+            "y": 4,
             "floor": 0,
-            "tileValue": 3
+            "tileValue": 4
           }
         ],
         "goalOverrides": [
           {
             "id": "g1",
-            "x": 4,
-            "y": 2,
+            "x": 15,
+            "y": 4,
             "floor": 1
           },
           {
             "id": "opt1",
-            "x": 3,
-            "y": 2,
+            "x": 9,
+            "y": 4,
+            "floor": 1,
+            "optional": true
+          }
+        ]
+      },
+      {
+        "id": "o2",
+        "label": {
+          "fr": "Arche [A]=5",
+          "en": "Arch [A]=5"
+        },
+        "tileOverrides": [
+          {
+            "x": 0,
+            "y": 4,
             "floor": 0,
+            "tileValue": 5
+          }
+        ],
+        "goalOverrides": [
+          {
+            "id": "g1",
+            "x": 15,
+            "y": 4,
+            "floor": 1
+          },
+          {
+            "id": "opt1",
+            "x": 8,
+            "y": 4,
+            "floor": 1,
             "optional": true
           }
         ]
       }
     ],
-    "antiHardcodeProgram": {
-      "main": [
-        {
-          "id": "1",
-          "type": "COMMAND",
-          "command": "JUMP"
-        },
-        {
-          "id": "2",
-          "type": "COMMAND",
-          "command": "JUMP"
-        },
-        {
-          "id": "3",
-          "type": "COMMAND",
-          "command": "LIGHT"
-        }
-      ]
-    },
     "sealRules": [
       {
         "kind": "architect",
@@ -10473,40 +11451,112 @@
         }
       }
     ],
-    "hints": [
-      {
-        "fr": "La dalle de départ indique la distance [A] jusqu'à la balise bonus.",
-        "en": "The starting tile gives the distance [A] to the bonus beacon."
-      },
-      {
-        "fr": "Définis P1(n) = RÉPÉTER n [SAUTER], ALLUMER pour atteindre la balise bonus.",
-        "en": "Define P1(n) = REPEAT n [JUMP], LIGHT to reach the bonus beacon."
-      },
-      {
-        "fr": "Enchaîne avec TANT QUE (pas sur ⬡) [SAUTER], ALLUMER puis DIRE('algorune').",
-        "en": "Follow with WHILE (not on ⬡) [JUMP], LIGHT, then SAY('algorune')."
-      }
-    ],
+    "antiHardcodeProgram": {
+      "main": [
+        {
+          "id": "r",
+          "type": "VAR_READ",
+          "target": "A"
+        },
+        {
+          "id": "lp",
+          "type": "LOOP",
+          "count": {
+            "kind": "literal",
+            "value": 12
+          },
+          "children": [
+            {
+              "id": "m",
+              "type": "COMMAND",
+              "command": "MOVE"
+            }
+          ]
+        },
+        {
+          "id": "lg",
+          "type": "COMMAND",
+          "command": "LIGHT"
+        }
+      ]
+    },
     "sampleSolutions": [
       {
         "tier": "clear",
         "program": {
           "main": [
             {
-              "id": "w",
-              "type": "WHILE",
-              "condition": {
-                "kind": "not",
-                "expr": {
-                  "kind": "on_rune",
-                  "rune": "hexagon"
-                }
+              "id": "tl",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "up",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 4
               },
               "children": [
                 {
-                  "id": "j",
+                  "id": "m1",
                   "type": "COMMAND",
-                  "command": "JUMP"
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "tr1",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "east1",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 3
+              },
+              "children": [
+                {
+                  "id": "m2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "east2",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 4
+              },
+              "children": [
+                {
+                  "id": "m3",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "tr2",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "down",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 4
+              },
+              "children": [
+                {
+                  "id": "m4",
+                  "type": "COMMAND",
+                  "command": "MOVE"
                 }
               ]
             },
@@ -10527,6 +11577,78 @@
         }
       },
       {
+        "tier": "clear",
+        "program": {
+          "main": [
+            {
+              "id": "tr",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "dn",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 4
+              },
+              "children": [
+                {
+                  "id": "m1",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "tl1",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "e",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 15
+              },
+              "children": [
+                {
+                  "id": "m2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "tl2",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "up",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 4
+              },
+              "children": [
+                {
+                  "id": "j",
+                  "type": "COMMAND",
+                  "command": "JUMP"
+                }
+              ]
+            },
+            {
+              "id": "lg",
+              "type": "COMMAND",
+              "command": "LIGHT"
+            }
+          ]
+        }
+      },
+      {
         "tier": "architect",
         "program": {
           "proc1": [
@@ -10540,7 +11662,7 @@
                 {
                   "id": "m",
                   "type": "COMMAND",
-                  "command": "JUMP"
+                  "command": "MOVE"
                 }
               ]
             },
@@ -10555,15 +11677,6 @@
               "id": "r",
               "type": "VAR_READ",
               "target": "A"
-            },
-            {
-              "id": "p1",
-              "type": "PROC_CALL",
-              "proc": "P1",
-              "arg": {
-                "kind": "var",
-                "slot": "A"
-              }
             },
             {
               "id": "w",
@@ -10584,9 +11697,63 @@
               ]
             },
             {
-              "id": "lg2",
+              "id": "lg1",
               "type": "COMMAND",
               "command": "LIGHT"
+            },
+            {
+              "id": "tr1",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "m1",
+              "type": "COMMAND",
+              "command": "MOVE"
+            },
+            {
+              "id": "tr2",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "ret",
+              "type": "LOOP",
+              "count": {
+                "kind": "literal",
+                "value": 2
+              },
+              "children": [
+                {
+                  "id": "m2",
+                  "type": "COMMAND",
+                  "command": "MOVE"
+                }
+              ]
+            },
+            {
+              "id": "tr3",
+              "type": "COMMAND",
+              "command": "TURN_R"
+            },
+            {
+              "id": "j2",
+              "type": "COMMAND",
+              "command": "JUMP"
+            },
+            {
+              "id": "tl1",
+              "type": "COMMAND",
+              "command": "TURN_L"
+            },
+            {
+              "id": "p1",
+              "type": "PROC_CALL",
+              "proc": "P1",
+              "arg": {
+                "kind": "var",
+                "slot": "A"
+              }
             },
             {
               "id": "s",

@@ -9,11 +9,13 @@ const props = withDefaults(
     activeAction?: Command | null;
     robotMood?: RobotMood;
     accentColor?: string;
+    showCrown?: boolean;
   }>(),
   {
     activeAction: null,
     robotMood: "idle",
     accentColor: "#8CE5C6",
+    showCrown: false,
   },
 );
 
@@ -55,6 +57,7 @@ const moodClass = computed(() => {
   <div
     class="relative w-16 h-16 -translate-x-1/2 -translate-y-[72%] flex items-center justify-center select-none pointer-events-none"
     :class="[actionClass, moodClass]"
+    :style="{ '--robot-accent': props.accentColor }"
   >
     <!-- Grounded contact shadow & directional ring (always stays planted on the floor) -->
     <div class="robot-ground absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -403,6 +406,18 @@ const moodClass = computed(() => {
               stroke-linejoin="round"
             />
 
+            <!-- Optional Eternal Rune Crown (Master's Sanctum M4 Relic) -->
+            <g v-if="props.showCrown" data-testid="robot-crown">
+              <path
+                d="M26.5 12.2 L28.2 7 L31.8 10.6 L35.2 5.4 L37.8 11 L40.5 8 L40.2 13.4 Z"
+                fill="#FDE047"
+                stroke="#B45309"
+                stroke-width="1.1"
+                stroke-linejoin="round"
+              />
+              <circle cx="35.2" cy="5.4" r="1.2" fill="#FEF9C3" />
+            </g>
+
             <template v-if="isFacingFront">
               <!-- Darkened Front Face Plane (chamfered cheek boundary) -->
               <path
@@ -420,33 +435,35 @@ const moodClass = computed(() => {
               />
 
               <!-- Large Expressive Tilted Almond/Leaf Eyes -->
-              <path
-                d="M26 19.6 C27.8 18.8, 30.2 20.2, 30.8 22.8 C28.6 23.4, 26.4 22, 26 19.6 Z"
-                :fill="accentColor"
-              />
-              <path
-                d="M35.8 19.8 C34 19, 31.8 20.4, 31.4 23 C33.6 23.5, 35.6 22.2, 35.8 19.8 Z"
-                :fill="accentColor"
-              />
-              <!-- Bright inner eye glow -->
-              <ellipse
-                cx="28.4"
-                cy="21.2"
-                rx="1.2"
-                ry="0.8"
-                transform="rotate(24 28.4 21.2)"
-                fill="#FFFFFF"
-                opacity="0.6"
-              />
-              <ellipse
-                cx="33.8"
-                cy="21.4"
-                rx="1.2"
-                ry="0.8"
-                transform="rotate(-24 33.8 21.4)"
-                fill="#FFFFFF"
-                opacity="0.6"
-              />
+              <g class="robot-eyes">
+                <path
+                  d="M26 19.6 C27.8 18.8, 30.2 20.2, 30.8 22.8 C28.6 23.4, 26.4 22, 26 19.6 Z"
+                  :fill="accentColor"
+                />
+                <path
+                  d="M35.8 19.8 C34 19, 31.8 20.4, 31.4 23 C33.6 23.5, 35.6 22.2, 35.8 19.8 Z"
+                  :fill="accentColor"
+                />
+                <!-- Bright inner eye glow -->
+                <ellipse
+                  cx="28.4"
+                  cy="21.2"
+                  rx="1.2"
+                  ry="0.8"
+                  transform="rotate(24 28.4 21.2)"
+                  fill="#FFFFFF"
+                  opacity="0.6"
+                />
+                <ellipse
+                  cx="33.8"
+                  cy="21.4"
+                  rx="1.2"
+                  ry="0.8"
+                  transform="rotate(-24 33.8 21.4)"
+                  fill="#FFFFFF"
+                  opacity="0.6"
+                />
+              </g>
             </template>
 
             <template v-else>
@@ -602,6 +619,25 @@ const moodClass = computed(() => {
   animation: robot-light-flash var(--step-duration, 240ms) ease-out;
 }
 
+.action-light .robot-eyes,
+.action-jump .robot-eyes {
+  filter: drop-shadow(0 0 3px var(--robot-accent, #8ce5c6)) brightness(1.35);
+}
+
+.action-light .scarf-tail {
+  animation: scarf-light-flare var(--step-duration, 240ms) var(--ease-out);
+}
+
+@keyframes scarf-light-flare {
+  0%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+  45% {
+    transform: rotate(-8deg) scale(1.08);
+  }
+}
+
 .action-turn_l .robot-motion,
 .action-turn_r .robot-motion {
   animation: robot-turn-bounce var(--step-duration, 240ms) var(--ease-out);
@@ -711,6 +747,12 @@ const moodClass = computed(() => {
   animation: mood-bonk-shake 0.48s ease-out;
 }
 
+.mood-bonk .robot-eyes,
+.mood-dizzy .robot-eyes {
+  opacity: 0.72;
+  filter: saturate(0.7);
+}
+
 .mood-dizzy .robot-motion {
   animation: mood-dizzy-wobble 1.2s ease-in-out infinite;
 }
@@ -810,6 +852,7 @@ const moodClass = computed(() => {
   .action-jump .robot-motion,
   .action-jump .robot-shadow,
   .action-jump .scarf-tail,
+  .action-light .scarf-tail,
   .action-turn_l .robot-motion,
   .action-turn_r .robot-motion,
   .mood-win .robot-motion,

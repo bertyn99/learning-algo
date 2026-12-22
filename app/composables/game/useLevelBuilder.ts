@@ -9,6 +9,8 @@ import type {
   WorldId,
 } from "~/types/game";
 import { computed, reactive, ref, shallowRef } from "vue";
+import type { LevelValidationReport } from "#shared/engine/levelValidator";
+import { validateLevelRules } from "#shared/engine/levelValidator";
 import { validateTwoFloorVisibility } from "#shared/engine/tiles";
 import { LevelSchema } from "#shared/schemas/level.zod";
 import { LEGACY_WORLD_ID_MAP } from "#shared/schemas/world.zod";
@@ -103,17 +105,42 @@ export function useLevelBuilder() {
     level.worldId = worldId as WorldId;
   };
 
+  const replaceLevel = (next: Level) => {
+    const cloned = JSON.parse(JSON.stringify(next)) as Level;
+    const record = level as unknown as Record<string, unknown>;
+    for (const key of Object.keys(record)) {
+      if (!(key in cloned)) {
+        // eslint-disable-next-line @typescript-eslint/no-dynamic-delete
+        delete record[key];
+      }
+    }
+    Object.assign(level, cloned);
+    selectedTilePos.value = null;
+  };
+
+  /**
+   * Loads a deep-cloned copy of an existing level (e.g. a campaign level in admin mode)
+   * without mutating the source object.
+   */
+  const loadLevel = (source: Level) => {
+    replaceLevel(source);
+  };
+
   const resizeGrid = (newSize: number) => {
-    const clamped = Math.max(3, Math.min(32, newSize));
+    const clamped = Math.max(3, Math.min(40, newSize));
     const newLayout: Tile[] = [];
 
     for (let y = 0; y < clamped; y++) {
       for (let x = 0; x < clamped; x++) {
-        const existing = level.layout.find((t) => t.x === x && t.y === y && t.floor === 0);
-        if (existing) {
-          newLayout.push(existing);
+        const existingFloor0 = level.layout.find((t) => t.x === x && t.y === y && t.floor === 0);
+        if (existingFloor0) {
+          newLayout.push(existingFloor0);
         } else {
           newLayout.push(createGroundTile(x, y));
+        }
+        const existingFloor1 = level.layout.find((t) => t.x === x && t.y === y && t.floor === 1);
+        if (existingFloor1) {
+          newLayout.push(existingFloor1);
         }
       }
     }
@@ -124,6 +151,7 @@ export function useLevelBuilder() {
     level.start.x = Math.min(level.start.x, clamped - 1);
     level.start.y = Math.min(level.start.y, clamped - 1);
     level.goals = level.goals.filter((g) => g.x < clamped && g.y < clamped);
+    syncFloorTopology();
     if (
       selectedTilePos.value &&
       (selectedTilePos.value.x >= clamped || selectedTilePos.value.y >= clamped)
@@ -370,6 +398,15 @@ export function useLevelBuilder() {
     return { valid: true, errors: [] as string[] };
   };
 
+  /**
+   * Runs the full shared rule validator and solution complexity analyzer against
+   * a snapshot of the current builder level.
+   */
+  const validateRules = (): LevelValidationReport => {
+    const snapshot = JSON.parse(JSON.stringify(level)) as Level;
+    return validateLevelRules(snapshot);
+  };
+
   const exportJson = (): string => {
     return JSON.stringify(level, null, 2);
   };
@@ -385,8 +422,7 @@ export function useLevelBuilder() {
         };
       }
 
-      Object.assign(level, result.data);
-      selectedTilePos.value = null;
+      replaceLevel(result.data);
       return { ok: true };
     } catch (e) {
       return {
@@ -403,10 +439,12 @@ export function useLevelBuilder() {
     selectedTilePos,
     selectedTile,
     setWorld,
+    loadLevel,
     resizeGrid,
     applyToolToTile,
     toggleAvailableBlock,
     validateLevel,
+    validateRules,
     exportJson,
     importJson,
   };

@@ -37,6 +37,7 @@ const {
   interactive = false,
   startDir = null,
   hideGoalBeacon = false,
+  highlightGlyph = null,
 } = defineProps<{
   tile: Tile;
   theme: IsometricTileTheme;
@@ -52,6 +53,7 @@ const {
   interactive?: boolean;
   startDir?: Direction | null;
   hideGoalBeacon?: boolean;
+  highlightGlyph?: RuneGlyph | null;
 }>();
 
 const emit = defineEmits<{
@@ -72,6 +74,10 @@ const tileHash = computed(() => computeTileHash(tile.x, tile.y, tileHeight.value
 const tierSeams = computed<number[]>(() => computeTierSeams(tileHeight.value));
 
 const effectiveSensorRune = computed<RuneGlyph | undefined>(() => resolveSensorRune(tile));
+
+const isDdaHighlighted = computed<boolean>(() =>
+  Boolean(highlightGlyph && effectiveSensorRune.value === highlightGlyph),
+);
 
 const hasCarvedMotif = computed(() => {
   if (tile.type !== "ground" || effectiveSensorRune.value) return false;
@@ -200,6 +206,7 @@ const rightFaceFill = computed<string>(() => {
 const blockClasses = computed(() => ({
   "type-cracked-broken": tile.type === "cracked" && !isInteractiveOn,
   "type-cutaway-arch": Boolean(tile.cutaway),
+  "type-decorative": Boolean(tile.decorative),
   "is-active-tile": isActive,
   // Paire clair/sombre lisible sur les blocs sculptés H1
   "carved-light": hasCarvedMotif.value && isLightTile.value,
@@ -272,18 +279,18 @@ function handleSelect() {
         <path
           :d="`M 1,16 L 32,31.2 L 32,${31.2 + totalDepth} L 25,${27.8 + totalDepth} L 25,${31 + totalDepth * 0.42} Q 16.5,${17.5 + totalDepth * 0.16} 8,${22.6 + totalDepth * 0.42} L 8,${19.4 + totalDepth} L 1,${16 + totalDepth} Z`"
           :fill="leftFaceFill"
-          fill-opacity="0.88"
+          fill-opacity="0.56"
           stroke="#0B0E17"
-          stroke-width="1.65"
+          stroke-width="1.5"
           stroke-linejoin="round"
         />
         <!-- Right Arched Bridge Wall (cutaway opening between front & right piers) -->
         <path
           :d="`M 63,16 L 32,31.2 L 32,${31.2 + totalDepth} L 39,${27.8 + totalDepth} L 39,${31 + totalDepth * 0.42} Q 47.5,${17.5 + totalDepth * 0.16} 56,${22.6 + totalDepth * 0.42} L 56,${19.4 + totalDepth} L 63,${16 + totalDepth} Z`"
           :fill="rightFaceFill"
-          fill-opacity="0.88"
+          fill-opacity="0.56"
           stroke="#0B0E17"
-          stroke-width="1.65"
+          stroke-width="1.5"
           stroke-linejoin="round"
         />
         <!-- Dashed Cutaway Underside Sightline Rim -->
@@ -291,15 +298,16 @@ function handleSelect() {
           :d="`M 8,${22.6 + totalDepth * 0.42} Q 16.5,${17.5 + totalDepth * 0.16} 25,${31 + totalDepth * 0.42} M 39,${31 + totalDepth * 0.42} Q 47.5,${17.5 + totalDepth * 0.16} 56,${22.6 + totalDepth * 0.42}`"
           fill="none"
           :stroke="theme.accentColor"
-          stroke-width="1.05"
+          stroke-width="1.2"
           stroke-dasharray="2.5 2"
-          stroke-opacity="0.68"
+          stroke-opacity="0.88"
           stroke-linecap="round"
         />
-        <!-- Top Bridge Deck Slab -->
+        <!-- Crisp Rim-Lit Top Bridge Deck Slab -->
         <polygon
           points="32,0.8 63,16 32,31.2 1,16"
           :fill="topFillColor"
+          fill-opacity="0.92"
           stroke="#0B0E17"
           stroke-width="1.75"
           stroke-linejoin="round"
@@ -307,16 +315,16 @@ function handleSelect() {
         <polygon
           points="32,3 58.6,16 32,29 5.4,16"
           fill="none"
-          :stroke="visuals.stoneTopHighlight"
-          stroke-opacity="0.38"
-          stroke-width="1.2"
+          :stroke="theme.accentColor"
+          stroke-opacity="0.72"
+          stroke-width="1.25"
           stroke-linejoin="round"
         />
         <polyline
           points="3.2,16 32,2.1 60.8,16"
           fill="none"
-          stroke="rgba(255, 255, 255, 0.24)"
-          stroke-width="1.1"
+          stroke="rgba(224, 242, 254, 0.42)"
+          stroke-width="1.15"
           stroke-linecap="round"
           stroke-linejoin="round"
         />
@@ -984,7 +992,7 @@ function handleSelect() {
 
       <!-- Numeric Tile Value / Threshold / Whisper / Word Pill -->
       <span
-        v-if="tile.tileValue !== undefined"
+        v-if="tile.tileValue !== undefined && !isActive"
         class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0E17]/90 border border-emerald-400/60 text-[10px] font-mono font-bold text-emerald-200 leading-none shadow"
       >
         {{ tile.tileValue }}
@@ -1012,6 +1020,13 @@ function handleSelect() {
         v-if="showLinkRune && tile.linkRune"
         :rune="tile.linkRune"
         :color="linkRuneColor"
+      />
+
+      <div
+        v-if="isDdaHighlighted"
+        aria-hidden="true"
+        data-testid="dda-glyph-pulse"
+        class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-6 rounded-full border-2 border-amber-300/85 animate-pulse shadow-[0_0_16px_rgba(251,191,36,0.55)]"
       />
 
       <TileGoalBeacon
@@ -1058,6 +1073,10 @@ function handleSelect() {
 }
 .type-cutaway-arch {
   opacity: 0.82;
+}
+.type-decorative {
+  filter: saturate(0.72) brightness(0.78);
+  opacity: 0.9;
 }
 .carved-light {
   filter: brightness(1.12) saturate(1.05);

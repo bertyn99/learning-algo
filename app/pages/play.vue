@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import type { AudioPort } from "#shared/ports/audio.port";
 import type { RobotMood } from "#shared/ports/stage.port";
+import type { RuneGlyph } from "#shared/schemas/world.zod";
 import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { getAchievementById } from "#shared/engine/achievements";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
+import { COSMETIC_CATALOG } from "#shared/engine/milestones";
 import { computeMusicIntensity } from "#shared/engine/musicIntensity";
 import AchievementsButton from "~/components/game/AchievementsButton.vue";
 import AudioControlButton from "~/components/game/AudioControlButton.vue";
@@ -16,7 +18,6 @@ import PromptOrb from "~/components/game/PromptOrb.vue";
 import SanctumCompanion from "~/components/game/SanctumCompanion.vue";
 import TimeTravelBar from "~/components/game/TimeTravelBar.vue";
 import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
-import { useElapsedTimer } from "~/composables/game/useElapsedTimer";
 import { useGameShortcuts } from "~/composables/game/useGameShortcuts";
 import { useProgramDrafts } from "~/composables/game/useProgramDrafts";
 import { useAudioSettings } from "~/composables/useAudioSettings";
@@ -33,7 +34,6 @@ const route = useRoute();
 const router = useRouter();
 const { locale, t } = useI18n();
 const { localize } = useLocalize();
-const { formattedElapsed } = useElapsedTimer();
 const { loadDraft, saveDraft } = useProgramDrafts();
 const audioSettings = useAudioSettings();
 const toast = useToast();
@@ -200,7 +200,7 @@ function zoomOut(): void {
 }
 
 function zoomIn(): void {
-  stageZoom.value = Math.min(1.5, Math.round((stageZoom.value + 0.15) * 100) / 100);
+  stageZoom.value = Math.min(2.5, Math.round((stageZoom.value + 0.15) * 100) / 100);
 }
 
 function zoomReset(): void {
@@ -241,6 +241,46 @@ const robotMood = computed<RobotMood>(() => {
   }
   return "idle";
 });
+
+const equippedCosmeticAccent = computed<string | null>(() => {
+  const eq = progressStore.saveData.equippedCosmetics;
+  const id = eq?.eyes ?? eq?.scarf;
+  return id ? (COSMETIC_CATALOG[id]?.colorHex ?? null) : null;
+});
+
+const hasEternalCrown = computed<boolean>(
+  () => progressStore.saveData.equippedCosmetics?.crown === "crown-eternal",
+);
+
+const ddaHighlightGlyph = computed<RuneGlyph | null>(() => {
+  if (store.consecutiveFails < 2 || store.status === "WIN" || !store.currentLevel) {
+    return null;
+  }
+  const underRobot = store.currentLevel.layout.find(
+    (t) =>
+      t.x === store.robot.x &&
+      t.y === store.robot.y &&
+      t.floor === store.robot.floor &&
+      Boolean(t.sensorRune),
+  );
+  if (underRobot?.sensorRune) {
+    return underRobot.sensorRune;
+  }
+  const tileWithRune = store.currentLevel.layout.find((t) => Boolean(t.sensorRune));
+  return tileWithRune?.sensorRune ?? null;
+});
+
+watch(
+  () => [store.status, store.consecutiveFails] as const,
+  ([status, fails]) => {
+    if (status === "FAIL" && fails >= 2) {
+      if (store.traceFrames.length > 0 && store.traceCursor < 0) {
+        store.applyTraceFrame(store.traceFrames.length - 1);
+      }
+      isDebuggerExpanded.value = true;
+    }
+  },
+);
 
 watch(
   () => store.status,
@@ -448,7 +488,7 @@ useHead({
           </h1>
         </div>
 
-        <!-- Center: Live Beacon Pips + Muted Timer -->
+        <!-- Center: Live Beacon Pips -->
         <div class="flex items-center gap-2.5 shrink-0">
           <div v-if="beaconPips.length > 0" class="flex items-center gap-1" aria-label="Beacons">
             <template v-if="beaconPips.length <= 5">
@@ -465,13 +505,6 @@ useHead({
               ◆ {{ store.litLampIds.length }}/{{ beaconPips.length }}
             </span>
           </div>
-
-          <span
-            data-testid="elapsed-timer"
-            class="hidden sm:inline text-[11px] font-mono text-stone-400 tabular-nums"
-          >
-            {{ formattedElapsed }}
-          </span>
         </div>
 
         <!-- Right: Uniform 28px Carved-Stone Utility Strip (Icon-only on mobile) -->
@@ -535,6 +568,10 @@ useHead({
             :robot-mood="robotMood"
             :step-duration-ms="store.executionSpeed"
             :hide-world-badge="true"
+            :highlight-glyph="ddaHighlightGlyph"
+            :oracle-state="store.oracleState"
+            :cosmetic-accent="equippedCosmeticAccent"
+            :show-crown="hasEternalCrown"
             v-model:zoom="stageZoom"
             class="w-full h-full"
           />
@@ -678,6 +715,10 @@ useHead({
           :robot-mood="robotMood"
           :step-duration-ms="store.executionSpeed"
           :full-bleed="true"
+          :highlight-glyph="ddaHighlightGlyph"
+          :oracle-state="store.oracleState"
+          :cosmetic-accent="equippedCosmeticAccent"
+          :show-crown="hasEternalCrown"
           v-model:zoom="stageZoom"
         />
       </div>
@@ -748,14 +789,6 @@ useHead({
             ◆ {{ store.litLampIds.length }}/{{ beaconPips.length }}
           </span>
         </div>
-
-        <!-- Muted Elapsed Timer -->
-        <span
-          data-testid="hud-elapsed-timer"
-          class="text-[11px] font-mono text-stone-400 tabular-nums"
-        >
-          {{ formattedElapsed }}
-        </span>
       </div>
 
       <!-- Top-Right Utility Strip -->
@@ -836,14 +869,14 @@ useHead({
       <section
         data-testid="fullscreen-command-dock"
         class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col gap-2 transition-all duration-200"
-        :class="
-          isDockCollapsed
-            ? 'w-auto'
-            : 'w-[min(94vw,820px)] md:max-w-[calc(100vw-11rem)]'
-        "
+        :class="isDockCollapsed ? 'w-auto' : 'w-[min(94vw,820px)] md:max-w-[calc(100vw-11rem)]'"
       >
         <!-- Slim Time-Travel Scrubber (revealed above dock only when active) -->
-        <TimeTravelBar v-if="showFullscreenDebugger && !isDockCollapsed" compact class="shadow-2xl" />
+        <TimeTravelBar
+          v-if="showFullscreenDebugger && !isDockCollapsed"
+          compact
+          class="shadow-2xl"
+        />
 
         <!-- Collapsed Bar -->
         <div
@@ -1052,6 +1085,7 @@ useHead({
       :evaluation="store.lastRunResult?.score"
       :elapsed-sec="store.lastRunResult?.elapsedSec"
       :has-next-level="store.hasNextLevel"
+      :near-miss-hint="store.lastRunResult?.nearMissHint"
       @close="isVictoryOpen = false"
       @next="handleVictoryNext"
       @replay="handleVictoryReplay"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { NearMissHint } from "#shared/engine/nearMiss";
 import type { FailReason } from "#shared/engine/vm";
 import { computed, ref, watch } from "vue";
 import { useGameEngine } from "~/composables/useGameEngine";
@@ -55,6 +56,12 @@ const FR_FALLBACK: Record<string, string> = {
   "dda.fallbackRecursionLimit":
     "Protège l'appel à P1 avec une condition Si Rune pour arrêter la récursion.",
   "dda.fallbackIncompleteGoals": "Assure-toi d'exécuter ALLUMER (LIGHT) sur chaque balise cible.",
+  "nearMiss.failBeacons": "{lit}/{required} balises allumées (étape {step})",
+  "nearMiss.failBlocked": "Bloqué à l'étape {step}",
+  "nearMiss.failExit": "Sortie non atteinte (étape {step})",
+  "nearMiss.failWrongState": "{lit}/{required} balises dans le bon état (étape {step})",
+  "nearMiss.failWrongSpeech": "Parole incorrecte à l'étape {step}",
+  "nearMiss.failLimit": "Limite atteinte à l'étape {step}",
 };
 
 const store = useGameStore();
@@ -132,6 +139,38 @@ const failExplanation = computed<string>(() => {
   }
   return tLabel(`debugger.failReason.${failReason.value}`);
 });
+
+function formatNearMiss(hint: NearMissHint | null | undefined): string {
+  if (!hint) {
+    return "";
+  }
+  switch (hint.kind) {
+    case "fail_beacons_lit":
+      return tLabel("nearMiss.failBeacons", {
+        lit: hint.lit,
+        required: hint.required,
+        step: hint.step,
+      });
+    case "fail_blocked":
+      return tLabel("nearMiss.failBlocked", { step: hint.step });
+    case "fail_exit_not_reached":
+      return tLabel("nearMiss.failExit", { step: hint.step });
+    case "fail_wrong_state":
+      return tLabel("nearMiss.failWrongState", {
+        lit: hint.lit,
+        required: hint.required,
+        step: hint.step,
+      });
+    case "fail_wrong_speech":
+      return tLabel("nearMiss.failWrongSpeech", { step: hint.step });
+    case "fail_limit":
+      return tLabel("nearMiss.failLimit", { step: hint.step });
+    default:
+      return "";
+  }
+}
+
+const nearMissText = computed<string>(() => formatNearMiss(store.lastRunResult?.nearMissHint));
 
 const adviceText = computed<string>(() => {
   if (levelHints.value.length > 0) {
@@ -356,6 +395,13 @@ function handleDebug(): void {
 
         <div v-else-if="isDdaAdviceMode" class="flex flex-col gap-2 mb-2.5">
           <p
+            v-if="store.status === 'FAIL' && nearMissText"
+            data-testid="near-miss-hint"
+            class="text-[11px] font-mono font-semibold text-amber-200 bg-amber-400/10 border border-amber-400/30 rounded-md px-2 py-1"
+          >
+            {{ nearMissText }}
+          </p>
+          <p
             v-if="store.status === 'FAIL'"
             data-testid="companion-fail-reason"
             class="text-[11px] text-violet-200/90 leading-snug"
@@ -370,13 +416,18 @@ function handleDebug(): void {
           </p>
         </div>
 
-        <p
-          v-else-if="store.status === 'FAIL'"
-          data-testid="companion-message"
-          class="text-xs text-stone-200 leading-relaxed mb-2.5"
-        >
-          {{ failExplanation }}
-        </p>
+        <div v-else-if="store.status === 'FAIL'" class="flex flex-col gap-1.5 mb-2.5">
+          <p
+            v-if="nearMissText"
+            data-testid="near-miss-hint"
+            class="text-[11px] font-mono font-semibold text-amber-200 bg-amber-400/10 border border-amber-400/30 rounded-md px-2 py-1"
+          >
+            {{ nearMissText }}
+          </p>
+          <p data-testid="companion-message" class="text-xs text-stone-200 leading-relaxed">
+            {{ failExplanation }}
+          </p>
+        </div>
 
         <p
           v-else-if="store.status === 'RUNNING'"

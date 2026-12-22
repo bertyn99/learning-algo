@@ -1,4 +1,4 @@
-import type { AudioPort, SoundId } from "#shared/ports/audio.port";
+import type { AudioPlayOptions, AudioPort, SoundId } from "#shared/ports/audio.port";
 import type { WorldId } from "#shared/schemas/world.zod";
 
 export class SilentAudioAdapter implements AudioPort {
@@ -6,7 +6,7 @@ export class SilentAudioAdapter implements AudioPort {
   private ambientMuted = false;
   private volume = 0.45;
 
-  play(_sound: SoundId): void {
+  play(_sound: SoundId, _opts?: AudioPlayOptions): void {
     // No-op in silent / SSR / headless environments
   }
 

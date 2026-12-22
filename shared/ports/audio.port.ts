@@ -19,8 +19,13 @@ export type SoundId =
   | "fail"
   | "click";
 
+export interface AudioPlayOptions {
+  /** Optional semitone step escalation for consecutive valid actions (clamped by adapters). */
+  pitchStep?: number;
+}
+
 export interface AudioPort {
-  play: (sound: SoundId) => void;
+  play: (sound: SoundId, opts?: AudioPlayOptions) => void;
   setMuted: (muted: boolean) => void;
   isMuted: () => boolean;
   setVolume: (volume: number) => void;

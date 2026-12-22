@@ -1,4 +1,5 @@
 import type { AchievementId } from "#shared/engine/achievements";
+import type { CosmeticSlot } from "#shared/engine/milestones";
 import type { ProgressRepository, TelemetryRepository } from "#shared/ports/storage.port";
 import type { CloudUserSummary } from "#shared/schemas/cloudProgress.zod";
 import type { AchievementUnlock, LevelProgress, ProgressSave } from "#shared/schemas/progress.zod";
@@ -6,6 +7,7 @@ import type { TelemetryEvent } from "#shared/schemas/telemetry.zod";
 import type { BigOSeal, RunicSealKind, WorldId } from "~/types/game";
 import { defineStore, getActivePinia } from "pinia";
 import { evaluateAchievements } from "#shared/engine/achievements";
+import { COSMETIC_CATALOG, getMilestoneChestForLevel } from "#shared/engine/milestones";
 import { mergeProgressSaves } from "#shared/engine/progressMerge";
 import {
   CloudConnectResponseSchema,
@@ -41,6 +43,7 @@ export type TrackEventInput =
       levelId: number;
       worldId?: WorldId;
       reason?: string;
+      commandsUsed?: number;
       attempt?: number;
       timestamp?: string;
     }
@@ -50,6 +53,18 @@ export type TrackEventInput =
       worldId?: WorldId;
       stars?: number;
       score?: number;
+      commandsUsed?: number;
+      sealsEarned?: number;
+      attempt?: number;
+      timestamp?: string;
+    }
+  | {
+      type: "oracle_result";
+      levelId: number;
+      worldId?: WorldId;
+      passed: boolean;
+      casesTotal: number;
+      earnedBigO?: string;
       attempt?: number;
       timestamp?: string;
     };
@@ -360,6 +375,68 @@ export const useProgressStore = defineStore("progress", {
       const copy = [...this.recentBadgeUnlocks];
       this.recentBadgeUnlocks = [];
       return copy;
+    },
+
+    async claimMilestoneChest(
+      levelId: number,
+    ): Promise<{ ok: true; cosmeticId: string; freezesGranted: number } | { ok: false }> {
+      if (!this.loaded) {
+        await this.load();
+      }
+      const chest = getMilestoneChestForLevel(levelId);
+      if (!chest) {
+        return { ok: false };
+      }
+      if (!this.saveData.levels[String(levelId)]) {
+        return { ok: false };
+      }
+      if (this.saveData.claimedChests.includes(levelId)) {
+        return { ok: false };
+      }
+
+      this.saveData.claimedChests = [...this.saveData.claimedChests, levelId].sort((a, b) => a - b);
+      if (!this.saveData.unlockedCosmetics.includes(chest.cosmeticId)) {
+        this.saveData.unlockedCosmetics = [...this.saveData.unlockedCosmetics, chest.cosmeticId];
+      }
+      this.saveData.streak = {
+        ...this.saveData.streak,
+        freezes: this.saveData.streak.freezes + chest.freezesGranted,
+      };
+
+      const cosmetic = COSMETIC_CATALOG[chest.cosmeticId];
+      if (cosmetic && !this.saveData.equippedCosmetics?.[cosmetic.slot]) {
+        this.saveData.equippedCosmetics = {
+          ...this.saveData.equippedCosmetics,
+          [cosmetic.slot]: cosmetic.id,
+        };
+      }
+
+      await this.save();
+      if (this.cloudUser) {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          this.pendingCloudSync = true;
+        } else {
+          void this.syncCloud();
+        }
+      }
+      return { ok: true, cosmeticId: chest.cosmeticId, freezesGranted: chest.freezesGranted };
+    },
+
+    async equipCosmetic(slot: CosmeticSlot, cosmeticId: string | undefined): Promise<void> {
+      if (!this.loaded) {
+        await this.load();
+      }
+      if (cosmeticId && !this.saveData.unlockedCosmetics.includes(cosmeticId)) {
+        return;
+      }
+      const next = { ...this.saveData.equippedCosmetics };
+      if (cosmeticId) {
+        next[slot] = cosmeticId;
+      } else {
+        delete next[slot];
+      }
+      this.saveData.equippedCosmetics = next;
+      await this.save();
     },
 
     async checkCloudSession(): Promise<void> {

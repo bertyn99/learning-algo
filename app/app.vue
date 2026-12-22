@@ -50,8 +50,10 @@ useSeoMeta({
   twitterCard: "summary_large_image",
 });
 
-// Hide global header/footer on fullscreen workspace pages (/play and /builder)
-const isWorkspacePage = computed(() => route.path === "/play" || route.path === "/builder");
+// Hide global header/footer on fullscreen workspace pages (/play, /builder, /worlds)
+const isWorkspacePage = computed(
+  () => route.path === "/play" || route.path === "/builder" || route.path === "/worlds",
+);
 
 function toggleLocale() {
   setLocale(locale.value.startsWith("en") ? "fr" : "en");

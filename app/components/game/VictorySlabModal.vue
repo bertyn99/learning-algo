@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { NearMissHint } from "#shared/engine/nearMiss";
 import type { ScoreEvaluation } from "#shared/engine/scoring";
 import type { Level } from "#shared/schemas/level.zod";
 import { computed, onBeforeUnmount, watch } from "vue";
@@ -13,12 +14,14 @@ const props = withDefaults(
     evaluation?: ScoreEvaluation | null;
     elapsedSec?: number;
     hasNextLevel?: boolean;
+    nearMissHint?: NearMissHint | null;
   }>(),
   {
     level: undefined,
     evaluation: null,
     elapsedSec: undefined,
     hasNextLevel: false,
+    nearMissHint: null,
   },
 );
 
@@ -47,6 +50,10 @@ const FR_FALLBACK: Record<string, string> = {
   "victory.inspectTrace": "Inspecter la trace",
   "victory.close": "Fermer",
   "controls.elapsedTime": "Temps",
+  "nearMiss.winCommandsOne": "Résolu ! Plus que {delta} bloc pour le sceau {seal}",
+  "nearMiss.winCommandsMany": "Résolu ! Plus que {delta} blocs pour le sceau {seal}",
+  "nearMiss.winSteps": "Résolu ! Plus que {delta} étapes pour le sceau {seal}",
+  "nearMiss.winOptional": "{lit}/{total} balises bonus allumées",
 };
 
 const { t, locale } = useSafeI18n(FR_FALLBACK);
@@ -122,6 +129,25 @@ const formattedElapsed = computed<string>(() => {
   const mins = Math.floor(props.elapsedSec / 60);
   const secs = props.elapsedSec % 60;
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+});
+
+const nearMissWinText = computed<string>(() => {
+  const hint = props.nearMissHint;
+  if (!hint) {
+    return "";
+  }
+  switch (hint.kind) {
+    case "win_near_seal_commands": {
+      const key = hint.delta === 1 ? "nearMiss.winCommandsOne" : "nearMiss.winCommandsMany";
+      return t(key, { delta: hint.delta, seal: hint.sealKind });
+    }
+    case "win_near_seal_steps":
+      return t("nearMiss.winSteps", { delta: hint.delta, seal: hint.sealKind });
+    case "win_optional_beacons":
+      return t("nearMiss.winOptional", { lit: hint.lit, total: hint.total });
+    default:
+      return "";
+  }
 });
 
 function handleInspectTrace(): void {
@@ -334,6 +360,14 @@ function handleInspectTrace(): void {
             {{ t("victory.sealRequirement") }}: {{ sealRequirementText }}
           </p>
         </div>
+
+        <p
+          v-if="nearMissWinText"
+          data-testid="victory-near-miss-hint"
+          class="mb-4 px-2.5 py-1.5 rounded-md bg-amber-400/10 border border-amber-300/35 text-[11px] font-mono font-semibold text-amber-200"
+        >
+          {{ nearMissWinText }}
+        </p>
 
         <!-- Action Buttons -->
         <div class="flex flex-wrap items-center justify-end gap-2">

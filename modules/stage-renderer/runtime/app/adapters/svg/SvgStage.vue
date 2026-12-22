@@ -14,6 +14,10 @@ const props = withDefaults(defineProps<StageProps>(), {
   fullBleed: false,
   hideWorldBadge: false,
   zoom: 1,
+  highlightGlyph: null,
+  oracleState: null,
+  cosmeticAccent: null,
+  showCrown: false,
 });
 
 const emit = defineEmits<StageEvents>();

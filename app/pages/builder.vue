@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import type { LocalizedText, PaletteToken, Tile } from "#shared/schemas/level.zod";
+import type { LevelValidationReport } from "#shared/engine/levelValidator";
+import type { Level, LocalizedText, PaletteToken, Tile } from "#shared/schemas/level.zod";
 import type { RuneGlyph } from "#shared/schemas/world.zod";
 import type { BuilderTool } from "~/composables/game/useLevelBuilder";
 import { useEventListener } from "@vueuse/core";
 import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
+import AdminLevelPanel from "~/components/builder/AdminLevelPanel.vue";
 import AssetShowcase from "~/components/builder/AssetShowcase.vue";
 import { useLevelBuilder } from "~/composables/game/useLevelBuilder";
 import { useLocalize } from "~/composables/useLocalize";
 import { useOverlayStack } from "~/composables/useOverlayStack";
+import rawLevelsData from "~/data/levels.json";
 import { getWorldTheme, WORLD_LIST } from "~/data/worlds";
 
 const router = useRouter();
@@ -25,13 +28,41 @@ const {
   selectedTilePos,
   selectedTile,
   setWorld,
+  loadLevel,
   resizeGrid,
   applyToolToTile,
   toggleAvailableBlock,
   validateLevel,
+  validateRules,
   exportJson,
   importJson,
 } = builder;
+
+const { data: adminStatus } = await useFetch<{ enabled: boolean }>("/api/admin/builder-status", {
+  default: () => ({ enabled: false }),
+});
+const isAdminBuilderEnabled = computed(() => adminStatus.value?.enabled === true);
+const campaignLevels = rawLevelsData as unknown as Level[];
+const validationReport = shallowRef<LevelValidationReport | null>(null);
+
+function handleSelectCampaignLevel(targetLevel: Level) {
+  loadLevel(targetLevel);
+  validationReport.value = validateRules();
+}
+
+function handleValidateRules() {
+  validationReport.value = validateRules();
+}
+
+watch(
+  isAdminBuilderEnabled,
+  (enabled) => {
+    if (enabled && campaignLevels.length > 0 && !validationReport.value) {
+      handleSelectCampaignLevel(campaignLevels[0] as Level);
+    }
+  },
+  { immediate: true },
+);
 
 const currentTheme = computed(() => getWorldTheme(level.worldId));
 const builderMode = shallowRef<"level" | "assets">("level");
@@ -462,6 +493,16 @@ useHead({
       <aside
         class="flex-1 border-t lg:border-t-0 lg:border-l border-[#252E4C] bg-[#141928]/90 backdrop-blur-md overflow-y-auto p-4 space-y-4 custom-scrollbar"
       >
+        <!-- Env-gated Admin Campaign Level Selector & Rule Validator -->
+        <AdminLevelPanel
+          v-if="isAdminBuilderEnabled"
+          :levels="campaignLevels"
+          :current-level-id="level.id"
+          :report="validationReport"
+          @select-level="handleSelectCampaignLevel"
+          @validate="handleValidateRules"
+        />
+
         <!-- World Theme Selector -->
         <div class="p-3 rounded-xl bg-[#181D2E] border border-[#252E4C] space-y-2.5">
           <div class="flex items-center justify-between">
@@ -670,6 +711,30 @@ useHead({
                 placeholder="ex: door_1"
                 class="bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-stone-100 font-mono max-sm:min-h-11 max-sm:text-base"
               />
+            </label>
+
+            <label
+              v-if="inspectorTile.type !== 'void'"
+              class="flex items-center gap-2 pt-2 cursor-pointer"
+            >
+              <input v-model="inspectorTile.decorative" type="checkbox" class="accent-mint-300" />
+              <span class="text-[10px] text-stone-300 uppercase">
+                {{
+                  locale.startsWith("en")
+                    ? "Decorative (non-walkable)"
+                    : "Décoratif (non marchable)"
+                }}
+              </span>
+            </label>
+
+            <label
+              v-if="inspectorTile.floor === 1 && inspectorTile.type !== 'void'"
+              class="flex items-center gap-2 pt-2 cursor-pointer"
+            >
+              <input v-model="inspectorTile.cutaway" type="checkbox" class="accent-sky-400" />
+              <span class="text-[10px] text-stone-300 uppercase">
+                {{ locale.startsWith("en") ? "Cutaway Arch" : "Arche Cutaway" }}
+              </span>
             </label>
           </div>
         </div>

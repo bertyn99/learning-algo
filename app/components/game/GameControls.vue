@@ -2,7 +2,6 @@
 import { computed, ref, watch } from "vue";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
 import TimeTravelBar from "~/components/game/TimeTravelBar.vue";
-import { useElapsedTimer } from "~/composables/game/useElapsedTimer";
 import { useGameEngine } from "~/composables/useGameEngine";
 import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
 import { useGameStore } from "~/stores/game";
@@ -48,8 +47,6 @@ const levelDescription = computed(() => localize(level.value?.description));
 const status = computed(() => store.status);
 const canExecute = computed(() => store.canExecute);
 const hasNextLevel = computed(() => store.hasNextLevel);
-
-const { formattedElapsed } = useElapsedTimer();
 
 // Progressive disclosure for Debugger: tucked away by default, auto-opens on pause/stepping, always collapsible
 const manualDebuggerOpen = ref(props.debuggerExpanded);
@@ -144,14 +141,6 @@ function handleNextLevel() {
           {{ levelTitle }}
         </h2>
         <div class="flex items-center gap-1.5 shrink-0">
-          <div
-            data-testid="elapsed-timer"
-            :aria-label="tLabel('controls.elapsedTime')"
-            class="flex items-center gap-1 text-[10px] font-mono font-semibold text-stone-400 bg-[#0E111B] px-2 py-0.5 rounded-md border border-[#252E4C] tabular-nums"
-          >
-            <UIcon name="i-ph-clock-bold" class="w-3 h-3 text-stone-400" />
-            <span>{{ formattedElapsed }}</span>
-          </div>
           <div
             class="text-[10px] font-mono font-bold text-stone-300 uppercase tracking-widest bg-[#0E111B] px-2 py-0.5 rounded-md border border-[#252E4C] tabular-nums"
           >

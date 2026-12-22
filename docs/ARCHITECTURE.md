@@ -55,6 +55,7 @@ learning-algo/
 │       ├── tiles.ts                     # TileBehaviorRegistry map (ground, switch, door, teleport, cracked)
 │       ├── solver.ts                    # Bounded BFS reachability & soft-lock checker (MAX_STATES = 25_000)
 │       ├── scoring.ts                   # Blocks/Steps/Time scoring -> 1-3★, Rank S/A/B/C + curated Big-O Seal eval
+│       ├── levelValidator.ts            # Shared schema, visibility, backdrop, BFS reachability & solution validator
 │       ├── codegen.ts                   # AST -> { code, lineToBlockId } (FR/EN Pseudocode / Python / JS)
 │       ├── rng.ts                       # Owned pinned PRNG (SplitMix64) for deterministic Daily Ruin Trial
 │       └── generator.ts                 # Phase 4 constrained procedural Daily Ruin generator + BFS validation
@@ -81,7 +82,7 @@ learning-algo/
 │   │   ├── stage/                       # IsometricTile, IsometricRobot (Sprite Bot), builder overlay
 │   │   ├── editor/                      # Rune-carved Block Editor, ProgramBlock, Live Code Drawer
 │   │   ├── campaign/                    # /worlds Winding Ruin Trail, Milestone Chests, Victory Slab
-│   │   └── builder/                     # Level Builder inspector, Clear-Check, lz-string share modal
+│   │   └── builder/                     # Level Builder inspector, AdminLevelPanel (env-gated), JSON modal
 │   ├── composables/                     # useGameEngine (Facade), useLevelManager, useLevelBuilder, useLocalize
 │   ├── stores/                          # game.ts (AST + TraceFrame cursor + Undo/Redo), progress.ts
 │   ├── data/                            # 4 Ruin World packs + worlds.ts themes
@@ -94,7 +95,9 @@ learning-algo/
 │   ├── integration/                     # Fast Vitest 'unit' project
 │   └── nuxt/                            # Vitest 'nuxt' project (defineVitestProject) for modules/* & i18n
 │
-└── server/                              # Added on demand via `vitehub add` when cloud sync (KV/D1) is enabled
+└── server/                              # Nitro v3 API (cloud sync, TTS, env-gated admin builder status)
+    ├── api/admin/builder-status.get.ts  # Returns { enabled } from ADMIN_BUILDER_LEVEL=1|true
+    └── utils/adminBuilder.ts            # Env flag parser & server-only runtimeConfig helper
 ```
 
 ---

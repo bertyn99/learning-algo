@@ -1,5 +1,7 @@
+import type { NearMissHint } from "#shared/engine/nearMiss";
 import type { ScoreEvaluation } from "#shared/engine/scoring";
 import type { FailReason, InputValue, PendingInputPrompt } from "#shared/engine/vm";
+import type { StageOracleState } from "#shared/ports/stage.port";
 import type {
   Command,
   Direction,
@@ -37,13 +39,10 @@ export interface LastRunResult {
   steps: number;
   score?: ScoreEvaluation;
   elapsedSec?: number;
+  nearMissHint?: NearMissHint | null;
 }
 
-export interface OracleRunState {
-  running: boolean;
-  caseIndex: number;
-  total: number;
-}
+export type OracleRunState = StageOracleState;
 
 const parsedLevels = LevelsSchema.safeParse(levelsData);
 if (!parsedLevels.success) {

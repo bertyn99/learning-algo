@@ -222,7 +222,7 @@ export const TileBehaviorRegistry: Record<TileType, TileBehaviorHandler> = {
  * Checks whether a tile can currently be occupied by the robot.
  */
 export function isTileWalkable(tile: Tile | undefined, ctx: TileWalkContext): boolean {
-  if (!tile) {
+  if (!tile || tile.decorative) {
     return false;
   }
   return TileBehaviorRegistry[tile.type].isWalkable(tile, ctx);

@@ -11,7 +11,7 @@ import type {
 import type { RuneGlyph } from "#shared/schemas/world.zod";
 
 type PrimitiveCommand = Exclude<Command, "P1">;
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
 import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
 import { useGameStore } from "~/stores/game";

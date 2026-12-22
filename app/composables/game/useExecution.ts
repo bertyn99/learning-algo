@@ -1,6 +1,7 @@
 import type { AudioPort, SoundId } from "#shared/ports/audio.port";
 import type { Ref } from "vue";
 import type {
+  FailReason,
   InputValue,
   OracleSuiteResult,
   SimEvent,
@@ -9,6 +10,7 @@ import type {
 } from "#shared/engine/vm";
 import type { Command, Level } from "~/types/game";
 import { getCurrentScope, onScopeDispose, ref } from "vue";
+import { computeNearMissHint } from "#shared/engine/nearMiss";
 import { normalizeInputForSpec } from "#shared/engine/phonetic";
 import { evaluateScore } from "#shared/engine/scoring";
 import { applyCommand, runOracleSuite, runProgram } from "#shared/engine/vm";
@@ -90,6 +92,58 @@ interface ExecutionRuntime {
   hasFinalizedCurrentTrace: boolean;
 }
 
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function getHitstopMs(events: readonly SimEvent[], executionSpeed: number): number {
+  if (executionSpeed <= 0 || prefersReducedMotion()) {
+    return 0;
+  }
+  const hasHighImpact = events.some(
+    (ev) =>
+      (ev.type === "light" && ev.lit) ||
+      ev.type === "teleport" ||
+      ev.type === "switch" ||
+      (ev.type === "fail" && (ev.reason === "INVALID_MOVE" || ev.reason === "INVALID_JUMP")),
+  );
+  if (!hasHighImpact) {
+    return 0;
+  }
+  // Scale hitstop smoothly to playback speed so 4x stays snappy
+  return Math.max(18, Math.min(110, Math.round(executionSpeed * 0.22)));
+}
+
+function resolveOracleVerdict(oracleSuite: OracleSuiteResult): {
+  failedIdx: number;
+  failedCaseIndex: number | undefined;
+  overrideFailReason: FailReason | undefined;
+} {
+  if (oracleSuite.passed) {
+    return { failedIdx: -1, failedCaseIndex: undefined, overrideFailReason: undefined };
+  }
+  const failedIdx = oracleSuite.cases.findIndex((c) => c.result.status !== "WIN");
+  const failed = oracleSuite.failedCase?.result;
+  return {
+    failedIdx,
+    failedCaseIndex: failedIdx >= 0 ? failedIdx + 1 : undefined,
+    overrideFailReason: failed?.status === "FAIL" ? failed.failReason : "INCOMPLETE_GOALS",
+  };
+}
+
+const comboEscalatableSounds = new Set<SoundId>([
+  "move",
+  "turn",
+  "jump",
+  "light",
+  "shard",
+  "crystal",
+  "if_true",
+]);
+
 const executionRuntimes = new WeakMap<ReturnType<typeof useGameStore>, ExecutionRuntime>();
 
 function getExecutionRuntime(store: ReturnType<typeof useGameStore>): ExecutionRuntime {
@@ -124,7 +178,7 @@ export function useExecution() {
     });
   }
 
-  const playFrameAudio = (events: readonly SimEvent[]) => {
+  const playFrameAudio = (events: readonly SimEvent[], pitchStep = 0) => {
     const audio = safeGetAudio();
     const lang: "fr" | "en" = locale.value.startsWith("en") ? "en" : "fr";
     for (const ev of events) {
@@ -134,7 +188,11 @@ export function useExecution() {
       }
       const sound = eventToSoundId(ev);
       if (sound && audio) {
-        audio.play(sound);
+        if (pitchStep > 0 && comboEscalatableSounds.has(sound)) {
+          audio.play(sound, { pitchStep });
+        } else {
+          audio.play(sound);
+        }
       }
     }
   };
@@ -190,47 +248,14 @@ export function useExecution() {
     return simResult;
   };
 
-  const finalizeRun = (level: Level, simResult: SimulationResult) => {
-    store.setCurrentCommandIndex(-1);
-    store.setActiveBlockId(null);
-    store.setActiveAction(null);
-    store.setPaused(false);
-
-    if (simResult.status === "WAITING_FOR_INPUT") {
-      store.setPendingPrompt(simResult.prompt, simResult.promptFrameIndex, false);
-      store.setStatus("WAITING_FOR_INPUT");
-      return;
-    }
-
-    if (runtime.hasFinalizedCurrentTrace) {
-      store.setStatus(store.lastRunResult?.status === "WIN" ? "WIN" : "FAIL");
-      return;
-    }
-
-    let isWinOutcome = simResult.status === "WIN";
-    let oracleSuite: OracleSuiteResult | undefined;
-    let failReason = simResult.status === "FAIL" ? simResult.failReason : undefined;
-
-    if (isWinOutcome && level.oracleCases && level.oracleCases.length > 0) {
-      store.setOracleState({
-        running: true,
-        caseIndex: 0,
-        total: level.oracleCases.length,
-      });
-      oracleSuite = runOracleSuite(level, store.program, store.proc1);
-      store.setOracleState({
-        running: false,
-        caseIndex: oracleSuite.cases.length,
-        total: level.oracleCases.length,
-      });
-      if (!oracleSuite.passed) {
-        isWinOutcome = false;
-        const failed = oracleSuite.failedCase?.result;
-        failReason = failed?.status === "FAIL" ? failed.failReason : "INCOMPLETE_GOALS";
-      }
-    }
-
+  const commitRunOutcome = (
+    level: Level,
+    simResult: SimulationResult,
+    oracleSuite?: OracleSuiteResult,
+    overrideFailReason?: FailReason,
+  ) => {
     runtime.hasFinalizedCurrentTrace = true;
+    const isWinOutcome = simResult.status === "WIN" && !overrideFailReason;
 
     if (isWinOutcome && simResult.status === "WIN") {
       store.resetConsecutiveFails();
@@ -244,12 +269,22 @@ export function useExecution() {
         optionalLampsTotal: simResult.winMetrics.optionalLampsTotal,
         oracleSuite,
       });
+      const effectiveSteps =
+        oracleSuite?.passed && oracleSuite.cases.length > 0
+          ? Math.max(...oracleSuite.cases.map((c) => c.result.steps))
+          : simResult.steps;
+      const nearMissHint = computeNearMissHint(level, simResult, {
+        evaluation,
+        blocksUsed: store.programLength,
+        effectiveSteps,
+      });
 
       store.setLastRunResult({
         status: "WIN",
         steps: simResult.steps,
         score: evaluation,
         elapsedSec,
+        nearMissHint,
       });
       store.setStatus("WIN");
 
@@ -274,14 +309,23 @@ export function useExecution() {
           worldId: level.worldId,
           stars: evaluation.stars,
           score: evaluation.totalScore,
+          commandsUsed: store.programLength,
+          sealsEarned: evaluation.runicSeals.length + (evaluation.earnedSeal ? 1 : 0),
         })
         .catch(() => {});
     } else {
+      const hintSource = oracleSuite?.failedCase?.result ?? simResult;
+      const failReason =
+        overrideFailReason ?? (hintSource.status === "FAIL" ? hintSource.failReason : undefined);
+      const nearMissHint = computeNearMissHint(level, hintSource, {
+        overrideFailReason: failReason,
+      });
       store.incrementConsecutiveFails();
       store.setLastRunResult({
         status: "FAIL",
         failReason,
-        steps: simResult.steps,
+        steps: hintSource.steps,
+        nearMissHint,
       });
       store.setStatus("FAIL");
 
@@ -291,14 +335,142 @@ export function useExecution() {
           levelId: level.id,
           worldId: level.worldId,
           reason: failReason,
+          commandsUsed: store.programLength,
+        })
+        .catch(() => {});
+    }
+
+    if (oracleSuite) {
+      void progressStore
+        .trackEvent({
+          type: "oracle_result",
+          levelId: level.id,
+          worldId: level.worldId,
+          passed: oracleSuite.passed,
+          casesTotal: oracleSuite.cases.length,
+          earnedBigO: oracleSuite.earnedBigO,
         })
         .catch(() => {});
     }
   };
 
+  const finalizeRun = (level: Level, simResult: SimulationResult) => {
+    store.setCurrentCommandIndex(-1);
+    store.setActiveBlockId(null);
+    store.setActiveAction(null);
+    store.setPaused(false);
+
+    if (simResult.status === "WAITING_FOR_INPUT") {
+      store.setPendingPrompt(simResult.prompt, simResult.promptFrameIndex, false);
+      store.setStatus("WAITING_FOR_INPUT");
+      return;
+    }
+
+    if (runtime.hasFinalizedCurrentTrace) {
+      store.setStatus(store.lastRunResult?.status === "WIN" ? "WIN" : "FAIL");
+      return;
+    }
+
+    let oracleSuite: OracleSuiteResult | undefined;
+    let overrideFailReason: FailReason | undefined;
+
+    if (simResult.status === "WIN" && level.oracleCases && level.oracleCases.length > 0) {
+      store.setOracleState({
+        running: true,
+        caseIndex: 0,
+        total: level.oracleCases.length,
+      });
+      oracleSuite = runOracleSuite(level, store.program, store.proc1);
+      const verdict = resolveOracleVerdict(oracleSuite);
+      overrideFailReason = verdict.overrideFailReason;
+      store.setOracleState({
+        running: false,
+        caseIndex: oracleSuite.cases.length,
+        total: level.oracleCases.length,
+        passed: oracleSuite.passed,
+        earnedBigO: oracleSuite.earnedBigO,
+        failedCaseIndex: verdict.failedCaseIndex,
+      });
+    }
+
+    commitRunOutcome(level, simResult, oracleSuite, overrideFailReason);
+  };
+
+  const finalizeRunWithOracleAnimation = async (
+    level: Level,
+    simResult: SimulationResult,
+    runId: number,
+    epoch: number,
+  ) => {
+    const shouldAnimateOracle =
+      simResult.status === "WIN" &&
+      Boolean(level.oracleCases && level.oracleCases.length > 0) &&
+      !runtime.hasFinalizedCurrentTrace &&
+      store.executionSpeed > 0 &&
+      !prefersReducedMotion();
+
+    if (!shouldAnimateOracle || !level.oracleCases) {
+      finalizeRun(level, simResult);
+      return;
+    }
+
+    store.setCurrentCommandIndex(-1);
+    store.setActiveBlockId(null);
+    store.setActiveAction(null);
+    store.setPaused(false);
+
+    const total = level.oracleCases.length;
+    store.setOracleState({ running: true, caseIndex: 0, total });
+    const oracleSuite = runOracleSuite(level, store.program, store.proc1);
+    const { failedIdx, failedCaseIndex, overrideFailReason } = resolveOracleVerdict(oracleSuite);
+    const stepMs = Math.max(90, Math.min(240, Math.round(store.executionSpeed * 0.45)));
+    const framesToShow = failedIdx >= 0 ? failedIdx + 1 : total;
+
+    for (let idx = 1; idx <= framesToShow; idx++) {
+      store.setOracleState({
+        running: true,
+        caseIndex: idx,
+        total,
+        failedCaseIndex: failedIdx >= 0 && idx === failedIdx + 1 ? idx : undefined,
+      });
+      await wait(stepMs);
+      if (runId !== runtime.activeRunId || epoch !== store.runEpoch) {
+        store.setOracleState({ running: false, caseIndex: 0, total: 0 });
+        return;
+      }
+    }
+
+    // Brief stamp of the final Oracle / Big-O verdict before opening VictorySlabModal
+    store.setOracleState({
+      running: true,
+      caseIndex: framesToShow,
+      total,
+      passed: oracleSuite.passed,
+      earnedBigO: oracleSuite.earnedBigO,
+      failedCaseIndex,
+    });
+    await wait(Math.max(160, stepMs * 2));
+    if (runId !== runtime.activeRunId || epoch !== store.runEpoch) {
+      store.setOracleState({ running: false, caseIndex: 0, total: 0 });
+      return;
+    }
+
+    store.setOracleState({
+      running: false,
+      caseIndex: oracleSuite.cases.length,
+      total,
+      passed: oracleSuite.passed,
+      earnedBigO: oracleSuite.earnedBigO,
+      failedCaseIndex,
+    });
+
+    commitRunOutcome(level, simResult, oracleSuite, overrideFailReason);
+  };
+
   const playFrom = async (startIndex: number, simResult: SimulationResult, level: Level) => {
     const runId = ++runtime.activeRunId;
     const epoch = store.runEpoch;
+    let comboStep = 0;
     isExecuting.value = true;
     store.setPaused(false);
     store.setStatus("RUNNING");
@@ -314,7 +486,27 @@ export function useExecution() {
       }
 
       store.applyTraceFrame(i);
-      playFrameAudio(frame.events);
+
+      const hasFail = frame.events.some((ev) => ev.type === "fail");
+      const hasValidAction = frame.events.some((ev) => {
+        const s = eventToSoundId(ev);
+        return s !== null && comboEscalatableSounds.has(s);
+      });
+      if (hasFail) {
+        comboStep = 0;
+      } else if (hasValidAction) {
+        comboStep = Math.min(8, comboStep + 1);
+      }
+
+      playFrameAudio(frame.events, comboStep);
+
+      const hitstopMs = getHitstopMs(frame.events, store.executionSpeed);
+      if (hitstopMs > 0) {
+        await wait(hitstopMs);
+        if (runId !== runtime.activeRunId || epoch !== store.runEpoch) {
+          return;
+        }
+      }
 
       if (store.executionSpeed > 0) {
         await wait(store.executionSpeed);
@@ -330,7 +522,7 @@ export function useExecution() {
       return;
     }
 
-    finalizeRun(level, simResult);
+    await finalizeRunWithOracleAnimation(level, simResult, runId, epoch);
 
     if (runId === runtime.activeRunId && epoch === store.runEpoch) {
       isExecuting.value = false;

@@ -1,4 +1,4 @@
-import type { AudioPort, SoundId } from "#shared/ports/audio.port";
+import type { AudioPlayOptions, AudioPort, SoundId } from "#shared/ports/audio.port";
 import type { WorldId } from "#shared/schemas/world.zod";
 
 interface AmbientProfile {
@@ -242,7 +242,7 @@ export class WebAudioAdapter implements AudioPort {
     }
   }
 
-  play(sound: SoundId): void {
+  play(sound: SoundId, opts?: AudioPlayOptions): void {
     if (this.muted) {
       return;
     }
@@ -253,8 +253,9 @@ export class WebAudioAdapter implements AudioPort {
     }
 
     const profile = SOUND_PROFILES[sound];
-    // Subtle +/- 1 semitone pitch variation for organic procedural feel
-    const semitoneShift = Math.random() * 2 - 1;
+    // Subtle +/- 1 semitone organic variation, plus optional clamped escalating pitch step
+    const step = Math.max(0, Math.min(8, Math.round(opts?.pitchStep ?? 0)));
+    const semitoneShift = step > 0 ? step * 1.2 : Math.random() * 2 - 1;
     const pitchMultiplier = 2 ** (semitoneShift / 12);
     const now = ctx.currentTime;
 

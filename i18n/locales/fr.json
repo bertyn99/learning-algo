@@ -103,7 +103,12 @@
     "expandDock": "Afficher le dock",
     "rotateLeft": "Pivoter à gauche",
     "rotateRight": "Pivoter à droite",
-    "rotateReset": "Réinitialiser l'angle"
+    "rotateReset": "Réinitialiser l'angle",
+    "cameraOverview": "Vue d’ensemble",
+    "cameraFollow": "Suivre le robot",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "zoomReset": "Réinitialiser le zoom (glisser pour ajuster)"
   },
   "debugger": {
     "title": "Débogueur",
@@ -294,5 +299,23 @@
   "pwa": {
     "install": "Installer",
     "offline": "Mode hors ligne — synchro auto au retour"
+  },
+  "nearMiss": {
+    "failBeacons": "{lit}/{required} balises allumées (étape {step})",
+    "failBlocked": "Bloqué à l'étape {step}",
+    "failExit": "Sortie non atteinte (étape {step})",
+    "failWrongState": "{lit}/{required} balises dans le bon état (étape {step})",
+    "failWrongSpeech": "Parole incorrecte à l'étape {step}",
+    "failLimit": "Limite atteinte à l'étape {step}",
+    "winCommandsOne": "Résolu ! Plus que {delta} bloc pour le sceau {seal}",
+    "winCommandsMany": "Résolu ! Plus que {delta} blocs pour le sceau {seal}",
+    "winSteps": "Résolu ! Plus que {delta} étapes pour le sceau {seal}",
+    "winOptional": "{lit}/{total} balises bonus allumées"
+  },
+  "oracle": {
+    "verifying": "Vérification Oracle",
+    "echo": "Écho {current}/{total}",
+    "passed": "Oracle validé",
+    "failed": "Écho {failed} échoué"
   }
 }

@@ -791,7 +791,7 @@ const pad2 = (n: number | undefined) => String(n ?? 0).padStart(2, "0");
             <h2
               class="mt-5 font-display text-4xl font-bold tracking-tight text-stone-50 sm:text-5xl lg:text-6xl"
             >
-              {{ isEn ? "Four sanctums, one journey" : "Quatre sanctuaires, un périple" }}
+              {{ isEn ? "Seven sanctums, one journey" : "Sept sanctuaires, un périple" }}
             </h2>
             <p class="mt-4 max-w-xl text-base text-stone-400 sm:text-lg">
               {{
@@ -802,7 +802,7 @@ const pad2 = (n: number | undefined) => String(n ?? 0).padStart(2, "0");
             </p>
           </div>
           <span class="hidden font-mono text-xs tracking-[0.3em] text-stone-600 lg:block"
-            >01 → 04</span
+            >01 → 07</span
           >
         </div>
 

@@ -31,6 +31,10 @@ export interface StoredUserRecord {
   completed_levels: number;
   runic_seals_count: number;
   achievements_count?: number;
+  current_streak?: number;
+  longest_streak?: number;
+  streak_freezes?: number;
+  last_active_date?: string | null;
   progress_json: string;
   created_at: string;
   updated_at: string;
@@ -154,6 +158,25 @@ export function parseStoredProgress(rawJson: string): ProgressSave {
     // Fall through to default
   }
   return createDefaultProgressSave();
+}
+
+/**
+ * Projects streak habit columns from a progress save.
+ * `longest_streak` is monotonic: it never decreases when the player's streak resets.
+ */
+export function projectStreakColumns(
+  progress: ProgressSave,
+  previousLongest = 0,
+): Pick<
+  StoredUserRecord,
+  "current_streak" | "longest_streak" | "streak_freezes" | "last_active_date"
+> {
+  return {
+    current_streak: progress.streak.count,
+    longest_streak: Math.max(previousLongest, progress.streak.count),
+    streak_freezes: progress.streak.freezes,
+    last_active_date: progress.streak.lastPlayedDate ?? null,
+  };
 }
 
 export function toCloudUserSummary(record: StoredUserRecord): CloudUserSummary {
@@ -298,6 +321,7 @@ export async function createUserWithProgress(
     completed_levels: stats.completedLevels,
     runic_seals_count: stats.runicSealsCount,
     achievements_count: achievements.length,
+    ...projectStreakColumns(normalizedProgress),
     progress_json: JSON.stringify(normalizedProgress),
     created_at: now,
     updated_at: now,
@@ -314,8 +338,9 @@ export async function createUserWithProgress(
       `INSERT INTO users (
         id, username_lower, display_name, pin_hash, session_token_hash,
         total_points, total_stars, completed_levels, runic_seals_count, achievements_count,
+        current_streak, longest_streak, streak_freezes, last_active_date,
         progress_json, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       record.id,
@@ -328,6 +353,10 @@ export async function createUserWithProgress(
       record.completed_levels,
       record.runic_seals_count,
       record.achievements_count ?? 0,
+      record.current_streak ?? 0,
+      record.longest_streak ?? 0,
+      record.streak_freezes ?? 0,
+      record.last_active_date ?? null,
       record.progress_json,
       record.created_at,
       record.updated_at,
@@ -361,6 +390,7 @@ export async function mergeAndUpdateUserProgress(
     completed_levels: stats.completedLevels,
     runic_seals_count: stats.runicSealsCount,
     achievements_count: mergedProgress.achievements?.length ?? 0,
+    ...projectStreakColumns(mergedProgress, user.longest_streak ?? 0),
     progress_json: JSON.stringify(mergedProgress),
     updated_at: now,
   };
@@ -380,6 +410,10 @@ export async function mergeAndUpdateUserProgress(
         completed_levels = ?,
         runic_seals_count = ?,
         achievements_count = ?,
+        current_streak = ?,
+        longest_streak = ?,
+        streak_freezes = ?,
+        last_active_date = ?,
         progress_json = ?,
         updated_at = ?
       WHERE id = ?`,
@@ -391,6 +425,10 @@ export async function mergeAndUpdateUserProgress(
       updated.completed_levels,
       updated.runic_seals_count,
       updated.achievements_count ?? 0,
+      updated.current_streak ?? 0,
+      updated.longest_streak ?? 0,
+      updated.streak_freezes ?? 0,
+      updated.last_active_date ?? null,
       updated.progress_json,
       updated.updated_at,
       updated.id,

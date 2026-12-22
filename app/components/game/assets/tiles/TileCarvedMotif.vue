@@ -1097,39 +1097,32 @@ const { worldId, visuals, layer } = defineProps<{
       />
     </template>
 
-    <!-- WORLD 7: The Master's Sanctum — Recursive Starlit Obsidian Top -->
+    <!-- WORLD 7: The Master's Sanctum — Recursive Astral Spiral Top (world7_tiles_catalog.jpg) -->
     <template v-else>
       <polygon
         points="32,4.2 55.6,16 32,27.8 8.4,16"
-        fill="rgba(11, 14, 23, 0.32)"
+        fill="rgba(11, 14, 23, 0.34)"
         stroke="#0B0E17"
         stroke-width="1.4"
         stroke-linejoin="round"
       />
-      <polygon
-        points="32,6.2 51.6,16 32,25.8 12.4,16"
+      <path
+        d="M32 16 C35 14 38 15 39 17.2 C40.5 20 36 22.8 31 22.5 C24 22.1 19 18.5 20.5 14 C22.5 8.5 31 6.5 39 8.5 C46 10.2 50 14.5 48 19"
         fill="none"
         stroke="#A78BFA"
-        stroke-width="1"
-        stroke-opacity="0.78"
-        stroke-linejoin="round"
+        stroke-width="1.35"
+        stroke-linecap="round"
+        stroke-opacity="0.88"
       />
-      <polygon
-        points="32,9.8 44.4,16 32,22.2 19.6,16"
-        fill="rgba(11, 14, 23, 0.42)"
+      <path
+        d="M32 16 C29 18 26 17 25 14.8 C23.5 12 28 9.4 33 9.7 C39.5 10.1 44 13.5 42.5 17.8"
+        fill="none"
         stroke="#E0F2FE"
-        stroke-width="0.85"
-        stroke-opacity="0.8"
-        stroke-linejoin="round"
+        stroke-width="0.9"
+        stroke-linecap="round"
+        stroke-opacity="0.72"
       />
-      <polygon
-        points="32,12.8 38.4,16 32,19.2 25.6,16"
-        fill="#A78BFA"
-        fill-opacity="0.4"
-        stroke="#E0F2FE"
-        stroke-width="0.85"
-        stroke-linejoin="round"
-      />
+      <circle cx="32" cy="16" r="1.4" fill="#E0F2FE" />
       <circle cx="21" cy="12" r="0.7" fill="#E0F2FE" />
       <circle cx="43" cy="20" r="0.7" fill="#E0F2FE" />
     </template>

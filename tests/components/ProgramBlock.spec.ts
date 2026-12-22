@@ -2,7 +2,14 @@ import type { ProgramBlock as ProgramBlockType } from "#shared/schemas/level.zod
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
 import { beforeEach, describe, expect, it } from "vitest";
+import { defineComponent, h } from "vue";
 import ProgramBlock from "~/components/game/ProgramBlock.vue";
+
+const DraggableStub = defineComponent({
+  setup(_, { slots }) {
+    return () => h("div", slots.default?.());
+  },
+});
 
 describe("programBlock Recursive Component", () => {
   beforeEach(() => {
@@ -24,7 +31,7 @@ describe("programBlock Recursive Component", () => {
       global: { stubs: { UIcon: true, VueDraggable: true } },
     });
 
-    expect(wrapper.text()).toContain("MOVE");
+    expect(wrapper.find('[title="MOVE"]').exists()).toBe(true);
   });
 
   it("should render a loop block with children", () => {
@@ -38,12 +45,13 @@ describe("programBlock Recursive Component", () => {
     const wrapper = mount(ProgramBlock, {
       props: { block, index: 0, commandConfig },
       global: {
-        stubs: { UIcon: true, VueDraggable: { template: "<div><slot></slot></div>" } },
+        stubs: { UIcon: true, VueDraggable: DraggableStub },
       },
     });
 
     expect(wrapper.text()).toContain("REPEAT 3x");
-    expect(wrapper.text()).toContain("MOVE");
+    // Command blocks are compact (icon + medallion): the label lives in the title attribute
+    expect(wrapper.find('[title="MOVE"]').exists()).toBe(true);
   });
 
   it("should render an IF_ELSE rune block with rune glyph and children", () => {
@@ -57,13 +65,13 @@ describe("programBlock Recursive Component", () => {
     const wrapper = mount(ProgramBlock, {
       props: { block, index: 0, activeBlockId: "if1", commandConfig },
       global: {
-        stubs: { UIcon: true, VueDraggable: { template: "<div><slot></slot></div>" } },
+        stubs: { UIcon: true, VueDraggable: DraggableStub },
       },
     });
 
     expect(wrapper.text()).toContain("IF diamond");
     expect(wrapper.text()).toContain("◇");
-    expect(wrapper.text()).toContain("LIGHT");
+    expect(wrapper.find('[title="LIGHT"]').exists()).toBe(true);
     expect(wrapper.classes()).toContain("ring-2");
   });
 
@@ -78,7 +86,7 @@ describe("programBlock Recursive Component", () => {
     const wrapper = mount(ProgramBlock, {
       props: { block, index: 0, currentCommandIndex: 0, activeBlockId: "child2", commandConfig },
       global: {
-        stubs: { UIcon: true, VueDraggable: { template: "<div><slot></slot></div>" } },
+        stubs: { UIcon: true, VueDraggable: DraggableStub },
       },
     });
 
@@ -99,7 +107,7 @@ describe("programBlock Recursive Component", () => {
     const wrapper = mount(ProgramBlock, {
       props: { block, index: 0, commandConfig },
       global: {
-        stubs: { UIcon: true, VueDraggable: { template: "<div><slot></slot></div>" } },
+        stubs: { UIcon: true, VueDraggable: DraggableStub },
       },
     });
 
@@ -136,7 +144,7 @@ describe("programBlock Recursive Component", () => {
     const wrapper = mount(ProgramBlock, {
       props: { block, index: 0, commandConfig },
       global: {
-        stubs: { UIcon: true, VueDraggable: { template: "<div><slot></slot></div>" } },
+        stubs: { UIcon: true, VueDraggable: DraggableStub },
       },
     });
 
@@ -168,7 +176,7 @@ describe("programBlock Recursive Component", () => {
     const wrapper = mount(ProgramBlock, {
       props: { block, index: 0, focusedContainerId: "loop-focus", commandConfig },
       global: {
-        stubs: { UIcon: true, VueDraggable: { template: "<div><slot></slot></div>" } },
+        stubs: { UIcon: true, VueDraggable: DraggableStub },
       },
     });
 

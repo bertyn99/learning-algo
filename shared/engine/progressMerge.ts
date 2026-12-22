@@ -91,6 +91,10 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
     unlockedCosmetics: Array.from(
       new Set([...remote.unlockedCosmetics, ...local.unlockedCosmetics]),
     ),
+    equippedCosmetics: {
+      ...remote.equippedCosmetics,
+      ...local.equippedCosmetics,
+    },
     claimedChests: Array.from(new Set([...remote.claimedChests, ...local.claimedChests])).sort(
       (x, y) => x - y,
     ),

@@ -487,10 +487,7 @@ describe("gameControls Component", () => {
       vi.useRealTimers();
     });
 
-    it("renders soft elapsed timer in mm:ss and freezes on WIN using lastRunResult.elapsedSec", async () => {
-      vi.useFakeTimers();
-      vi.setSystemTime(new Date("2026-01-01T00:00:00Z"));
-
+    it("hides the live elapsed timer during planning and execution", async () => {
       const store = useGameStore();
       store.loadLevel(1);
 
@@ -504,24 +501,7 @@ describe("gameControls Component", () => {
         },
       });
 
-      expect(wrapper.find('[data-testid="elapsed-timer"]').text()).toBe("00:00");
-
-      await vi.advanceTimersByTimeAsync(5000);
-      expect(wrapper.find('[data-testid="elapsed-timer"]').text()).toBe("00:05");
-
-      store.setStatus("WIN");
-      store.setLastRunResult({
-        status: "WIN",
-        steps: 3,
-        elapsedSec: 72,
-      });
-      await wrapper.vm.$nextTick();
-
-      expect(wrapper.find('[data-testid="elapsed-timer"]').text()).toBe("01:12");
-
-      await vi.advanceTimersByTimeAsync(3000);
-      expect(wrapper.find('[data-testid="elapsed-timer"]').text()).toBe("01:12");
-
+      expect(wrapper.find('[data-testid="elapsed-timer"]').exists()).toBe(false);
       wrapper.unmount();
     });
 

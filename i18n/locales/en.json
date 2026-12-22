@@ -103,7 +103,12 @@
     "expandDock": "Show dock",
     "rotateLeft": "Rotate left",
     "rotateRight": "Rotate right",
-    "rotateReset": "Reset camera angle"
+    "rotateReset": "Reset camera angle",
+    "cameraOverview": "Overview",
+    "cameraFollow": "Follow robot",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset zoom (drag to adjust)"
   },
   "debugger": {
     "title": "Debugger",
@@ -294,5 +299,23 @@
   "pwa": {
     "install": "Install",
     "offline": "Offline mode — auto-sync when online"
+  },
+  "nearMiss": {
+    "failBeacons": "{lit}/{required} beacons lit (step {step})",
+    "failBlocked": "Blocked at step {step}",
+    "failExit": "Exit not reached (step {step})",
+    "failWrongState": "{lit}/{required} beacons in target state (step {step})",
+    "failWrongSpeech": "Wrong speech at step {step}",
+    "failLimit": "Limit reached at step {step}",
+    "winCommandsOne": "Solved! {delta} block away from the {seal} seal",
+    "winCommandsMany": "Solved! {delta} blocks away from the {seal} seal",
+    "winSteps": "Solved! {delta} steps away from the {seal} seal",
+    "winOptional": "{lit}/{total} bonus beacons lit"
+  },
+  "oracle": {
+    "verifying": "Oracle Check",
+    "echo": "Echo {current}/{total}",
+    "passed": "Oracle Passed",
+    "failed": "Echo {failed} failed"
   }
 }

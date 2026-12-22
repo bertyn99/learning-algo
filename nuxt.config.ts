@@ -2,13 +2,35 @@
 export default defineNuxtConfig({
   modules: [
     "@nuxt/eslint",
+    "@nuxt/scripts",
     "@nuxt/ui",
     "@pinia/nuxt",
     "@vueuse/nuxt",
     "@nuxtjs/i18n",
     "@vite-pwa/nuxt",
     "vite-hub/nuxt",
+    "evlog/nuxt",
   ],
+
+  // Self-hosted Umami: set NUXT_PUBLIC_UMAMI_WEBSITE_ID (+ NUXT_PUBLIC_UMAMI_HOST_URL).
+  // Leave websiteId empty to disable gameplay analytics entirely.
+  runtimeConfig: {
+    // Server-only flag: set ADMIN_BUILDER_LEVEL=1 (or true) when launching the server
+    // to unlock the campaign level selector & rule validator inside /builder.
+    adminBuilderLevel: "",
+    public: {
+      umami: {
+        websiteId: "",
+        hostUrl: "",
+      },
+    },
+  },
+
+  // Wide events for the cloud-sync API only (never log PINs or raw bodies)
+  evlog: {
+    env: { service: "algorune" },
+    include: ["/api/**"],
+  },
 
   devtools: {
     enabled: true,

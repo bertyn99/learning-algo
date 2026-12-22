@@ -1,5 +1,5 @@
 import type { Audio, Sound } from "@nkzw/audio";
-import type { AudioPort, SoundId } from "#shared/ports/audio.port";
+import type { AudioPlayOptions, AudioPort, SoundId } from "#shared/ports/audio.port";
 import type { WorldId } from "#shared/schemas/world.zod";
 import { createAudio } from "@nkzw/audio";
 
@@ -422,7 +422,7 @@ export class NkzwAudioAdapter implements AudioPort {
     this.fadeActiveStems(ducked ? 240 : 420);
   }
 
-  private scheduleToneProfile(sound: SoundId): void {
+  private scheduleToneProfile(sound: SoundId, opts?: AudioPlayOptions): void {
     const output = this.audio?.getOutput();
     if (!output || output.context.state !== "running") {
       return;
@@ -430,8 +430,9 @@ export class NkzwAudioAdapter implements AudioPort {
     const { context: ctx, destination } = output;
     const release = output.retain();
     const profile = SOUND_PROFILES[sound];
-    // Subtle +/- 1 semitone pitch variation to prevent repetitive "machine-gun" SFX
-    const semitoneShift = Math.random() * 2 - 1;
+    // Subtle +/- 1 semitone organic variation, plus optional clamped escalating pitch step
+    const step = Math.max(0, Math.min(8, Math.round(opts?.pitchStep ?? 0)));
+    const semitoneShift = step > 0 ? step * 1.2 : Math.random() * 2 - 1;
     const pitchMultiplier = 2 ** (semitoneShift / 12);
     const now = ctx.currentTime;
     let remaining = profile.frequencies.length;
@@ -465,7 +466,7 @@ export class NkzwAudioAdapter implements AudioPort {
     });
   }
 
-  play(sound: SoundId): void {
+  play(sound: SoundId, opts?: AudioPlayOptions): void {
     if (this.muted || this.volume <= 0) {
       return;
     }
@@ -477,7 +478,7 @@ export class NkzwAudioAdapter implements AudioPort {
     }
 
     if (output.context.state === "running") {
-      this.scheduleToneProfile(sound);
+      this.scheduleToneProfile(sound, opts);
       return;
     }
 
@@ -486,7 +487,7 @@ export class NkzwAudioAdapter implements AudioPort {
         .resume()
         .then(() => {
           if (!this.muted && this.volume > 0) {
-            this.scheduleToneProfile(sound);
+            this.scheduleToneProfile(sound, opts);
           }
         })
         .catch(() => {});

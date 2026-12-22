@@ -31,12 +31,19 @@ export const AchievementUnlockSchema = z.object({
   unlockedAt: z.string(),
 });
 
+export const EquippedCosmeticsSchema = z.object({
+  scarf: z.string().optional(),
+  eyes: z.string().optional(),
+  crown: z.string().optional(),
+});
+
 export const ProgressSaveSchema = z.object({
   version: z.literal(2),
   worlds: z.partialRecord(WorldIdSchema, WorldProgressSchema).default({}),
   levels: z.record(z.string(), LevelProgressSchema).default({}),
   streak: StreakProgressSchema.default({ count: 0, freezes: 0 }),
   unlockedCosmetics: z.array(z.string()).default([]),
+  equippedCosmetics: EquippedCosmeticsSchema.default({}),
   claimedChests: z.array(z.number().int()).default([]),
   achievements: z.array(AchievementUnlockSchema).default([]),
 });
@@ -45,6 +52,7 @@ export type LevelProgress = z.infer<typeof LevelProgressSchema>;
 export type WorldProgress = z.infer<typeof WorldProgressSchema>;
 export type StreakProgress = z.infer<typeof StreakProgressSchema>;
 export type AchievementUnlock = z.infer<typeof AchievementUnlockSchema>;
+export type EquippedCosmetics = z.infer<typeof EquippedCosmeticsSchema>;
 export type ProgressSave = z.infer<typeof ProgressSaveSchema>;
 
 export type MigrateProgressResult =
@@ -66,6 +74,7 @@ export function createDefaultProgressSave(): ProgressSave {
       freezes: 0,
     },
     unlockedCosmetics: [],
+    equippedCosmetics: {},
     claimedChests: [],
     achievements: [],
   };

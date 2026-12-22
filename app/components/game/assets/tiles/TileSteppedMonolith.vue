@@ -50,34 +50,26 @@ const tiers = computed<TierPolygon[]>(() => {
 
   // World-specific stepped silhouettes
   const specs =
-    worldId === "astral-observatory"
+    worldId === "masters-sanctum"
       ? [
           {
             id: "base",
             cx: 32,
-            rx: 31,
-            ry: 15.2,
-            cy: 16 + stepH * 2,
-            depth: baseDepth,
-          },
-          {
-            id: "mid",
-            cx: 35.5,
-            rx: 24.5,
-            ry: 12.2,
-            cy: 16 + stepH - 1.5,
-            depth: stepH,
+            rx: 25,
+            ry: 12.4,
+            cy: 16 + stepH,
+            depth: Math.max(18, totalDepth - stepH),
           },
           {
             id: "cap",
-            cx: 38.5,
-            rx: 18,
-            ry: 9,
-            cy: 16 - 2.5,
+            cx: 32,
+            rx: 31,
+            ry: 15.2,
+            cy: 16,
             depth: stepH,
           },
         ]
-      : worldId === "ember-forge"
+      : worldId === "astral-observatory"
         ? [
             {
               id: "base",
@@ -89,47 +81,74 @@ const tiers = computed<TierPolygon[]>(() => {
             },
             {
               id: "mid",
-              cx: 29.5,
-              rx: 24,
-              ry: 12,
-              cy: 16 + stepH - 1,
+              cx: 35.5,
+              rx: 24.5,
+              ry: 12.2,
+              cy: 16 + stepH - 1.5,
               depth: stepH,
             },
             {
               id: "cap",
-              cx: 27.5,
-              rx: 17,
-              ry: 8.5,
-              cy: 16 - 1.5,
+              cx: 38.5,
+              rx: 18,
+              ry: 9,
+              cy: 16 - 2.5,
               depth: stepH,
             },
           ]
-        : [
-            {
-              id: "base",
-              cx: 32,
-              rx: 31,
-              ry: 15.2,
-              cy: 16 + stepH * 2,
-              depth: baseDepth,
-            },
-            {
-              id: "mid",
-              cx: 32,
-              rx: 24,
-              ry: 12,
-              cy: 16 + stepH,
-              depth: stepH,
-            },
-            {
-              id: "cap",
-              cx: 32,
-              rx: 16.5,
-              ry: 8.25,
-              cy: 16,
-              depth: stepH,
-            },
-          ];
+        : worldId === "ember-forge"
+          ? [
+              {
+                id: "base",
+                cx: 32,
+                rx: 31,
+                ry: 15.2,
+                cy: 16 + stepH * 2,
+                depth: baseDepth,
+              },
+              {
+                id: "mid",
+                cx: 29.5,
+                rx: 24,
+                ry: 12,
+                cy: 16 + stepH - 1,
+                depth: stepH,
+              },
+              {
+                id: "cap",
+                cx: 27.5,
+                rx: 17,
+                ry: 8.5,
+                cy: 16 - 1.5,
+                depth: stepH,
+              },
+            ]
+          : [
+              {
+                id: "base",
+                cx: 32,
+                rx: 31,
+                ry: 15.2,
+                cy: 16 + stepH * 2,
+                depth: baseDepth,
+              },
+              {
+                id: "mid",
+                cx: 32,
+                rx: 24,
+                ry: 12,
+                cy: 16 + stepH,
+                depth: stepH,
+              },
+              {
+                id: "cap",
+                cx: 32,
+                rx: 16.5,
+                ry: 8.25,
+                cy: 16,
+                depth: stepH,
+              },
+            ];
 
   return specs.map((spec, idx) => {
     const { cx, rx, ry, cy, depth } = spec;

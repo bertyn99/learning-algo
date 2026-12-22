@@ -91,3 +91,9 @@ Theme colors are mapped in `app/app.config.ts` (`primary: 'mint'`, `secondary: '
 - Use `<UButton color="primary">` for primary Seafoam Mint actions.
 - Use `<UButton color="secondary">` for Arcane Violet secondary actions.
 - Use `.stone-card` (`#181D2E` background, `#252E4C` border) for carved stone panels and `.stone-chip` for tactile command keys.
+
+### Viewport Camera Pill (`GameViewport.vue`)
+
+- **Compact 3-Icon Layout:** `↺  🔍  ↻` (`data-testid="camera-rotate-pill"`), plus the overview/follow-cam toggle only on large boards (`gridWidth >= 14 || gridHeight >= 10`).
+- **Origin-Aware Zoom Popover:** Clicking the center loupe opens a centered popover (`origin-bottom`) with `75% / 100% / 125% / 150% / 200% / 250%` presets, `±25%` step buttons, a 1:1 drag-scrub handle on the `%` readout (with rubber-banding past bounds and tap-to-reset to `100%`), and a contextual angle reset button (`90° → 0°`) shown only when rotated.
+- **Active State & Accessibility:** The loupe highlights in `--world-accent` with a subtle status dot when zoom ≠ `100%` or rotation ≠ `0°`; tooltips/`aria-label`s expose exact angle and zoom. Respects `prefers-reduced-motion` (`motion-reduce:transition-none`).
