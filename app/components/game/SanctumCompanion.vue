@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { NearMissHint } from "#shared/engine/nearMiss";
 import type { FailReason } from "#shared/engine/vm";
+import { getDdaPolicy } from "#shared/engine/dda";
 import { computed, ref, watch } from "vue";
 import { useGameEngine } from "~/composables/useGameEngine";
 import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
@@ -62,6 +63,8 @@ const FR_FALLBACK: Record<string, string> = {
   "nearMiss.failWrongState": "{lit}/{required} balises dans le bon état (étape {step})",
   "nearMiss.failWrongSpeech": "Parole incorrecte à l'étape {step}",
   "nearMiss.failLimit": "Limite atteinte à l'étape {step}",
+  "blackBox.ruleHidden":
+    "Règle masquée — observez le Bot Fantôme (Écho A/B), puis Sondez librement avant de valider.",
 };
 
 const store = useGameStore();
@@ -75,12 +78,22 @@ const isManualHintRevealed = ref(false);
 const hintIndex = ref(0);
 
 const level = computed(() => store.currentLevel);
-const levelDescription = computed(() => localize(level.value?.description));
+const ddaPolicy = computed(() => getDdaPolicy(level.value));
+const isDescriptionHidden = computed(() => {
+  if (!level.value?.blackBox?.hideDescription) return false;
+  const threshold = ddaPolicy.value.unveilDescriptionThreshold;
+  return threshold === null || store.consecutiveFails < threshold;
+});
+const levelDescription = computed(() =>
+  isDescriptionHidden.value ? tLabel("blackBox.ruleHidden") : localize(level.value?.description),
+);
 const levelHints = computed(() => level.value?.hints ?? []);
 
 const failReason = computed<FailReason | undefined>(() => store.lastRunResult?.failReason);
 const isDdaAdviceMode = computed<boolean>(
-  () => (store.consecutiveFails >= 2 || isManualHintRevealed.value) && store.status !== "WIN",
+  () =>
+    (store.consecutiveFails >= ddaPolicy.value.revealHintThreshold || isManualHintRevealed.value) &&
+    store.status !== "WIN",
 );
 
 watch(
@@ -130,7 +143,11 @@ const isBubbleOpen = computed<boolean>(() => {
   if (isDismissedForOutcome.value) {
     return false;
   }
-  return store.status === "FAIL" || store.status === "WIN" || store.consecutiveFails >= 2;
+  return (
+    store.status === "FAIL" ||
+    store.status === "WIN" ||
+    store.consecutiveFails >= ddaPolicy.value.revealHintThreshold
+  );
 });
 
 const failExplanation = computed<string>(() => {
@@ -240,7 +257,9 @@ const avatarRingClass = computed<string>(() => {
 const hasUnreadAttention = computed<boolean>(
   () =>
     !isBubbleOpen.value &&
-    (store.status === "WIN" || store.status === "FAIL" || store.consecutiveFails >= 2),
+    (store.status === "WIN" ||
+      store.status === "FAIL" ||
+      store.consecutiveFails >= ddaPolicy.value.revealHintThreshold),
 );
 
 function toggleBubble(): void {

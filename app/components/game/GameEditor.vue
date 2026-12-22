@@ -484,9 +484,7 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
           <div
             class="px-2 py-0.5 rounded-md bg-[#0E111B] border text-xs font-mono font-bold tabular-nums transition-colors"
             :class="
-              canAddMore
-                ? 'border-mint-300/30 text-mint-300'
-                : 'border-amber-400/40 text-amber-400'
+              canAddMore ? 'border-mint-300/30 text-mint-300' : 'border-amber-400/40 text-amber-400'
             "
           >
             {{ commandCount }}<span class="text-stone-500 font-normal">/</span>{{ maxCommands }}

@@ -84,6 +84,29 @@ export const WhisperTargetSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("oracle_expected") }),
 ]);
 
+export const ProbeKindSchema = z.enum(["numeric_hi_lo", "threshold_test", "word_hint"]);
+
+export const BlackBoxModeSchema = z.enum(["reverse_replay", "veiled_sanctum", "echo_probe"]);
+
+export const VeiledFeatureSchema = z.enum([
+  "switch_links",
+  "tile_values",
+  "thresholds",
+  "sensor_runes",
+]);
+
+export const BlackBoxConfigSchema = z.object({
+  mode: BlackBoxModeSchema,
+  /** When true, hides written objective text until DDA safety threshold is reached */
+  hideDescription: z.boolean().default(false),
+  /** Semantic board elements veiled until observed via free Probe runs */
+  veiledFeatures: z.array(VeiledFeatureSchema).default([]),
+  /** Oracle case IDs shown as free Ghost Replays / Probe targets (remaining cases stay hidden) */
+  visibleEchoIds: z.array(z.string().min(1)).default([]),
+  /** Allows toggling static end-state preview on visible Echoes */
+  showTargetPreview: z.boolean().default(true),
+});
+
 export const TileThresholdSchema = z.object({
   slot: NumberCrystalSchema.default("A"),
   minVar: z.number().int().min(1),
@@ -111,8 +134,10 @@ export const TileSchema = z
     whisperTarget: WhisperTargetSchema.optional(),
     /** When true, a wrong SAY at the gate immediately fails with WRONG_SPEECH */
     strictGate: z.boolean().default(true),
-    /** When true (M2 Binary Vault), numeric SAY updates sensorWord to "plus" | "moins" | "ok" */
+    /** When true (M2 Binary Vault / Echo Probe), SAY updates sensorWord without failing */
     probeMode: z.boolean().default(false),
+    /** Optional probe response strategy; defaults to "numeric_hi_lo" for M2 compatibility */
+    probeKind: ProbeKindSchema.optional(),
     /** Renders translucent cutaway arch when floor=1 sits above a walkable floor=0 tile */
     cutaway: z.boolean().optional(),
     /** Non-walkable architectural ruin block placed solely for world silhouette & visual depth */
@@ -304,6 +329,8 @@ export const LevelSchema = z.object({
   sampleSolutions: z.array(SampleSolutionSchema).default([]),
   antiHardcodeProgram: LevelProgramSchema.optional(),
   hints: z.array(LocalizedTextSchema).optional(),
+  /** Optional Reverse / Black-Box mode configuration (used by Daily Ruin Trial & admin builder) */
+  blackBox: BlackBoxConfigSchema.optional(),
 });
 
 export const LevelsSchema = z.array(LevelSchema);
@@ -315,6 +342,10 @@ export type TopologyArchetype = z.infer<typeof TopologyArchetypeSchema>;
 export type Topology = z.infer<typeof TopologySchema>;
 export type TileType = z.infer<typeof TileTypeSchema>;
 export type WhisperTarget = z.infer<typeof WhisperTargetSchema>;
+export type ProbeKind = z.infer<typeof ProbeKindSchema>;
+export type BlackBoxMode = z.infer<typeof BlackBoxModeSchema>;
+export type VeiledFeature = z.infer<typeof VeiledFeatureSchema>;
+export type BlackBoxConfig = z.infer<typeof BlackBoxConfigSchema>;
 export type TileThreshold = z.infer<typeof TileThresholdSchema>;
 export type Tile = z.infer<typeof TileSchema>;
 export type Position = z.infer<typeof PositionSchema>;

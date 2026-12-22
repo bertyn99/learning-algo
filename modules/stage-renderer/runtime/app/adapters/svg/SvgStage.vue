@@ -18,6 +18,10 @@ const props = withDefaults(defineProps<StageProps>(), {
   oracleState: null,
   cosmeticAccent: null,
   showCrown: false,
+  ghostRobot: null,
+  ghostLitLampIds: () => [],
+  veiledFeatures: () => [],
+  revealedTileKeys: () => [],
 });
 
 const emit = defineEmits<StageEvents>();

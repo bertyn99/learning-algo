@@ -41,9 +41,9 @@ learning-algo/
 ├── shared/                              # 100% Pure TS (0 Vue/DOM/Node deps) — Browser + Vitest + CF Workers
 │   ├── schemas/                         # Zod v4 Single Source of Truth (app/types/game.ts re-exports z.infer)
 │   │   ├── world.zod.ts                 # WorldDefinition, RuinPalette, RuneFamily, SkillAtom
-│   │   ├── level.zod.ts                 # Level, Tile (sensorRune vs linkRune), ProgramBlock (getter recursion),
-│   │   │                                # LocalizedText, proc1/starterProgram/sampleSolution, sealRule, legacy migrations
-│   │   ├── progress.zod.ts              # Versioned Save v1 (z.partialRecord), streaks, chests, cosmetics
+│   │   ├── level.zod.ts                 # Level, Tile (sensorRune vs linkRune, probeKind), ProgramBlock (getter recursion),
+│   │   │                                # LocalizedText, proc1/starterProgram/sampleSolution, sealRule, blackBox config
+│   │   ├── progress.zod.ts              # Versioned Save v1 (z.partialRecord), streaks, chests, cosmetics, dailySalt/dailyHistory
 │   │   └── telemetry.zod.ts             # Day-1 events (level_start, level_fail, level_complete)
 │   ├── ports/                           # Hexagonal Port Contracts (interfaces only, 0 vendor imports)
 │   │   ├── stage.port.ts                # StagePort props/events (pure simulation state; builder overlay separate)
@@ -57,8 +57,8 @@ learning-algo/
 │       ├── scoring.ts                   # Blocks/Steps/Time scoring -> 1-3★, Rank S/A/B/C + curated Big-O Seal eval
 │       ├── levelValidator.ts            # Shared schema, visibility, backdrop, BFS reachability & solution validator
 │       ├── codegen.ts                   # AST -> { code, lineToBlockId } (FR/EN Pseudocode / Python / JS)
-│       ├── rng.ts                       # Owned pinned PRNG (SplitMix64) for deterministic Daily Ruin Trial
-│       └── generator.ts                 # Phase 4 constrained procedural Daily Ruin generator + BFS validation
+│       ├── dda.ts                       # Pure getDdaPolicy(level) (2/2/2 campaign; 2/3/3/4 Black-Box)
+│       └── daily.ts                     # SplitMix64 PRNG, toLocalDateKey, weighted 7-day decay roll & 3 Black-Box templates
 │
 ├── modules/                             # Nuxt 4 Local Port Modules (auto-registered via nuxt/kit)
 │   ├── stage-renderer/                  # Registers <LogicBotStage /> (driver: 'svg' | 'pixi')
@@ -79,14 +79,15 @@ learning-algo/
 │
 ├── app/                                 # Clean Domain Folders (no layers/1..4 fragmentation)
 │   ├── components/
-│   │   ├── stage/                       # IsometricTile, IsometricRobot (Sprite Bot), builder overlay
-│   │   ├── editor/                      # Rune-carved Block Editor, ProgramBlock, Live Code Drawer
-│   │   ├── campaign/                    # /worlds Winding Ruin Trail, Milestone Chests, Victory Slab
-│   │   └── builder/                     # Level Builder inspector, AdminLevelPanel (env-gated), JSON modal
+│   │   ├── game/                        # GameViewport (VueUse zoom/resize), GameEditor, GameControls, BlackBoxBar, SanctumCompanion
+│   │   └── builder/                     # Level Builder inspector, AdminLevelPanel (env-gated + Daily previewer), JSON modal
 │   ├── composables/                     # useGameEngine (Facade), useLevelManager, useLevelBuilder, useLocalize
-│   ├── stores/                          # game.ts (AST + TraceFrame cursor + Undo/Redo), progress.ts
-│   ├── data/                            # 4 Ruin World packs + worlds.ts themes
-│   ├── pages/                           # index.vue, worlds.vue, play.vue, builder.vue
+│   │   └── game/                        # useGhostReplay (read-only computed refs, useTimeoutFn, traceCache),
+│   │                                    # useProgramDrafts (structuredClone + 7-day daily draft pruning), useExecution
+│   ├── stores/                          # game.ts (explicit sessionMode, upsertLevel, AST + TraceFrame cursor + Undo/Redo),
+│   │                                    # progress.ts (ensureDailySalt, recordDailyCompletion, finalizeCompletion, persistAndSync)
+│   ├── data/                            # 7 Ruin World packs (40 campaign levels) + worlds.ts themes
+│   ├── pages/                           # index.vue, worlds.vue (computed daily roll), play.vue (normal + fullscreen BlackBoxBar), builder.vue
 │   └── types/game.ts                    # Thin re-exports from #shared/schemas/*
 │
 ├── tests/

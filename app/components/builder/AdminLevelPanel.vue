@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import type { DailyRollResult } from "#shared/engine/daily";
 import type { LevelValidationReport } from "#shared/engine/levelValidator";
 import type { Level } from "#shared/schemas/level.zod";
-import { computed, ref } from "vue";
+import { generateDailyTrial, toLocalDateKey } from "#shared/engine/daily";
+import { computed, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useLocalize } from "~/composables/useLocalize";
 import { WORLD_LIST } from "~/data/worlds";
@@ -21,7 +23,35 @@ const { locale } = useI18n();
 const { localize } = useLocalize();
 
 const isEn = computed(() => locale.value.startsWith("en"));
-const selectedId = ref<number>(props.levels[0]?.id ?? props.currentLevelId);
+const selectedId = shallowRef<number>(props.levels[0]?.id ?? props.currentLevelId);
+
+// Daily / Black-Box admin previewer (env-gated with AdminLevelPanel)
+const dailyDate = shallowRef<string>(toLocalDateKey());
+const dailySalt = shallowRef<string>("admin-preview");
+const dailyRoll = shallowRef<DailyRollResult | null>(null);
+
+watch(
+  () => props.currentLevelId,
+  (id) => {
+    if (props.levels.some((l) => l.id === id)) {
+      selectedId.value = id;
+    }
+    if (id < 900) {
+      dailyRoll.value = null;
+    }
+  },
+);
+
+function handleLoadDailyPreview() {
+  const { level, roll } = generateDailyTrial(dailyDate.value, dailySalt.value || "default");
+  dailyRoll.value = roll;
+  emit("select-level", level);
+}
+
+function handleRerollSalt() {
+  dailySalt.value = `salt-${Math.random().toString(36).slice(2, 8)}`;
+  handleLoadDailyPreview();
+}
 
 const levelsByWorld = computed(() => {
   return WORLD_LIST.map((world) => ({
@@ -205,7 +235,7 @@ const warningCount = computed(
           {{ seal.kind }}
           <template v-if="seal.maxCommands !== undefined"> ≤{{ seal.maxCommands }}b</template>
           <template v-if="seal.maxSteps !== undefined"> ≤{{ seal.maxSteps }}s</template>
-          <template v-if="seal.bigOBadge"> {{ seal.bigOBadge }}</template>
+          <template v-if="seal.bigOBadge"> · {{ seal.bigOBadge }}</template>
         </span>
       </div>
 
@@ -267,5 +297,58 @@ const warningCount = computed(
         </div>
       </div>
     </template>
+
+    <!-- Admin Daily / Black-Box Previewer -->
+    <div class="pt-2 border-t border-[#252E4C] space-y-2" data-testid="admin-daily-previewer">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] font-display font-bold uppercase tracking-wider text-violet-300">
+          {{ isEn ? "Daily · Black-Box Preview" : "Daily · Aperçu Boîte Noire" }}
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <input
+          v-model="dailyDate"
+          type="date"
+          class="flex-1 min-w-0 bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-[10px] font-mono text-stone-100"
+        />
+        <input
+          v-model="dailySalt"
+          type="text"
+          placeholder="salt"
+          class="w-24 bg-[#0E111B] border border-[#252E4C] rounded px-2 py-1 text-[10px] font-mono text-stone-100"
+        />
+        <UButton
+          icon="i-ph-shuffle-bold"
+          size="xs"
+          variant="outline"
+          color="neutral"
+          class="border-[#252E4C] bg-[#0E111B] text-stone-200 cursor-pointer shrink-0"
+          :title="isEn ? 'Random salt' : 'Seed aléatoire'"
+          @click="handleRerollSalt"
+        />
+        <UButton
+          size="xs"
+          class="bg-violet-400 hover:bg-violet-300 text-[#0E111B] font-display font-bold uppercase cursor-pointer shrink-0"
+          data-testid="admin-load-daily-btn"
+          @click="handleLoadDailyPreview"
+        >
+          {{ isEn ? "Load" : "Voir" }}
+        </UButton>
+      </div>
+      <div v-if="dailyRoll" class="flex flex-wrap gap-1 text-[9px] font-mono">
+        <span
+          v-for="w in dailyRoll.weights"
+          :key="w.mode"
+          class="px-1.5 py-0.5 rounded border"
+          :class="
+            w.mode === dailyRoll.mode
+              ? 'border-violet-300 bg-violet-400/20 text-violet-100 font-bold'
+              : 'border-[#252E4C] bg-[#0E111B] text-stone-400'
+          "
+        >
+          {{ w.mode }}: {{ Math.round(w.probability * 100) }}%
+        </span>
+      </div>
+    </div>
   </div>
 </template>

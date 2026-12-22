@@ -7,10 +7,13 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { getAchievementById } from "#shared/engine/achievements";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
+import { generateDailyTrial, toLocalDateKey } from "#shared/engine/daily";
+import { getDdaPolicy } from "#shared/engine/dda";
 import { COSMETIC_CATALOG } from "#shared/engine/milestones";
 import { computeMusicIntensity } from "#shared/engine/musicIntensity";
 import AchievementsButton from "~/components/game/AchievementsButton.vue";
 import AudioControlButton from "~/components/game/AudioControlButton.vue";
+import BlackBoxBar from "~/components/game/BlackBoxBar.vue";
 import CloudProfileButton from "~/components/game/CloudProfileButton.vue";
 import LiveCodeDrawer from "~/components/game/LiveCodeDrawer.vue";
 import MemoryCrystalHud from "~/components/game/MemoryCrystalHud.vue";
@@ -19,6 +22,7 @@ import SanctumCompanion from "~/components/game/SanctumCompanion.vue";
 import TimeTravelBar from "~/components/game/TimeTravelBar.vue";
 import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
 import { useGameShortcuts } from "~/composables/game/useGameShortcuts";
+import { useGhostReplay } from "~/composables/game/useGhostReplay";
 import { useProgramDrafts } from "~/composables/game/useProgramDrafts";
 import { useAudioSettings } from "~/composables/useAudioSettings";
 import { useGameEngine } from "~/composables/useGameEngine";
@@ -34,7 +38,10 @@ const route = useRoute();
 const router = useRouter();
 const { locale, t } = useI18n();
 const { localize } = useLocalize();
-const { loadDraft, saveDraft } = useProgramDrafts();
+const { loadDraft, saveDraft, loadDraftByKey, saveDraftByKey } = useProgramDrafts();
+const ghost = useGhostReplay();
+const isDailyRoute = computed(() => route.query.mode === "daily");
+const ddaPolicy = computed(() => getDdaPolicy(store.currentLevel));
 const audioSettings = useAudioSettings();
 const toast = useToast();
 
@@ -88,6 +95,9 @@ watch(
     isDebuggerExpanded.value = false;
     isDockCollapsed.value = false;
     stageZoom.value = 1;
+    ghost.stopGhost();
+    ghost.clearObservations();
+    restoreDraftForCurrentLevel();
   },
 );
 
@@ -252,8 +262,37 @@ const hasEternalCrown = computed<boolean>(
   () => progressStore.saveData.equippedCosmetics?.crown === "crown-eternal",
 );
 
+function handlePlayEcho(echoId: string | undefined): void {
+  if (!store.currentLevel) return;
+  ghost.startGhostReplay(store.currentLevel, echoId);
+}
+
+function handlePreviewEcho(echoId: string | undefined): void {
+  if (!store.currentLevel) return;
+  ghost.toggleTargetPreview(store.currentLevel, echoId);
+}
+
+function handleFreeProbe(echoId: string | undefined): void {
+  const level = store.currentLevel;
+  if (!level || store.program.length === 0) return;
+  const echoObj = level.oracleCases?.find((c) => c.id === echoId);
+  const echoLabel = echoObj ? localize(echoObj.label).replace(/ \(.*\)$/, "") : "Base";
+  const res = ghost.runFreeProbe({
+    level,
+    main: store.program,
+    proc1: store.proc1,
+    echoCaseId: echoId,
+    echoLabel,
+  });
+  store.recordProbeDiscovery(res.revealedKeys);
+}
+
 const ddaHighlightGlyph = computed<RuneGlyph | null>(() => {
-  if (store.consecutiveFails < 2 || store.status === "WIN" || !store.currentLevel) {
+  if (
+    store.consecutiveFails < ddaPolicy.value.highlightGlyphThreshold ||
+    store.status === "WIN" ||
+    !store.currentLevel
+  ) {
     return null;
   }
   const underRobot = store.currentLevel.layout.find(
@@ -273,7 +312,10 @@ const ddaHighlightGlyph = computed<RuneGlyph | null>(() => {
 watch(
   () => [store.status, store.consecutiveFails] as const,
   ([status, fails]) => {
-    if (status === "FAIL" && fails >= 2) {
+    if (status === "RUNNING") {
+      ghost.stopGhost();
+    }
+    if (status === "FAIL" && fails >= ddaPolicy.value.debuggerThreshold) {
       if (store.traceFrames.length > 0 && store.traceCursor < 0) {
         store.applyTraceFrame(store.traceFrames.length - 1);
       }
@@ -322,7 +364,10 @@ function restoreDraftForCurrentLevel(): void {
   if (!import.meta.client || route.query.custom === "1") {
     return;
   }
-  const draft = loadDraft(store.currentLevelId);
+  const draft =
+    store.sessionMode === "daily" && store.dailyDateKey
+      ? loadDraftByKey(`daily:${store.dailyDateKey}`)
+      : loadDraft(store.currentLevelId);
   if (!draft) {
     return;
   }
@@ -337,7 +382,7 @@ function resolveLevelIdFromQuery(raw: unknown): number {
   return store.levels.some((l) => l.id === parsed) ? parsed : 1;
 }
 
-if (route.query.custom !== "1") {
+if (route.query.custom !== "1" && !isDailyRoute.value) {
   const initialLevelId = resolveLevelIdFromQuery(route.query.level);
   engine.loadLevel(initialLevelId);
 }
@@ -345,7 +390,7 @@ if (route.query.custom !== "1") {
 watch(
   () => route.query.level,
   (rawLevel) => {
-    if (route.query.custom === "1") {
+    if (route.query.custom === "1" || isDailyRoute.value) {
       return;
     }
     const targetLevel = resolveLevelIdFromQuery(rawLevel);
@@ -358,7 +403,7 @@ watch(
 watch(
   () => store.currentLevelId,
   (id) => {
-    if (!import.meta.client || route.query.custom === "1" || id >= 90) {
+    if (!import.meta.client || route.query.custom === "1" || isDailyRoute.value || id >= 90) {
       return;
     }
     if (String(route.query.level ?? "") !== String(id)) {
@@ -367,9 +412,40 @@ watch(
   },
 );
 
-onMounted(() => {
+function loadDailySession(): void {
+  const dateKey =
+    typeof route.query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(route.query.date)
+      ? route.query.date
+      : toLocalDateKey();
+  const salt = progressStore.ensureDailySalt();
+  const { level: dailyLevel } = generateDailyTrial(dateKey, salt);
+  ghost.clearObservations();
+  store.loadDailyLevel(dailyLevel, dateKey);
+  audioSettings.setBiomeAmbient(theme.value.id);
+}
+
+watch(
+  () => [route.query.mode, route.query.date] as const,
+  ([mode, date], [prevMode, prevDate]) => {
+    if (!import.meta.client || (mode === prevMode && date === prevDate)) {
+      return;
+    }
+    if (mode === "daily") {
+      loadDailySession();
+    } else if (route.query.custom !== "1") {
+      engine.loadLevel(resolveLevelIdFromQuery(route.query.level));
+      audioSettings.setBiomeAmbient(theme.value.id);
+    }
+  },
+);
+
+onMounted(async () => {
   audioSettings.init();
-  void progressStore.load();
+  await progressStore.load();
+  if (isDailyRoute.value && import.meta.client) {
+    loadDailySession();
+    return;
+  }
   if (route.query.custom === "1" && import.meta.client) {
     const raw = localStorage.getItem("logicbot_custom_level");
     if (raw) {
@@ -391,28 +467,41 @@ onMounted(() => {
 });
 
 watch(
-  () => store.levelLoadedAt,
-  () => {
-    restoreDraftForCurrentLevel();
-  },
-);
-
-watch(
   [() => store.program, () => store.proc1],
   ([program, proc1]) => {
     if (!import.meta.client || isRestoringDraft || route.query.custom === "1") {
       return;
     }
-    saveDraft(store.currentLevelId, program, proc1);
+    if (store.sessionMode === "daily" && store.dailyDateKey) {
+      saveDraftByKey(`daily:${store.dailyDateKey}`, program, proc1);
+    } else {
+      saveDraft(store.currentLevelId, program, proc1);
+    }
   },
   { deep: true },
 );
 
-const pageTitle = computed(() =>
-  locale.value.startsWith("en")
+const sessionBadgeLabel = computed(() => {
+  if (store.sessionMode === "daily") {
+    return t("blackBox.dailyBadge");
+  }
+  if (store.sessionMode === "custom") {
+    return t("blackBox.customBadge");
+  }
+  return `LVL ${store.currentLevelId}/${store.campaignLevels.length}`;
+});
+
+const pageTitle = computed(() => {
+  if (store.sessionMode === "daily") {
+    return t("blackBox.dailyTitle");
+  }
+  if (store.sessionMode === "custom") {
+    return t("blackBox.customTitle");
+  }
+  return locale.value.startsWith("en")
     ? `Level ${store.currentLevelId} - Algorune`
-    : `Niveau ${store.currentLevelId} - Algorune`,
-);
+    : `Niveau ${store.currentLevelId} - Algorune`;
+});
 
 useHead({
   title: pageTitle,
@@ -466,11 +555,7 @@ useHead({
             v-if="store.currentLevel"
             class="text-[10px] font-mono font-bold text-stone-300 uppercase tracking-wider bg-[#0E111B] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums shrink-0 max-sm:hidden"
           >
-            {{
-              store.currentLevel.id >= 90
-                ? "CUSTOM"
-                : `LVL ${store.currentLevel.id}/${store.campaignLevels.length}`
-            }}
+            {{ sessionBadgeLabel }}
           </span>
 
           <span
@@ -553,8 +638,21 @@ useHead({
       <main class="relative z-10 flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         <!-- Left: Unboxed Hero Sanctum Canvas -->
         <section
-          class="relative flex-1 min-w-0 min-h-[28vh] lg:min-h-0 flex items-center justify-center p-2.5 sm:p-4"
+          class="relative flex-1 min-w-0 min-h-[28vh] lg:min-h-0 flex flex-col gap-2 items-center justify-center p-2.5 sm:p-4"
         >
+          <BlackBoxBar
+            v-if="store.currentLevel?.blackBox"
+            :level="store.currentLevel"
+            :consecutive-fails="store.consecutiveFails"
+            :is-ghost-playing="ghost.isGhostPlaying.value"
+            :is-preview-active="ghost.isPreviewActive.value"
+            :ghost-active-echo-id="ghost.ghostActiveEchoId.value"
+            :observations="ghost.probeObservations.value"
+            :can-probe="store.canExecute"
+            @play-echo="handlePlayEcho"
+            @preview-echo="handlePreviewEcho"
+            @probe="handleFreeProbe"
+          />
           <LogicBotStage
             :level="store.currentLevel"
             :robot="store.robot"
@@ -572,6 +670,10 @@ useHead({
             :oracle-state="store.oracleState"
             :cosmetic-accent="equippedCosmeticAccent"
             :show-crown="hasEternalCrown"
+            :ghost-robot="ghost.ghostRobot.value"
+            :ghost-lit-lamp-ids="ghost.ghostLitLampIds.value"
+            :veiled-features="store.currentLevel?.blackBox?.veiledFeatures ?? []"
+            :revealed-tile-keys="store.revealedTileKeys"
             v-model:zoom="stageZoom"
             class="w-full h-full"
           />
@@ -719,6 +821,10 @@ useHead({
           :oracle-state="store.oracleState"
           :cosmetic-accent="equippedCosmeticAccent"
           :show-crown="hasEternalCrown"
+          :ghost-robot="ghost.ghostRobot.value"
+          :ghost-lit-lamp-ids="ghost.ghostLitLampIds.value"
+          :veiled-features="store.currentLevel?.blackBox?.veiledFeatures ?? []"
+          :revealed-tile-keys="store.revealedTileKeys"
           v-model:zoom="stageZoom"
         />
       </div>
@@ -766,11 +872,7 @@ useHead({
         <span
           class="text-[10px] font-mono font-bold text-stone-300 bg-[#181D2E] px-1.5 py-0.5 rounded-md border border-[#252E4C] tabular-nums"
         >
-          {{
-            store.currentLevel.id >= 90
-              ? "CUSTOM"
-              : `LVL ${store.currentLevel.id} / ${store.campaignLevels.length}`
-          }}
+          {{ sessionBadgeLabel }}
         </span>
 
         <!-- Live Beacon Pips -->
@@ -789,6 +891,25 @@ useHead({
             ◆ {{ store.litLampIds.length }}/{{ beaconPips.length }}
           </span>
         </div>
+      </div>
+
+      <!-- Fullscreen Black-Box Bar (compact floating strip below zone plaque) -->
+      <div
+        v-if="store.currentLevel?.blackBox"
+        class="absolute top-14 left-3 right-3 sm:left-4 sm:right-auto sm:max-w-lg z-20"
+      >
+        <BlackBoxBar
+          :level="store.currentLevel"
+          :consecutive-fails="store.consecutiveFails"
+          :is-ghost-playing="ghost.isGhostPlaying.value"
+          :is-preview-active="ghost.isPreviewActive.value"
+          :ghost-active-echo-id="ghost.ghostActiveEchoId.value"
+          :observations="ghost.probeObservations.value"
+          :can-probe="store.canExecute"
+          @play-echo="handlePlayEcho"
+          @preview-echo="handlePreviewEcho"
+          @probe="handleFreeProbe"
+        />
       </div>
 
       <!-- Top-Right Utility Strip -->

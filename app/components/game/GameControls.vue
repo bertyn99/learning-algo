@@ -36,6 +36,8 @@ const FR_FALLBACK: Record<string, string> = {
   "common.execute": "Exécuter",
   "common.reset": "Réinitialiser",
   "common.next": "Suivant",
+  "blackBox.dailyBadge": "DÉFI",
+  "blackBox.customBadge": "CUSTOM",
 };
 
 const { t: tLabel } = useSafeI18n(FR_FALLBACK);
@@ -144,7 +146,13 @@ function handleNextLevel() {
           <div
             class="text-[10px] font-mono font-bold text-stone-300 uppercase tracking-widest bg-[#0E111B] px-2 py-0.5 rounded-md border border-[#252E4C] tabular-nums"
           >
-            {{ level.id >= 90 ? "CUSTOM" : `LVL ${level.id} / ${store.campaignLevels.length}` }}
+            {{
+              store.sessionMode === "daily"
+                ? tLabel("blackBox.dailyBadge")
+                : store.sessionMode === "custom"
+                  ? tLabel("blackBox.customBadge")
+                  : `LVL ${level.id} / ${store.campaignLevels.length}`
+            }}
           </div>
         </div>
       </div>

@@ -1,9 +1,27 @@
 import type { ProgramBlock } from "#shared/schemas/level.zod";
 import { useDebounceFn } from "@vueuse/core";
+import { toRaw } from "vue";
 import { z } from "zod";
 import { ProgramBlockSchema } from "#shared/schemas/level.zod";
 
 const DRAFTS_STORAGE_KEY = "algorune_program_drafts_v1";
+const MAX_DAILY_DRAFTS = 7;
+
+function cloneBlocks(blocks: ProgramBlock[]): ProgramBlock[] {
+  return structuredClone(toRaw(blocks));
+}
+
+function pruneOldDailyDrafts(drafts: DraftMap): void {
+  const dailyKeys = Object.keys(drafts)
+    .filter((k) => /^daily:\d{4}-\d{2}-\d{2}$/.test(k))
+    .sort();
+  while (dailyKeys.length > MAX_DAILY_DRAFTS) {
+    const oldest = dailyKeys.shift();
+    if (oldest) {
+      delete drafts[oldest];
+    }
+  }
+}
 
 const DraftEntrySchema = z.object({
   program: z.array(ProgramBlockSchema),
@@ -76,18 +94,49 @@ export function useProgramDrafts() {
       delete drafts[String(levelId)];
     } else {
       drafts[String(levelId)] = {
-        program: JSON.parse(JSON.stringify(program)) as ProgramBlock[],
-        proc1: JSON.parse(JSON.stringify(proc1)) as ProgramBlock[],
+        program: cloneBlocks(program),
+        proc1: cloneBlocks(proc1),
       };
     }
     writeAllDrafts(drafts);
   };
 
+  const loadDraftByKey = (
+    draftKey: string,
+  ): { program: ProgramBlock[]; proc1: ProgramBlock[] } | null => {
+    const drafts = readAllDrafts();
+    return drafts[draftKey] ?? null;
+  };
+
+  const saveDraftByKeyImmediate = (
+    draftKey: string,
+    program: ProgramBlock[],
+    proc1: ProgramBlock[],
+  ): void => {
+    const drafts = readAllDrafts();
+    if (program.length === 0 && proc1.length === 0) {
+      delete drafts[draftKey];
+    } else {
+      drafts[draftKey] = {
+        program: cloneBlocks(program),
+        proc1: cloneBlocks(proc1),
+      };
+      if (draftKey.startsWith("daily:")) {
+        pruneOldDailyDrafts(drafts);
+      }
+    }
+    writeAllDrafts(drafts);
+  };
+
   const saveDraft = useDebounceFn(saveDraftImmediate, 200);
+  const saveDraftByKey = useDebounceFn(saveDraftByKeyImmediate, 200);
 
   return {
     loadDraft,
     saveDraft,
     saveDraftImmediate,
+    loadDraftByKey,
+    saveDraftByKey,
+    saveDraftByKeyImmediate,
   };
 }

@@ -161,6 +161,27 @@ const SOUND_PROFILES: Record<SoundId, ToneProfile> = {
     waveform: "sine",
     gainScale: 0.8,
   },
+  probe_ping: {
+    frequencies: [587.33, 880],
+    durationSec: 0.075,
+    stepGapSec: 0.03,
+    waveform: "sine",
+    gainScale: 0.55,
+  },
+  probe_reveal: {
+    frequencies: [523.25, 783.99, 1046.5],
+    durationSec: 0.11,
+    stepGapSec: 0.045,
+    waveform: "triangle",
+    gainScale: 0.65,
+  },
+  ghost_step: {
+    frequencies: [392],
+    durationSec: 0.04,
+    stepGapSec: 0,
+    waveform: "sine",
+    gainScale: 0.28,
+  },
   badge: {
     frequencies: [523.25, 659.25, 783.99, 1046.5, 1318.5],
     durationSec: 0.13,

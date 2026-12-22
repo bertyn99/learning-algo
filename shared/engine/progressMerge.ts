@@ -1,5 +1,10 @@
 import type { BigOSeal } from "../schemas/level.zod";
-import type { LevelProgress, ProgressSave, WorldProgress } from "../schemas/progress.zod";
+import type {
+  DailyHistoryEntry,
+  LevelProgress,
+  ProgressSave,
+  WorldProgress,
+} from "../schemas/progress.zod";
 import type { WorldId } from "../schemas/world.zod";
 import { CURRENT_SAVE_VERSION } from "../schemas/progress.zod";
 import { evaluateAchievements, mergeAchievements } from "./achievements";
@@ -42,9 +47,24 @@ function mergeLevelProgress(a: LevelProgress, b: LevelProgress): LevelProgress {
   };
 }
 
+function mergeDailyEntry(a: DailyHistoryEntry, b: DailyHistoryEntry): DailyHistoryEntry {
+  const bestSeal = pickBetterBigOSeal(a.sealEarned, b.sealEarned);
+  return {
+    mode: a.mode,
+    stars: Math.max(a.stars, b.stars) as 1 | 2 | 3,
+    score: Math.max(a.score, b.score),
+    commands: Math.min(a.commands, b.commands),
+    steps: Math.min(a.steps, b.steps),
+    probesUsed: Math.min(a.probesUsed, b.probesUsed),
+    runicSeals: Array.from(new Set([...(a.runicSeals ?? []), ...(b.runicSeals ?? [])])),
+    ...(bestSeal ? { sealEarned: bestSeal } : {}),
+    completedAt: a.completedAt >= b.completedAt ? a.completedAt : b.completedAt,
+  };
+}
+
 /**
  * Losslessly merges a local and remote ProgressSave, keeping the best stars,
- * scores, fewest commands/steps/time, union of runes/seals, and unlocked worlds.
+ * scores, fewest commands/steps/time, union of runes/seals, daily history, and unlocked worlds.
  */
 export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): ProgressSave {
   const mergedLevels: Record<string, LevelProgress> = { ...remote.levels };
@@ -99,6 +119,19 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
       (x, y) => x - y,
     ),
     achievements: mergeAchievements(local.achievements, remote.achievements),
+    ...(local.dailySalt && remote.dailySalt
+      ? { dailySalt: local.dailySalt <= remote.dailySalt ? local.dailySalt : remote.dailySalt }
+      : local.dailySalt || remote.dailySalt
+        ? { dailySalt: local.dailySalt ?? remote.dailySalt }
+        : {}),
+    dailyHistory: (() => {
+      const merged: Record<string, DailyHistoryEntry> = { ...remote.dailyHistory };
+      for (const [dateKey, entry] of Object.entries(local.dailyHistory ?? {})) {
+        const existing = merged[dateKey];
+        merged[dateKey] = existing ? mergeDailyEntry(existing, entry) : { ...entry };
+      }
+      return merged;
+    })(),
   };
 
   const { achievements } = evaluateAchievements(combined);

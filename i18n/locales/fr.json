@@ -94,9 +94,9 @@
     "fullscreenEnter": "Plein écran",
     "fullscreenExit": "Quitter le plein écran",
     "debugToggle": "Débogueur",
-    "zoomIn": "Zoomer",
-    "zoomOut": "Dézoomer",
-    "zoomReset": "Recentrer la vue",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière",
+    "zoomReset": "Réinitialiser le zoom (glisser pour ajuster)",
     "collapseProgram": "Réduire le programme",
     "expandProgram": "Afficher le programme",
     "collapseDock": "Réduire le dock",
@@ -105,10 +105,7 @@
     "rotateRight": "Pivoter à droite",
     "rotateReset": "Réinitialiser l'angle",
     "cameraOverview": "Vue d’ensemble",
-    "cameraFollow": "Suivre le robot",
-    "zoomIn": "Zoom avant",
-    "zoomOut": "Zoom arrière",
-    "zoomReset": "Réinitialiser le zoom (glisser pour ajuster)"
+    "cameraFollow": "Suivre le robot"
   },
   "debugger": {
     "title": "Débogueur",
@@ -317,5 +314,20 @@
     "echo": "Écho {current}/{total}",
     "passed": "Oracle validé",
     "failed": "Écho {failed} échoué"
+  },
+  "blackBox": {
+    "dailyBadge": "DÉFI",
+    "customBadge": "CUSTOM",
+    "dailyTitle": "Défi quotidien - Algorune",
+    "customTitle": "Niveau personnalisé - Algorune",
+    "hiddenEcho": "+{count} caché",
+    "ruleHidden": "Règle masquée — observez le Bot Fantôme (Écho A/B), puis Sondez librement avant de valider.",
+    "target": "Cible",
+    "probe": "Sonder",
+    "modes": {
+      "reverse_replay": "Replay Inversé",
+      "veiled_sanctum": "Sanctuaire Voilé",
+      "echo_probe": "Écho Sondeur"
+    }
   }
 }

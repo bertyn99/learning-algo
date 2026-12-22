@@ -4,7 +4,7 @@ import type { StageEvents, StageProps } from "#shared/ports/stage.port";
 import type { Floor, Tile } from "#shared/schemas/level.zod";
 import { rotateDirection, rotateGridCoords, stepCameraRotation } from "#shared/engine/isoCamera";
 import { getTileStateKey } from "#shared/engine/tiles";
-import { onClickOutside, useEventListener } from "@vueuse/core";
+import { onClickOutside, onKeyStroke, useDebounceFn, useResizeObserver } from "@vueuse/core";
 import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
 import IsometricRobot from "~/components/game/assets/IsometricRobot.vue";
 import IsometricTile from "~/components/game/assets/IsometricTile.vue";
@@ -32,6 +32,10 @@ const props = withDefaults(defineProps<StageProps>(), {
   oracleState: null,
   cosmeticAccent: null,
   showCrown: false,
+  ghostRobot: null,
+  ghostLitLampIds: () => [],
+  veiledFeatures: () => [],
+  revealedTileKeys: () => [],
 });
 
 const emit = defineEmits<StageEvents>();
@@ -151,45 +155,15 @@ const HEIGHT_STEP = 20;
 const BASE_THICKNESS = 14;
 
 const viewportRef = ref<HTMLElement | null>(null);
-const containerWidth = ref(0);
-const containerHeight = ref(0);
-let resizeObserver: ResizeObserver | null = null;
+const containerWidth = shallowRef(0);
+const containerHeight = shallowRef(0);
 
-watch(
-  viewportRef,
-  (el, _prev, onCleanup) => {
-    resizeObserver?.disconnect();
-    resizeObserver = null;
-
-    if (!el) {
-      return;
-    }
-
-    containerWidth.value = el.clientWidth;
-    containerHeight.value = el.clientHeight;
-
-    if (typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver((entries) => {
-        const entry = entries[0];
-        if (entry) {
-          containerWidth.value = entry.contentRect.width;
-          containerHeight.value = entry.contentRect.height;
-        }
-      });
-      resizeObserver.observe(el);
-    }
-
-    onCleanup(() => {
-      resizeObserver?.disconnect();
-      resizeObserver = null;
-    });
-  },
-  { flush: "post" },
-);
-
-onBeforeUnmount(() => {
-  resizeObserver?.disconnect();
-  resizeObserver = null;
+useResizeObserver(viewportRef, (entries) => {
+  const entry = entries[0];
+  if (entry) {
+    containerWidth.value = entry.contentRect.width;
+    containerHeight.value = entry.contentRect.height;
+  }
 });
 
 function getIsoPos(x: number, y: number, z = 0) {
@@ -220,12 +194,52 @@ function getDynamicSensorWord(tile: Tile): string | undefined {
   return props.dynamicSensorWords?.[key];
 }
 
+function isTileRevealed(tile: Tile): boolean {
+  const keys = props.revealedTileKeys ?? [];
+  if (keys.length === 0) return false;
+  return keys.includes(getTileStateKey(tile)) || keys.includes(`${tile.x},${tile.y},${tile.floor}`);
+}
+
+const isActiveTileValueVeiled = computed(() => {
+  const tile = activeValuedTile.value;
+  if (!tile) return false;
+  return (props.veiledFeatures ?? []).includes("tile_values") && !isTileRevealed(tile);
+});
+
+const effectiveLitLampIds = computed(() => {
+  const ghostIds = props.ghostLitLampIds ?? [];
+  if (ghostIds.length === 0) return props.litLampIds;
+  return Array.from(new Set([...props.litLampIds, ...ghostIds]));
+});
+
+const rotatedGhostDir = computed(() =>
+  props.ghostRobot ? rotateDirection(props.ghostRobot.dir, cameraRotation.value) : "E",
+);
+
+const ghostRobotStyle = computed(() => {
+  if (!level.value || !props.ghostRobot) return {};
+  const currentTile = level.value.layout.find(
+    (t) =>
+      t.x === props.ghostRobot!.x &&
+      t.y === props.ghostRobot!.y &&
+      t.floor === props.ghostRobot!.floor,
+  );
+  const height = currentTile?.height ?? props.ghostRobot.floor * 2;
+  const { rx, ry } = getRotatedGridPos(props.ghostRobot.x, props.ghostRobot.y);
+  const { isoX, isoY } = getIsoPos(rx, ry, height);
+  return {
+    transform: `translate(${isoX + TILE_WIDTH / 2}px, ${isoY + TILE_HEIGHT / 2 - 4}px)`,
+    zIndex: Math.round((rx + ry) * 100 + props.ghostRobot.floor * 20 + height * 4 + 3),
+    transition: "transform 160ms var(--ease-in-out)",
+  };
+});
+
 function isGoalLit(x: number, y: number, floor: Floor = 0): boolean {
   if (!level.value) return false;
   const lamp = level.value.goals.find(
     (goal) => goal.x === x && goal.y === y && goal.floor === floor,
   );
-  return lamp ? props.litLampIds.includes(lamp.id) : false;
+  return lamp ? effectiveLitLampIds.value.includes(lamp.id) : false;
 }
 
 function getTileState(tile: Tile): boolean {
@@ -476,15 +490,11 @@ onClickOutside(zoomControlRef, () => {
   zoomMenuOpen.value = false;
 });
 
-useEventListener(
-  typeof window !== "undefined" ? window : undefined,
-  "keydown",
-  (event: KeyboardEvent) => {
-    if (event.key === "Escape" && zoomMenuOpen.value) {
-      zoomMenuOpen.value = false;
-    }
-  },
-);
+onKeyStroke("Escape", () => {
+  if (zoomMenuOpen.value) {
+    zoomMenuOpen.value = false;
+  }
+});
 
 function setZoom(nextRaw: number): void {
   const settled = Math.round(clampZoom(nextRaw) * 100) / 100;
@@ -633,7 +643,9 @@ function handlePointerEnd(event: PointerEvent): void {
   emit("update:zoom", settled);
 }
 
-let wheelEmitTimer: ReturnType<typeof setTimeout> | null = null;
+const syncZoomDebounced = useDebounceFn((value: number) => {
+  emit("update:zoom", value);
+}, 120);
 
 function handleWheel(event: WheelEvent): void {
   const base = effectiveZoom.value;
@@ -642,15 +654,10 @@ function handleWheel(event: WheelEvent): void {
   if (next === base) return;
   localZoom.value = next;
   // Batch the parent sync so a momentum flick doesn't re-render the page per event.
-  if (wheelEmitTimer) clearTimeout(wheelEmitTimer);
-  wheelEmitTimer = setTimeout(() => {
-    wheelEmitTimer = null;
-    emit("update:zoom", localZoom.value);
-  }, 120);
+  void syncZoomDebounced(next);
 }
 
 onBeforeUnmount(() => {
-  if (wheelEmitTimer) clearTimeout(wheelEmitTimer);
   activePointers.clear();
 });
 
@@ -761,6 +768,8 @@ const stoneGridStyle = computed(() => ({
             :start-dir="isStartCell(tile.x, tile.y, tile.floor) ? rotatedStartDir : null"
             :hide-goal-beacon="true"
             :highlight-glyph="props.highlightGlyph"
+            :veiled-features="props.veiledFeatures"
+            :is-revealed="isTileRevealed(tile)"
             @select="handleTileSelect"
           />
         </div>
@@ -784,6 +793,22 @@ const stoneGridStyle = computed(() => ({
           />
         </div>
 
+        <!-- Ghost Sprite Bot (Reverse / Black-Box Echo Replay overlay) -->
+        <div
+          v-if="props.ghostRobot"
+          data-testid="ghost-robot"
+          class="absolute pointer-events-none opacity-65 saturate-150 drop-shadow-[0_0_14px_rgba(167,139,250,0.85)]"
+          :style="ghostRobotStyle"
+        >
+          <IsometricRobot
+            :dir="rotatedGhostDir"
+            :active-action="null"
+            robot-mood="idle"
+            accent-color="#A78BFA"
+            :show-crown="false"
+          />
+        </div>
+
         <!-- Foreground Crystal Goal Beacons (layered above the robot on the same tile) -->
         <div
           v-for="tile in goalTiles"
@@ -802,10 +827,15 @@ const stoneGridStyle = computed(() => ({
         <div
           v-if="activeValuedTile"
           data-testid="active-tile-value-badge"
-          class="absolute pointer-events-none px-1.5 py-0.5 rounded bg-[#0B0E17]/95 border border-emerald-400/80 text-[10px] font-mono font-bold text-emerald-200 leading-none shadow-lg"
+          class="absolute pointer-events-none px-1.5 py-0.5 rounded bg-[#0B0E17]/95 border text-[10px] font-mono font-bold leading-none shadow-lg"
+          :class="
+            isActiveTileValueVeiled
+              ? 'border-violet-400/80 text-violet-200'
+              : 'border-emerald-400/80 text-emerald-200'
+          "
           :style="getTileValueOverlayStyle(activeValuedTile)"
         >
-          {{ activeValuedTile.tileValue }}
+          {{ isActiveTileValueVeiled ? "?" : activeValuedTile.tileValue }}
         </div>
       </div>
     </div>

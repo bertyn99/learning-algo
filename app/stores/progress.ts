@@ -2,11 +2,18 @@ import type { AchievementId } from "#shared/engine/achievements";
 import type { CosmeticSlot } from "#shared/engine/milestones";
 import type { ProgressRepository, TelemetryRepository } from "#shared/ports/storage.port";
 import type { CloudUserSummary } from "#shared/schemas/cloudProgress.zod";
-import type { AchievementUnlock, LevelProgress, ProgressSave } from "#shared/schemas/progress.zod";
+import type { BlackBoxMode } from "#shared/schemas/level.zod";
+import type {
+  AchievementUnlock,
+  DailyHistoryEntry,
+  LevelProgress,
+  ProgressSave,
+} from "#shared/schemas/progress.zod";
 import type { TelemetryEvent } from "#shared/schemas/telemetry.zod";
 import type { BigOSeal, RunicSealKind, WorldId } from "~/types/game";
 import { defineStore, getActivePinia } from "pinia";
 import { evaluateAchievements } from "#shared/engine/achievements";
+import { toLocalDateKey } from "#shared/engine/daily";
 import { COSMETIC_CATALOG, getMilestoneChestForLevel } from "#shared/engine/milestones";
 import { mergeProgressSaves } from "#shared/engine/progressMerge";
 import {
@@ -172,13 +179,6 @@ function pickBetterSeal(
   return SEAL_RANK[incoming] >= SEAL_RANK[existing] ? incoming : existing;
 }
 
-function toLocalDateKey(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-}
-
 function parseUtcDayMs(dateKey: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
   if (!match) {
@@ -265,6 +265,111 @@ export const useProgressStore = defineStore("progress", {
       await getProgressRepo().save(this.saveData);
     },
 
+    ensureDailySalt(): string {
+      if (this.saveData.dailySalt) {
+        return this.saveData.dailySalt;
+      }
+      const generated =
+        typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+          ? crypto.randomUUID().slice(0, 12)
+          : `salt-${Math.random().toString(36).slice(2, 10)}`;
+      this.saveData.dailySalt = generated;
+      void this.save();
+      return generated;
+    },
+
+    async finalizeCompletion(now: Date, nowIso: string): Promise<void> {
+      const today = toLocalDateKey(now);
+      const prevStreak = this.saveData.streak;
+      const lastPlayed = prevStreak.lastPlayedDate;
+      if (!lastPlayed) {
+        this.saveData.streak = {
+          ...prevStreak,
+          count: prevStreak.count + 1,
+          lastPlayedDate: today,
+        };
+      } else {
+        const diff = calendarDayDiff(lastPlayed, today);
+        if (diff === 1) {
+          this.saveData.streak = {
+            ...prevStreak,
+            count: prevStreak.count + 1,
+            lastPlayedDate: today,
+          };
+        } else if (diff === 2 && prevStreak.freezes > 0) {
+          this.saveData.streak = {
+            ...prevStreak,
+            count: prevStreak.count + 1,
+            freezes: prevStreak.freezes - 1,
+            lastPlayedDate: today,
+          };
+        } else if (diff !== null && diff > 1) {
+          this.saveData.streak = {
+            ...prevStreak,
+            count: 1,
+            lastPlayedDate: today,
+          };
+        }
+      }
+
+      const { achievements, newlyUnlocked } = evaluateAchievements(this.saveData, nowIso);
+      this.saveData.achievements = achievements;
+      if (newlyUnlocked.length > 0) {
+        this.recentBadgeUnlocks = [...this.recentBadgeUnlocks, ...newlyUnlocked];
+      }
+
+      await this.persistAndSync();
+    },
+
+    async persistAndSync(): Promise<void> {
+      await this.save();
+      if (this.cloudUser) {
+        if (typeof navigator !== "undefined" && navigator.onLine === false) {
+          this.pendingCloudSync = true;
+        } else {
+          void this.syncCloud();
+        }
+      }
+    },
+
+    async recordDailyCompletion(input: {
+      dateKey: string;
+      mode: BlackBoxMode;
+      stars: 1 | 2 | 3;
+      score: number;
+      commands: number;
+      steps: number;
+      probesUsed: number;
+      runicSeals?: RunicSealKind[];
+      sealEarned?: BigOSeal;
+    }): Promise<DailyHistoryEntry> {
+      if (!this.loaded) {
+        await this.load();
+      }
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const prev = this.saveData.dailyHistory?.[input.dateKey];
+      const bestSeal = pickBetterSeal(prev?.sealEarned, input.sealEarned);
+      const entry: DailyHistoryEntry = {
+        mode: input.mode,
+        stars: prev ? (Math.max(prev.stars, input.stars) as 1 | 2 | 3) : input.stars,
+        score: prev ? Math.max(prev.score, Math.round(input.score)) : Math.round(input.score),
+        commands: prev ? Math.min(prev.commands, input.commands) : input.commands,
+        steps: prev ? Math.min(prev.steps, input.steps) : input.steps,
+        probesUsed: prev ? Math.min(prev.probesUsed, input.probesUsed) : input.probesUsed,
+        runicSeals: Array.from(new Set([...(prev?.runicSeals ?? []), ...(input.runicSeals ?? [])])),
+        ...(bestSeal ? { sealEarned: bestSeal } : {}),
+        completedAt: nowIso,
+      };
+      this.saveData.dailyHistory = {
+        ...this.saveData.dailyHistory,
+        [input.dateKey]: entry,
+      };
+
+      await this.finalizeCompletion(now, nowIso);
+      return entry;
+    },
+
     async recordCompletion(input: RecordCompletionInput): Promise<LevelProgress> {
       if (!this.loaded) {
         await this.load();
@@ -320,54 +425,7 @@ export const useProgressStore = defineStore("progress", {
         }
       }
 
-      const today = toLocalDateKey(now);
-      const prevStreak = this.saveData.streak;
-      const lastPlayed = prevStreak.lastPlayedDate;
-
-      if (!lastPlayed) {
-        this.saveData.streak = {
-          ...prevStreak,
-          count: prevStreak.count + 1,
-          lastPlayedDate: today,
-        };
-      } else {
-        const diff = calendarDayDiff(lastPlayed, today);
-        if (diff === 1) {
-          this.saveData.streak = {
-            ...prevStreak,
-            count: prevStreak.count + 1,
-            lastPlayedDate: today,
-          };
-        } else if (diff === 2 && prevStreak.freezes > 0) {
-          this.saveData.streak = {
-            ...prevStreak,
-            count: prevStreak.count + 1,
-            freezes: prevStreak.freezes - 1,
-            lastPlayedDate: today,
-          };
-        } else if (diff !== null && diff > 1) {
-          this.saveData.streak = {
-            ...prevStreak,
-            count: 1,
-            lastPlayedDate: today,
-          };
-        }
-      }
-
-      const { achievements, newlyUnlocked } = evaluateAchievements(this.saveData, nowIso);
-      this.saveData.achievements = achievements;
-      if (newlyUnlocked.length > 0) {
-        this.recentBadgeUnlocks = [...this.recentBadgeUnlocks, ...newlyUnlocked];
-      }
-
-      await this.save();
-      if (this.cloudUser) {
-        if (typeof navigator !== "undefined" && navigator.onLine === false) {
-          this.pendingCloudSync = true;
-        } else {
-          void this.syncCloud();
-        }
-      }
+      await this.finalizeCompletion(now, nowIso);
       return nextProgress;
     },
 
@@ -411,14 +469,7 @@ export const useProgressStore = defineStore("progress", {
         };
       }
 
-      await this.save();
-      if (this.cloudUser) {
-        if (typeof navigator !== "undefined" && navigator.onLine === false) {
-          this.pendingCloudSync = true;
-        } else {
-          void this.syncCloud();
-        }
-      }
+      await this.persistAndSync();
       return { ok: true, cosmeticId: chest.cosmeticId, freezesGranted: chest.freezesGranted };
     },
 

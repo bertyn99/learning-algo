@@ -96,7 +96,7 @@
     "debugToggle": "Debugger",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
-    "zoomReset": "Reset zoom",
+    "zoomReset": "Reset zoom (drag to adjust)",
     "collapseProgram": "Collapse program",
     "expandProgram": "Show program",
     "collapseDock": "Collapse dock",
@@ -105,10 +105,7 @@
     "rotateRight": "Rotate right",
     "rotateReset": "Reset camera angle",
     "cameraOverview": "Overview",
-    "cameraFollow": "Follow robot",
-    "zoomIn": "Zoom in",
-    "zoomOut": "Zoom out",
-    "zoomReset": "Reset zoom (drag to adjust)"
+    "cameraFollow": "Follow robot"
   },
   "debugger": {
     "title": "Debugger",
@@ -317,5 +314,20 @@
     "echo": "Echo {current}/{total}",
     "passed": "Oracle Passed",
     "failed": "Echo {failed} failed"
+  },
+  "blackBox": {
+    "dailyBadge": "DAILY",
+    "customBadge": "CUSTOM",
+    "dailyTitle": "Daily Trial - Algorune",
+    "customTitle": "Custom Level - Algorune",
+    "hiddenEcho": "+{count} hidden",
+    "ruleHidden": "Rule hidden — watch the Ghost Bot on Echo A/B, then Probe freely before Oracle validation.",
+    "target": "Target",
+    "probe": "Probe",
+    "modes": {
+      "reverse_replay": "Reverse Replay",
+      "veiled_sanctum": "Veiled Sanctum",
+      "echo_probe": "Echo Probe"
+    }
   }
 }

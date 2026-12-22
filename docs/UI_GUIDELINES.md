@@ -97,3 +97,9 @@ Theme colors are mapped in `app/app.config.ts` (`primary: 'mint'`, `secondary: '
 - **Compact 3-Icon Layout:** `↺  🔍  ↻` (`data-testid="camera-rotate-pill"`), plus the overview/follow-cam toggle only on large boards (`gridWidth >= 14 || gridHeight >= 10`).
 - **Origin-Aware Zoom Popover:** Clicking the center loupe opens a centered popover (`origin-bottom`) with `75% / 100% / 125% / 150% / 200% / 250%` presets, `±25%` step buttons, a 1:1 drag-scrub handle on the `%` readout (with rubber-banding past bounds and tap-to-reset to `100%`), and a contextual angle reset button (`90° → 0°`) shown only when rotated.
 - **Active State & Accessibility:** The loupe highlights in `--world-accent` with a subtle status dot when zoom ≠ `100%` or rotation ≠ `0°`; tooltips/`aria-label`s expose exact angle and zoom. Respects `prefers-reduced-motion` (`motion-reduce:transition-none`).
+- **Implementation:** Uses VueUse composables (`useResizeObserver`, `useDebounceFn`, `onClickOutside`, `onKeyStroke("Escape", ...)`) for clean lifecycle management and debounced parent zoom syncing.
+
+### Black-Box Bar & Daily Session Chrome (`BlackBoxBar.vue`, `play.vue`)
+
+- **Both Viewports:** `BlackBoxBar` renders above the stage in normal mode and as a compact floating strip below the zone plaque in fullscreen mode.
+- **Localized Badges & Modes:** Mode labels (`Replay Inversé`, `Sanctuaire Voilé`, `Écho Sondeur`) and session badges (`DÉFI` / `DAILY` / `CUSTOM`) come from `i18n/locales/{fr,en}.json` (`blackBox.*`) and are driven by `store.sessionMode` rather than numeric level ID thresholds.

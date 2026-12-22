@@ -2,6 +2,7 @@
 import type { CosmeticSlot } from "#shared/engine/milestones";
 import type { Level } from "#shared/schemas/level.zod";
 import { computed, onMounted } from "vue";
+import { rollDailyMode, toLocalDateKey } from "#shared/engine/daily";
 import {
   COSMETIC_CATALOG,
   getMilestoneChestForLevel,
@@ -15,14 +16,28 @@ import { useProgressStore } from "~/stores/progress";
 const gameStore = useGameStore();
 const progressStore = useProgressStore();
 const { localize } = useLocalize();
-const { locale } = useSafeI18n();
+const { locale, t } = useSafeI18n({
+  "blackBox.modes.reverse_replay": "Replay Inversé",
+  "blackBox.modes.veiled_sanctum": "Sanctuaire Voilé",
+  "blackBox.modes.echo_probe": "Écho Sondeur",
+});
 
 const isEn = computed(() => locale.value.startsWith("en"));
 
-onMounted(() => {
+const todayDateKey = computed(() => toLocalDateKey());
+const isDailyCleared = computed(() =>
+  Boolean(progressStore.saveData.dailyHistory?.[todayDateKey.value]),
+);
+const todayDailyRoll = computed(() =>
+  rollDailyMode(todayDateKey.value, progressStore.saveData.dailySalt ?? "default"),
+);
+const todayDailyModeLabel = computed(() => t(`blackBox.modes.${todayDailyRoll.value.mode}`));
+
+onMounted(async () => {
   if (!progressStore.loaded) {
-    void progressStore.load();
+    await progressStore.load();
   }
+  progressStore.ensureDailySalt();
 });
 
 const worldSections = computed(() =>
@@ -165,6 +180,45 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
             <span>{{ localize(item.label) }}</span>
           </button>
         </div>
+      </section>
+
+      <!-- Daily Ruin Trial (Black-Box) Entry Card -->
+      <section
+        data-testid="daily-trial-card"
+        class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-violet-400/45 bg-gradient-to-r from-[#181D2E] via-[#1B1934] to-[#141928] p-4 shadow-lg"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-violet-400/50 bg-violet-500/15 text-violet-200"
+          >
+            <UIcon name="i-ph-ghost-bold" class="h-5 w-5" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="font-display text-sm sm:text-base font-bold text-stone-100">
+                {{ isEn ? "Daily Ruin Trial" : "Défi Quotidien · Boîte Noire" }}
+              </h2>
+              <span
+                v-if="isDailyCleared"
+                class="rounded-full border border-mint-300/60 bg-mint-300/15 px-2 py-0.5 text-[10px] font-mono font-bold text-mint-200"
+              >
+                ✓ {{ isEn ? "Cleared" : "Réussi" }}
+              </span>
+            </div>
+            <p class="text-xs font-mono text-stone-400 truncate">
+              {{ todayDateKey }} · {{ todayDailyModeLabel }}
+            </p>
+          </div>
+        </div>
+
+        <NuxtLink
+          to="/play?mode=daily"
+          data-testid="daily-trial-play-btn"
+          class="inline-flex items-center gap-2 rounded-lg border border-violet-300/70 bg-violet-400/20 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-violet-100 hover:bg-violet-400/30 transition-colors"
+        >
+          <UIcon name="i-ph-play-fill" class="h-3.5 w-3.5" />
+          <span>{{ isEn ? "Play Daily" : "Jouer le défi" }}</span>
+        </NuxtLink>
       </section>
 
       <!-- World Trail Sections -->

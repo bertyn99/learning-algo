@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Direction, Tile } from "#shared/schemas/level.zod";
+import type { Direction, Tile, VeiledFeature } from "#shared/schemas/level.zod";
 import type { RuneGlyph, WorldId } from "#shared/schemas/world.zod";
 import type { IsometricTileTheme, WorldTileVisuals } from "./tiles/tileVisuals";
 import { computed } from "vue";
@@ -38,6 +38,8 @@ const {
   startDir = null,
   hideGoalBeacon = false,
   highlightGlyph = null,
+  veiledFeatures = [],
+  isRevealed = false,
 } = defineProps<{
   tile: Tile;
   theme: IsometricTileTheme;
@@ -54,7 +56,13 @@ const {
   startDir?: Direction | null;
   hideGoalBeacon?: boolean;
   highlightGlyph?: RuneGlyph | null;
+  veiledFeatures?: readonly VeiledFeature[];
+  isRevealed?: boolean;
 }>();
+
+const isTileValueVeiled = computed(() => !isRevealed && veiledFeatures.includes("tile_values"));
+const isThresholdVeiled = computed(() => !isRevealed && veiledFeatures.includes("thresholds"));
+const isSwitchLinkVeiled = computed(() => !isRevealed && veiledFeatures.includes("switch_links"));
 
 const emit = defineEmits<{
   select: [tile: Tile];
@@ -993,21 +1001,38 @@ function handleSelect() {
       <!-- Numeric Tile Value / Threshold / Whisper / Word Pill -->
       <span
         v-if="tile.tileValue !== undefined && !isActive"
-        class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0E17]/90 border border-emerald-400/60 text-[10px] font-mono font-bold text-emerald-200 leading-none shadow"
+        class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[#0B0E17]/90 border text-[10px] font-mono font-bold leading-none shadow"
+        :class="
+          isTileValueVeiled
+            ? 'border-violet-400/75 text-violet-200'
+            : 'border-emerald-400/60 text-emerald-200'
+        "
       >
-        {{ tile.tileValue }}
+        {{ isTileValueVeiled ? "?" : tile.tileValue }}
       </span>
       <span
         v-else-if="tile.type === 'threshold_gate' && tile.threshold"
-        class="absolute left-1/2 -top-2 -translate-x-1/2 px-1 py-0.5 rounded bg-[#0B0E17]/90 border border-amber-400/70 text-[9px] font-mono font-bold text-amber-200 leading-none whitespace-nowrap"
+        class="absolute left-1/2 -top-2 -translate-x-1/2 px-1 py-0.5 rounded bg-[#0B0E17]/90 border text-[9px] font-mono font-bold leading-none whitespace-nowrap"
+        :class="
+          isThresholdVeiled
+            ? 'border-violet-400/75 text-violet-200'
+            : 'border-amber-400/70 text-amber-200'
+        "
       >
-        [{{ tile.threshold.slot }}]≥{{ tile.threshold.minVar }}
+        [{{ tile.threshold.slot }}]≥{{ isThresholdVeiled ? "?" : tile.threshold.minVar }}
       </span>
       <span
         v-else-if="tile.type === 'whisper_gate'"
-        class="absolute left-1/2 -top-2 -translate-x-1/2 px-1 py-0.5 rounded bg-[#0B0E17]/90 border border-sky-400/70 text-[9px] font-mono font-bold text-sky-200 leading-none"
+        class="absolute left-1/2 -top-2 -translate-x-1/2 px-1.5 py-0.5 rounded bg-[#0B0E17]/90 border text-[9px] font-mono font-bold leading-none whitespace-nowrap"
+        :class="
+          displayedWord
+            ? 'border-mint-300/80 text-mint-200'
+            : isThresholdVeiled
+              ? 'border-violet-400/75 text-violet-200'
+              : 'border-sky-400/70 text-sky-200'
+        "
       >
-        ♪
+        {{ displayedWord || (isThresholdVeiled ? "♪ ?" : "♪") }}
       </span>
       <span
         v-else-if="displayedWord"
@@ -1016,8 +1041,14 @@ function handleSelect() {
         {{ displayedWord }}
       </span>
 
+      <span
+        v-if="showLinkRune && tile.linkRune && isSwitchLinkVeiled"
+        class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-violet-950/90 border border-violet-400/80 text-[9px] font-mono font-bold text-violet-200 flex items-center justify-center"
+      >
+        ?
+      </span>
       <TileLinkRuneBadge
-        v-if="showLinkRune && tile.linkRune"
+        v-else-if="showLinkRune && tile.linkRune"
         :rune="tile.linkRune"
         :color="linkRuneColor"
       />

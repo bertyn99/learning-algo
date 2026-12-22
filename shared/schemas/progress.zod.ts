@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BigOSealSchema, RunicSealKindSchema } from "./level.zod";
+import { BigOSealSchema, BlackBoxModeSchema, RunicSealKindSchema } from "./level.zod";
 import { LEGACY_WORLD_ID_MAP, WorldIdSchema } from "./world.zod";
 
 export const CURRENT_SAVE_VERSION = 2;
@@ -37,6 +37,18 @@ export const EquippedCosmeticsSchema = z.object({
   crown: z.string().optional(),
 });
 
+export const DailyHistoryEntrySchema = z.object({
+  mode: BlackBoxModeSchema,
+  stars: z.number().int().min(1).max(3),
+  score: z.number().int().min(0),
+  commands: z.number().int().min(1),
+  steps: z.number().int().min(0),
+  probesUsed: z.number().int().min(0).default(0),
+  runicSeals: z.array(RunicSealKindSchema).default([]),
+  sealEarned: BigOSealSchema.optional(),
+  completedAt: z.string(),
+});
+
 export const ProgressSaveSchema = z.object({
   version: z.literal(2),
   worlds: z.partialRecord(WorldIdSchema, WorldProgressSchema).default({}),
@@ -46,6 +58,10 @@ export const ProgressSaveSchema = z.object({
   equippedCosmetics: EquippedCosmeticsSchema.default({}),
   claimedChests: z.array(z.number().int()).default([]),
   achievements: z.array(AchievementUnlockSchema).default([]),
+  /** Per-user stable salt for deterministic weighted Daily Ruin Trial rolls */
+  dailySalt: z.string().min(1).optional(),
+  /** Completed Daily Ruin Trial records keyed by local YYYY-MM-DD */
+  dailyHistory: z.record(z.string(), DailyHistoryEntrySchema).default({}),
 });
 
 export type LevelProgress = z.infer<typeof LevelProgressSchema>;
@@ -53,6 +69,7 @@ export type WorldProgress = z.infer<typeof WorldProgressSchema>;
 export type StreakProgress = z.infer<typeof StreakProgressSchema>;
 export type AchievementUnlock = z.infer<typeof AchievementUnlockSchema>;
 export type EquippedCosmetics = z.infer<typeof EquippedCosmeticsSchema>;
+export type DailyHistoryEntry = z.infer<typeof DailyHistoryEntrySchema>;
 export type ProgressSave = z.infer<typeof ProgressSaveSchema>;
 
 export type MigrateProgressResult =
@@ -77,6 +94,7 @@ export function createDefaultProgressSave(): ProgressSave {
     equippedCosmetics: {},
     claimedChests: [],
     achievements: [],
+    dailyHistory: {},
   };
 }
 

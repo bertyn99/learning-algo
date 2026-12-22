@@ -2,6 +2,7 @@ import type { NearMissHint } from "#shared/engine/nearMiss";
 import type { ScoreEvaluation } from "#shared/engine/scoring";
 import type { FailReason, InputValue, PendingInputPrompt } from "#shared/engine/vm";
 import type { StageOracleState } from "#shared/ports/stage.port";
+import type { BlackBoxMode } from "#shared/schemas/level.zod";
 import type {
   Command,
   Direction,
@@ -15,6 +16,7 @@ import type {
   TraceFrame,
 } from "~/types/game";
 import { defineStore, getActivePinia } from "pinia";
+import { toRaw } from "vue";
 import {
   countProgramBlocks,
   createProgramBlock,
@@ -66,8 +68,12 @@ function getHistoryManager(): ProgramHistory {
   return manager;
 }
 
+function cloneValue<T>(value: T): T {
+  return structuredClone(toRaw(value));
+}
+
 function cloneLevels(levels: readonly Level[]): Level[] {
-  return JSON.parse(JSON.stringify(levels)) as Level[];
+  return cloneValue([...levels]);
 }
 
 function initialLitIds(level: Level | undefined): string[] {
@@ -110,6 +116,11 @@ export const useGameStore = defineStore("game", {
     isPaused: false,
     lastRunResult: null as LastRunResult | null,
     consecutiveFails: 0,
+    sessionMode: "campaign" as "campaign" | "custom" | "daily",
+    dailyDateKey: null as string | null,
+    dailyMode: null as BlackBoxMode | null,
+    probesUsed: 0,
+    revealedTileKeys: [] as string[],
     levelLoadedAt: Date.now(),
     historyVersion: 0,
     runEpoch: 0,
@@ -152,7 +163,14 @@ export const useGameStore = defineStore("game", {
   },
 
   actions: {
-    loadLevel(levelId: number) {
+    loadLevel(
+      levelId: number,
+      options?: {
+        sessionMode?: "campaign" | "custom" | "daily";
+        dailyDateKey?: string | null;
+        dailyMode?: BlackBoxMode | null;
+      },
+    ) {
       const level = this.levels.find((l) => l.id === levelId);
       if (!level) {
         return;
@@ -161,12 +179,8 @@ export const useGameStore = defineStore("game", {
       this.currentLevelId = levelId;
       this.runEpoch += 1;
       this.robot = { ...level.start };
-      this.program = level.starterProgram
-        ? (JSON.parse(JSON.stringify(level.starterProgram)) as ProgramBlock[])
-        : [];
-      this.proc1 = level.starterProc1
-        ? (JSON.parse(JSON.stringify(level.starterProc1)) as ProgramBlock[])
-        : [];
+      this.program = level.starterProgram ? cloneValue(level.starterProgram) : [];
+      this.proc1 = level.starterProc1 ? cloneValue(level.starterProc1) : [];
       this.status = "IDLE";
       this.litLampIds = initialLitIds(level);
       this.vars = { A: 0, B: 0, E: "" };
@@ -185,22 +199,53 @@ export const useGameStore = defineStore("game", {
       this.isPaused = false;
       this.lastRunResult = null;
       this.consecutiveFails = 0;
+      const nextSessionMode = options?.sessionMode ?? (level.id >= 90 ? "custom" : "campaign");
+      this.sessionMode = nextSessionMode;
+      if (nextSessionMode === "daily") {
+        this.dailyDateKey = options?.dailyDateKey ?? this.dailyDateKey;
+        this.dailyMode = options?.dailyMode ?? level.blackBox?.mode ?? "reverse_replay";
+      } else {
+        this.dailyDateKey = null;
+        this.dailyMode = null;
+      }
+      this.probesUsed = 0;
+      this.revealedTileKeys = [];
       this.levelLoadedAt = Date.now();
       this.dynamicSensorWords = {};
       this.initInteractiveState();
       this.resetHistory();
     },
 
-    loadCustomLevel(customLevel: Level) {
-      const normalized = LevelSchema.parse(customLevel);
-      const cloned = JSON.parse(JSON.stringify(normalized)) as Level;
+    upsertLevel(rawLevel: Level): Level {
+      const normalized = LevelSchema.parse(rawLevel);
+      const cloned = cloneValue(normalized);
       const existingIndex = this.levels.findIndex((l) => l.id === cloned.id);
       if (existingIndex !== -1) {
         this.levels[existingIndex] = cloned;
       } else {
         this.levels.push(cloned);
       }
-      this.loadLevel(cloned.id);
+      return cloned;
+    },
+
+    loadCustomLevel(customLevel: Level) {
+      const cloned = this.upsertLevel(customLevel);
+      this.loadLevel(cloned.id, { sessionMode: "custom" });
+    },
+
+    loadDailyLevel(dailyLevel: Level, dateKey: string) {
+      const cloned = this.upsertLevel(dailyLevel);
+      this.loadLevel(cloned.id, {
+        sessionMode: "daily",
+        dailyDateKey: dateKey,
+        dailyMode: cloned.blackBox?.mode ?? "reverse_replay",
+      });
+    },
+
+    recordProbeDiscovery(keys: readonly string[]) {
+      this.probesUsed += 1;
+      if (keys.length === 0) return;
+      this.revealedTileKeys = Array.from(new Set([...this.revealedTileKeys, ...keys]));
     },
 
     nextLevel() {

@@ -54,4 +54,16 @@ When disabled (default), `GET /api/admin/builder-status` returns `{ enabled: fal
 - **Grouped Level Selector (`AdminLevelPanel.vue`):** Select any of the 40 campaign levels across the 7 worlds; loads a deep-cloned copy into `useLevelBuilder.loadLevel()` without mutating `app/data/levels.json` (resets stale optional keys cleanly).
 - **Visual Editing Tools:** Full carving toolbar, `resizeGrid()` up to `40×40` (preserving `floor: 1` tiles), and tile inspector toggles for `decorative` (non-walkable architectural ruin framing) and `cutaway` (translucent `floor: 1` arch bridge).
 - **Live Rule & Complexity Validator (`shared/engine/levelValidator.ts`):** Reuses the same `findGoalBackdropViolations`, `findUnreachableTiles`, and `validateTwoFloorVisibility` checks as CI, plus schema, link integrity, `antiHardcodeProgram`, surface ratio, budgets, and per-solution complexity/Big-O reports.
+- **Daily · Black-Box Previewer:** Preview any `(date, salt)` combination across the 3 procedural modes (`reverse_replay`, `veiled_sanctum`, `echo_probe`) with live weighted probability badges; switching back to a campaign level automatically syncs the selector and clears stale probability badges.
 - **Test & Export:** Test edits in `/play?custom=1` or copy the updated level via the JSON modal.
+
+## 6. Daily Ruin Trial & Reverse / Black-Box Modes (`shared/engine/daily.ts`)
+
+- **Stateless Per-User Weighted Roll:** `rollDailyMode(dateKey, salt)` uses a SplitMix64 PRNG and a 7-day rolling cooldown decay over base weights `45 / 32 / 23` (`reverse_replay` / `veiled_sanctum` / `echo_probe`). Both `/worlds` and `/play?mode=daily` call `progressStore.ensureDailySalt()` so they always agree on the day's mode.
+- **3 Constructive Templates:**
+  - `reverse_replay`: Sensor-rune corridor (`IF_RUNE` / `IF_ELSE`) with two visible Echoes and one hidden Echo.
+  - `veiled_sanctum`: Veiled starting value + `threshold_gate` (`minShards: 1` so corridor shards are mechanically required).
+  - `echo_probe`: Extended `probeMode: true` (`probeKind: "threshold_test"`) on a veiled `whisper_gate`.
+- **Isolated Free Probing (`useGhostReplay.ts`):** Ghost replays run on a read-only overlay with a bounded 12-entry `traceCache`, `useTimeoutFn` timers, and read-only `computed()` refs. Free `Sonder` probes log results in `BlackBoxBar` without mutating `store.dynamicSensorWords`, DDA counters, or streaks.
+- **Progressive DDA (`shared/engine/dda.ts`):** Campaign levels use `2/2/2/null` thresholds; Black-Box levels use `2` (debugger), `3` (hints & glyph highlight), and `4` (unveil hidden description in both `BlackBoxBar` and `SanctumCompanion`).
+- **Session Routing & Drafts:** `useGameStore().loadLevel()` accepts an explicit `sessionMode` (`campaign | custom | daily`) so `/play?mode=daily` displays `DÉFI`/`DAILY` badges and localized page titles. Daily program drafts persist under `daily:YYYY-MM-DD` and auto-prune to the 7 most recent days in `useProgramDrafts.ts`.

@@ -67,10 +67,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT"],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 4,
@@ -218,13 +215,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 10,
     "parCommands": 7,
     "parSteps": 7,
@@ -365,13 +356,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 4,
@@ -605,13 +590,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 16,
     "parCommands": 12,
     "parSteps": 12,
@@ -895,13 +874,7 @@
       "mode": "at_least",
       "minLit": 1
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 10,
     "parCommands": 6,
     "parSteps": 6,
@@ -1135,13 +1108,7 @@
         "mode": "all_lit"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT"],
     "maxCommands": 18,
     "parCommands": 14,
     "parSteps": 14,
@@ -1375,11 +1342,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP"],
     "maxCommands": 8,
     "parCommands": 3,
     "parSteps": 7,
@@ -1562,12 +1525,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "JUMP",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "JUMP", "LIGHT", "LOOP"],
     "maxCommands": 9,
     "parCommands": 3,
     "parSteps": 8,
@@ -1702,11 +1660,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP"],
     "maxCommands": 5,
     "parCommands": 3,
     "parSteps": 4,
@@ -1953,13 +1907,7 @@
       "mode": "at_least",
       "minLit": 2
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT", "LOOP"],
     "maxCommands": 12,
     "parCommands": 5,
     "parSteps": 5,
@@ -2286,12 +2234,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_R",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "TURN_R", "LIGHT", "LOOP"],
     "maxCommands": 12,
     "parCommands": 5,
     "parSteps": 20,
@@ -2542,14 +2485,7 @@
         "mode": "all_lit"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT",
-      "LOOP"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT", "LOOP"],
     "maxCommands": 12,
     "parCommands": 8,
     "parSteps": 12,
@@ -2764,12 +2700,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE"],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 7,
@@ -2966,14 +2897,7 @@
       "mode": "at_least",
       "minLit": 1
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "LIGHT",
-      "LOOP",
-      "IF_ELSE"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT", "LOOP", "IF_ELSE"],
     "maxCommands": 10,
     "parCommands": 5,
     "parSteps": 4,
@@ -3259,14 +3183,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_R",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE",
-      "IF_ELSE"
-    ],
+    "availableBlocks": ["MOVE", "TURN_R", "LIGHT", "LOOP", "IF_RUNE", "IF_ELSE"],
     "maxCommands": 18,
     "parCommands": 8,
     "parSteps": 22,
@@ -3517,12 +3434,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_ELSE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_ELSE"],
     "maxCommands": 8,
     "parCommands": 4,
     "parSteps": 4,
@@ -3713,15 +3625,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "JUMP",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "JUMP", "LIGHT", "LOOP", "IF_RUNE"],
     "maxCommands": 10,
     "parCommands": 4,
     "parSteps": 5,
@@ -4081,13 +3985,7 @@
         "mode": "exact_state"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "JUMP",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE"
-    ],
+    "availableBlocks": ["MOVE", "JUMP", "LIGHT", "LOOP", "IF_RUNE"],
     "maxCommands": 10,
     "parCommands": 7,
     "parSteps": 8,
@@ -4352,13 +4250,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "LOOP_VAR",
-      "VAR_READ"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "LOOP_VAR", "VAR_READ"],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 5,
@@ -4529,15 +4421,7 @@
         "kind": "shards_total"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_R",
-      "LIGHT",
-      "LOOP",
-      "LOOP_VAR",
-      "VAR_SET",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "TURN_R", "LIGHT", "LOOP", "LOOP_VAR", "VAR_SET", "VAR_CHANGE"],
     "maxCommands": 14,
     "parCommands": 11,
     "parSteps": 10,
@@ -4734,14 +4618,7 @@
         "kind": "shards_total"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "LOOP_VAR",
-      "VAR_SET",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "LOOP_VAR", "VAR_SET", "VAR_CHANGE"],
     "maxCommands": 9,
     "parCommands": 7,
     "parSteps": 5,
@@ -4956,10 +4833,7 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "WHILE"
-    ],
+    "availableBlocks": ["MOVE", "WHILE"],
     "maxCommands": 4,
     "parCommands": 2,
     "parSteps": 4,
@@ -5144,14 +5018,7 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "WHILE",
-      "VAR_SET",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "WHILE", "VAR_SET", "VAR_CHANGE"],
     "maxCommands": 10,
     "parCommands": 5,
     "parSteps": 8,
@@ -5923,11 +5790,7 @@
       },
       "gateId": "wg25"
     },
-    "availableBlocks": [
-      "INPUT_ASK",
-      "OUTPUT_SAY",
-      "MOVE"
-    ],
+    "availableBlocks": ["INPUT_ASK", "OUTPUT_SAY", "MOVE"],
     "maxCommands": 6,
     "parCommands": 2,
     "parSteps": 2,
@@ -5963,9 +5826,7 @@
           "fr": "Mot : open",
           "en": "Word: open"
         },
-        "inputTape": [
-          "open"
-        ]
+        "inputTape": ["open"]
       },
       {
         "id": "c2",
@@ -5973,9 +5834,7 @@
           "fr": "Mot : lumière",
           "en": "Word: lumière"
         },
-        "inputTape": [
-          "lumière"
-        ]
+        "inputTape": ["lumière"]
       }
     ],
     "antiHardcodeProgram": {
@@ -6017,9 +5876,7 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": [
-          "open"
-        ],
+        "inputTape": ["open"],
         "program": {
           "main": [
             {
@@ -6192,13 +6049,7 @@
         "index": 0
       }
     },
-    "availableBlocks": [
-      "INPUT_LISTEN",
-      "LOOP",
-      "LOOP_VAR",
-      "MOVE",
-      "LIGHT"
-    ],
+    "availableBlocks": ["INPUT_LISTEN", "LOOP", "LOOP_VAR", "MOVE", "LIGHT"],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 10,
@@ -6207,13 +6058,7 @@
         "kind": "integer",
         "min": 1,
         "max": 5,
-        "chips": [
-          1,
-          2,
-          3,
-          4,
-          5
-        ],
+        "chips": [1, 2, 3, 4, 5],
         "prompt": {
           "fr": "Combien de balises ?",
           "en": "How many beacons?"
@@ -6227,9 +6072,7 @@
           "fr": "Nombre n = 2",
           "en": "Number n = 2"
         },
-        "inputTape": [
-          2
-        ],
+        "inputTape": [2],
         "expectedLitCount": 2
       },
       {
@@ -6238,9 +6081,7 @@
           "fr": "Nombre n = 5",
           "en": "Number n = 5"
         },
-        "inputTape": [
-          5
-        ],
+        "inputTape": [5],
         "expectedLitCount": 5
       }
     ],
@@ -6295,9 +6136,7 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": [
-          3
-        ],
+        "inputTape": [3],
         "program": {
           "main": [
             {
@@ -6414,12 +6253,7 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": [
-      "INPUT_ASK",
-      "IF_WORD",
-      "TURN_L",
-      "MOVE"
-    ],
+    "availableBlocks": ["INPUT_ASK", "IF_WORD", "TURN_L", "MOVE"],
     "maxCommands": 6,
     "parCommands": 4,
     "parSteps": 3,
@@ -6503,9 +6337,7 @@
     "sampleSolutions": [
       {
         "tier": "compact",
-        "inputTape": [
-          "gauche"
-        ],
+        "inputTape": ["gauche"],
         "program": {
           "main": [
             {
@@ -6641,14 +6473,7 @@
     "winCondition": {
       "mode": "reach_exit"
     },
-    "availableBlocks": [
-      "VAR_READ",
-      "VAR_CHANGE",
-      "OUTPUT_SAY",
-      "MOVE",
-      "TURN_L",
-      "TURN_R"
-    ],
+    "availableBlocks": ["VAR_READ", "VAR_CHANGE", "OUTPUT_SAY", "MOVE", "TURN_L", "TURN_R"],
     "maxCommands": 12,
     "parCommands": 5,
     "parSteps": 3,
@@ -6951,14 +6776,7 @@
         "mode": "reach_exit"
       }
     },
-    "availableBlocks": [
-      "WHILE",
-      "INPUT_LISTEN",
-      "IF_WORD",
-      "MOVE",
-      "TURN_R",
-      "LIGHT"
-    ],
+    "availableBlocks": ["WHILE", "INPUT_LISTEN", "IF_WORD", "MOVE", "TURN_R", "LIGHT"],
     "maxCommands": 12,
     "parCommands": 8,
     "parSteps": 6,
@@ -7001,11 +6819,7 @@
           "fr": "Pilotage direct",
           "en": "Direct pilot"
         },
-        "inputTape": [
-          "avance",
-          "avance",
-          "avance"
-        ]
+        "inputTape": ["avance", "avance", "avance"]
       },
       {
         "id": "p2",
@@ -7074,11 +6888,7 @@
     "sampleSolutions": [
       {
         "tier": "clear",
-        "inputTape": [
-          "avance",
-          "avance",
-          "avance"
-        ],
+        "inputTape": ["avance", "avance", "avance"],
         "program": {
           "main": [
             {
@@ -7390,14 +7200,7 @@
         "kind": "oracle_expected"
       }
     },
-    "availableBlocks": [
-      "MOVE",
-      "WHILE",
-      "IF_RUNE",
-      "VAR_SET",
-      "VAR_CHANGE",
-      "OUTPUT_SAY"
-    ],
+    "availableBlocks": ["MOVE", "WHILE", "IF_RUNE", "VAR_SET", "VAR_CHANGE", "OUTPUT_SAY"],
     "maxCommands": 10,
     "parCommands": 6,
     "parSteps": 6,
@@ -7720,14 +7523,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_L",
-      "TURN_R",
-      "LIGHT",
-      "LOOP",
-      "PROC_1"
-    ],
+    "availableBlocks": ["MOVE", "TURN_L", "TURN_R", "LIGHT", "LOOP", "PROC_1"],
     "maxCommands": 20,
     "parCommands": 14,
     "parSteps": 34,
@@ -8077,13 +7873,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "TURN_R",
-      "LIGHT",
-      "LOOP",
-      "PROC_1_ARG"
-    ],
+    "availableBlocks": ["MOVE", "TURN_R", "LIGHT", "LOOP", "PROC_1_ARG"],
     "maxCommands": 16,
     "parCommands": 10,
     "parSteps": 16,
@@ -8370,15 +8160,7 @@
     "winCondition": {
       "mode": "exact_state"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "LOOP",
-      "IF_RUNE",
-      "BOOL_OPS",
-      "VAR_SET",
-      "VAR_CHANGE"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "LOOP", "IF_RUNE", "BOOL_OPS", "VAR_SET", "VAR_CHANGE"],
     "maxCommands": 10,
     "parCommands": 6,
     "parSteps": 7,
@@ -9071,13 +8853,7 @@
       },
       "gateId": "wg35"
     },
-    "availableBlocks": [
-      "MOVE",
-      "VAR_READ",
-      "VAR_CHANGE",
-      "OUTPUT_SAY",
-      "PROC_1_ARG"
-    ],
+    "availableBlocks": ["MOVE", "VAR_READ", "VAR_CHANGE", "OUTPUT_SAY", "PROC_1_ARG"],
     "maxCommands": 8,
     "parCommands": 5,
     "parSteps": 3,
@@ -9333,9 +9109,7 @@
         "kind": "integer",
         "min": 2,
         "max": 4,
-        "chips": [
-          4
-        ],
+        "chips": [4],
         "prompt": {
           "fr": "Note finale (4) :",
           "en": "Final note (4):"
@@ -9369,9 +9143,7 @@
     "sampleSolutions": [
       {
         "tier": "clear",
-        "inputTape": [
-          4
-        ],
+        "inputTape": [4],
         "program": {
           "proc1": [
             {
@@ -9422,9 +9194,7 @@
       },
       {
         "tier": "architect",
-        "inputTape": [
-          4
-        ],
+        "inputTape": [4],
         "program": {
           "proc1": [
             {
@@ -9632,13 +9402,7 @@
     "winCondition": {
       "mode": "all_lit"
     },
-    "availableBlocks": [
-      "MOVE",
-      "LIGHT",
-      "IF_RUNE",
-      "BOOL_OPS",
-      "PROC_1"
-    ],
+    "availableBlocks": ["MOVE", "LIGHT", "IF_RUNE", "BOOL_OPS", "PROC_1"],
     "maxCommands": 10,
     "parCommands": 5,
     "parSteps": 10,

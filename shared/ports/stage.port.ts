@@ -6,6 +6,7 @@ import type {
   Position,
   Robot,
   Tile,
+  VeiledFeature,
 } from "../schemas/level.zod";
 import type { MemoryState } from "../schemas/program.zod";
 import type { RuneGlyph } from "../schemas/world.zod";
@@ -45,6 +46,14 @@ export interface StageProps {
   oracleState?: StageOracleState | null;
   cosmeticAccent?: string | null;
   showCrown?: boolean;
+  /** Optional read-only Ghost Sprite Bot used by Reverse / Black-Box Echo Replays */
+  ghostRobot?: Robot | null;
+  /** Optional lamp IDs lit during Ghost Replay preview */
+  ghostLitLampIds?: string[];
+  /** Black-Box semantic features masked until observed via free Probe runs */
+  veiledFeatures?: VeiledFeature[];
+  /** Tile keys (`x,y,floor` or `tile.id`) unveiled during the current Black-Box session */
+  revealedTileKeys?: string[];
 }
 
 export interface StageEvents {

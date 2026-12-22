@@ -288,19 +288,35 @@ export function useExecution() {
       });
       store.setStatus("WIN");
 
-      void progressStore
-        .recordCompletion({
-          levelId: level.id,
-          worldId: level.worldId,
-          stars: evaluation.stars,
-          score: evaluation.totalScore,
-          commands: store.programLength,
-          steps: simResult.steps,
-          timeSec: elapsedSec,
-          runicSeals: evaluation.runicSeals,
-          sealEarned: evaluation.earnedSeal,
-        })
-        .catch(() => {});
+      if (store.sessionMode === "daily" && store.dailyDateKey) {
+        void progressStore
+          .recordDailyCompletion({
+            dateKey: store.dailyDateKey,
+            mode: store.dailyMode ?? level.blackBox?.mode ?? "reverse_replay",
+            stars: evaluation.stars,
+            score: evaluation.totalScore,
+            commands: store.programLength,
+            steps: simResult.steps,
+            probesUsed: store.probesUsed,
+            runicSeals: evaluation.runicSeals,
+            sealEarned: evaluation.earnedSeal,
+          })
+          .catch(() => {});
+      } else {
+        void progressStore
+          .recordCompletion({
+            levelId: level.id,
+            worldId: level.worldId,
+            stars: evaluation.stars,
+            score: evaluation.totalScore,
+            commands: store.programLength,
+            steps: simResult.steps,
+            timeSec: elapsedSec,
+            runicSeals: evaluation.runicSeals,
+            sealEarned: evaluation.earnedSeal,
+          })
+          .catch(() => {});
+      }
 
       void progressStore
         .trackEvent({

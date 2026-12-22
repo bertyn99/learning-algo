@@ -1140,31 +1140,84 @@ export function runProgram(
           let matchedGateId: string | undefined;
 
           if (gateTile?.probeMode) {
-            const targetSpec: WhisperTarget = gateTile.whisperTarget ?? { kind: "oracle_expected" };
-            const targetRaw = resolveWhisperTargetValue(
-              level,
-              targetSpec,
-              inputTape,
-              options.oracleCase,
-            );
-            const targetNum =
-              targetRaw !== undefined && /^-?\d+$/.test(targetRaw)
-                ? Number.parseInt(targetRaw, 10)
-                : Number.NaN;
-            const guessNum = /^-?\d+$/.test(normalized)
-              ? Number.parseInt(normalized, 10)
-              : Number.NaN;
             const tileKey = getTileStateKey(gateTile);
-            if (!Number.isNaN(targetNum) && !Number.isNaN(guessNum)) {
-              if (guessNum < targetNum) {
-                state.dynamicSensorWords[tileKey] = "plus";
-              } else if (guessNum > targetNum) {
-                state.dynamicSensorWords[tileKey] = "moins";
-              } else {
+            const probeKind = gateTile.probeKind ?? "numeric_hi_lo";
+
+            if (probeKind === "word_hint") {
+              const targetSpec: WhisperTarget = gateTile.whisperTarget ?? {
+                kind: "oracle_expected",
+              };
+              const expected = resolveWhisperTargetValue(
+                level,
+                targetSpec,
+                inputTape,
+                options.oracleCase,
+              );
+              if (expected !== undefined && normalized === expected) {
                 state.dynamicSensorWords[tileKey] = "ok";
                 matchedGateId = tileKey;
                 state.interactiveState[tileKey] = true;
                 events.push({ type: "whisper_unlock", gateId: tileKey });
+              } else {
+                // Keep hint concise & non-punitive during Echo Probe experimentation
+                state.dynamicSensorWords[tileKey] = gateTile.sensorWord ?? "non";
+              }
+            } else if (probeKind === "threshold_test") {
+              const thresholdVal =
+                gateTile.threshold?.minVar ??
+                (() => {
+                  const targetRaw = resolveWhisperTargetValue(
+                    level,
+                    gateTile.whisperTarget ?? { kind: "oracle_expected" },
+                    inputTape,
+                    options.oracleCase,
+                  );
+                  return targetRaw !== undefined && /^-?\d+$/.test(targetRaw)
+                    ? Number.parseInt(targetRaw, 10)
+                    : Number.NaN;
+                })();
+              const guessNum = /^-?\d+$/.test(normalized)
+                ? Number.parseInt(normalized, 10)
+                : Number.NaN;
+              if (!Number.isNaN(thresholdVal) && !Number.isNaN(guessNum)) {
+                if (guessNum < thresholdVal) {
+                  state.dynamicSensorWords[tileKey] = "plus";
+                } else {
+                  state.dynamicSensorWords[tileKey] = "ok";
+                  matchedGateId = tileKey;
+                  state.interactiveState[tileKey] = true;
+                  events.push({ type: "whisper_unlock", gateId: tileKey });
+                }
+              }
+            } else {
+              // Default "numeric_hi_lo" (preserves exact M2 Binary Vault behavior)
+              const targetSpec: WhisperTarget = gateTile.whisperTarget ?? {
+                kind: "oracle_expected",
+              };
+              const targetRaw = resolveWhisperTargetValue(
+                level,
+                targetSpec,
+                inputTape,
+                options.oracleCase,
+              );
+              const targetNum =
+                targetRaw !== undefined && /^-?\d+$/.test(targetRaw)
+                  ? Number.parseInt(targetRaw, 10)
+                  : Number.NaN;
+              const guessNum = /^-?\d+$/.test(normalized)
+                ? Number.parseInt(normalized, 10)
+                : Number.NaN;
+              if (!Number.isNaN(targetNum) && !Number.isNaN(guessNum)) {
+                if (guessNum < targetNum) {
+                  state.dynamicSensorWords[tileKey] = "plus";
+                } else if (guessNum > targetNum) {
+                  state.dynamicSensorWords[tileKey] = "moins";
+                } else {
+                  state.dynamicSensorWords[tileKey] = "ok";
+                  matchedGateId = tileKey;
+                  state.interactiveState[tileKey] = true;
+                  events.push({ type: "whisper_unlock", gateId: tileKey });
+                }
               }
             }
           } else if (gateTile && gateTile.type === "whisper_gate") {
