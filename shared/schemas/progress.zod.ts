@@ -22,8 +22,29 @@ export const WorldProgressSchema = z.object({
 
 export const StreakProgressSchema = z.object({
   count: z.number().int().min(0).default(0),
+  longestStreak: z.number().int().min(0).optional(),
   lastPlayedDate: z.string().optional(),
   freezes: z.number().int().min(0).default(0),
+});
+
+export const ConceptIdSchema = z.enum([
+  "movement_jump",
+  "switch_door",
+  "fixed_loop",
+  "if_rune",
+  "memory_vars",
+  "while_loop",
+  "voice_io",
+  "proc_params",
+  "binary_probe",
+]);
+
+export const ConceptMasteryEntrySchema = z.object({
+  box: z.number().int().min(1).max(5).default(1),
+  lastReviewedDate: z.string(),
+  nextReviewDate: z.string(),
+  recentFails: z.number().int().min(0).default(0),
+  masteryWins: z.number().int().min(0).default(0),
 });
 
 export const AchievementUnlockSchema = z.object({
@@ -62,7 +83,14 @@ export const ProgressSaveSchema = z.object({
   dailySalt: z.string().min(1).optional(),
   /** Completed Daily Ruin Trial records keyed by local YYYY-MM-DD */
   dailyHistory: z.record(z.string(), DailyHistoryEntrySchema).default({}),
+  /** Leitner-5 spaced-repetition state keyed by algorithmic concept */
+  conceptMastery: z.partialRecord(ConceptIdSchema, ConceptMasteryEntrySchema).default({}),
+  /** Echo Review completions keyed by local YYYY-MM-DD -> concept IDs cleared that day */
+  echoHistory: z.record(z.string(), z.array(ConceptIdSchema)).default({}),
 });
+
+export type ConceptId = z.infer<typeof ConceptIdSchema>;
+export type ConceptMasteryEntry = z.infer<typeof ConceptMasteryEntrySchema>;
 
 export type LevelProgress = z.infer<typeof LevelProgressSchema>;
 export type WorldProgress = z.infer<typeof WorldProgressSchema>;
@@ -95,6 +123,8 @@ export function createDefaultProgressSave(): ProgressSave {
     claimedChests: [],
     achievements: [],
     dailyHistory: {},
+    conceptMastery: {},
+    echoHistory: {},
   };
 }
 

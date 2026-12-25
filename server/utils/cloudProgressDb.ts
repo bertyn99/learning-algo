@@ -173,7 +173,11 @@ export function projectStreakColumns(
 > {
   return {
     current_streak: progress.streak.count,
-    longest_streak: Math.max(previousLongest, progress.streak.count),
+    longest_streak: Math.max(
+      previousLongest,
+      progress.streak.longestStreak ?? 0,
+      progress.streak.count,
+    ),
     streak_freezes: progress.streak.freezes,
     last_active_date: progress.streak.lastPlayedDate ?? null,
   };
@@ -340,7 +344,7 @@ export async function createUserWithProgress(
         total_points, total_stars, completed_levels, runic_seals_count, achievements_count,
         current_streak, longest_streak, streak_freezes, last_active_date,
         progress_json, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       record.id,

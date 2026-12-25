@@ -37,6 +37,7 @@ const FR_FALLBACK: Record<string, string> = {
   "common.reset": "Réinitialiser",
   "common.next": "Suivant",
   "blackBox.dailyBadge": "DÉFI",
+  "blackBox.echoBadge": "ÉCHO",
   "blackBox.customBadge": "CUSTOM",
 };
 
@@ -149,9 +150,11 @@ function handleNextLevel() {
             {{
               store.sessionMode === "daily"
                 ? tLabel("blackBox.dailyBadge")
-                : store.sessionMode === "custom"
-                  ? tLabel("blackBox.customBadge")
-                  : `LVL ${level.id} / ${store.campaignLevels.length}`
+                : store.sessionMode === "echo"
+                  ? tLabel("blackBox.echoBadge")
+                  : store.sessionMode === "custom"
+                    ? tLabel("blackBox.customBadge")
+                    : `LVL ${level.id} / ${store.campaignLevels.length}`
             }}
           </div>
         </div>

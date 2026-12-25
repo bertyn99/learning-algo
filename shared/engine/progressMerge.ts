@@ -1,8 +1,11 @@
 import type { BigOSeal } from "../schemas/level.zod";
 import type {
+  ConceptId,
+  ConceptMasteryEntry,
   DailyHistoryEntry,
   LevelProgress,
   ProgressSave,
+  StreakProgress,
   WorldProgress,
 } from "../schemas/progress.zod";
 import type { WorldId } from "../schemas/world.zod";
@@ -49,8 +52,9 @@ function mergeLevelProgress(a: LevelProgress, b: LevelProgress): LevelProgress {
 
 function mergeDailyEntry(a: DailyHistoryEntry, b: DailyHistoryEntry): DailyHistoryEntry {
   const bestSeal = pickBetterBigOSeal(a.sealEarned, b.sealEarned);
+  const newer = a.completedAt >= b.completedAt ? a : b;
   return {
-    mode: a.mode,
+    mode: newer.mode,
     stars: Math.max(a.stars, b.stars) as 1 | 2 | 3,
     score: Math.max(a.score, b.score),
     commands: Math.min(a.commands, b.commands),
@@ -58,13 +62,105 @@ function mergeDailyEntry(a: DailyHistoryEntry, b: DailyHistoryEntry): DailyHisto
     probesUsed: Math.min(a.probesUsed, b.probesUsed),
     runicSeals: Array.from(new Set([...(a.runicSeals ?? []), ...(b.runicSeals ?? [])])),
     ...(bestSeal ? { sealEarned: bestSeal } : {}),
-    completedAt: a.completedAt >= b.completedAt ? a.completedAt : b.completedAt,
+    completedAt: newer.completedAt,
   };
+}
+
+function mergeStreakProgress(local: StreakProgress, remote: StreakProgress): StreakProgress {
+  const longestStreak = Math.max(
+    local.longestStreak ?? 0,
+    remote.longestStreak ?? 0,
+    local.count,
+    remote.count,
+  );
+  const localDate = local.lastPlayedDate ?? "";
+  const remoteDate = remote.lastPlayedDate ?? "";
+
+  // Prefer the streak record from the save with the most recent active day so a
+  // spent freeze or reset streak is never resurrected by a stale device.
+  const winner =
+    localDate > remoteDate
+      ? local
+      : remoteDate > localDate
+        ? remote
+        : local.count >= remote.count
+          ? local
+          : remote;
+
+  return {
+    count: winner.count,
+    freezes: winner.freezes,
+    longestStreak,
+    ...(winner.lastPlayedDate ? { lastPlayedDate: winner.lastPlayedDate } : {}),
+  };
+}
+
+function mergeConceptMastery(
+  local: Partial<Record<ConceptId, ConceptMasteryEntry>> | undefined,
+  remote: Partial<Record<ConceptId, ConceptMasteryEntry>> | undefined,
+): Partial<Record<ConceptId, ConceptMasteryEntry>> {
+  const merged: Partial<Record<ConceptId, ConceptMasteryEntry>> = { ...remote };
+  for (const [key, localEntry] of Object.entries(local ?? {}) as Array<
+    [ConceptId, ConceptMasteryEntry | undefined]
+  >) {
+    if (!localEntry) continue;
+    const remoteEntry = merged[key];
+    if (!remoteEntry) {
+      merged[key] = { ...localEntry };
+      continue;
+    }
+    if (localEntry.lastReviewedDate > remoteEntry.lastReviewedDate) {
+      merged[key] = {
+        ...localEntry,
+        masteryWins: Math.max(localEntry.masteryWins, remoteEntry.masteryWins),
+      };
+    } else if (remoteEntry.lastReviewedDate > localEntry.lastReviewedDate) {
+      merged[key] = {
+        ...remoteEntry,
+        masteryWins: Math.max(localEntry.masteryWins, remoteEntry.masteryWins),
+      };
+    } else {
+      // Pick one coherent same-day snapshot so we never synthesize impossible states
+      // like `box: 5` alongside `recentFails: 3`.
+      const localScore = localEntry.masteryWins + localEntry.recentFails;
+      const remoteScore = remoteEntry.masteryWins + remoteEntry.recentFails;
+      const winner =
+        localScore > remoteScore
+          ? localEntry
+          : remoteScore > localScore
+            ? remoteEntry
+            : localEntry.box > remoteEntry.box
+              ? localEntry
+              : remoteEntry.box > localEntry.box
+                ? remoteEntry
+                : localEntry.recentFails <= remoteEntry.recentFails
+                  ? localEntry
+                  : remoteEntry;
+      merged[key] = {
+        ...winner,
+        masteryWins: Math.max(localEntry.masteryWins, remoteEntry.masteryWins),
+      };
+    }
+  }
+  return merged;
+}
+
+function mergeEchoHistory(
+  local: Record<string, ConceptId[]> | undefined,
+  remote: Record<string, ConceptId[]> | undefined,
+): Record<string, ConceptId[]> {
+  const merged: Record<string, ConceptId[]> = {};
+  const allKeys = new Set([...Object.keys(remote ?? {}), ...Object.keys(local ?? {})]);
+  for (const key of allKeys) {
+    merged[key] = Array.from(new Set([...(remote?.[key] ?? []), ...(local?.[key] ?? [])]));
+  }
+  return merged;
 }
 
 /**
  * Losslessly merges a local and remote ProgressSave, keeping the best stars,
- * scores, fewest commands/steps/time, union of runes/seals, daily history, and unlocked worlds.
+ * scores, fewest commands/steps/time, union of runes/seals, daily history,
+ * concept mastery, and unlocked worlds.
  */
 export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): ProgressSave {
   const mergedLevels: Record<string, LevelProgress> = { ...remote.levels };
@@ -92,22 +188,11 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
     }
   }
 
-  const lastPlayedDate =
-    local.streak.lastPlayedDate && remote.streak.lastPlayedDate
-      ? local.streak.lastPlayedDate >= remote.streak.lastPlayedDate
-        ? local.streak.lastPlayedDate
-        : remote.streak.lastPlayedDate
-      : (local.streak.lastPlayedDate ?? remote.streak.lastPlayedDate);
-
   const combined: ProgressSave = {
     version: CURRENT_SAVE_VERSION,
     worlds: mergedWorlds,
     levels: mergedLevels,
-    streak: {
-      count: Math.max(local.streak.count, remote.streak.count),
-      freezes: Math.max(local.streak.freezes, remote.streak.freezes),
-      ...(lastPlayedDate ? { lastPlayedDate } : {}),
-    },
+    streak: mergeStreakProgress(local.streak, remote.streak),
     unlockedCosmetics: Array.from(
       new Set([...remote.unlockedCosmetics, ...local.unlockedCosmetics]),
     ),
@@ -132,6 +217,8 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
       }
       return merged;
     })(),
+    conceptMastery: mergeConceptMastery(local.conceptMastery, remote.conceptMastery),
+    echoHistory: mergeEchoHistory(local.echoHistory, remote.echoHistory),
   };
 
   const { achievements } = evaluateAchievements(combined);
@@ -143,7 +230,7 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
 
 /**
  * Computes aggregate leaderboard stats (points, stars, completed levels, runic seals)
- * deterministically from a ProgressSave.
+ * deterministically from a ProgressSave, including Daily Ruin Trial scores/stars/seals.
  */
 export function computeProgressStats(save: ProgressSave): ProgressStatsSummary {
   let totalPoints = 0;
@@ -158,6 +245,12 @@ export function computeProgressStats(save: ProgressSave): ProgressStatsSummary {
     }
     completedLevels += 1;
     totalPoints += Math.max(0, Math.round(entry.bestScore));
+    totalStars += entry.stars;
+    runicSealsCount += entry.runicSeals?.length ?? 0;
+  }
+
+  for (const entry of Object.values(save.dailyHistory ?? {})) {
+    totalPoints += Math.max(0, Math.round(entry.score));
     totalStars += entry.stars;
     runicSealsCount += entry.runicSeals?.length ?? 0;
   }

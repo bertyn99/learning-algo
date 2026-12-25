@@ -26,6 +26,7 @@
     "@nuxt/scripts": "^1.4.1",
     "@nuxt/ui": "^4.13.1",
     "@nuxtjs/i18n": "^10.7.0",
+    "@nuxtjs/seo": "^6.2.1",
     "@pinia/nuxt": "^1.0.3",
     "@vueuse/nuxt": "^15.1.0",
     "evlog": "^2.41.0",

@@ -145,6 +145,7 @@
     "sealLocked": "Sceau verrouillé",
     "sealRequirement": "Condition du sceau",
     "nextLevel": "Niveau suivant",
+    "backToTrail": "Sentier des Sanctuaires",
     "replay": "Rejouer",
     "inspectTrace": "Inspecter la trace",
     "close": "Fermer"
@@ -317,8 +318,10 @@
   },
   "blackBox": {
     "dailyBadge": "DÉFI",
+    "echoBadge": "ÉCHO",
     "customBadge": "CUSTOM",
     "dailyTitle": "Défi quotidien - Algorune",
+    "echoTitle": "Rappel d’Écho - Algorune",
     "customTitle": "Niveau personnalisé - Algorune",
     "hiddenEcho": "+{count} caché",
     "ruleHidden": "Règle masquée — observez le Bot Fantôme (Écho A/B), puis Sondez librement avant de valider.",
@@ -328,6 +331,30 @@
       "reverse_replay": "Replay Inversé",
       "veiled_sanctum": "Sanctuaire Voilé",
       "echo_probe": "Écho Sondeur"
+    }
+  },
+  "worlds": {
+    "mastery": {
+      "tier": "Rang {tier}/8",
+      "levels": "niveaux",
+      "runes": "runes",
+      "maxRank": "Rang Maximal"
+    },
+    "daily": {
+      "title": "Défi Quotidien · Boîte Noire",
+      "cleared": "Réussi",
+      "play": "Jouer le défi"
+    },
+    "echo": {
+      "title": "Rappel d’Écho",
+      "consolidate": "À consolider",
+      "due": "Rappel",
+      "meta": "Boîte {box}/5 · révision ciblée ~5 min",
+      "start": "Réviser"
+    },
+    "ritual": {
+      "complete": "Sanctuaire apaisé pour aujourd’hui — Défi réussi. Belle session quotidienne !",
+      "completeWithEcho": "Sanctuaire apaisé pour aujourd’hui — Défi réussi + {count} Rappel d’Écho. Belle session quotidienne !"
     }
   }
 }

@@ -2,6 +2,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useExecution } from "~/composables/game/useExecution";
 import { useGameStore } from "~/stores/game";
+import { useProgressStore } from "~/stores/progress";
 
 describe("useExecution", () => {
   beforeEach(() => {
@@ -201,5 +202,24 @@ describe("useExecution", () => {
     expect(store.status).toBe("WIN");
     expect(store.robot.x).toBe(2);
     expect(store.lastRunResult?.status).toBe("WIN");
+  });
+
+  it("does not record campaign progress or concept mastery in custom mode", async () => {
+    const store = useGameStore();
+    const progressStore = useProgressStore();
+    const execution = useExecution();
+    const recordCompletionSpy = vi.spyOn(progressStore, "recordCompletion");
+    const recordOutcomeSpy = vi.spyOn(progressStore, "recordConceptOutcome");
+
+    store.addCommand("MOVE");
+    await execution.execute();
+    expect(store.status).toBe("FAIL");
+    expect(recordOutcomeSpy).not.toHaveBeenCalled();
+
+    store.addCommand("MOVE");
+    store.addCommand("LIGHT");
+    await execution.execute();
+    expect(store.status).toBe("WIN");
+    expect(recordCompletionSpy).not.toHaveBeenCalled();
   });
 });

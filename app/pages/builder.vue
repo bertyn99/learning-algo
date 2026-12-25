@@ -16,6 +16,7 @@ import rawLevelsData from "~/data/levels.json";
 import { getWorldTheme, WORLD_LIST } from "~/data/worlds";
 
 const router = useRouter();
+useRobotsRule("noindex, nofollow");
 const toast = useToast();
 const { locale, setLocale, t } = useI18n();
 const { localize } = useLocalize();

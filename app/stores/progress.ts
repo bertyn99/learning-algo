@@ -3,8 +3,10 @@ import type { CosmeticSlot } from "#shared/engine/milestones";
 import type { ProgressRepository, TelemetryRepository } from "#shared/ports/storage.port";
 import type { CloudUserSummary } from "#shared/schemas/cloudProgress.zod";
 import type { BlackBoxMode } from "#shared/schemas/level.zod";
+import type { DueEchoReview, MasteryRankSummary } from "#shared/engine/mastery";
 import type {
   AchievementUnlock,
+  ConceptId,
   DailyHistoryEntry,
   LevelProgress,
   ProgressSave,
@@ -14,6 +16,12 @@ import type { BigOSeal, RunicSealKind, WorldId } from "~/types/game";
 import { defineStore, getActivePinia } from "pinia";
 import { evaluateAchievements } from "#shared/engine/achievements";
 import { toLocalDateKey } from "#shared/engine/daily";
+import {
+  computeMasteryRank,
+  getNextDueEchoReview,
+  inferConceptForLevel,
+  updateConceptMastery,
+} from "#shared/engine/mastery";
 import { COSMETIC_CATALOG, getMilestoneChestForLevel } from "#shared/engine/milestones";
 import { mergeProgressSaves } from "#shared/engine/progressMerge";
 import {
@@ -228,6 +236,16 @@ export const useProgressStore = defineStore("progress", {
     unlockedAchievements: (state): AchievementUnlock[] => {
       return state.saveData.achievements ?? [];
     },
+
+    masteryRank: (state): MasteryRankSummary => {
+      return computeMasteryRank(state.saveData);
+    },
+
+    dueEchoReview:
+      (state) =>
+      (todayKey: string = toLocalDateKey()): DueEchoReview | null => {
+        return getNextDueEchoReview(state.saveData, todayKey);
+      },
   },
 
   actions: {
@@ -281,25 +299,32 @@ export const useProgressStore = defineStore("progress", {
     async finalizeCompletion(now: Date, nowIso: string): Promise<void> {
       const today = toLocalDateKey(now);
       const prevStreak = this.saveData.streak;
+      const prevLongest = prevStreak.longestStreak ?? prevStreak.count;
       const lastPlayed = prevStreak.lastPlayedDate;
       if (!lastPlayed) {
+        const nextCount = prevStreak.count + 1;
         this.saveData.streak = {
           ...prevStreak,
-          count: prevStreak.count + 1,
+          count: nextCount,
+          longestStreak: Math.max(prevLongest, nextCount),
           lastPlayedDate: today,
         };
       } else {
         const diff = calendarDayDiff(lastPlayed, today);
         if (diff === 1) {
+          const nextCount = prevStreak.count + 1;
           this.saveData.streak = {
             ...prevStreak,
-            count: prevStreak.count + 1,
+            count: nextCount,
+            longestStreak: Math.max(prevLongest, nextCount),
             lastPlayedDate: today,
           };
         } else if (diff === 2 && prevStreak.freezes > 0) {
+          const nextCount = prevStreak.count + 1;
           this.saveData.streak = {
             ...prevStreak,
-            count: prevStreak.count + 1,
+            count: nextCount,
+            longestStreak: Math.max(prevLongest, nextCount),
             freezes: prevStreak.freezes - 1,
             lastPlayedDate: today,
           };
@@ -307,6 +332,7 @@ export const useProgressStore = defineStore("progress", {
           this.saveData.streak = {
             ...prevStreak,
             count: 1,
+            longestStreak: Math.max(prevLongest, 1),
             lastPlayedDate: today,
           };
         }
@@ -330,6 +356,17 @@ export const useProgressStore = defineStore("progress", {
           void this.syncCloud();
         }
       }
+    },
+
+    applyConceptOutcome(conceptId: ConceptId, outcome: "win" | "fail", todayKey: string): void {
+      this.saveData.conceptMastery = {
+        ...this.saveData.conceptMastery,
+        [conceptId]: updateConceptMastery(
+          this.saveData.conceptMastery?.[conceptId],
+          outcome,
+          todayKey,
+        ),
+      };
     },
 
     async recordDailyCompletion(input: {
@@ -366,8 +403,35 @@ export const useProgressStore = defineStore("progress", {
         [input.dateKey]: entry,
       };
 
+      const conceptId = inferConceptForLevel({ blackBoxMode: input.mode });
+      this.applyConceptOutcome(conceptId, "win", toLocalDateKey(now));
+
       await this.finalizeCompletion(now, nowIso);
       return entry;
+    },
+
+    async recordEchoCompletion(input: { dateKey?: string; conceptId: ConceptId }): Promise<void> {
+      if (!this.loaded) {
+        await this.load();
+      }
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const todayKey = toLocalDateKey(now);
+      const prevCleared = this.saveData.echoHistory?.[todayKey] ?? [];
+      this.saveData.echoHistory = {
+        ...this.saveData.echoHistory,
+        [todayKey]: Array.from(new Set([...prevCleared, input.conceptId])),
+      };
+      this.applyConceptOutcome(input.conceptId, "win", todayKey);
+      await this.finalizeCompletion(now, nowIso);
+    },
+
+    async recordConceptOutcome(conceptId: ConceptId, outcome: "win" | "fail"): Promise<void> {
+      if (!this.loaded) {
+        await this.load();
+      }
+      this.applyConceptOutcome(conceptId, outcome, toLocalDateKey(new Date()));
+      await this.persistAndSync();
     },
 
     async recordCompletion(input: RecordCompletionInput): Promise<LevelProgress> {
@@ -424,6 +488,12 @@ export const useProgressStore = defineStore("progress", {
           };
         }
       }
+
+      const conceptId = inferConceptForLevel({
+        levelId: input.levelId,
+        worldId: input.worldId,
+      });
+      this.applyConceptOutcome(conceptId, "win", toLocalDateKey(now));
 
       await this.finalizeCompletion(now, nowIso);
       return nextProgress;
@@ -513,9 +583,25 @@ export const useProgressStore = defineStore("progress", {
         const merged = mergeProgressSaves(this.saveData, parsed.data.progress);
         const localHadMore =
           JSON.stringify(merged.levels) !== JSON.stringify(parsed.data.progress.levels) ||
+          JSON.stringify(merged.worlds) !== JSON.stringify(parsed.data.progress.worlds) ||
           JSON.stringify(merged.achievements) !==
             JSON.stringify(parsed.data.progress.achievements) ||
-          merged.streak.count !== parsed.data.progress.streak.count;
+          JSON.stringify(merged.dailyHistory ?? {}) !==
+            JSON.stringify(parsed.data.progress.dailyHistory ?? {}) ||
+          JSON.stringify(merged.conceptMastery ?? {}) !==
+            JSON.stringify(parsed.data.progress.conceptMastery ?? {}) ||
+          JSON.stringify(merged.echoHistory ?? {}) !==
+            JSON.stringify(parsed.data.progress.echoHistory ?? {}) ||
+          JSON.stringify(merged.unlockedCosmetics) !==
+            JSON.stringify(parsed.data.progress.unlockedCosmetics) ||
+          JSON.stringify(merged.claimedChests) !==
+            JSON.stringify(parsed.data.progress.claimedChests) ||
+          (merged.dailySalt ?? "") !== (parsed.data.progress.dailySalt ?? "") ||
+          merged.streak.count !== parsed.data.progress.streak.count ||
+          (merged.streak.longestStreak ?? 0) !== (parsed.data.progress.streak.longestStreak ?? 0) ||
+          merged.streak.freezes !== parsed.data.progress.streak.freezes ||
+          (merged.streak.lastPlayedDate ?? "") !==
+            (parsed.data.progress.streak.lastPlayedDate ?? "");
         this.saveData = merged;
         this.cloudUser = parsed.data.user;
         this.cloudSyncStatus = "synced";

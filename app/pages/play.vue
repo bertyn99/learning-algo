@@ -7,10 +7,12 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { getAchievementById } from "#shared/engine/achievements";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
-import { generateDailyTrial, toLocalDateKey } from "#shared/engine/daily";
+import { generateDailyTrial, generateEchoReviewLevel, toLocalDateKey } from "#shared/engine/daily";
 import { getDdaPolicy } from "#shared/engine/dda";
+import { getConceptById } from "#shared/engine/mastery";
 import { COSMETIC_CATALOG } from "#shared/engine/milestones";
 import { computeMusicIntensity } from "#shared/engine/musicIntensity";
+import { ConceptIdSchema } from "#shared/schemas/progress.zod";
 import AchievementsButton from "~/components/game/AchievementsButton.vue";
 import AudioControlButton from "~/components/game/AudioControlButton.vue";
 import BlackBoxBar from "~/components/game/BlackBoxBar.vue";
@@ -41,6 +43,7 @@ const { localize } = useLocalize();
 const { loadDraft, saveDraft, loadDraftByKey, saveDraftByKey } = useProgramDrafts();
 const ghost = useGhostReplay();
 const isDailyRoute = computed(() => route.query.mode === "daily");
+const isEchoRoute = computed(() => route.query.mode === "echo");
 const ddaPolicy = computed(() => getDdaPolicy(store.currentLevel));
 const audioSettings = useAudioSettings();
 const toast = useToast();
@@ -340,6 +343,11 @@ function handleVictoryNext(): void {
   store.nextLevel();
 }
 
+function handleVictoryTrail(): void {
+  isVictoryOpen.value = false;
+  void router.push("/worlds");
+}
+
 function handleVictoryReplay(): void {
   engine.stop();
   isVictoryOpen.value = false;
@@ -367,7 +375,9 @@ function restoreDraftForCurrentLevel(): void {
   const draft =
     store.sessionMode === "daily" && store.dailyDateKey
       ? loadDraftByKey(`daily:${store.dailyDateKey}`)
-      : loadDraft(store.currentLevelId);
+      : store.sessionMode === "echo" && store.dailyDateKey && store.echoConceptId
+        ? loadDraftByKey(`echo:${store.dailyDateKey}:${store.echoConceptId}`)
+        : loadDraft(store.currentLevelId);
   if (!draft) {
     return;
   }
@@ -382,7 +392,7 @@ function resolveLevelIdFromQuery(raw: unknown): number {
   return store.levels.some((l) => l.id === parsed) ? parsed : 1;
 }
 
-if (route.query.custom !== "1" && !isDailyRoute.value) {
+if (route.query.custom !== "1" && !isDailyRoute.value && !isEchoRoute.value) {
   const initialLevelId = resolveLevelIdFromQuery(route.query.level);
   engine.loadLevel(initialLevelId);
 }
@@ -390,7 +400,7 @@ if (route.query.custom !== "1" && !isDailyRoute.value) {
 watch(
   () => route.query.level,
   (rawLevel) => {
-    if (route.query.custom === "1" || isDailyRoute.value) {
+    if (route.query.custom === "1" || isDailyRoute.value || isEchoRoute.value) {
       return;
     }
     const targetLevel = resolveLevelIdFromQuery(rawLevel);
@@ -403,7 +413,13 @@ watch(
 watch(
   () => store.currentLevelId,
   (id) => {
-    if (!import.meta.client || route.query.custom === "1" || isDailyRoute.value || id >= 90) {
+    if (
+      !import.meta.client ||
+      route.query.custom === "1" ||
+      isDailyRoute.value ||
+      isEchoRoute.value ||
+      id >= 90
+    ) {
       return;
     }
     if (String(route.query.level ?? "") !== String(id)) {
@@ -424,14 +440,35 @@ function loadDailySession(): void {
   audioSettings.setBiomeAmbient(theme.value.id);
 }
 
+function loadEchoSession(): void {
+  const dateKey =
+    typeof route.query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(route.query.date)
+      ? route.query.date
+      : toLocalDateKey();
+  const salt = progressStore.ensureDailySalt();
+  const parsedConcept = ConceptIdSchema.safeParse(route.query.concept);
+  const conceptDef =
+    getConceptById(parsedConcept.success ? parsedConcept.data : "if_rune") ??
+    getConceptById("if_rune")!;
+  const echoLevel = generateEchoReviewLevel(conceptDef.id, conceptDef.dailyTemplate, dateKey, salt);
+  ghost.clearObservations();
+  store.loadEchoReviewLevel(echoLevel, dateKey, conceptDef.id);
+  audioSettings.setBiomeAmbient(theme.value.id);
+}
+
 watch(
-  () => [route.query.mode, route.query.date] as const,
-  ([mode, date], [prevMode, prevDate]) => {
-    if (!import.meta.client || (mode === prevMode && date === prevDate)) {
+  () => [route.query.mode, route.query.date, route.query.concept] as const,
+  ([mode, date, concept], [prevMode, prevDate, prevConcept]) => {
+    if (
+      !import.meta.client ||
+      (mode === prevMode && date === prevDate && concept === prevConcept)
+    ) {
       return;
     }
     if (mode === "daily") {
       loadDailySession();
+    } else if (mode === "echo") {
+      loadEchoSession();
     } else if (route.query.custom !== "1") {
       engine.loadLevel(resolveLevelIdFromQuery(route.query.level));
       audioSettings.setBiomeAmbient(theme.value.id);
@@ -444,6 +481,10 @@ onMounted(async () => {
   await progressStore.load();
   if (isDailyRoute.value && import.meta.client) {
     loadDailySession();
+    return;
+  }
+  if (isEchoRoute.value && import.meta.client) {
+    loadEchoSession();
     return;
   }
   if (route.query.custom === "1" && import.meta.client) {
@@ -474,6 +515,8 @@ watch(
     }
     if (store.sessionMode === "daily" && store.dailyDateKey) {
       saveDraftByKey(`daily:${store.dailyDateKey}`, program, proc1);
+    } else if (store.sessionMode === "echo" && store.dailyDateKey && store.echoConceptId) {
+      saveDraftByKey(`echo:${store.dailyDateKey}:${store.echoConceptId}`, program, proc1);
     } else {
       saveDraft(store.currentLevelId, program, proc1);
     }
@@ -485,15 +528,25 @@ const sessionBadgeLabel = computed(() => {
   if (store.sessionMode === "daily") {
     return t("blackBox.dailyBadge");
   }
+  if (store.sessionMode === "echo") {
+    return t("blackBox.echoBadge");
+  }
   if (store.sessionMode === "custom") {
     return t("blackBox.customBadge");
   }
   return `LVL ${store.currentLevelId}/${store.campaignLevels.length}`;
 });
 
+const quitTo = computed(() =>
+  store.sessionMode === "daily" || store.sessionMode === "echo" ? "/worlds" : "/",
+);
+
 const pageTitle = computed(() => {
   if (store.sessionMode === "daily") {
     return t("blackBox.dailyTitle");
+  }
+  if (store.sessionMode === "echo") {
+    return t("blackBox.echoTitle");
   }
   if (store.sessionMode === "custom") {
     return t("blackBox.customTitle");
@@ -502,6 +555,8 @@ const pageTitle = computed(() => {
     ? `Level ${store.currentLevelId} - Algorune`
     : `Niveau ${store.currentLevelId} - Algorune`;
 });
+
+useRobotsRule("noindex, nofollow");
 
 useHead({
   title: pageTitle,
@@ -531,7 +586,7 @@ useHead({
         <!-- Left: Quit + World Dot + LVL + Title -->
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <UButton
-            to="/"
+            :to="quitTo"
             icon="i-ph-caret-left-bold"
             variant="ghost"
             color="neutral"
@@ -1209,6 +1264,7 @@ useHead({
       :near-miss-hint="store.lastRunResult?.nearMissHint"
       @close="isVictoryOpen = false"
       @next="handleVictoryNext"
+      @trail="handleVictoryTrail"
       @replay="handleVictoryReplay"
       @inspect-trace="isVictoryOpen = false"
     />

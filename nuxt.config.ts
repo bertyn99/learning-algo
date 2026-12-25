@@ -7,6 +7,7 @@ export default defineNuxtConfig({
     "@pinia/nuxt",
     "@vueuse/nuxt",
     "@nuxtjs/i18n",
+    "@nuxtjs/seo",
     "@vite-pwa/nuxt",
     "vite-hub/nuxt",
     "evlog/nuxt",
@@ -88,6 +89,53 @@ export default defineNuxtConfig({
   vitehub: {
     host: "cloudflare",
     // `bundle` stays off: since 0.15 it only writes a size report to .vitehub/bundle/
+  },
+
+  site: {
+    url: process.env.NUXT_SITE_URL || "https://algorune.bertynboulikou.com",
+    name: "Algorune",
+    description:
+      "Apprends l'algorithmique par le jeu au cœur de sanctuaires runiques : boucles, conditions, variables et commandes vocales.",
+    defaultLocale: "fr",
+  },
+
+  robots: {
+    groups: [
+      {
+        userAgent: "*",
+        allow: ["/"],
+        disallow: [
+          "/play",
+          "/play/",
+          "/worlds",
+          "/worlds/",
+          "/builder",
+          "/builder/",
+          "/api",
+          "/api/",
+        ],
+      },
+    ],
+  },
+
+  sitemap: {
+    exclude: ["/play", "/play/**", "/worlds", "/worlds/**", "/builder", "/builder/**", "/api/**"],
+  },
+
+  // Disabled for now: nuxt-og-image 7.x has an unmet unstorage v1 peer vs Nitro v3's v2 beta
+  // and pulls WASM fonts into the Cloudflare Workers bundle.
+  ogImage: {
+    enabled: false,
+  },
+
+  routeRules: {
+    "/play": { robots: "noindex, nofollow", sitemap: false },
+    "/play/**": { robots: "noindex, nofollow", sitemap: false },
+    "/worlds": { robots: "noindex, nofollow", sitemap: false },
+    "/worlds/**": { robots: "noindex, nofollow", sitemap: false },
+    "/builder": { robots: "noindex, nofollow", sitemap: false },
+    "/builder/**": { robots: "noindex, nofollow", sitemap: false },
+    "/api/**": { robots: "noindex, nofollow", sitemap: false },
   },
 
   i18n: {

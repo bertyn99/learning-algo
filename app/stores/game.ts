@@ -3,6 +3,7 @@ import type { ScoreEvaluation } from "#shared/engine/scoring";
 import type { FailReason, InputValue, PendingInputPrompt } from "#shared/engine/vm";
 import type { StageOracleState } from "#shared/ports/stage.port";
 import type { BlackBoxMode } from "#shared/schemas/level.zod";
+import type { ConceptId } from "#shared/schemas/progress.zod";
 import type {
   Command,
   Direction,
@@ -116,9 +117,10 @@ export const useGameStore = defineStore("game", {
     isPaused: false,
     lastRunResult: null as LastRunResult | null,
     consecutiveFails: 0,
-    sessionMode: "campaign" as "campaign" | "custom" | "daily",
+    sessionMode: "campaign" as "campaign" | "custom" | "daily" | "echo",
     dailyDateKey: null as string | null,
     dailyMode: null as BlackBoxMode | null,
+    echoConceptId: null as ConceptId | null,
     probesUsed: 0,
     revealedTileKeys: [] as string[],
     levelLoadedAt: Date.now(),
@@ -166,9 +168,10 @@ export const useGameStore = defineStore("game", {
     loadLevel(
       levelId: number,
       options?: {
-        sessionMode?: "campaign" | "custom" | "daily";
+        sessionMode?: "campaign" | "custom" | "daily" | "echo";
         dailyDateKey?: string | null;
         dailyMode?: BlackBoxMode | null;
+        echoConceptId?: ConceptId | null;
       },
     ) {
       const level = this.levels.find((l) => l.id === levelId);
@@ -201,12 +204,15 @@ export const useGameStore = defineStore("game", {
       this.consecutiveFails = 0;
       const nextSessionMode = options?.sessionMode ?? (level.id >= 90 ? "custom" : "campaign");
       this.sessionMode = nextSessionMode;
-      if (nextSessionMode === "daily") {
+      if (nextSessionMode === "daily" || nextSessionMode === "echo") {
         this.dailyDateKey = options?.dailyDateKey ?? this.dailyDateKey;
         this.dailyMode = options?.dailyMode ?? level.blackBox?.mode ?? "reverse_replay";
+        this.echoConceptId =
+          nextSessionMode === "echo" ? (options?.echoConceptId ?? this.echoConceptId) : null;
       } else {
         this.dailyDateKey = null;
         this.dailyMode = null;
+        this.echoConceptId = null;
       }
       this.probesUsed = 0;
       this.revealedTileKeys = [];
@@ -239,6 +245,16 @@ export const useGameStore = defineStore("game", {
         sessionMode: "daily",
         dailyDateKey: dateKey,
         dailyMode: cloned.blackBox?.mode ?? "reverse_replay",
+      });
+    },
+
+    loadEchoReviewLevel(echoLevel: Level, dateKey: string, conceptId: ConceptId) {
+      const cloned = this.upsertLevel(echoLevel);
+      this.loadLevel(cloned.id, {
+        sessionMode: "echo",
+        dailyDateKey: dateKey,
+        dailyMode: cloned.blackBox?.mode ?? "reverse_replay",
+        echoConceptId: conceptId,
       });
     },
 

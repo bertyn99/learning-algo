@@ -796,6 +796,21 @@ function buildEchoProbeLevel(dateKey: string, rng: () => number): Level {
 }
 
 /**
+ * Builds a parameterized Black-Box level for the requested mode and seed.
+ */
+export function buildBlackBoxLevel(mode: BlackBoxMode, dateKey: string, seed: number): Level {
+  const rng = createSplitMix64(seed);
+  switch (mode) {
+    case "reverse_replay":
+      return buildReverseReplayLevel(dateKey, rng);
+    case "veiled_sanctum":
+      return buildVeiledSanctumLevel(dateKey, rng);
+    case "echo_probe":
+      return buildEchoProbeLevel(dateKey, rng);
+  }
+}
+
+/**
  * Generates the deterministic Daily Ruin Trial level and its weighted roll metadata
  * for a given local date key and user salt.
  */
@@ -804,20 +819,29 @@ export function generateDailyTrial(
   salt = "default",
 ): { level: Level; roll: DailyRollResult } {
   const roll = rollDailyMode(dateKey, salt);
-  const rng = createSplitMix64(roll.seed);
-
-  let level: Level;
-  switch (roll.mode) {
-    case "reverse_replay":
-      level = buildReverseReplayLevel(dateKey, rng);
-      break;
-    case "veiled_sanctum":
-      level = buildVeiledSanctumLevel(dateKey, rng);
-      break;
-    case "echo_probe":
-      level = buildEchoProbeLevel(dateKey, rng);
-      break;
-  }
-
+  const level = buildBlackBoxLevel(roll.mode, dateKey, roll.seed);
   return { level, roll };
+}
+
+/**
+ * Generates a fresh spaced-repetition Echo Review variation for a specific concept
+ * using the shared parameterized Black-Box templates (separate ID 901).
+ */
+export function generateEchoReviewLevel(
+  conceptId: string,
+  templateMode: BlackBoxMode,
+  dateKey: string = toLocalDateKey(),
+  salt = "default",
+): Level {
+  const seed = hashString(`${salt}:echo:${conceptId}:${dateKey}`);
+  const base = buildBlackBoxLevel(templateMode, dateKey, seed);
+  return {
+    ...base,
+    id: 901,
+    code: `E-${dateKey.slice(5)}`,
+    title: {
+      fr: `Rappel d’Écho · ${dateKey}`,
+      en: `Echo Review · ${dateKey}`,
+    },
+  };
 }

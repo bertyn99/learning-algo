@@ -145,6 +145,7 @@
     "sealLocked": "Seal Locked",
     "sealRequirement": "Seal Requirement",
     "nextLevel": "Next Level",
+    "backToTrail": "Back to Trail",
     "replay": "Replay",
     "inspectTrace": "Inspect Trace",
     "close": "Close"
@@ -317,8 +318,10 @@
   },
   "blackBox": {
     "dailyBadge": "DAILY",
+    "echoBadge": "ECHO",
     "customBadge": "CUSTOM",
     "dailyTitle": "Daily Trial - Algorune",
+    "echoTitle": "Echo Review - Algorune",
     "customTitle": "Custom Level - Algorune",
     "hiddenEcho": "+{count} hidden",
     "ruleHidden": "Rule hidden — watch the Ghost Bot on Echo A/B, then Probe freely before Oracle validation.",
@@ -328,6 +331,30 @@
       "reverse_replay": "Reverse Replay",
       "veiled_sanctum": "Veiled Sanctum",
       "echo_probe": "Echo Probe"
+    }
+  },
+  "worlds": {
+    "mastery": {
+      "tier": "Tier {tier}/8",
+      "levels": "levels",
+      "runes": "runes",
+      "maxRank": "Max Rank"
+    },
+    "daily": {
+      "title": "Daily Ruin Trial",
+      "cleared": "Cleared",
+      "play": "Play Daily"
+    },
+    "echo": {
+      "title": "Echo Review",
+      "consolidate": "Consolidate",
+      "due": "Due",
+      "meta": "Leitner box {box}/5 · ~5 min focused refresh",
+      "start": "Start Echo"
+    },
+    "ritual": {
+      "complete": "Sanctum at peace for today — Daily cleared. Great 5–15 min habit!",
+      "completeWithEcho": "Sanctum at peace for today — Daily cleared + {count} Echo review. Great 5–15 min habit!"
     }
   }
 }

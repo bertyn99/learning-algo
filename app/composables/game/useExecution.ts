@@ -10,6 +10,7 @@ import type {
 } from "#shared/engine/vm";
 import type { Command, Level } from "~/types/game";
 import { getCurrentScope, onScopeDispose, ref } from "vue";
+import { inferConceptForLevel } from "#shared/engine/mastery";
 import { computeNearMissHint } from "#shared/engine/nearMiss";
 import { normalizeInputForSpec } from "#shared/engine/phonetic";
 import { evaluateScore } from "#shared/engine/scoring";
@@ -288,7 +289,13 @@ export function useExecution() {
       });
       store.setStatus("WIN");
 
-      if (store.sessionMode === "daily" && store.dailyDateKey) {
+      if (store.sessionMode === "echo" && store.echoConceptId) {
+        void progressStore
+          .recordEchoCompletion({
+            conceptId: store.echoConceptId,
+          })
+          .catch(() => {});
+      } else if (store.sessionMode === "daily" && store.dailyDateKey) {
         void progressStore
           .recordDailyCompletion({
             dateKey: store.dailyDateKey,
@@ -302,7 +309,7 @@ export function useExecution() {
             sealEarned: evaluation.earnedSeal,
           })
           .catch(() => {});
-      } else {
+      } else if (store.sessionMode !== "custom") {
         void progressStore
           .recordCompletion({
             levelId: level.id,
@@ -344,6 +351,21 @@ export function useExecution() {
         nearMissHint,
       });
       store.setStatus("FAIL");
+
+      if (store.sessionMode !== "custom") {
+        const conceptId =
+          store.sessionMode === "echo" && store.echoConceptId
+            ? store.echoConceptId
+            : inferConceptForLevel({
+                levelId: level.id,
+                worldId: level.worldId,
+                blackBoxMode:
+                  store.sessionMode === "daily"
+                    ? (store.dailyMode ?? level.blackBox?.mode)
+                    : undefined,
+              });
+        void progressStore.recordConceptOutcome(conceptId, "fail").catch(() => {});
+      }
 
       void progressStore
         .trackEvent({

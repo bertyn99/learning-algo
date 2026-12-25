@@ -59,7 +59,20 @@ useSeoMeta({
   description: pageDescription,
   ogTitle: pageTitle,
   ogDescription: pageDescription,
+  ogType: "website",
+  twitterCard: "summary_large_image",
 });
+
+useSchemaOrg([
+  defineWebSite({
+    name: "Algorune",
+    description: pageDescription,
+  }),
+  defineWebPage({
+    name: pageTitle,
+    description: pageDescription,
+  }),
+]);
 
 const LEVELS = levelsData as unknown as Level[];
 const WORLD_ORDER: WorldId[] = [

@@ -28,6 +28,7 @@ const props = withDefaults(
 const emit = defineEmits<{
   (e: "close"): void;
   (e: "next"): void;
+  (e: "trail"): void;
   (e: "replay"): void;
   (e: "inspect-trace"): void;
 }>();
@@ -46,6 +47,7 @@ const FR_FALLBACK: Record<string, string> = {
   "victory.sealLocked": "Sceau verrouillé",
   "victory.sealRequirement": "Condition du sceau",
   "victory.nextLevel": "Niveau suivant",
+  "victory.backToTrail": "Sentier des Sanctuaires",
   "victory.replay": "Rejouer",
   "victory.inspectTrace": "Inspecter la trace",
   "victory.close": "Fermer",
@@ -403,6 +405,19 @@ function handleInspectTrace(): void {
             @click="emit('next')"
           >
             {{ t("victory.nextLevel") }}
+          </UButton>
+
+          <UButton
+            v-else
+            icon="i-ph-map-trifold-bold"
+            variant="solid"
+            color="primary"
+            size="md"
+            data-testid="victory-back-to-trail"
+            class="bg-mint-300 hover:bg-mint-200 text-[#0E111B] font-display font-bold uppercase tracking-wider text-xs cursor-pointer max-sm:min-h-11"
+            @click="emit('trail')"
+          >
+            {{ t("victory.backToTrail") }}
           </UButton>
         </div>
       </div>

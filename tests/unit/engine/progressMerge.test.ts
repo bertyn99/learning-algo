@@ -84,7 +84,12 @@ describe("progressMerge", () => {
     expect(merged.levels["7"]?.bestScore).toBe(1250);
     expect(merged.worlds["abyssal-sanctum"]?.completedLevels).toBe(3);
     expect(merged.worlds["ember-forge"]?.unlocked).toBe(true);
-    expect(merged.streak).toEqual({ count: 3, freezes: 1, lastPlayedDate: "2026-12-18" });
+    expect(merged.streak).toEqual({
+      count: 3,
+      longestStreak: 3,
+      freezes: 1,
+      lastPlayedDate: "2026-12-18",
+    });
     expect(merged.unlockedCosmetics).toEqual(["cape_mint", "hat_gold"]);
     expect(merged.claimedChests).toEqual([1, 2]);
 
@@ -95,5 +100,106 @@ describe("progressMerge", () => {
       completedLevels: 3,
       runicSealsCount: 4,
     });
+  });
+
+  it("prefers the newer streak date instead of resurrecting stale counts or spent freezes", () => {
+    const newerDevice: ProgressSave = {
+      ...createDefaultProgressSave(),
+      streak: { count: 1, longestStreak: 5, freezes: 0, lastPlayedDate: "2026-12-22" },
+      dailyHistory: {
+        "2026-12-22": {
+          mode: "reverse_replay",
+          stars: 3,
+          score: 1200,
+          commands: 5,
+          steps: 8,
+          probesUsed: 1,
+          runicSeals: ["compact"],
+          sealEarned: "O(n)",
+          completedAt: "2026-12-22T12:00:00.000Z",
+        },
+      },
+      echoHistory: { "2026-12-22": ["if_rune"] },
+    };
+    const staleDevice: ProgressSave = {
+      ...createDefaultProgressSave(),
+      streak: { count: 5, longestStreak: 5, freezes: 2, lastPlayedDate: "2026-12-15" },
+      echoHistory: { "2026-12-22": ["fixed_loop"] },
+    };
+
+    const merged = mergeProgressSaves(staleDevice, newerDevice);
+    expect(merged.streak).toEqual({
+      count: 1,
+      longestStreak: 5,
+      freezes: 0,
+      lastPlayedDate: "2026-12-22",
+    });
+    expect(merged.echoHistory["2026-12-22"]?.sort()).toEqual(["fixed_loop", "if_rune"]);
+    const stats = computeProgressStats(merged);
+    expect(stats.totalPoints).toBe(1200);
+    expect(stats.totalStars).toBe(3);
+    expect(stats.runicSealsCount).toBe(1);
+  });
+
+  it("keeps same-day conceptMastery coherent and picks newer dailyHistory mode", () => {
+    const local: ProgressSave = {
+      ...createDefaultProgressSave(),
+      conceptMastery: {
+        if_rune: {
+          box: 1,
+          lastReviewedDate: "2026-12-22",
+          nextReviewDate: "2026-12-22",
+          recentFails: 3,
+          masteryWins: 2,
+        },
+      },
+      dailyHistory: {
+        "2026-12-22": {
+          mode: "reverse_replay",
+          stars: 2,
+          score: 900,
+          commands: 6,
+          steps: 10,
+          probesUsed: 0,
+          runicSeals: [],
+          completedAt: "2026-12-22T09:00:00.000Z",
+        },
+      },
+    };
+    const remote: ProgressSave = {
+      ...createDefaultProgressSave(),
+      conceptMastery: {
+        if_rune: {
+          box: 5,
+          lastReviewedDate: "2026-12-22",
+          nextReviewDate: "2027-01-21",
+          recentFails: 0,
+          masteryWins: 4,
+        },
+      },
+      dailyHistory: {
+        "2026-12-22": {
+          mode: "veiled_sanctum",
+          stars: 3,
+          score: 1300,
+          commands: 5,
+          steps: 8,
+          probesUsed: 1,
+          runicSeals: ["compact"],
+          completedAt: "2026-12-22T15:00:00.000Z",
+        },
+      },
+    };
+
+    const merged = mergeProgressSaves(local, remote);
+    // Must not combine box: 5 with recentFails: 3
+    expect(merged.conceptMastery.if_rune).toEqual({
+      box: 1,
+      lastReviewedDate: "2026-12-22",
+      nextReviewDate: "2026-12-22",
+      recentFails: 3,
+      masteryWins: 4,
+    });
+    expect(merged.dailyHistory["2026-12-22"]?.mode).toBe("veiled_sanctum");
   });
 });

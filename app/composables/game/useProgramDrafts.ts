@@ -6,17 +6,28 @@ import { ProgramBlockSchema } from "#shared/schemas/level.zod";
 
 const DRAFTS_STORAGE_KEY = "algorune_program_drafts_v1";
 const MAX_DAILY_DRAFTS = 7;
+const MAX_ECHO_DRAFTS = 14;
 
 function cloneBlocks(blocks: ProgramBlock[]): ProgramBlock[] {
   return structuredClone(toRaw(blocks));
 }
 
-function pruneOldDailyDrafts(drafts: DraftMap): void {
+function pruneOldEphemeralDrafts(drafts: DraftMap): void {
   const dailyKeys = Object.keys(drafts)
     .filter((k) => /^daily:\d{4}-\d{2}-\d{2}$/.test(k))
     .sort();
   while (dailyKeys.length > MAX_DAILY_DRAFTS) {
     const oldest = dailyKeys.shift();
+    if (oldest) {
+      delete drafts[oldest];
+    }
+  }
+
+  const echoKeys = Object.keys(drafts)
+    .filter((k) => /^echo:\d{4}-\d{2}-\d{2}:[a-z0-9_]+$/.test(k))
+    .sort();
+  while (echoKeys.length > MAX_ECHO_DRAFTS) {
+    const oldest = echoKeys.shift();
     if (oldest) {
       delete drafts[oldest];
     }
@@ -121,8 +132,8 @@ export function useProgramDrafts() {
         program: cloneBlocks(program),
         proc1: cloneBlocks(proc1),
       };
-      if (draftKey.startsWith("daily:")) {
-        pruneOldDailyDrafts(drafts);
+      if (draftKey.startsWith("daily:") || draftKey.startsWith("echo:")) {
+        pruneOldEphemeralDrafts(drafts);
       }
     }
     writeAllDrafts(drafts);

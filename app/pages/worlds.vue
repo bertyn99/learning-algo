@@ -8,6 +8,7 @@ import {
   getMilestoneChestForLevel,
   getZeigarnikSealHint,
 } from "#shared/engine/milestones";
+import { computeProgressStats } from "#shared/engine/progressMerge";
 import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
 import { WORLD_LIST } from "~/data/worlds";
 import { useGameStore } from "~/stores/game";
@@ -15,11 +16,28 @@ import { useProgressStore } from "~/stores/progress";
 
 const gameStore = useGameStore();
 const progressStore = useProgressStore();
+useRobotsRule("noindex, nofollow");
 const { localize } = useLocalize();
 const { locale, t } = useSafeI18n({
   "blackBox.modes.reverse_replay": "Replay Inversé",
   "blackBox.modes.veiled_sanctum": "Sanctuaire Voilé",
   "blackBox.modes.echo_probe": "Écho Sondeur",
+  "worlds.mastery.tier": "Rang {tier}/8",
+  "worlds.mastery.levels": "niveaux",
+  "worlds.mastery.runes": "runes",
+  "worlds.mastery.maxRank": "Rang Maximal",
+  "worlds.daily.title": "Défi Quotidien · Boîte Noire",
+  "worlds.daily.cleared": "Réussi",
+  "worlds.daily.play": "Jouer le défi",
+  "worlds.echo.title": "Rappel d’Écho",
+  "worlds.echo.consolidate": "À consolider",
+  "worlds.echo.due": "Rappel",
+  "worlds.echo.meta": "Boîte {box}/5 · révision ciblée ~5 min",
+  "worlds.echo.start": "Réviser",
+  "worlds.ritual.complete":
+    "Sanctuaire apaisé pour aujourd’hui — Défi réussi. Belle session quotidienne !",
+  "worlds.ritual.completeWithEcho":
+    "Sanctuaire apaisé pour aujourd’hui — Défi réussi + {count} Rappel d’Écho. Belle session quotidienne !",
 });
 
 const isEn = computed(() => locale.value.startsWith("en"));
@@ -32,6 +50,12 @@ const todayDailyRoll = computed(() =>
   rollDailyMode(todayDateKey.value, progressStore.saveData.dailySalt ?? "default"),
 );
 const todayDailyModeLabel = computed(() => t(`blackBox.modes.${todayDailyRoll.value.mode}`));
+const masteryRank = computed(() => progressStore.masteryRank);
+const dueEcho = computed(() => progressStore.dueEchoReview(todayDateKey.value));
+const echoClearedToday = computed(
+  () => (progressStore.saveData.echoHistory?.[todayDateKey.value] ?? []).length,
+);
+const isDailyRitualComplete = computed(() => isDailyCleared.value && !dueEcho.value);
 
 onMounted(async () => {
   if (!progressStore.loaded) {
@@ -75,11 +99,7 @@ const totalCompleted = computed(
       .length,
 );
 
-const totalStars = computed(() =>
-  Object.entries(progressStore.saveData.levels).reduce((sum, [id, p]) => {
-    return Number(id) < 90 ? sum + p.stars : sum;
-  }, 0),
-);
+const totalStars = computed(() => computeProgressStats(progressStore.saveData).totalStars);
 
 const unlockedCosmeticsList = computed(() =>
   progressStore.saveData.unlockedCosmetics
@@ -182,6 +202,66 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
         </div>
       </section>
 
+      <!-- Archaeologist / Rune Researcher Mastery Rank Card -->
+      <section
+        data-testid="mastery-rank-card"
+        class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-[#252E4C] bg-[#141928]/90 p-4"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 bg-[#0E111B]"
+            :style="{
+              borderColor: `${masteryRank.current.colorHex}88`,
+              color: masteryRank.current.colorHex,
+            }"
+          >
+            <UIcon :name="masteryRank.current.icon" class="h-5 w-5" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span
+                class="rounded bg-[#0E111B] border border-[#252E4C] px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase text-stone-300"
+              >
+                {{ t("worlds.mastery.tier", { tier: masteryRank.current.tier }) }}
+              </span>
+              <h2
+                class="font-display text-sm sm:text-base font-bold truncate"
+                :style="{ color: masteryRank.current.colorHex }"
+              >
+                {{ localize(masteryRank.current.title) }}
+              </h2>
+            </div>
+            <p class="mt-0.5 text-[11px] font-mono text-stone-400">
+              {{ masteryRank.metrics.completedLevels }}/40 {{ t("worlds.mastery.levels") }} ·
+              {{ masteryRank.metrics.masteredConcepts }}/9 {{ t("worlds.mastery.runes") }} ·
+              {{ masteryRank.metrics.bigOSeals }} Big-O
+            </p>
+          </div>
+        </div>
+
+        <div v-if="masteryRank.next" class="w-full sm:w-56 space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-mono text-stone-400">
+            <span class="truncate">{{ localize(masteryRank.next.title) }}</span>
+            <span class="tabular-nums">{{ Math.round(masteryRank.progressRatio * 100) }}%</span>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-[#0E111B] border border-[#252E4C]">
+            <div
+              class="h-full rounded-full transition-all duration-300"
+              :style="{
+                width: `${Math.round(masteryRank.progressRatio * 100)}%`,
+                backgroundColor: masteryRank.current.colorHex,
+              }"
+            />
+          </div>
+        </div>
+        <span
+          v-else
+          class="rounded-full border border-sky-300/60 bg-sky-300/15 px-3 py-1 text-[10px] font-mono font-bold uppercase text-sky-200"
+        >
+          {{ t("worlds.mastery.maxRank") }}
+        </span>
+      </section>
+
       <!-- Daily Ruin Trial (Black-Box) Entry Card -->
       <section
         data-testid="daily-trial-card"
@@ -196,13 +276,13 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h2 class="font-display text-sm sm:text-base font-bold text-stone-100">
-                {{ isEn ? "Daily Ruin Trial" : "Défi Quotidien · Boîte Noire" }}
+                {{ t("worlds.daily.title") }}
               </h2>
               <span
                 v-if="isDailyCleared"
                 class="rounded-full border border-mint-300/60 bg-mint-300/15 px-2 py-0.5 text-[10px] font-mono font-bold text-mint-200"
               >
-                ✓ {{ isEn ? "Cleared" : "Réussi" }}
+                ✓ {{ t("worlds.daily.cleared") }}
               </span>
             </div>
             <p class="text-xs font-mono text-stone-400 truncate">
@@ -217,8 +297,73 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
           class="inline-flex items-center gap-2 rounded-lg border border-violet-300/70 bg-violet-400/20 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-violet-100 hover:bg-violet-400/30 transition-colors"
         >
           <UIcon name="i-ph-play-fill" class="h-3.5 w-3.5" />
-          <span>{{ isEn ? "Play Daily" : "Jouer le défi" }}</span>
+          <span>{{ t("worlds.daily.play") }}</span>
         </NuxtLink>
+      </section>
+
+      <!-- Spaced Repetition Echo Review Card (1 targeted concept at a time) -->
+      <section
+        v-if="dueEcho"
+        data-testid="echo-review-card"
+        class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-sky-400/45 bg-gradient-to-r from-[#141928] via-[#162238] to-[#141928] p-4"
+      >
+        <div class="flex items-center gap-3 min-w-0">
+          <div
+            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-200"
+          >
+            <UIcon :name="dueEcho.definition.icon" class="h-5 w-5" />
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="font-display text-sm sm:text-base font-bold text-stone-100">
+                {{ t("worlds.echo.title") }} ·
+                {{ localize(dueEcho.definition.label) }}
+              </h2>
+              <span
+                class="rounded-full border px-2 py-0.5 text-[10px] font-mono font-bold"
+                :class="
+                  dueEcho.reason === 'hesitation'
+                    ? 'border-amber-300/60 bg-amber-400/15 text-amber-200'
+                    : 'border-sky-300/60 bg-sky-400/15 text-sky-200'
+                "
+              >
+                {{
+                  dueEcho.reason === "hesitation"
+                    ? t("worlds.echo.consolidate")
+                    : t("worlds.echo.due")
+                }}
+              </span>
+            </div>
+            <p class="text-xs font-mono text-stone-400 truncate">
+              {{ t("worlds.echo.meta", { box: dueEcho.entry.box }) }}
+            </p>
+          </div>
+        </div>
+
+        <NuxtLink
+          :to="`/play?mode=echo&concept=${dueEcho.conceptId}`"
+          data-testid="echo-review-play-btn"
+          class="inline-flex items-center gap-2 rounded-lg border border-sky-300/70 bg-sky-400/20 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-sky-100 hover:bg-sky-400/30 transition-colors"
+        >
+          <UIcon name="i-ph-arrows-clockwise-bold" class="h-3.5 w-3.5" />
+          <span>{{ t("worlds.echo.start") }}</span>
+        </NuxtLink>
+      </section>
+
+      <!-- Calm "Done for Today" Closure State -->
+      <section
+        v-else-if="isDailyRitualComplete"
+        data-testid="daily-ritual-complete"
+        class="flex items-center gap-3 rounded-xl border border-mint-300/35 bg-mint-300/5 px-4 py-3 text-xs font-mono text-mint-200"
+      >
+        <UIcon name="i-ph-moon-stars-bold" class="h-4 w-4 shrink-0" />
+        <span>
+          {{
+            echoClearedToday > 0
+              ? t("worlds.ritual.completeWithEcho", { count: echoClearedToday })
+              : t("worlds.ritual.complete")
+          }}
+        </span>
       </section>
 
       <!-- World Trail Sections -->
