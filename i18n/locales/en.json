@@ -21,7 +21,7 @@
     "builder": "Builder"
   },
   "companion": {
-    "label": "Sanctum Companion",
+    "label": "Lumen · Echo-Keeper",
     "idleTitle": "Level Objective",
     "adviceTitle": "Sanctum Advice",
     "winTitle": "Sanctuary Awakened!",
@@ -355,6 +355,39 @@
     "ritual": {
       "complete": "Sanctum at peace for today — Daily cleared. Great 5–15 min habit!",
       "completeWithEcho": "Sanctum at peace for today — Daily cleared + {count} Echo review. Great 5–15 min habit!"
+    }
+  },
+  "tutorial": {
+    "companionName": "Lumen · Echo-Keeper",
+    "skip": "Skip",
+    "prev": "Back",
+    "next": "Next",
+    "awaken": "Awaken",
+    "finish": "Let's go!",
+    "replay": "Replay tutorial",
+    "progressMove": "{current}/{target} Move",
+    "progressLight": "{current}/{target} Light",
+    "steps": {
+      "awakening": {
+        "title": "Sanctum Awakening",
+        "body": "At last… the slate stirs. I am Lumen. The Sprite Bot awaits, yet the crystal beacon ahead has slept for centuries."
+      },
+      "goal": {
+        "title": "The First Glimmer",
+        "body": "Three slate tiles separate the Sprite Bot from the beacon. Inscribe runes into its program to guide the way."
+      },
+      "move": {
+        "title": "Move Rune",
+        "body": "Tap the Move rune three times to trace a path right up to the beacon."
+      },
+      "light": {
+        "title": "Light Rune",
+        "body": "Well inscribed! Now add the Light rune to awaken the crystal."
+      },
+      "execute": {
+        "title": "Run the Sequence",
+        "body": "Your runes are carved. Press Run and watch the bioluminescence return to the Sanctum!"
+      }
     }
   }
 }

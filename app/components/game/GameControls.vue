@@ -172,6 +172,7 @@ function handleNextLevel() {
         <!-- Main Run Button -->
         <UButton
           size="sm"
+          data-tour="execute-btn"
           :disabled="!canExecute"
           class="flex-1 min-w-0 py-1.5 max-sm:min-h-11 rounded-md font-display font-bold uppercase tracking-[0.12em] transition-colors duration-150 cursor-pointer disabled:opacity-100 disabled:cursor-not-allowed"
           :class="

@@ -17,6 +17,7 @@ import AchievementsButton from "~/components/game/AchievementsButton.vue";
 import AudioControlButton from "~/components/game/AudioControlButton.vue";
 import BlackBoxBar from "~/components/game/BlackBoxBar.vue";
 import CloudProfileButton from "~/components/game/CloudProfileButton.vue";
+import CompanionTourOverlay from "~/components/game/CompanionTourOverlay.vue";
 import LiveCodeDrawer from "~/components/game/LiveCodeDrawer.vue";
 import MemoryCrystalHud from "~/components/game/MemoryCrystalHud.vue";
 import PromptOrb from "~/components/game/PromptOrb.vue";
@@ -25,6 +26,7 @@ import TimeTravelBar from "~/components/game/TimeTravelBar.vue";
 import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
 import { useGameShortcuts } from "~/composables/game/useGameShortcuts";
 import { useGhostReplay } from "~/composables/game/useGhostReplay";
+import { useOpeningTutorial } from "~/composables/game/useOpeningTutorial";
 import { useProgramDrafts } from "~/composables/game/useProgramDrafts";
 import { useAudioSettings } from "~/composables/useAudioSettings";
 import { useGameEngine } from "~/composables/useGameEngine";
@@ -57,8 +59,25 @@ const isDockCollapsed = shallowRef(false);
 const stageZoom = shallowRef(1);
 let isRestoringDraft = false;
 
+const openingTour = useOpeningTutorial({
+  onEnsureEditorOpen: () => {
+    isProgramCollapsed.value = false;
+    isDockCollapsed.value = false;
+  },
+  onStepChime: () => {
+    const nuxtApp = tryUseNuxtApp();
+    if (nuxtApp && "$gameAudio" in nuxtApp && nuxtApp.$gameAudio) {
+      (nuxtApp.$gameAudio as AudioPort).play("crystal");
+    }
+  },
+});
+
 useGameShortcuts({
   onEscape: () => {
+    if (openingTour.tour.open.value) {
+      openingTour.skipTour();
+      return;
+    }
     if (isFullscreen.value) {
       isFullscreen.value = false;
     }
@@ -505,6 +524,7 @@ onMounted(async () => {
   }
   audioSettings.setBiomeAmbient(theme.value.id);
   restoreDraftForCurrentLevel();
+  void openingTour.maybeStart();
 });
 
 watch(
@@ -709,6 +729,7 @@ useHead({
             @probe="handleFreeProbe"
           />
           <LogicBotStage
+            data-tour="stage-viewport"
             :level="store.currentLevel"
             :robot="store.robot"
             :lit-lamp-ids="store.litLampIds"
@@ -740,15 +761,18 @@ useHead({
           />
           <SanctumCompanion
             placement="stage-bottom-left"
+            :hide-avatar="openingTour.tour.open.value"
+            :show-replay-tour="store.sessionMode === 'campaign' && store.currentLevelId === 1"
             @open-victory="isVictoryOpen = true"
             @open-debugger="handleOpenDebugger"
+            @replay-tour="openingTour.replay()"
           />
         </section>
 
         <!-- Right: Compact Carved-Stone Console (Collapsible) -->
         <aside
           data-testid="program-aside"
-          class="min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0 transition-all duration-200"
+          class="min-w-0 flex flex-col border-t-2 lg:border-t-0 lg:border-l-2 border-[#252E4C] bg-[#141928]/95 min-h-0 transition-[background-color,border-color] duration-150 motion-reduce:transition-none"
           :class="
             isProgramCollapsed
               ? 'w-full h-12 lg:h-auto lg:w-14 shrink-0'
@@ -766,7 +790,7 @@ useHead({
               :aria-expanded="!isProgramCollapsed"
               :aria-label="t('controls.expandProgram')"
               :title="t('controls.expandProgram')"
-              class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3 py-1.5 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] hover:bg-[var(--world-accent)]/5 active:bg-[var(--world-accent)]/10 font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-all max-sm:min-h-11"
+              class="flex-1 lg:flex-none flex items-center justify-center gap-2 px-3 py-1.5 rounded-md border border-[#3E4C6E] bg-[#0E111B] text-stone-200 hover:border-[var(--world-accent)] hover:text-[var(--world-accent)] hover:bg-[var(--world-accent)]/5 active:bg-[var(--world-accent)]/10 active:scale-[0.97] font-mono font-bold text-[10px] uppercase tracking-wider cursor-pointer transition-[transform,color,border-color,background-color] duration-150 ease-[var(--ease-out)] motion-reduce:transition-colors motion-reduce:active:scale-100 max-sm:min-h-11"
               @click="toggleProgramCollapsed"
             >
               <UIcon name="i-ph-caret-up-bold" class="w-3.5 h-3.5 lg:hidden" />
@@ -788,7 +812,7 @@ useHead({
               class="w-8 h-8 max-sm:w-11 max-sm:h-11 shrink-0 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-not-allowed"
               :class="
                 store.status === 'RUNNING'
-                  ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
+                  ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse motion-reduce:animate-none'
                   : store.status === 'FAIL'
                     ? 'bg-violet-400 hover:bg-violet-300 border-violet-600 text-[#0E111B]'
                     : store.canExecute
@@ -883,6 +907,11 @@ useHead({
           v-model:zoom="stageZoom"
         />
       </div>
+      <div
+        data-tour="stage-viewport"
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-x-4 top-16 bottom-28 rounded-xl"
+      />
 
       <!-- Subtle Biome-Matched Ambient Motes -->
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -1044,7 +1073,7 @@ useHead({
       <!-- Bottom-Center Floating Stone Dock (Collapsible) -->
       <section
         data-testid="fullscreen-command-dock"
-        class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col gap-2 transition-all duration-200"
+        class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex flex-col gap-2 transition-opacity duration-150 ease-[var(--ease-out)] motion-reduce:transition-none"
         :class="isDockCollapsed ? 'w-auto' : 'w-[min(94vw,820px)] md:max-w-[calc(100vw-11rem)]'"
       >
         <!-- Slim Time-Travel Scrubber (revealed above dock only when active) -->
@@ -1088,7 +1117,7 @@ useHead({
             class="w-10 h-10 rounded-lg border-2 border-b-[3px] flex items-center justify-center transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed"
             :class="
               store.status === 'RUNNING'
-                ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse'
+                ? 'bg-mint-300/20 border-mint-300 text-mint-200 animate-pulse motion-reduce:animate-none'
                 : store.status === 'WIN'
                   ? 'bg-amber-300 hover:bg-amber-200 border-amber-500 text-[#0E111B]'
                   : store.status === 'FAIL'
@@ -1127,6 +1156,7 @@ useHead({
             <button
               type="button"
               data-testid="morph-execute-btn"
+              data-tour="execute-btn"
               :disabled="store.status === 'IDLE' && !store.canExecute"
               :aria-label="
                 store.status === 'RUNNING'
@@ -1238,8 +1268,11 @@ useHead({
     <SanctumCompanion
       v-if="isFullscreen"
       :placement="isDebuggerExpanded ? 'above-dock-expanded' : 'above-dock'"
+      :hide-avatar="openingTour.tour.open.value"
+      :show-replay-tour="store.sessionMode === 'campaign' && store.currentLevelId === 1"
       @open-victory="isVictoryOpen = true"
       @open-debugger="handleOpenDebugger"
+      @replay-tour="openingTour.replay()"
     />
 
     <!-- Interactive Input Prompt Orb (ASK / LISTEN) -->
@@ -1267,6 +1300,17 @@ useHead({
       @trail="handleVictoryTrail"
       @replay="handleVictoryReplay"
       @inspect-trace="isVictoryOpen = false"
+    />
+
+    <!-- Opening Tutorial Overlay (Lumen · Level 1.1) -->
+    <CompanionTourOverlay
+      :tour="openingTour.tour"
+      :step="openingTour.activeStep.value"
+      :move-count="openingTour.moveCount.value"
+      :light-count="openingTour.lightCount.value"
+      @next="openingTour.nextStep()"
+      @prev="openingTour.prevStep()"
+      @skip="openingTour.skipTour()"
     />
   </div>
 </template>

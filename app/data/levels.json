@@ -84,8 +84,8 @@
     ],
     "hints": [
       {
-        "fr": "Compte combien de dalles séparent le golem de la balise.",
-        "en": "Count how many tiles separate the golem from the beacon."
+        "fr": "Compte combien de dalles séparent le Sprite Bot de la balise.",
+        "en": "Count how many tiles separate the Sprite Bot from the beacon."
       },
       {
         "fr": "Place trois blocs AVANCER à la suite.",

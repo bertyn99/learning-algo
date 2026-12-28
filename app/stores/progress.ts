@@ -434,6 +434,28 @@ export const useProgressStore = defineStore("progress", {
       await this.persistAndSync();
     },
 
+    async updateIntroTour(patch: {
+      completed?: boolean;
+      step?: number;
+      sync?: boolean;
+    }): Promise<void> {
+      if (!this.loaded) {
+        await this.load();
+      }
+      const prev = this.saveData.introTour;
+      const nowIso = new Date().toISOString();
+      this.saveData.introTour = {
+        completed: patch.completed ?? prev?.completed ?? false,
+        step: patch.step ?? prev?.step ?? 0,
+        updatedAt: nowIso,
+      };
+      if (patch.sync === false) {
+        await this.save();
+        return;
+      }
+      await this.persistAndSync();
+    },
+
     async recordCompletion(input: RecordCompletionInput): Promise<LevelProgress> {
       if (!this.loaded) {
         await this.load();
@@ -592,6 +614,8 @@ export const useProgressStore = defineStore("progress", {
             JSON.stringify(parsed.data.progress.conceptMastery ?? {}) ||
           JSON.stringify(merged.echoHistory ?? {}) !==
             JSON.stringify(parsed.data.progress.echoHistory ?? {}) ||
+          JSON.stringify(merged.introTour ?? null) !==
+            JSON.stringify(parsed.data.progress.introTour ?? null) ||
           JSON.stringify(merged.unlockedCosmetics) !==
             JSON.stringify(parsed.data.progress.unlockedCosmetics) ||
           JSON.stringify(merged.claimedChests) !==

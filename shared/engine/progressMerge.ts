@@ -3,6 +3,7 @@ import type {
   ConceptId,
   ConceptMasteryEntry,
   DailyHistoryEntry,
+  IntroTourProgress,
   LevelProgress,
   ProgressSave,
   StreakProgress,
@@ -157,6 +158,26 @@ function mergeEchoHistory(
   return merged;
 }
 
+export function mergeIntroTour(
+  local: IntroTourProgress | undefined,
+  remote: IntroTourProgress | undefined,
+): IntroTourProgress | undefined {
+  if (!local && !remote) return undefined;
+  if (!local) return { ...remote! };
+  if (!remote) return { ...local };
+  const completed = local.completed || remote.completed;
+  const localTs = local.updatedAt ?? "";
+  const remoteTs = remote.updatedAt ?? "";
+  const newer = localTs >= remoteTs ? local : remote;
+  // Once completed, keep the furthest step; while in progress, trust updatedAt so Back persists.
+  const step = completed ? Math.max(local.step, remote.step) : newer.step;
+  return {
+    completed,
+    step,
+    ...(newer.updatedAt ? { updatedAt: newer.updatedAt } : {}),
+  };
+}
+
 /**
  * Losslessly merges a local and remote ProgressSave, keeping the best stars,
  * scores, fewest commands/steps/time, union of runes/seals, daily history,
@@ -219,6 +240,9 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
     })(),
     conceptMastery: mergeConceptMastery(local.conceptMastery, remote.conceptMastery),
     echoHistory: mergeEchoHistory(local.echoHistory, remote.echoHistory),
+    ...(local.introTour || remote.introTour
+      ? { introTour: mergeIntroTour(local.introTour, remote.introTour) }
+      : {}),
   };
 
   const { achievements } = evaluateAchievements(combined);

@@ -58,6 +58,12 @@ export const EquippedCosmeticsSchema = z.object({
   crown: z.string().optional(),
 });
 
+export const IntroTourProgressSchema = z.object({
+  completed: z.boolean().default(false),
+  step: z.number().int().min(0).default(0),
+  updatedAt: z.string().optional(),
+});
+
 export const DailyHistoryEntrySchema = z.object({
   mode: BlackBoxModeSchema,
   stars: z.number().int().min(1).max(3),
@@ -87,10 +93,13 @@ export const ProgressSaveSchema = z.object({
   conceptMastery: z.partialRecord(ConceptIdSchema, ConceptMasteryEntrySchema).default({}),
   /** Echo Review completions keyed by local YYYY-MM-DD -> concept IDs cleared that day */
   echoHistory: z.record(z.string(), z.array(ConceptIdSchema)).default({}),
+  /** Opening Level 1.1 tutorial state (Lumen) synced across devices */
+  introTour: IntroTourProgressSchema.optional(),
 });
 
 export type ConceptId = z.infer<typeof ConceptIdSchema>;
 export type ConceptMasteryEntry = z.infer<typeof ConceptMasteryEntrySchema>;
+export type IntroTourProgress = z.infer<typeof IntroTourProgressSchema>;
 
 export type LevelProgress = z.infer<typeof LevelProgressSchema>;
 export type WorldProgress = z.infer<typeof WorldProgressSchema>;

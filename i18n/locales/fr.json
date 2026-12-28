@@ -21,7 +21,7 @@
     "builder": "Constructeur"
   },
   "companion": {
-    "label": "Compagnon du Sanctuaire",
+    "label": "Lumen · Écho-Gardien",
     "idleTitle": "Objectif du niveau",
     "adviceTitle": "Conseil du Sanctuaire",
     "winTitle": "Sanctuaire éveillé !",
@@ -355,6 +355,39 @@
     "ritual": {
       "complete": "Sanctuaire apaisé pour aujourd’hui — Défi réussi. Belle session quotidienne !",
       "completeWithEcho": "Sanctuaire apaisé pour aujourd’hui — Défi réussi + {count} Rappel d’Écho. Belle session quotidienne !"
+    }
+  },
+  "tutorial": {
+    "companionName": "Lumen · Écho-Gardien",
+    "skip": "Passer",
+    "prev": "Retour",
+    "next": "Suivant",
+    "awaken": "Éveiller",
+    "finish": "C'est parti !",
+    "replay": "Revoir le tuto",
+    "progressMove": "{current}/{target} Avancer",
+    "progressLight": "{current}/{target} Allumer",
+    "steps": {
+      "awakening": {
+        "title": "Éveil du Sanctuaire",
+        "body": "Enfin… la pierre frémit. Je suis Lumen. Le Sprite Bot est prêt, mais la balise devant lui dort depuis des siècles."
+      },
+      "goal": {
+        "title": "La Première Lueur",
+        "body": "Trois dalles d'ardoise séparent le Sprite Bot du cristal. Grave des runes dans son programme pour lui montrer la voie."
+      },
+      "move": {
+        "title": "Rune Avancer",
+        "body": "Touche la rune Avancer trois fois pour tracer son chemin jusqu'à la balise."
+      },
+      "light": {
+        "title": "Rune Allumer",
+        "body": "Parfait ! Ajoute maintenant la rune Allumer pour ranimer le cristal."
+      },
+      "execute": {
+        "title": "Éveiller la séquence",
+        "body": "La séquence est gravée. Lance l'exécution et regarde la lumière revenir dans le Sanctuaire !"
+      }
     }
   }
 }

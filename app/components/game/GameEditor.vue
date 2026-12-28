@@ -685,6 +685,7 @@ function getToolboxSurfaceClass(entry: PaletteToken): string {
             v-for="(command, idx) in availableBlocks"
             :key="command"
             type="button"
+            :data-tour="`toolbox-${command}`"
             :disabled="!canAddMore"
             class="stone-chip toolbox-rune-btn flex flex-col items-center justify-center gap-1 px-2.5 py-2 min-h-[44px] min-w-[72px] rounded-md font-mono font-bold uppercase text-[9px] tracking-wider relative max-sm:min-h-[40px] max-sm:min-w-[64px] max-sm:px-2 max-sm:py-1.5 max-sm:text-[8px] max-sm:tracking-normal"
             :class="[
