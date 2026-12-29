@@ -145,7 +145,7 @@ export const ACHIEVEMENT_CATALOG: readonly AchievementDefinition[] = [
   },
   {
     id: "star_collector",
-    icon: "i-ph-stars-bold",
+    icon: "i-ph-star-bold",
     tier: "gold",
     title: { fr: "Collectionneur d'Étoiles", en: "Star Collector" },
     description: {
@@ -211,7 +211,7 @@ export const ACHIEVEMENT_CATALOG: readonly AchievementDefinition[] = [
   },
   {
     id: "world_4_clear",
-    icon: "i-ph-gem-bold",
+    icon: "i-ph-diamond-bold",
     tier: "gold",
     title: { fr: "Caveau de Jade", en: "Sunken Jade Vault Clear" },
     description: {

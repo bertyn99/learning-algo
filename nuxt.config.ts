@@ -38,7 +38,44 @@ export default defineNuxtConfig({
   },
 
   icon: {
-    serverBundle: "local",
+    provider: "none",
+    serverBundle: false,
+    clientBundle: {
+      scan: true,
+      // Dynamic icons referenced in shared/ data files (achievements, mastery, worlds)
+      icons: [
+        "ph:arrows-clockwise-bold",
+        "ph:bank-bold",
+        "ph:binary-bold",
+        "ph:castle-turret-bold",
+        "ph:clock-bold",
+        "ph:compass-bold",
+        "ph:crown-bold",
+        "ph:cube-transparent-bold",
+        "ph:diamond-bold",
+        "ph:fire-bold",
+        "ph:flame-bold",
+        "ph:footprints-bold",
+        "ph:function-bold",
+        "ph:git-branch-bold",
+        "ph:hourglass-bold",
+        "ph:infinity-bold",
+        "ph:lightning-bold",
+        "ph:magnifying-glass-bold",
+        "ph:map-trifold-bold",
+        "ph:microphone-stage-bold",
+        "ph:planet-bold",
+        "ph:rocket-launch-bold",
+        "ph:scroll-bold",
+        "ph:seal-check-bold",
+        "ph:sparkle-bold",
+        "ph:star-bold",
+        "ph:star-four-bold",
+        "ph:toggle-right-bold",
+        "ph:waveform-bold",
+        "ph:warning-circle",
+      ],
+    },
   },
 
   ui: {
@@ -104,6 +141,7 @@ export default defineNuxtConfig({
   },
 
   sitemap: {
+    zeroRuntime: true,
     exclude: ["/play", "/play/**", "/worlds", "/worlds/**", "/builder", "/builder/**", "/api/**"],
   },
 
@@ -113,13 +151,18 @@ export default defineNuxtConfig({
     enabled: false,
   },
 
+  // Disabled to drop mdream_edge_bg.wasm (~288 KB) + runtime (~316 KB) from the Worker bundle.
+  aiReady: {
+    enabled: false,
+  },
+
   routeRules: {
-    "/play": { robots: "noindex, nofollow", sitemap: false },
-    "/play/**": { robots: "noindex, nofollow", sitemap: false },
-    "/worlds": { robots: "noindex, nofollow", sitemap: false },
-    "/worlds/**": { robots: "noindex, nofollow", sitemap: false },
-    "/builder": { robots: "noindex, nofollow", sitemap: false },
-    "/builder/**": { robots: "noindex, nofollow", sitemap: false },
+    "/play": { ssr: false, robots: "noindex, nofollow", sitemap: false },
+    "/play/**": { ssr: false, robots: "noindex, nofollow", sitemap: false },
+    "/worlds": { ssr: false, robots: "noindex, nofollow", sitemap: false },
+    "/worlds/**": { ssr: false, robots: "noindex, nofollow", sitemap: false },
+    "/builder": { ssr: false, robots: "noindex, nofollow", sitemap: false },
+    "/builder/**": { ssr: false, robots: "noindex, nofollow", sitemap: false },
     "/api/**": { robots: "noindex, nofollow", sitemap: false },
   },
 
@@ -151,8 +194,11 @@ export default defineNuxtConfig({
   },
 
   pwa: {
+    strategies: "generateSW",
     registerType: "autoUpdate",
     manifest: {
+      id: "/",
+      lang: "fr",
       name: "Algorune — Sanctuaire Algorithmique",
       short_name: "Algorune",
       description:
@@ -169,7 +215,13 @@ export default defineNuxtConfig({
           src: "/icon.svg",
           sizes: "any",
           type: "image/svg+xml",
-          purpose: "any maskable",
+          purpose: "any",
+        },
+        {
+          src: "/icon.svg",
+          sizes: "any",
+          type: "image/svg+xml",
+          purpose: "maskable",
         },
       ],
       shortcuts: [
@@ -179,9 +231,16 @@ export default defineNuxtConfig({
           url: "/play",
           icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
         },
+        {
+          name: "Sanctuaires / Worlds",
+          short_name: "Mondes",
+          url: "/worlds",
+          icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+        },
       ],
     },
-    workbox: {
+    generateSW: {
+      cleanupOutdatedCaches: true,
       globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2,json}"],
       navigateFallback: null,
       navigateFallbackDenylist: [/^\/api\//],
@@ -190,10 +249,38 @@ export default defineNuxtConfig({
           urlPattern: ({ url }) => url.pathname.startsWith("/api/"),
           handler: "NetworkOnly",
         },
+        {
+          urlPattern: ({ request, url }) =>
+            request.mode === "navigate" && !url.pathname.startsWith("/api/"),
+          handler: "NetworkFirst",
+          options: {
+            cacheName: "algorune-pages",
+            networkTimeoutSeconds: 4,
+            expiration: {
+              maxEntries: 16,
+              maxAgeSeconds: 60 * 60 * 24 * 7,
+            },
+          },
+        },
+        {
+          urlPattern: ({ url }) => url.pathname.startsWith("/audio/music/"),
+          handler: "CacheFirst",
+          options: {
+            cacheName: "algorune-audio",
+            rangeRequests: true,
+            expiration: {
+              maxEntries: 16,
+              maxAgeSeconds: 60 * 60 * 24 * 30,
+            },
+            cacheableResponse: {
+              statuses: [0, 200],
+            },
+          },
+        },
       ],
     },
     client: {
-      installPrompt: true,
+      periodicSyncForUpdates: 3600,
     },
     devOptions: {
       enabled: false,
