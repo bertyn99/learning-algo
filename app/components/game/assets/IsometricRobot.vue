@@ -9,14 +9,54 @@ const props = withDefaults(
     activeAction?: Command | null;
     robotMood?: RobotMood;
     accentColor?: string;
+    scarfColor?: string | null;
+    eyeColor?: string | null;
     showCrown?: boolean;
   }>(),
   {
     activeAction: null,
     robotMood: "idle",
     accentColor: "#8CE5C6",
+    scarfColor: null,
+    eyeColor: null,
     showCrown: false,
   },
+);
+
+function parseHexRgb(hex: string): [number, number, number] | null {
+  const normalized = hex.trim().replace(/^#/, "");
+  if (/^[0-9a-fA-F]{3}$/.test(normalized)) {
+    const r = Number.parseInt(normalized[0]! + normalized[0]!, 16);
+    const g = Number.parseInt(normalized[1]! + normalized[1]!, 16);
+    const b = Number.parseInt(normalized[2]! + normalized[2]!, 16);
+    return [r, g, b];
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(normalized)) {
+    const r = Number.parseInt(normalized.slice(0, 2), 16);
+    const g = Number.parseInt(normalized.slice(2, 4), 16);
+    const b = Number.parseInt(normalized.slice(4, 6), 16);
+    return [r, g, b];
+  }
+  return null;
+}
+
+function mixHex(baseHex: string, targetHex: string, weight: number): string {
+  const base = parseHexRgb(baseHex);
+  const target = parseHexRgb(targetHex);
+  if (!base || !target) return baseHex;
+  const r = Math.round(base[0] * weight + target[0] * (1 - weight));
+  const g = Math.round(base[1] * weight + target[1] * (1 - weight));
+  const b = Math.round(base[2] * weight + target[2] * (1 - weight));
+  return `#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
+const resolvedEyeColor = computed(() => props.eyeColor || props.accentColor);
+const resolvedScarfColor = computed(() => props.scarfColor || "#8CE5C6");
+const resolvedScarfShadow = computed(() =>
+  props.scarfColor ? mixHex(props.scarfColor, "#0B0E17", 0.76) : "#5FD4AE",
+);
+const resolvedScarfCrease = computed(() =>
+  props.scarfColor ? mixHex(props.scarfColor, "#0B0E17", 0.56) : "#38B891",
 );
 
 // Isometric directional angles on the ground ring:
@@ -57,7 +97,10 @@ const moodClass = computed(() => {
   <div
     class="relative w-16 h-16 -translate-x-1/2 -translate-y-[72%] flex items-center justify-center select-none pointer-events-none"
     :class="[actionClass, moodClass]"
-    :style="{ '--robot-accent': props.accentColor }"
+    :style="{
+      '--robot-accent': resolvedEyeColor,
+      '--robot-scarf': resolvedScarfColor,
+    }"
   >
     <!-- Grounded contact shadow & directional ring (always stays planted on the floor) -->
     <div class="robot-ground absolute inset-0 flex items-center justify-center pointer-events-none">
@@ -75,7 +118,7 @@ const moodClass = computed(() => {
           rx="18"
           ry="9"
           fill="none"
-          :stroke="accentColor"
+          :stroke="resolvedEyeColor"
           stroke-width="1.3"
           stroke-opacity="0.55"
           stroke-dasharray="4 3"
@@ -87,7 +130,7 @@ const moodClass = computed(() => {
         >
           <polygon
             points="22,0 14,-4.2 16.5,0 14,4.2"
-            :fill="accentColor"
+            :fill="resolvedEyeColor"
             stroke="#0B0E17"
             stroke-width="0.9"
             stroke-linejoin="round"
@@ -101,7 +144,7 @@ const moodClass = computed(() => {
       <!-- Subtle bioluminescent aura -->
       <div
         class="robot-glow-area absolute inset-1.5 rounded-full blur-lg opacity-25 animate-pulse-slow"
-        :style="{ backgroundColor: accentColor }"
+        :style="{ backgroundColor: resolvedEyeColor }"
       />
 
       <!-- Sprite Bot SVG (Faceted jackal-eared sentinel, cel-shaded midnight-cobalt + flowing seafoam-mint scarf) -->
@@ -115,7 +158,7 @@ const moodClass = computed(() => {
             <!-- Rear / lower scarf ribbon fold -->
             <path
               d="M27 32 C19 31.5, 13.5 36, 11.5 43.5 C9.5 51, 7.5 56.5, 6 60.5 C9.5 60, 12.5 57.5, 14.5 53 C16.5 48.5, 19.5 42, 26 36.5 Z"
-              fill="#5FD4AE"
+              :fill="resolvedScarfShadow"
               stroke="#0B0E17"
               stroke-width="1.4"
               stroke-linejoin="round"
@@ -123,7 +166,7 @@ const moodClass = computed(() => {
             <!-- Front / upper lit scarf ribbon -->
             <path
               d="M27.5 31 C19.5 30.5, 14 34, 12 40 C10.2 45.5, 11.2 51.5, 13.2 55.5 C16.2 52.5, 18.2 46.5, 20.5 41.5 C22.5 37.5, 25 35.5, 28 34 Z"
-              fill="#8CE5C6"
+              :fill="resolvedScarfColor"
               stroke="#0B0E17"
               stroke-width="1.4"
               stroke-linejoin="round"
@@ -132,7 +175,7 @@ const moodClass = computed(() => {
             <path
               d="M15.5 37.5 C13.5 41.5, 13 46.5, 14 51.5"
               fill="none"
-              stroke="#38B891"
+              :stroke="resolvedScarfCrease"
               stroke-width="1.1"
               stroke-linecap="round"
             />
@@ -288,7 +331,7 @@ const moodClass = computed(() => {
                 y1="35.2"
                 x2="33"
                 y2="37.8"
-                :stroke="accentColor"
+                :stroke="resolvedEyeColor"
                 stroke-width="1.4"
                 stroke-linecap="round"
               />
@@ -337,7 +380,7 @@ const moodClass = computed(() => {
             <!-- Lower collar fold -->
             <path
               d="M25.5 29.2 C29 31.8, 36.5 32.2, 41 29.2 L40.8 33.8 C36 36.4, 29 36.2, 25.2 33.2 Z"
-              fill="#5FD4AE"
+              :fill="resolvedScarfShadow"
               stroke="#0B0E17"
               stroke-width="1.5"
               stroke-linejoin="round"
@@ -345,7 +388,7 @@ const moodClass = computed(() => {
             <!-- Upper lit collar fold -->
             <path
               d="M25.8 27.6 C29.5 30.8, 36.8 31, 40.6 27.8 L41 31.4 C36.5 34.2, 29.5 34, 25.5 31 Z"
-              fill="#8CE5C6"
+              :fill="resolvedScarfColor"
               stroke="#0B0E17"
               stroke-width="1.4"
               stroke-linejoin="round"
@@ -354,7 +397,7 @@ const moodClass = computed(() => {
             <path
               d="M27.5 32.2 C31 33.8, 35.5 33.8, 38.8 32"
               fill="none"
-              stroke="#38B891"
+              :stroke="resolvedScarfCrease"
               stroke-width="1"
               stroke-linecap="round"
             />
@@ -438,11 +481,11 @@ const moodClass = computed(() => {
               <g class="robot-eyes">
                 <path
                   d="M26 19.6 C27.8 18.8, 30.2 20.2, 30.8 22.8 C28.6 23.4, 26.4 22, 26 19.6 Z"
-                  :fill="accentColor"
+                  :fill="resolvedEyeColor"
                 />
                 <path
                   d="M35.8 19.8 C34 19, 31.8 20.4, 31.4 23 C33.6 23.5, 35.6 22.2, 35.8 19.8 Z"
-                  :fill="accentColor"
+                  :fill="resolvedEyeColor"
                 />
                 <!-- Bright inner eye glow -->
                 <ellipse
@@ -479,7 +522,7 @@ const moodClass = computed(() => {
                 stroke="#0B0E17"
                 stroke-width="1.1"
               />
-              <circle cx="32" cy="21" r="1.4" :fill="accentColor" opacity="0.9" />
+              <circle cx="32" cy="21" r="1.4" :fill="resolvedEyeColor" opacity="0.9" />
             </template>
           </g>
         </svg>

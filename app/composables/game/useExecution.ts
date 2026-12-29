@@ -1,4 +1,4 @@
-import type { AudioPort, SoundId } from "#shared/ports/audio.port";
+import type { SoundId } from "#shared/ports/audio.port";
 import type { Ref } from "vue";
 import type {
   FailReason,
@@ -15,7 +15,10 @@ import { computeNearMissHint } from "#shared/engine/nearMiss";
 import { normalizeInputForSpec } from "#shared/engine/phonetic";
 import { evaluateScore } from "#shared/engine/scoring";
 import { applyCommand, runOracleSuite, runProgram } from "#shared/engine/vm";
+import { useGameAudio } from "~/composables/useGameAudio";
 import { useSafeI18n } from "~/composables/useLocalize";
+import { usePreferences } from "~/composables/usePreferences";
+import { useSafeToast } from "~/composables/useSafeToast";
 import { useVoiceOutput } from "~/composables/useVoiceOutput";
 import { useGameStore } from "~/stores/game";
 import { useProgressStore } from "~/stores/progress";
@@ -24,33 +27,6 @@ const TOAST_FALLBACKS: Record<string, string> = {
   "toasts.emptyProgramTitle": "Programme vide",
   "toasts.emptyProgramDesc": "Ajoute des blocs avant de lancer le programme !",
 };
-
-function safeUseToast() {
-  if (typeof useToast === "function") {
-    try {
-      return useToast();
-    } catch {
-      // Fallback when called outside Nuxt UI context
-    }
-  }
-  return {
-    add: (_payload: Record<string, unknown>) => {},
-  };
-}
-
-function safeGetAudio(): AudioPort | null {
-  if (typeof tryUseNuxtApp === "function") {
-    try {
-      const nuxtApp = tryUseNuxtApp();
-      if (nuxtApp && "$gameAudio" in nuxtApp && nuxtApp.$gameAudio) {
-        return nuxtApp.$gameAudio as AudioPort;
-      }
-    } catch {
-      // Fallback outside Nuxt context
-    }
-  }
-  return null;
-}
 
 function eventToSoundId(ev: SimEvent): SoundId | null {
   switch (ev.type) {
@@ -93,15 +69,8 @@ interface ExecutionRuntime {
   hasFinalizedCurrentTrace: boolean;
 }
 
-function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-    return false;
-  }
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
 function getHitstopMs(events: readonly SimEvent[], executionSpeed: number): number {
-  if (executionSpeed <= 0 || prefersReducedMotion()) {
+  if (executionSpeed <= 0 || usePreferences().prefersReducedMotion()) {
     return 0;
   }
   const hasHighImpact = events.some(
@@ -164,7 +133,7 @@ function getExecutionRuntime(store: ReturnType<typeof useGameStore>): ExecutionR
 export function useExecution() {
   const store = useGameStore();
   const progressStore = useProgressStore();
-  const toast = safeUseToast();
+  const toast = useSafeToast();
   const { locale, t } = useSafeI18n(TOAST_FALLBACKS);
   const voiceOutput = useVoiceOutput();
 
@@ -180,7 +149,7 @@ export function useExecution() {
   }
 
   const playFrameAudio = (events: readonly SimEvent[], pitchStep = 0) => {
-    const audio = safeGetAudio();
+    const audio = useGameAudio();
     const lang: "fr" | "en" = locale.value.startsWith("en") ? "en" : "fr";
     for (const ev of events) {
       if (ev.type === "say") {
@@ -445,7 +414,7 @@ export function useExecution() {
       Boolean(level.oracleCases && level.oracleCases.length > 0) &&
       !runtime.hasFinalizedCurrentTrace &&
       store.executionSpeed > 0 &&
-      !prefersReducedMotion();
+      !usePreferences().prefersReducedMotion();
 
     if (!shouldAnimateOracle || !level.oracleCases) {
       finalizeRun(level, simResult);

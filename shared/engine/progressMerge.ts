@@ -36,6 +36,8 @@ function pickBetterBigOSeal(
   return BIG_O_SEAL_RANK[b] >= BIG_O_SEAL_RANK[a] ? b : a;
 }
 
+export { pickBetterBigOSeal };
+
 function mergeLevelProgress(a: LevelProgress, b: LevelProgress): LevelProgress {
   const bestSeal = pickBetterBigOSeal(a.sealEarned, b.sealEarned);
   const runicSeals = Array.from(new Set([...(a.runicSeals ?? []), ...(b.runicSeals ?? [])]));
@@ -178,6 +180,30 @@ export function mergeIntroTour(
   };
 }
 
+function mergeEquippedCosmetics(
+  local: ProgressSave["equippedCosmetics"],
+  remote: ProgressSave["equippedCosmetics"],
+): ProgressSave["equippedCosmetics"] {
+  const localTs = local?.updatedAt ? Date.parse(local.updatedAt) : Number.NaN;
+  const remoteTs = remote?.updatedAt ? Date.parse(remote.updatedAt) : Number.NaN;
+  const hasLocalTs = Number.isFinite(localTs);
+  const hasRemoteTs = Number.isFinite(remoteTs);
+
+  if (hasLocalTs && hasRemoteTs) {
+    return localTs >= remoteTs ? { ...local } : { ...remote };
+  }
+  if (hasLocalTs) {
+    return { ...local };
+  }
+  if (hasRemoteTs) {
+    return { ...remote };
+  }
+  return {
+    ...remote,
+    ...local,
+  };
+}
+
 /**
  * Losslessly merges a local and remote ProgressSave, keeping the best stars,
  * scores, fewest commands/steps/time, union of runes/seals, daily history,
@@ -217,10 +243,7 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
     unlockedCosmetics: Array.from(
       new Set([...remote.unlockedCosmetics, ...local.unlockedCosmetics]),
     ),
-    equippedCosmetics: {
-      ...remote.equippedCosmetics,
-      ...local.equippedCosmetics,
-    },
+    equippedCosmetics: mergeEquippedCosmetics(local.equippedCosmetics, remote.equippedCosmetics),
     claimedChests: Array.from(new Set([...remote.claimedChests, ...local.claimedChests])).sort(
       (x, y) => x - y,
     ),
@@ -250,6 +273,64 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
     ...combined,
     achievements,
   };
+}
+
+/**
+ * Key-order-independent structural equality check for detecting whether a merged
+ * ProgressSave diverges from a baseline (e.g. remote cloud save).
+ */
+function canonicalEqual(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (a === null || b === null || a === undefined || b === undefined) {
+    return a === b;
+  }
+  if (typeof a !== typeof b || typeof a !== "object") {
+    return false;
+  }
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) {
+      return false;
+    }
+    return a.every((val, idx) => canonicalEqual(val, b[idx]));
+  }
+  const objA = a as Record<string, unknown>;
+  const objB = b as Record<string, unknown>;
+  const keysA = Object.keys(objA).filter((k) => objA[k] !== undefined);
+  const keysB = Object.keys(objB).filter((k) => objB[k] !== undefined);
+  if (keysA.length !== keysB.length) {
+    return false;
+  }
+  return keysA.every((k) => Object.hasOwn(objB, k) && canonicalEqual(objA[k], objB[k]));
+}
+
+export function hasProgressDiverged(merged: ProgressSave, baseline: ProgressSave): boolean {
+  return (
+    !canonicalEqual(merged.levels, baseline.levels) ||
+    !canonicalEqual(merged.worlds, baseline.worlds) ||
+    !canonicalEqual(merged.achievements, baseline.achievements) ||
+    !canonicalEqual(merged.dailyHistory ?? {}, baseline.dailyHistory ?? {}) ||
+    !canonicalEqual(merged.conceptMastery ?? {}, baseline.conceptMastery ?? {}) ||
+    !canonicalEqual(merged.echoHistory ?? {}, baseline.echoHistory ?? {}) ||
+    !canonicalEqual(merged.introTour ?? null, baseline.introTour ?? null) ||
+    !canonicalEqual(merged.unlockedCosmetics, baseline.unlockedCosmetics) ||
+    !canonicalEqual(merged.equippedCosmetics ?? {}, baseline.equippedCosmetics ?? {}) ||
+    !canonicalEqual(merged.claimedChests, baseline.claimedChests) ||
+    (merged.dailySalt ?? "") !== (baseline.dailySalt ?? "") ||
+    !canonicalEqual(
+      {
+        count: merged.streak.count,
+        longestStreak: merged.streak.longestStreak ?? 0,
+        freezes: merged.streak.freezes,
+        lastPlayedDate: merged.streak.lastPlayedDate ?? "",
+      },
+      {
+        count: baseline.streak.count,
+        longestStreak: baseline.streak.longestStreak ?? 0,
+        freezes: baseline.streak.freezes,
+        lastPlayedDate: baseline.streak.lastPlayedDate ?? "",
+      },
+    )
+  );
 }
 
 /**

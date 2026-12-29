@@ -1,6 +1,10 @@
 import type { ProgressSave } from "#shared/schemas/progress.zod";
 import { describe, expect, it } from "vitest";
-import { computeProgressStats, mergeProgressSaves } from "#shared/engine/progressMerge";
+import {
+  computeProgressStats,
+  hasProgressDiverged,
+  mergeProgressSaves,
+} from "#shared/engine/progressMerge";
 import { createDefaultProgressSave } from "#shared/schemas/progress.zod";
 
 describe("progressMerge", () => {
@@ -201,5 +205,71 @@ describe("progressMerge", () => {
       masteryWins: 4,
     });
     expect(merged.dailyHistory["2026-12-22"]?.mode).toBe("veiled_sanctum");
+  });
+
+  it("detects divergence independent of key order and includes equippedCosmetics", () => {
+    const base: ProgressSave = {
+      ...createDefaultProgressSave(),
+      equippedCosmetics: { scarf: "scarf-ember", eyes: "eyes-astral" },
+      levels: {
+        "1": {
+          stars: 3,
+          bestScore: 1000,
+          bestCommands: 4,
+          bestSteps: 4,
+          bestTimeSec: 10,
+          runicSeals: ["compact"],
+          updatedAt: "2026-12-22T10:00:00.000Z",
+        },
+        "2": {
+          stars: 2,
+          bestScore: 800,
+          bestCommands: 5,
+          bestSteps: 6,
+          bestTimeSec: 15,
+          runicSeals: [],
+          updatedAt: "2026-12-22T10:05:00.000Z",
+        },
+      },
+    };
+    const reordered: ProgressSave = {
+      ...base,
+      equippedCosmetics: { eyes: "eyes-astral", scarf: "scarf-ember" },
+      levels: {
+        "2": base.levels["2"]!,
+        "1": base.levels["1"]!,
+      },
+    };
+    expect(hasProgressDiverged(reordered, base)).toBe(false);
+
+    const changedCosmetic: ProgressSave = {
+      ...base,
+      equippedCosmetics: { scarf: "scarf-jade", eyes: "eyes-astral" },
+    };
+    expect(hasProgressDiverged(changedCosmetic, base)).toBe(true);
+  });
+
+  it("respects equippedCosmetics unequip when local updatedAt is newer", () => {
+    const remote: ProgressSave = {
+      ...createDefaultProgressSave(),
+      equippedCosmetics: {
+        scarf: "scarf-ember",
+        eyes: "eyes-astral",
+        updatedAt: "2026-12-28T10:00:00.000Z",
+      },
+    };
+    const localUnequipped: ProgressSave = {
+      ...createDefaultProgressSave(),
+      equippedCosmetics: {
+        eyes: "eyes-astral",
+        updatedAt: "2026-12-28T11:00:00.000Z",
+      },
+    };
+
+    const merged = mergeProgressSaves(localUnequipped, remote);
+    expect(merged.equippedCosmetics.scarf).toBeUndefined();
+    expect(merged.equippedCosmetics.eyes).toBe("eyes-astral");
+    expect(merged.equippedCosmetics.updatedAt).toBe("2026-12-28T11:00:00.000Z");
+    expect(hasProgressDiverged(merged, remote)).toBe(true);
   });
 });

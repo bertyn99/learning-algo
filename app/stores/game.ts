@@ -16,8 +16,9 @@ import type {
   Robot,
   TraceFrame,
 } from "~/types/game";
-import { defineStore, getActivePinia } from "pinia";
+import { defineStore } from "pinia";
 import { toRaw } from "vue";
+import { getClientScopeKey } from "~/utils/appScope";
 import {
   countProgramBlocks,
   createProgramBlock,
@@ -54,13 +55,22 @@ if (!parsedLevels.success) {
     parsedLevels.error,
   );
 }
-const VALIDATED_LEVELS: Level[] = parsedLevels.success ? parsedLevels.data : [];
+const VALIDATED_LEVELS: readonly Level[] = Object.freeze(
+  parsedLevels.success ? parsedLevels.data : [],
+);
+const CAMPAIGN_LEVELS_SORTED: readonly Level[] = Object.freeze(
+  [...VALIDATED_LEVELS].filter((l) => l.id < 90).sort((a, b) => a.id - b.id),
+);
+const BASE_LEVELS_BY_ID = new Map<number, Level>(VALIDATED_LEVELS.map((l) => [l.id, l]));
+
+function findLevelById(dynamicLevels: Record<number, Level>, id: number): Level | undefined {
+  return dynamicLevels[id] ?? BASE_LEVELS_BY_ID.get(id);
+}
 
 const historyManagers = new WeakMap<object, ProgramHistory>();
-const fallbackHistoryKey = {};
 
 function getHistoryManager(): ProgramHistory {
-  const key = getActivePinia() ?? fallbackHistoryKey;
+  const key = getClientScopeKey();
   let manager = historyManagers.get(key);
   if (!manager) {
     manager = new ProgramHistory();
@@ -70,11 +80,12 @@ function getHistoryManager(): ProgramHistory {
 }
 
 function cloneValue<T>(value: T): T {
-  return structuredClone(toRaw(value));
-}
-
-function cloneLevels(levels: readonly Level[]): Level[] {
-  return cloneValue([...levels]);
+  const raw = toRaw(value);
+  try {
+    return structuredClone(raw);
+  } catch {
+    return JSON.parse(JSON.stringify(raw)) as T;
+  }
 }
 
 function initialLitIds(level: Level | undefined): string[] {
@@ -86,7 +97,10 @@ function initialLitIds(level: Level | undefined): string[] {
 
 export const useGameStore = defineStore("game", {
   state: () => ({
-    levels: cloneLevels(VALIDATED_LEVELS),
+    /** Only runtime-added/overridden levels (custom, daily, echo) live in SSR/reactive state. */
+    dynamicLevels: {} as Record<number, Level>,
+    /** Reactive isolated clone of the single active level (~1/40th of the old SSR payload). */
+    activeLevel: null as Level | null,
     currentLevelId: 1,
     robot: {
       x: 0,
@@ -123,14 +137,29 @@ export const useGameStore = defineStore("game", {
     echoConceptId: null as ConceptId | null,
     probesUsed: 0,
     revealedTileKeys: [] as string[],
-    levelLoadedAt: Date.now(),
+    levelLoadedAt: 0,
     historyVersion: 0,
     runEpoch: 0,
   }),
 
   getters: {
+    levels(state): readonly Level[] {
+      const overrides = state.dynamicLevels;
+      if (Object.keys(overrides).length === 0) {
+        return VALIDATED_LEVELS;
+      }
+      const merged = new Map<number, Level>(BASE_LEVELS_BY_ID);
+      for (const [key, lvl] of Object.entries(overrides)) {
+        merged.set(Number(key), lvl);
+      }
+      return Array.from(merged.values());
+    },
+
     currentLevel(state): Level | undefined {
-      return state.levels.find((l) => l.id === state.currentLevelId);
+      if (state.activeLevel && state.activeLevel.id === state.currentLevelId) {
+        return state.activeLevel;
+      }
+      return findLevelById(state.dynamicLevels, state.currentLevelId);
     },
 
     canExecute(state): boolean {
@@ -153,14 +182,18 @@ export const useGameStore = defineStore("game", {
       return state.historyVersion >= 0 && getHistoryManager().canRedo;
     },
 
-    campaignLevels(state): Level[] {
-      return state.levels.filter((l) => l.id < 90).sort((a, b) => a.id - b.id);
+    campaignLevels(state): readonly Level[] {
+      const overrides = state.dynamicLevels;
+      const hasCampaignOverride = Object.keys(overrides).some((k) => Number(k) < 90);
+      if (!hasCampaignOverride) {
+        return CAMPAIGN_LEVELS_SORTED;
+      }
+      return CAMPAIGN_LEVELS_SORTED.map((lvl) => overrides[lvl.id] ?? lvl);
     },
 
     hasNextLevel(state): boolean {
-      const campaign = state.levels.filter((l) => l.id < 90).sort((a, b) => a.id - b.id);
-      const currentIndex = campaign.findIndex((l) => l.id === state.currentLevelId);
-      return currentIndex !== -1 && currentIndex < campaign.length - 1;
+      const currentIndex = CAMPAIGN_LEVELS_SORTED.findIndex((l) => l.id === state.currentLevelId);
+      return currentIndex !== -1 && currentIndex < CAMPAIGN_LEVELS_SORTED.length - 1;
     },
   },
 
@@ -174,12 +207,14 @@ export const useGameStore = defineStore("game", {
         echoConceptId?: ConceptId | null;
       },
     ) {
-      const level = this.levels.find((l) => l.id === levelId);
-      if (!level) {
+      const source = findLevelById(this.dynamicLevels, levelId);
+      if (!source) {
         return;
       }
+      const level = cloneValue(source);
 
       this.currentLevelId = levelId;
+      this.activeLevel = level;
       this.runEpoch += 1;
       this.robot = { ...level.start };
       this.program = level.starterProgram ? cloneValue(level.starterProgram) : [];
@@ -224,14 +259,11 @@ export const useGameStore = defineStore("game", {
 
     upsertLevel(rawLevel: Level): Level {
       const normalized = LevelSchema.parse(rawLevel);
-      const cloned = cloneValue(normalized);
-      const existingIndex = this.levels.findIndex((l) => l.id === cloned.id);
-      if (existingIndex !== -1) {
-        this.levels[existingIndex] = cloned;
-      } else {
-        this.levels.push(cloned);
+      this.dynamicLevels[normalized.id] = normalized;
+      if (this.currentLevelId === normalized.id) {
+        this.activeLevel = cloneValue(normalized);
       }
-      return cloned;
+      return normalized;
     },
 
     loadCustomLevel(customLevel: Level) {

@@ -3,7 +3,8 @@ import { computed, ref, watch } from "vue";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
 import TimeTravelBar from "~/components/game/TimeTravelBar.vue";
 import { useGameEngine } from "~/composables/useGameEngine";
-import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
+import { useLocalize } from "~/composables/useLocalize";
 import { useGameStore } from "~/stores/game";
 
 const props = withDefaults(
@@ -26,22 +27,7 @@ const store = useGameStore();
 const engine = useGameEngine();
 const { localize } = useLocalize();
 
-const FR_FALLBACK: Record<string, string> = {
-  "controls.execution": "Exécution",
-  "controls.winTitle": "Niveau terminé !",
-  "controls.winDesc": "Toutes les balises ont été activées avec succès.",
-  "controls.elapsedTime": "Temps",
-  "controls.openVictory": "Score / Sceau",
-  "controls.debugToggle": "Débogueur",
-  "common.execute": "Exécuter",
-  "common.reset": "Réinitialiser",
-  "common.next": "Suivant",
-  "blackBox.dailyBadge": "DÉFI",
-  "blackBox.echoBadge": "ÉCHO",
-  "blackBox.customBadge": "CUSTOM",
-};
-
-const { t: tLabel } = useSafeI18n(FR_FALLBACK);
+const { t: tLabel } = useI18n();
 
 const level = computed(() => store.currentLevel);
 const levelTitle = computed(() => localize(level.value?.title));

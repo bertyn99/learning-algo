@@ -2,8 +2,9 @@
 import type { CodeLanguage } from "#shared/engine/codegen";
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { generateCode } from "#shared/engine/codegen";
-import { useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
 import { useOverlayStack } from "~/composables/useOverlayStack";
+import { useSafeToast } from "~/composables/useSafeToast";
 import { useGameStore } from "~/stores/game";
 
 type DrawerTab = "pseudo" | "python" | "javascript";
@@ -16,34 +17,10 @@ const emit = defineEmits<{
   (e: "close"): void;
 }>();
 
-const FR_FALLBACK: Record<string, string> = {
-  "codeDrawer.title": "Code généré",
-  "codeDrawer.pseudo": "Pseudo-code",
-  "codeDrawer.python": "Python",
-  "codeDrawer.javascript": "JavaScript",
-  "codeDrawer.copy": "Copier",
-  "codeDrawer.copied": "Copié !",
-  "codeDrawer.copiedToast": "Code copié dans le presse-papiers !",
-  "victory.close": "Fermer",
-};
-
-function safeUseToast() {
-  if (typeof useToast === "function") {
-    try {
-      return useToast();
-    } catch {
-      // Fallback when called outside Nuxt UI context
-    }
-  }
-  return {
-    add: (_payload: Record<string, unknown>) => {},
-  };
-}
-
 const store = useGameStore();
-const { t, locale } = useSafeI18n(FR_FALLBACK);
+const { t, locale } = useI18n();
 const overlayStack = useOverlayStack();
-const toast = safeUseToast();
+const toast = useSafeToast();
 
 const activeTab = ref<DrawerTab>("pseudo");
 const copied = ref(false);
@@ -63,7 +40,7 @@ watch(
   () => props.open,
   (isOpen) => {
     if (isOpen) {
-      overlayStack.push("live-code-drawer", () => emit("close"));
+      overlayStack.push("live-code-drawer", () => emit("close"), { tier: "panel" });
     } else {
       overlayStack.pop("live-code-drawer");
     }

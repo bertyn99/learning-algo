@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import type { AchievementTier } from "#shared/engine/achievements";
-import { computed, onMounted, ref } from "vue";
+import { useEventListener } from "@vueuse/core";
+import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 import { ACHIEVEMENT_CATALOG } from "#shared/engine/achievements";
 import { computeProgressStats } from "#shared/engine/progressMerge";
-import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
+import { MAX_CAMPAIGN_STARS } from "~/data/landingShowcase";
+import { WORLD_LIST } from "~/data/worlds";
+import { useLocalize } from "~/composables/useLocalize";
+import { useOverlayStack } from "~/composables/useOverlayStack";
 import { useProgressStore } from "~/stores/progress";
 
 const props = withDefaults(
@@ -15,40 +20,32 @@ const props = withDefaults(
   },
 );
 
-const FR_FALLBACK: Record<string, string> = {
-  "achievements.buttonLabel": "Badges & Certificat",
-  "achievements.modalTitle": "Sceaux & Maîtrise",
-  "achievements.tabBadges": "Badges Runiques",
-  "achievements.tabCertificate": "Certificat",
-  "achievements.unlockedCount": "débloqués",
-  "achievements.unlocked": "Débloqué",
-  "achievements.locked": "Verrouillé",
-  "achievements.certTitle": "Certificat de Maîtrise Algorithmique",
-  "achievements.certSubtitle": "Décerné par le Sanctuaire d'Algorune à",
-  "achievements.certDefaultName": "Apprenti Runique",
-  "achievements.certNamePlaceholder": "Ton prénom ou pseudo",
-  "achievements.certLockedTitle": "Certificat verrouillé",
-  "achievements.certLockedDesc":
-    "Termine au moins un sanctuaire complet (6 niveaux) pour débloquer ton Certificat de Maîtrise.",
-  "achievements.certBrand": "ALGORUNE · SANCTUAIRE ALGORITHMIQUE",
-  "achievements.certGrandTitle": "Grand Archimage — 40/40 Niveaux",
-  "achievements.certWorldMaster": "Maître de Sanctuaire",
-  "achievements.certStars": "Étoiles",
-  "achievements.certScore": "Score total",
-  "achievements.certBadges": "Badges",
-  "achievements.certWorlds": "Sanctuaires maîtrisés",
-  "achievements.downloadPng": "Télécharger PNG",
-  "achievements.print": "Imprimer",
-  "common.close": "Fermer",
-};
-
-const { t } = useSafeI18n(FR_FALLBACK);
+const { t } = useI18n();
 const { localize, locale } = useLocalize();
 const progressStore = useProgressStore();
+const overlayStack = useOverlayStack();
 
-const isOpen = ref(false);
-const activeTab = ref<"badges" | "certificate">("badges");
-const customCertName = ref("");
+const isOpen = shallowRef(false);
+const activeTab = shallowRef<"badges" | "certificate">("badges");
+const customCertName = shallowRef("");
+
+watch(isOpen, (open) => {
+  if (open) {
+    overlayStack.push(
+      "achievements-modal",
+      () => {
+        isOpen.value = false;
+      },
+      { tier: "modal", managedByReka: true },
+    );
+  } else {
+    overlayStack.pop("achievements-modal");
+  }
+});
+
+onBeforeUnmount(() => {
+  overlayStack.pop("achievements-modal");
+});
 
 onMounted(() => {
   void progressStore.load();
@@ -73,17 +70,9 @@ const badgeRows = computed(() =>
 );
 
 const masteredWorldBadges = computed<string[]>(() => {
-  const worlds: Array<{ id: string; fr: string; en: string }> = [
-    { id: "world_1_clear", fr: "Sanctuaire Abyssal", en: "Abyssal Sanctum" },
-    { id: "world_2_clear", fr: "Forge de Braise", en: "Ember Forge" },
-    { id: "world_3_clear", fr: "Observatoire Astral", en: "Astral Observatory" },
-    { id: "world_4_clear", fr: "Caveau de Jade", en: "Sunken Jade Vault" },
-    { id: "world_5_clear", fr: "Cavernes d'Écho", en: "Echo Caverns" },
-    { id: "world_6_clear", fr: "Citadelle des Runes", en: "Runestone Citadel" },
-    { id: "world_7_clear", fr: "Sanctuaire du Maître", en: "Master's Sanctum" },
-  ];
-  const isEn = locale.value.startsWith("en");
-  return worlds.filter((w) => unlockedMap.value.has(w.id)).map((w) => (isEn ? w.en : w.fr));
+  return WORLD_LIST.filter((w) => unlockedMap.value.has(`world_${w.order}_clear`)).map((w) =>
+    localize(w.name),
+  );
 });
 
 const isGrandArchmage = computed<boolean>(() => unlockedMap.value.has("grand_archmage"));
@@ -96,8 +85,12 @@ const recipientName = computed<string>(() => {
   return t("achievements.certDefaultName");
 });
 
-const formattedToday = computed<string>(() => {
-  return new Intl.DateTimeFormat(locale.value.startsWith("en") ? "en-US" : "fr-FR", {
+const numberLocale = computed<string>(() => (locale.value.startsWith("en") ? "en-US" : "fr-FR"));
+
+const formattedToday = shallowRef("");
+
+onMounted(() => {
+  formattedToday.value = new Intl.DateTimeFormat(numberLocale.value, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -121,113 +114,51 @@ function tierClasses(tier: AchievementTier, unlocked: boolean): string {
   }
 }
 
-function downloadCertificatePng(): void {
+async function downloadCertificatePng(): Promise<void> {
   if (typeof document === "undefined" || !isCertificateUnlocked.value) {
     return;
   }
-  const canvas = document.createElement("canvas");
-  canvas.width = 1200;
-  canvas.height = 800;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  // Deep Sanctum Background
-  const bg = ctx.createLinearGradient(0, 0, 1200, 800);
-  bg.addColorStop(0, "#0B0E17");
-  bg.addColorStop(0.5, "#131A2D");
-  bg.addColorStop(1, "#0B0E17");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, 1200, 800);
-
-  // Outer & Inner Ornate Borders
-  ctx.strokeStyle = isGrandArchmage.value ? "#FBBF24" : "#8CE5C6";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(36, 36, 1128, 728);
-  ctx.strokeStyle = "rgba(140, 229, 198, 0.35)";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(52, 52, 1096, 696);
-
-  // Brand Header
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#8CE5C6";
-  ctx.font = "bold 24px monospace";
-  ctx.fillText(t("achievements.certBrand"), 600, 120);
-
-  // Main Title
-  ctx.fillStyle = isGrandArchmage.value ? "#FDE68A" : "#FFFFFF";
-  ctx.font = "bold 46px sans-serif";
-  ctx.fillText(t("achievements.certTitle"), 600, 192);
-
-  // Subtitle
-  ctx.fillStyle = "#A8A29E";
-  ctx.font = "22px sans-serif";
-  ctx.fillText(t("achievements.certSubtitle"), 600, 255);
-
-  // Recipient Name
-  ctx.fillStyle = "#8CE5C6";
-  ctx.font = "bold 56px sans-serif";
-  ctx.fillText(recipientName.value, 600, 338);
-
-  // Rank Pill
-  ctx.fillStyle = isGrandArchmage.value ? "#FBBF24" : "#C4B5FD";
-  ctx.font = "bold 24px monospace";
-  ctx.fillText(
-    isGrandArchmage.value ? t("achievements.certGrandTitle") : t("achievements.certWorldMaster"),
-    600,
-    396,
-  );
-
-  // Mastered Worlds
-  ctx.fillStyle = "#E7E5E4";
-  ctx.font = "20px sans-serif";
-  ctx.fillText(
-    `${t("achievements.certWorlds")}: ${masteredWorldBadges.value.join(" · ")}`,
-    600,
-    458,
-  );
-
-  // Stats Row
-  const numberLocale = locale.value.startsWith("en") ? "en-US" : "fr-FR";
-  const statBoxes = [
-    { label: t("achievements.certStars"), value: `${stats.value.totalStars} / 120` },
-    {
-      label: t("achievements.certScore"),
-      value: stats.value.totalPoints.toLocaleString(numberLocale),
-    },
-    { label: t("achievements.certBadges"), value: `${unlockedCount.value} / ${totalCount}` },
-  ];
-  statBoxes.forEach((box, idx) => {
-    const cx = 280 + idx * 320;
-    ctx.fillStyle = "rgba(255,255,255,0.04)";
-    ctx.fillRect(cx - 125, 515, 250, 110);
-    ctx.strokeStyle = "rgba(140,229,198,0.28)";
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(cx - 125, 515, 250, 110);
-
-    ctx.fillStyle = "#8CE5C6";
-    ctx.font = "bold 34px monospace";
-    ctx.fillText(box.value, cx, 568);
-
-    ctx.fillStyle = "#A8A29E";
-    ctx.font = "16px sans-serif";
-    ctx.fillText(box.label.toUpperCase(), cx, 604);
+  const { downloadCertificatePng: renderPng } = await import("~/utils/certificatePng");
+  renderPng({
+    brand: t("achievements.certBrand"),
+    title: t("achievements.certTitle"),
+    subtitle: t("achievements.certSubtitle"),
+    recipientName: recipientName.value,
+    rankLabel: isGrandArchmage.value
+      ? t("achievements.certGrandTitle")
+      : t("achievements.certWorldMaster"),
+    worldsLine: `${t("achievements.certWorlds")}: ${masteredWorldBadges.value.join(" · ")}`,
+    isGrandArchmage: isGrandArchmage.value,
+    stats: [
+      {
+        label: t("achievements.certStars"),
+        value: `${stats.value.totalStars} / ${MAX_CAMPAIGN_STARS}`,
+      },
+      {
+        label: t("achievements.certScore"),
+        value: stats.value.totalPoints.toLocaleString(numberLocale.value),
+      },
+      { label: t("achievements.certBadges"), value: `${unlockedCount.value} / ${totalCount}` },
+    ],
+    footerLine: `${formattedToday.value} · algorune.bertynboulikou.com`,
   });
-
-  // Footer Date
-  ctx.fillStyle = "#78716C";
-  ctx.font = "18px monospace";
-  ctx.fillText(`${formattedToday.value} · algorune.bertynboulikou.com`, 600, 706);
-
-  const link = document.createElement("a");
-  link.download = "algorune-mastery-certificate.png";
-  link.href = canvas.toDataURL("image/png");
-  link.click();
 }
 
-function printCertificate(): void {
-  if (typeof window !== "undefined") {
-    window.print();
+const cleanupPrintClass = (): void => {
+  if (typeof document !== "undefined") {
+    document.documentElement.classList.remove("algorune-printing-cert");
   }
+};
+
+onBeforeUnmount(cleanupPrintClass);
+
+function printCertificate(): void {
+  if (typeof window === "undefined" || typeof document === "undefined") {
+    return;
+  }
+  document.documentElement.classList.add("algorune-printing-cert");
+  useEventListener(window, "afterprint", cleanupPrintClass, { once: true });
+  window.print();
 }
 </script>
 
@@ -481,7 +412,7 @@ function printCertificate(): void {
               <div class="grid grid-cols-3 gap-2 mb-4">
                 <div class="rounded-lg border border-mint-300/20 bg-white/[0.03] p-2">
                   <div class="font-mono text-sm font-bold text-mint-300">
-                    {{ stats.totalStars }}/120
+                    {{ stats.totalStars }}/{{ MAX_CAMPAIGN_STARS }}
                   </div>
                   <div class="text-[10px] text-stone-400 uppercase">
                     {{ t("achievements.certStars") }}
@@ -489,7 +420,7 @@ function printCertificate(): void {
                 </div>
                 <div class="rounded-lg border border-mint-300/20 bg-white/[0.03] p-2">
                   <div class="font-mono text-sm font-bold text-mint-300">
-                    {{ stats.totalPoints.toLocaleString() }}
+                    {{ stats.totalPoints.toLocaleString(numberLocale) }}
                   </div>
                   <div class="text-[10px] text-stone-400 uppercase">
                     {{ t("achievements.certScore") }}
@@ -518,14 +449,14 @@ function printCertificate(): void {
 
 <style>
 @media print {
-  body * {
+  html.algorune-printing-cert body * {
     visibility: hidden !important;
   }
-  .algorune-printable-cert,
-  .algorune-printable-cert * {
+  html.algorune-printing-cert .algorune-printable-cert,
+  html.algorune-printing-cert .algorune-printable-cert * {
     visibility: visible !important;
   }
-  .algorune-printable-cert {
+  html.algorune-printing-cert .algorune-printable-cert {
     position: fixed !important;
     inset: 24px !important;
     margin: auto !important;

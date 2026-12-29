@@ -12,7 +12,7 @@ import {
   hasDirectRecursionWithoutGuard,
 } from "#shared/engine/ast";
 import { MAX_DEPTH, MAX_STEPS } from "#shared/engine/vm";
-import { useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
 import { useGameStore } from "~/stores/game";
 import ProgramBlockComponent from "./ProgramBlock.vue";
 import RuneMedallion from "./RuneMedallion.vue";
@@ -31,45 +31,7 @@ const props = withDefaults(
 const isHorizontal = computed(() => props.layout === "horizontal");
 const store = useGameStore();
 
-const FR_FALLBACK: Record<string, string> = {
-  "editor.mainProgram": "Programme Principal",
-  "editor.proc1": "Procédure P1",
-  "editor.toolbox": "Boîte à outils",
-  "editor.emptyHint": "Glissez des blocs ici pour programmer le robot",
-  "editor.limitReached": "Limite atteinte",
-  "editor.limitDesc": "Nombre maximum d'instructions atteint pour ce niveau.",
-  "editor.undo": "Annuler",
-  "editor.redo": "Rétablir",
-  "editor.clear": "Effacer",
-  "editor.proc1Hint": "Glissez des blocs ici pour définir P1",
-  "editor.targetSlot": "Cible",
-  "editor.tapToInsert": "Touchez un bloc ci-dessous pour l’ajouter ici",
-  "editor.recursionWarning": "P1 s’appelle elle-même sans condition : risque de boucle infinie.",
-  "editor.stepBudget": "Budget : {maxSteps} étapes · prof. {maxDepth}",
-  "editor.blocks.MOVE": "Avancer",
-  "editor.blocks.TURN_L": "Gauche",
-  "editor.blocks.TURN_R": "Droite",
-  "editor.blocks.JUMP": "Sauter",
-  "editor.blocks.LIGHT": "Allumer",
-  "editor.blocks.LOOP": "Répéter",
-  "editor.blocks.LOOP_VAR": "Répéter [A]",
-  "editor.blocks.WHILE": "Tant que",
-  "editor.blocks.IF_RUNE": "Si Rune",
-  "editor.blocks.IF_ELSE": "Si / Sinon",
-  "editor.blocks.IF_COMPARE": "Si [A] ≥",
-  "editor.blocks.IF_WORD": "Si [E] =",
-  "editor.blocks.VAR_SET": "[A] =",
-  "editor.blocks.VAR_CHANGE": "[A] +=",
-  "editor.blocks.VAR_READ": "Lire → [A]",
-  "editor.blocks.VAR_DIV2": "[A] ÷ 2",
-  "editor.blocks.INPUT_ASK": "Demander",
-  "editor.blocks.INPUT_LISTEN": "Écouter",
-  "editor.blocks.OUTPUT_SAY": "Dire",
-  "editor.blocks.PROC_1": "Procédure P1",
-  "editor.blocks.PROC_1_ARG": "P1(n)",
-};
-
-const { t: tLabel } = useSafeI18n(FR_FALLBACK);
+const { t: tLabel } = useI18n();
 
 const level = computed(() => store.currentLevel);
 

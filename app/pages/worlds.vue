@@ -9,36 +9,21 @@ import {
   getZeigarnikSealHint,
 } from "#shared/engine/milestones";
 import { computeProgressStats } from "#shared/engine/progressMerge";
-import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
+import GameUtilityStrip from "~/components/game/GameUtilityStrip.vue";
+import { CAMPAIGN_LEVEL_COUNT } from "~/data/landingShowcase";
+import { useLocalize } from "~/composables/useLocalize";
 import { WORLD_LIST } from "~/data/worlds";
 import { useGameStore } from "~/stores/game";
 import { useProgressStore } from "~/stores/progress";
+
+definePageMeta({ layout: "workspace" });
 
 const gameStore = useGameStore();
 const progressStore = useProgressStore();
 useRobotsRule("noindex, nofollow");
 const { localize } = useLocalize();
-const { locale, t } = useSafeI18n({
-  "blackBox.modes.reverse_replay": "Replay Inversé",
-  "blackBox.modes.veiled_sanctum": "Sanctuaire Voilé",
-  "blackBox.modes.echo_probe": "Écho Sondeur",
-  "worlds.mastery.tier": "Rang {tier}/8",
-  "worlds.mastery.levels": "niveaux",
-  "worlds.mastery.runes": "runes",
-  "worlds.mastery.maxRank": "Rang Maximal",
-  "worlds.daily.title": "Défi Quotidien · Boîte Noire",
-  "worlds.daily.cleared": "Réussi",
-  "worlds.daily.play": "Jouer le défi",
-  "worlds.echo.title": "Rappel d’Écho",
-  "worlds.echo.consolidate": "À consolider",
-  "worlds.echo.due": "Rappel",
-  "worlds.echo.meta": "Boîte {box}/5 · révision ciblée ~5 min",
-  "worlds.echo.start": "Réviser",
-  "worlds.ritual.complete":
-    "Sanctuaire apaisé pour aujourd’hui — Défi réussi. Belle session quotidienne !",
-  "worlds.ritual.completeWithEcho":
-    "Sanctuaire apaisé pour aujourd’hui — Défi réussi + {count} Rappel d’Écho. Belle session quotidienne !",
-});
+const { locale, t } = useI18n();
 
 const isEn = computed(() => locale.value.startsWith("en"));
 
@@ -164,6 +149,7 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
             🔥 {{ progressStore.saveData.streak.count }} · ❄
             {{ progressStore.saveData.streak.freezes }}
           </span>
+          <GameUtilityStrip variant="stone" compact />
         </div>
       </div>
     </header>
@@ -222,7 +208,7 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
               <span
                 class="rounded bg-[#0E111B] border border-[#252E4C] px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase text-stone-300"
               >
-                {{ t("worlds.mastery.tier", { tier: masteryRank.current.tier }) }}
+                {{ t("worldsHub.mastery.tier", { tier: masteryRank.current.tier }) }}
               </span>
               <h2
                 class="font-display text-sm sm:text-base font-bold truncate"
@@ -232,9 +218,9 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
               </h2>
             </div>
             <p class="mt-0.5 text-[11px] font-mono text-stone-400">
-              {{ masteryRank.metrics.completedLevels }}/40 {{ t("worlds.mastery.levels") }} ·
-              {{ masteryRank.metrics.masteredConcepts }}/9 {{ t("worlds.mastery.runes") }} ·
-              {{ masteryRank.metrics.bigOSeals }} Big-O
+              {{ masteryRank.metrics.completedLevels }}/{{ CAMPAIGN_LEVEL_COUNT }}
+              {{ t("worldsHub.mastery.levels") }} · {{ masteryRank.metrics.masteredConcepts }}/9
+              {{ t("worldsHub.mastery.runes") }} · {{ masteryRank.metrics.bigOSeals }} Big-O
             </p>
           </div>
         </div>
@@ -258,7 +244,7 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
           v-else
           class="rounded-full border border-sky-300/60 bg-sky-300/15 px-3 py-1 text-[10px] font-mono font-bold uppercase text-sky-200"
         >
-          {{ t("worlds.mastery.maxRank") }}
+          {{ t("worldsHub.mastery.maxRank") }}
         </span>
       </section>
 
@@ -276,17 +262,22 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
           <div class="min-w-0">
             <div class="flex items-center gap-2">
               <h2 class="font-display text-sm sm:text-base font-bold text-stone-100">
-                {{ t("worlds.daily.title") }}
+                {{ t("worldsHub.daily.title") }}
               </h2>
-              <span
-                v-if="isDailyCleared"
-                class="rounded-full border border-mint-300/60 bg-mint-300/15 px-2 py-0.5 text-[10px] font-mono font-bold text-mint-200"
-              >
-                ✓ {{ t("worlds.daily.cleared") }}
-              </span>
+              <ClientOnly>
+                <span
+                  v-if="isDailyCleared"
+                  class="rounded-full border border-mint-300/60 bg-mint-300/15 px-2 py-0.5 text-[10px] font-mono font-bold text-mint-200"
+                >
+                  ✓ {{ t("worldsHub.daily.cleared") }}
+                </span>
+              </ClientOnly>
             </div>
             <p class="text-xs font-mono text-stone-400 truncate">
-              {{ todayDateKey }} · {{ todayDailyModeLabel }}
+              <ClientOnly>
+                {{ todayDateKey }} · {{ todayDailyModeLabel }}
+                <template #fallback>—</template>
+              </ClientOnly>
             </p>
           </div>
         </div>
@@ -297,74 +288,76 @@ async function handleToggleCosmetic(slot: CosmeticSlot, cosmeticId: string): Pro
           class="inline-flex items-center gap-2 rounded-lg border border-violet-300/70 bg-violet-400/20 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-violet-100 hover:bg-violet-400/30 transition-colors"
         >
           <UIcon name="i-ph-play-fill" class="h-3.5 w-3.5" />
-          <span>{{ t("worlds.daily.play") }}</span>
+          <span>{{ t("worldsHub.daily.play") }}</span>
         </NuxtLink>
       </section>
 
       <!-- Spaced Repetition Echo Review Card (1 targeted concept at a time) -->
-      <section
-        v-if="dueEcho"
-        data-testid="echo-review-card"
-        class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-sky-400/45 bg-gradient-to-r from-[#141928] via-[#162238] to-[#141928] p-4"
-      >
-        <div class="flex items-center gap-3 min-w-0">
-          <div
-            class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-200"
-          >
-            <UIcon :name="dueEcho.definition.icon" class="h-5 w-5" />
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h2 class="font-display text-sm sm:text-base font-bold text-stone-100">
-                {{ t("worlds.echo.title") }} ·
-                {{ localize(dueEcho.definition.label) }}
-              </h2>
-              <span
-                class="rounded-full border px-2 py-0.5 text-[10px] font-mono font-bold"
-                :class="
-                  dueEcho.reason === 'hesitation'
-                    ? 'border-amber-300/60 bg-amber-400/15 text-amber-200'
-                    : 'border-sky-300/60 bg-sky-400/15 text-sky-200'
-                "
-              >
-                {{
-                  dueEcho.reason === "hesitation"
-                    ? t("worlds.echo.consolidate")
-                    : t("worlds.echo.due")
-                }}
-              </span>
-            </div>
-            <p class="text-xs font-mono text-stone-400 truncate">
-              {{ t("worlds.echo.meta", { box: dueEcho.entry.box }) }}
-            </p>
-          </div>
-        </div>
-
-        <NuxtLink
-          :to="`/play?mode=echo&concept=${dueEcho.conceptId}`"
-          data-testid="echo-review-play-btn"
-          class="inline-flex items-center gap-2 rounded-lg border border-sky-300/70 bg-sky-400/20 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-sky-100 hover:bg-sky-400/30 transition-colors"
+      <ClientOnly>
+        <section
+          v-if="dueEcho"
+          data-testid="echo-review-card"
+          class="flex flex-wrap items-center justify-between gap-4 rounded-xl border-2 border-sky-400/45 bg-gradient-to-r from-[#141928] via-[#162238] to-[#141928] p-4"
         >
-          <UIcon name="i-ph-arrows-clockwise-bold" class="h-3.5 w-3.5" />
-          <span>{{ t("worlds.echo.start") }}</span>
-        </NuxtLink>
-      </section>
+          <div class="flex items-center gap-3 min-w-0">
+            <div
+              class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-sky-400/50 bg-sky-500/15 text-sky-200"
+            >
+              <UIcon :name="dueEcho.definition.icon" class="h-5 w-5" />
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h2 class="font-display text-sm sm:text-base font-bold text-stone-100">
+                  {{ t("worldsHub.echo.title") }} ·
+                  {{ localize(dueEcho.definition.label) }}
+                </h2>
+                <span
+                  class="rounded-full border px-2 py-0.5 text-[10px] font-mono font-bold"
+                  :class="
+                    dueEcho.reason === 'hesitation'
+                      ? 'border-amber-300/60 bg-amber-400/15 text-amber-200'
+                      : 'border-sky-300/60 bg-sky-400/15 text-sky-200'
+                  "
+                >
+                  {{
+                    dueEcho.reason === "hesitation"
+                      ? t("worldsHub.echo.consolidate")
+                      : t("worldsHub.echo.due")
+                  }}
+                </span>
+              </div>
+              <p class="text-xs font-mono text-stone-400 truncate">
+                {{ t("worldsHub.echo.meta", { box: dueEcho.entry.box }) }}
+              </p>
+            </div>
+          </div>
 
-      <!-- Calm "Done for Today" Closure State -->
-      <section
-        v-else-if="isDailyRitualComplete"
-        data-testid="daily-ritual-complete"
-        class="flex items-center gap-3 rounded-xl border border-mint-300/35 bg-mint-300/5 px-4 py-3 text-xs font-mono text-mint-200"
-      >
-        <UIcon name="i-ph-moon-stars-bold" class="h-4 w-4 shrink-0" />
-        <span>
-          {{
-            echoClearedToday > 0
-              ? t("worlds.ritual.completeWithEcho", { count: echoClearedToday })
-              : t("worlds.ritual.complete")
-          }}
-        </span>
-      </section>
+          <NuxtLink
+            :to="`/play?mode=echo&concept=${dueEcho.conceptId}`"
+            data-testid="echo-review-play-btn"
+            class="inline-flex items-center gap-2 rounded-lg border border-sky-300/70 bg-sky-400/20 px-4 py-2 text-xs font-display font-bold uppercase tracking-wider text-sky-100 hover:bg-sky-400/30 transition-colors"
+          >
+            <UIcon name="i-ph-arrows-clockwise-bold" class="h-3.5 w-3.5" />
+            <span>{{ t("worldsHub.echo.start") }}</span>
+          </NuxtLink>
+        </section>
+
+        <!-- Calm "Done for Today" Closure State -->
+        <section
+          v-else-if="isDailyRitualComplete"
+          data-testid="daily-ritual-complete"
+          class="flex items-center gap-3 rounded-xl border border-mint-300/35 bg-mint-300/5 px-4 py-3 text-xs font-mono text-mint-200"
+        >
+          <UIcon name="i-ph-moon-stars-bold" class="h-4 w-4 shrink-0" />
+          <span>
+            {{
+              echoClearedToday > 0
+                ? t("worldsHub.ritual.completeWithEcho", { count: echoClearedToday })
+                : t("worldsHub.ritual.complete")
+            }}
+          </span>
+        </section>
+      </ClientOnly>
 
       <!-- World Trail Sections -->
       <section

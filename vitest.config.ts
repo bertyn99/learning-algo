@@ -17,6 +17,7 @@ export default defineConfig(async () => ({
           name: "unit",
           environment: "happy-dom",
           globals: true,
+          setupFiles: ["tests/setup/unit-i18n.ts"],
           include: ["tests/{unit,components,integration}/**/*.{test,spec}.ts"],
         },
         resolve: {

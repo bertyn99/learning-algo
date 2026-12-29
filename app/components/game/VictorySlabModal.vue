@@ -3,7 +3,8 @@ import type { NearMissHint } from "#shared/engine/nearMiss";
 import type { ScoreEvaluation } from "#shared/engine/scoring";
 import type { Level } from "#shared/schemas/level.zod";
 import { computed, onBeforeUnmount, watch } from "vue";
-import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
+import { useLocalize } from "~/composables/useLocalize";
 import { useOverlayStack } from "~/composables/useOverlayStack";
 import ProficiencySeal from "./ProficiencySeal.vue";
 
@@ -33,32 +34,7 @@ const emit = defineEmits<{
   (e: "inspect-trace"): void;
 }>();
 
-const FR_FALLBACK: Record<string, string> = {
-  "victory.title": "Niveau terminé !",
-  "victory.subtitle": "Toutes les balises du sanctuaire sont allumées.",
-  "victory.stars": "Étoiles",
-  "victory.rank": "Rang",
-  "victory.scoreTotal": "Score total",
-  "victory.baseScore": "Score de base",
-  "victory.blocksBonus": "Bonus blocs",
-  "victory.stepsBonus": "Bonus étapes",
-  "victory.timeBonus": "Bonus temps",
-  "victory.sealEarned": "Sceau obtenu",
-  "victory.sealLocked": "Sceau verrouillé",
-  "victory.sealRequirement": "Condition du sceau",
-  "victory.nextLevel": "Niveau suivant",
-  "victory.backToTrail": "Sentier des Sanctuaires",
-  "victory.replay": "Rejouer",
-  "victory.inspectTrace": "Inspecter la trace",
-  "victory.close": "Fermer",
-  "controls.elapsedTime": "Temps",
-  "nearMiss.winCommandsOne": "Résolu ! Plus que {delta} bloc pour le sceau {seal}",
-  "nearMiss.winCommandsMany": "Résolu ! Plus que {delta} blocs pour le sceau {seal}",
-  "nearMiss.winSteps": "Résolu ! Plus que {delta} étapes pour le sceau {seal}",
-  "nearMiss.winOptional": "{lit}/{total} balises bonus allumées",
-};
-
-const { t, locale } = useSafeI18n(FR_FALLBACK);
+const { t, locale } = useI18n();
 const { localize } = useLocalize();
 const overlayStack = useOverlayStack();
 

@@ -13,7 +13,8 @@ import type {
 } from "#shared/schemas/progress.zod";
 import type { TelemetryEvent } from "#shared/schemas/telemetry.zod";
 import type { BigOSeal, RunicSealKind, WorldId } from "~/types/game";
-import { defineStore, getActivePinia } from "pinia";
+import { defineStore } from "pinia";
+import { getClientScopeKey } from "~/utils/appScope";
 import { evaluateAchievements } from "#shared/engine/achievements";
 import { toLocalDateKey } from "#shared/engine/daily";
 import {
@@ -23,7 +24,11 @@ import {
   updateConceptMastery,
 } from "#shared/engine/mastery";
 import { COSMETIC_CATALOG, getMilestoneChestForLevel } from "#shared/engine/milestones";
-import { mergeProgressSaves } from "#shared/engine/progressMerge";
+import {
+  hasProgressDiverged,
+  mergeProgressSaves,
+  pickBetterBigOSeal,
+} from "#shared/engine/progressMerge";
 import {
   CloudConnectResponseSchema,
   CloudMeResponseSchema,
@@ -84,13 +89,6 @@ export type TrackEventInput =
       timestamp?: string;
     };
 
-const SEAL_RANK: Record<BigOSeal, number> = {
-  "O(1)": 4,
-  "O(log n)": 3,
-  "O(n)": 2,
-  "O(n^2)": 1,
-};
-
 const MAX_MEMORY_TELEMETRY_EVENTS = 100;
 
 class MemoryProgressRepository implements ProgressRepository {
@@ -128,10 +126,10 @@ class MemoryTelemetryRepository implements TelemetryRepository {
 const fallbackProgressRepos = new WeakMap<object, ProgressRepository>();
 const fallbackTelemetryRepos = new WeakMap<object, TelemetryRepository>();
 const inFlightLoads = new WeakMap<object, Promise<ProgressSave>>();
-const fallbackRepoKey = {};
+const inFlightCloudChecks = new WeakMap<object, Promise<void>>();
 
-function getPiniaKey(): object {
-  return getActivePinia() ?? fallbackRepoKey;
+function getScopeKey(): object {
+  return getClientScopeKey();
 }
 
 function getProgressRepo(): ProgressRepository {
@@ -145,7 +143,7 @@ function getProgressRepo(): ProgressRepository {
       // Fallback when called outside Nuxt setup context
     }
   }
-  const key = getPiniaKey();
+  const key = getScopeKey();
   let repo = fallbackProgressRepos.get(key);
   if (!repo) {
     repo = new MemoryProgressRepository();
@@ -165,7 +163,7 @@ function getTelemetryRepo(): TelemetryRepository {
       // Fallback when called outside Nuxt setup context
     }
   }
-  const key = getPiniaKey();
+  const key = getScopeKey();
   let repo = fallbackTelemetryRepos.get(key);
   if (!repo) {
     repo = new MemoryTelemetryRepository();
@@ -174,18 +172,7 @@ function getTelemetryRepo(): TelemetryRepository {
   return repo;
 }
 
-function pickBetterSeal(
-  existing: BigOSeal | undefined,
-  incoming: BigOSeal | undefined,
-): BigOSeal | undefined {
-  if (!incoming) {
-    return existing;
-  }
-  if (!existing) {
-    return incoming;
-  }
-  return SEAL_RANK[incoming] >= SEAL_RANK[existing] ? incoming : existing;
-}
+const pickBetterSeal = pickBetterBigOSeal;
 
 function parseUtcDayMs(dateKey: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
@@ -250,7 +237,7 @@ export const useProgressStore = defineStore("progress", {
 
   actions: {
     async load(): Promise<ProgressSave> {
-      const key = getPiniaKey();
+      const key = getScopeKey();
       const existing = inFlightLoads.get(key);
       if (existing) {
         return existing;
@@ -572,71 +559,60 @@ export const useProgressStore = defineStore("progress", {
       if (cosmeticId && !this.saveData.unlockedCosmetics.includes(cosmeticId)) {
         return;
       }
-      const next = { ...this.saveData.equippedCosmetics };
+      const next = { ...this.saveData.equippedCosmetics, updatedAt: new Date().toISOString() };
       if (cosmeticId) {
         next[slot] = cosmeticId;
       } else {
         delete next[slot];
       }
       this.saveData.equippedCosmetics = next;
-      await this.save();
+      await this.persistAndSync();
     },
 
     async checkCloudSession(): Promise<void> {
       if (typeof window === "undefined") {
         return;
       }
-      if (!this.loaded) {
-        await this.load();
+      const key = getScopeKey();
+      const existing = inFlightCloudChecks.get(key);
+      if (existing) {
+        return existing;
       }
-      try {
-        const res = await fetch("/api/progress/me", { credentials: "same-origin" });
-        if (!res.ok) {
+      const promise = (async () => {
+        if (!this.loaded) {
+          await this.load();
+        }
+        try {
+          const res = await fetch("/api/progress/me", { credentials: "same-origin" });
+          if (!res.ok) {
+            this.cloudChecked = true;
+            return;
+          }
+          const json: unknown = await res.json();
+          const parsed = CloudMeResponseSchema.safeParse(json);
+          if (!parsed.success || !parsed.data.connected) {
+            this.cloudUser = null;
+            this.cloudChecked = true;
+            return;
+          }
+          const merged = mergeProgressSaves(this.saveData, parsed.data.progress);
+          const localHadMore = hasProgressDiverged(merged, parsed.data.progress);
+          this.saveData = merged;
+          this.cloudUser = parsed.data.user;
+          this.cloudSyncStatus = localHadMore ? "syncing" : "synced";
           this.cloudChecked = true;
-          return;
-        }
-        const json: unknown = await res.json();
-        const parsed = CloudMeResponseSchema.safeParse(json);
-        if (!parsed.success || !parsed.data.connected) {
-          this.cloudUser = null;
+          await this.save();
+          if (localHadMore) {
+            void this.syncCloud();
+          }
+        } catch {
           this.cloudChecked = true;
-          return;
         }
-        const merged = mergeProgressSaves(this.saveData, parsed.data.progress);
-        const localHadMore =
-          JSON.stringify(merged.levels) !== JSON.stringify(parsed.data.progress.levels) ||
-          JSON.stringify(merged.worlds) !== JSON.stringify(parsed.data.progress.worlds) ||
-          JSON.stringify(merged.achievements) !==
-            JSON.stringify(parsed.data.progress.achievements) ||
-          JSON.stringify(merged.dailyHistory ?? {}) !==
-            JSON.stringify(parsed.data.progress.dailyHistory ?? {}) ||
-          JSON.stringify(merged.conceptMastery ?? {}) !==
-            JSON.stringify(parsed.data.progress.conceptMastery ?? {}) ||
-          JSON.stringify(merged.echoHistory ?? {}) !==
-            JSON.stringify(parsed.data.progress.echoHistory ?? {}) ||
-          JSON.stringify(merged.introTour ?? null) !==
-            JSON.stringify(parsed.data.progress.introTour ?? null) ||
-          JSON.stringify(merged.unlockedCosmetics) !==
-            JSON.stringify(parsed.data.progress.unlockedCosmetics) ||
-          JSON.stringify(merged.claimedChests) !==
-            JSON.stringify(parsed.data.progress.claimedChests) ||
-          (merged.dailySalt ?? "") !== (parsed.data.progress.dailySalt ?? "") ||
-          merged.streak.count !== parsed.data.progress.streak.count ||
-          (merged.streak.longestStreak ?? 0) !== (parsed.data.progress.streak.longestStreak ?? 0) ||
-          merged.streak.freezes !== parsed.data.progress.streak.freezes ||
-          (merged.streak.lastPlayedDate ?? "") !==
-            (parsed.data.progress.streak.lastPlayedDate ?? "");
-        this.saveData = merged;
-        this.cloudUser = parsed.data.user;
-        this.cloudSyncStatus = "synced";
-        this.cloudChecked = true;
-        await this.save();
-        if (localHadMore) {
-          void this.syncCloud();
-        }
-      } catch {
-        this.cloudChecked = true;
-      }
+      })().finally(() => {
+        inFlightCloudChecks.delete(key);
+      });
+      inFlightCloudChecks.set(key, promise);
+      return promise;
     },
 
     async connectCloud(

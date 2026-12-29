@@ -12,8 +12,9 @@ import AssetShowcase from "~/components/builder/AssetShowcase.vue";
 import { useLevelBuilder } from "~/composables/game/useLevelBuilder";
 import { useLocalize } from "~/composables/useLocalize";
 import { useOverlayStack } from "~/composables/useOverlayStack";
-import rawLevelsData from "~/data/levels.json";
 import { getWorldTheme, WORLD_LIST } from "~/data/worlds";
+
+definePageMeta({ layout: "workspace" });
 
 const router = useRouter();
 useRobotsRule("noindex, nofollow");
@@ -43,7 +44,7 @@ const { data: adminStatus } = await useFetch<{ enabled: boolean }>("/api/admin/b
   default: () => ({ enabled: false }),
 });
 const isAdminBuilderEnabled = computed(() => adminStatus.value?.enabled === true);
-const campaignLevels = rawLevelsData as unknown as Level[];
+const campaignLevels = shallowRef<Level[]>([]);
 const validationReport = shallowRef<LevelValidationReport | null>(null);
 
 function handleSelectCampaignLevel(targetLevel: Level) {
@@ -57,9 +58,24 @@ function handleValidateRules() {
 
 watch(
   isAdminBuilderEnabled,
-  (enabled) => {
-    if (enabled && campaignLevels.length > 0 && !validationReport.value) {
-      handleSelectCampaignLevel(campaignLevels[0] as Level);
+  async (enabled, _prev, onCleanup) => {
+    if (!enabled) return;
+    let active = true;
+    onCleanup(() => {
+      active = false;
+    });
+    if (campaignLevels.value.length === 0) {
+      try {
+        const mod = await import("~/data/levels.json");
+        if (!active) return;
+        campaignLevels.value = mod.default as unknown as Level[];
+      } catch (err) {
+        console.error("[Algorune] Failed to load admin campaign levels:", err);
+        return;
+      }
+    }
+    if (active && campaignLevels.value.length > 0 && !validationReport.value) {
+      handleSelectCampaignLevel(campaignLevels.value[0] as Level);
     }
   },
   { immediate: true },

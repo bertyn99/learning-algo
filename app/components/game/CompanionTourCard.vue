@@ -2,7 +2,7 @@
 import type { LumenMood, OpeningTourStep } from "~/composables/game/useOpeningTutorial";
 import { nextTick, onMounted, ref, watch } from "vue";
 import LumenAvatar from "~/components/game/LumenAvatar.vue";
-import { useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
 
 export interface TourProgressState {
   current: number;
@@ -36,11 +36,7 @@ const emit = defineEmits<{
   (e: "skip"): void;
 }>();
 
-const { t } = useSafeI18n({
-  "tutorial.companionName": "Lumen · Écho-Gardien",
-  "tutorial.skip": "Passer",
-  "tutorial.prev": "Retour",
-});
+const { t } = useI18n();
 
 const cardRef = ref<HTMLElement | null>(null);
 

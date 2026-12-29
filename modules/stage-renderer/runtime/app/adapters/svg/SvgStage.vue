@@ -17,6 +17,8 @@ const props = withDefaults(defineProps<StageProps>(), {
   highlightGlyph: null,
   oracleState: null,
   cosmeticAccent: null,
+  scarfColor: null,
+  eyeColor: null,
   showCrown: false,
   ghostRobot: null,
   ghostLitLampIds: () => [],

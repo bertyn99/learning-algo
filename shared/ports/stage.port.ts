@@ -45,6 +45,8 @@ export interface StageProps {
   highlightGlyph?: RuneGlyph | null;
   oracleState?: StageOracleState | null;
   cosmeticAccent?: string | null;
+  scarfColor?: string | null;
+  eyeColor?: string | null;
   showCrown?: boolean;
   /** Optional read-only Ghost Sprite Bot used by Reverse / Black-Box Echo Replays */
   ghostRobot?: Robot | null;

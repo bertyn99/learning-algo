@@ -1,5 +1,6 @@
 import type { AudioPlayOptions, AudioPort, SoundId } from "#shared/ports/audio.port";
 import type { WorldId } from "#shared/schemas/world.zod";
+import { pitchStepToSemitones, SOUND_THROTTLE_MS } from "#shared/ports/audio.port";
 
 interface AmbientProfile {
   droneFreqs: readonly [number, number];
@@ -230,11 +231,51 @@ export class WebAudioAdapter implements AudioPort {
   private muted = false;
   private ambientMuted = false;
   private volume = 0.45;
+  private sfxVolume = 1;
+  private musicVolume = 1;
+  private lastPlayedAt = new Map<SoundId, number>();
+  private resumeListenersAttached = false;
+  private readonly handleTryResume = (): void => {
+    if (this.ctx && this.ctx.state === "suspended" && document.visibilityState !== "hidden") {
+      void this.ctx.resume().catch(() => {});
+    }
+  };
+
+  private attachResumeListeners(): void {
+    if (this.resumeListenersAttached || typeof window === "undefined") {
+      return;
+    }
+    this.resumeListenersAttached = true;
+    window.addEventListener("pointerdown", this.handleTryResume, { passive: true });
+    window.addEventListener("keydown", this.handleTryResume, { passive: true });
+    document.addEventListener("visibilitychange", this.handleTryResume);
+  }
+
+  private detachResumeListeners(): void {
+    if (!this.resumeListenersAttached || typeof window === "undefined") {
+      return;
+    }
+    this.resumeListenersAttached = false;
+    window.removeEventListener("pointerdown", this.handleTryResume);
+    window.removeEventListener("keydown", this.handleTryResume);
+    document.removeEventListener("visibilitychange", this.handleTryResume);
+  }
+
+  private effectiveMasterGain(): number {
+    return this.muted || this.volume <= 0 ? 0 : this.volume * this.volume;
+  }
+
+  private effectiveAmbientGain(): number {
+    return this.ambientMuted || this.musicVolume <= 0
+      ? 0
+      : 0.14 * this.musicVolume * this.musicVolume;
+  }
 
   private ensureContext(): AudioContext | null {
     if (typeof window === "undefined") {
       return null;
     }
+    this.attachResumeListeners();
     if (this.ctx) {
       if (this.ctx.state === "suspended") {
         void this.ctx.resume().catch(() => {});
@@ -252,7 +293,7 @@ export class WebAudioAdapter implements AudioPort {
       const ctx = new AudioCtx();
       const compressor = ctx.createDynamicsCompressor();
       const master = ctx.createGain();
-      master.gain.value = this.muted ? 0 : this.volume;
+      master.gain.value = this.effectiveMasterGain();
       master.connect(compressor);
       compressor.connect(ctx.destination);
       this.ctx = ctx;
@@ -263,21 +304,16 @@ export class WebAudioAdapter implements AudioPort {
     }
   }
 
-  play(sound: SoundId, opts?: AudioPlayOptions): void {
-    if (this.muted) {
+  private scheduleToneProfile(sound: SoundId, opts?: AudioPlayOptions): void {
+    if (!this.ctx || !this.masterGain || this.ctx.state !== "running") {
       return;
     }
-
-    const ctx = this.ensureContext();
-    if (!ctx || !this.masterGain || ctx.state !== "running") {
-      return;
-    }
-
+    const ctx = this.ctx;
     const profile = SOUND_PROFILES[sound];
-    // Subtle +/- 1 semitone organic variation, plus optional clamped escalating pitch step
-    const step = Math.max(0, Math.min(8, Math.round(opts?.pitchStep ?? 0)));
-    const semitoneShift = step > 0 ? step * 1.2 : Math.random() * 2 - 1;
+    const semitoneShift = opts?.pitchStep !== undefined ? pitchStepToSemitones(opts.pitchStep) : 0;
     const pitchMultiplier = 2 ** (semitoneShift / 12);
+    const sfxGain = this.sfxVolume * this.sfxVolume;
+    const peakGain = Math.max(0.0002, profile.gainScale * sfxGain);
     const now = ctx.currentTime;
 
     profile.frequencies.forEach((baseFreq, index) => {
@@ -290,7 +326,7 @@ export class WebAudioAdapter implements AudioPort {
       osc.frequency.setValueAtTime(baseFreq * pitchMultiplier, startTime);
 
       noteGain.gain.setValueAtTime(0.0001, startTime);
-      noteGain.gain.exponentialRampToValueAtTime(profile.gainScale, startTime + 0.01);
+      noteGain.gain.exponentialRampToValueAtTime(peakGain, startTime + 0.01);
       noteGain.gain.exponentialRampToValueAtTime(0.0001, endTime);
 
       osc.connect(noteGain);
@@ -305,10 +341,44 @@ export class WebAudioAdapter implements AudioPort {
     });
   }
 
+  play(sound: SoundId, opts?: AudioPlayOptions): void {
+    if (this.muted || this.volume <= 0 || this.sfxVolume <= 0) {
+      return;
+    }
+
+    const nowMs = typeof performance !== "undefined" ? performance.now() : Date.now();
+    const prevMs = this.lastPlayedAt.get(sound) ?? -Infinity;
+    if (nowMs - prevMs < SOUND_THROTTLE_MS) {
+      return;
+    }
+    this.lastPlayedAt.set(sound, nowMs);
+
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) {
+      return;
+    }
+
+    if (ctx.state === "running") {
+      this.scheduleToneProfile(sound, opts);
+      return;
+    }
+
+    if (ctx.state === "suspended") {
+      void ctx
+        .resume()
+        .then(() => {
+          if (!this.muted && this.volume > 0 && this.sfxVolume > 0) {
+            this.scheduleToneProfile(sound, opts);
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
   setVolume(volume: number): void {
     this.volume = Math.max(0, Math.min(1, volume));
     if (this.masterGain && this.ctx && !this.muted) {
-      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.015);
+      this.masterGain.gain.setTargetAtTime(this.effectiveMasterGain(), this.ctx.currentTime, 0.015);
     }
   }
 
@@ -316,14 +386,33 @@ export class WebAudioAdapter implements AudioPort {
     return this.volume;
   }
 
+  setSfxVolume(volume: number): void {
+    this.sfxVolume = Math.max(0, Math.min(1, volume));
+  }
+
+  getSfxVolume(): number {
+    return this.sfxVolume;
+  }
+
+  setMusicVolume(volume: number): void {
+    this.musicVolume = Math.max(0, Math.min(1, volume));
+    if (this.ambientGain && this.ctx) {
+      this.ambientGain.gain.setTargetAtTime(
+        this.effectiveAmbientGain(),
+        this.ctx.currentTime,
+        0.15,
+      );
+    }
+  }
+
+  getMusicVolume(): number {
+    return this.musicVolume;
+  }
+
   setMuted(muted: boolean): void {
     this.muted = muted;
     if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(
-        this.muted ? 0 : this.volume,
-        this.ctx.currentTime,
-        0.015,
-      );
+      this.masterGain.gain.setTargetAtTime(this.effectiveMasterGain(), this.ctx.currentTime, 0.015);
     }
   }
 
@@ -366,7 +455,7 @@ export class WebAudioAdapter implements AudioPort {
     if (this.activeWorldId === worldId && this.ambientOscs.length > 0) {
       if (this.ambientGain && this.ctx) {
         this.ambientGain.gain.setTargetAtTime(
-          this.ambientMuted ? 0 : 0.14,
+          this.effectiveAmbientGain(),
           this.ctx.currentTime,
           0.25,
         );
@@ -393,7 +482,10 @@ export class WebAudioAdapter implements AudioPort {
 
     const ambGain = ctx.createGain();
     ambGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-    ambGain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + 1.2);
+    ambGain.gain.exponentialRampToValueAtTime(
+      Math.max(0.0002, this.effectiveAmbientGain()),
+      ctx.currentTime + 1.2,
+    );
 
     filter.connect(ambGain);
     ambGain.connect(this.masterGain);
@@ -478,6 +570,7 @@ export class WebAudioAdapter implements AudioPort {
   }
 
   dispose(): void {
+    this.detachResumeListeners();
     this.stopAmbient();
     if (this.ctx) {
       this.masterGain?.disconnect();

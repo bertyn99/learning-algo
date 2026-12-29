@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, shallowRef } from "vue";
+import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import { useOverlayStack } from "~/composables/useOverlayStack";
 import { useProgressStore } from "~/stores/progress";
 
 const props = withDefaults(
@@ -14,6 +15,7 @@ const props = withDefaults(
 
 const { locale, setLocale, t } = useI18n();
 const progressStore = useProgressStore();
+const overlayStack = useOverlayStack();
 const toast = useToast();
 
 const isModalOpen = shallowRef(false);
@@ -21,6 +23,24 @@ const username = shallowRef("");
 const pin = shallowRef("");
 const errorMessage = shallowRef<string | null>(null);
 const isSubmitting = shallowRef(false);
+
+watch(isModalOpen, (open) => {
+  if (open) {
+    overlayStack.push(
+      "cloud-profile-modal",
+      () => {
+        isModalOpen.value = false;
+      },
+      { tier: "modal", managedByReka: true },
+    );
+  } else {
+    overlayStack.pop("cloud-profile-modal");
+  }
+});
+
+onBeforeUnmount(() => {
+  overlayStack.pop("cloud-profile-modal");
+});
 
 const cloudUser = computed(() => progressStore.cloudUser);
 const isSyncing = computed(() => progressStore.cloudSyncStatus === "syncing");

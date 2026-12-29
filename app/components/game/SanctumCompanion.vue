@@ -5,7 +5,8 @@ import { getDdaPolicy } from "#shared/engine/dda";
 import { computed, ref, watch } from "vue";
 import LumenAvatar from "~/components/game/LumenAvatar.vue";
 import { useGameEngine } from "~/composables/useGameEngine";
-import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
+import { useLocalize } from "~/composables/useLocalize";
 import { useGameStore } from "~/stores/game";
 
 type CompanionExpression = "idle" | "thinking" | "spark" | "swirl" | "curious" | "celebrate";
@@ -30,54 +31,10 @@ const emit = defineEmits<{
   (e: "replayTour"): void;
 }>();
 
-const FR_FALLBACK: Record<string, string> = {
-  "companion.label": "Lumen · Écho-Gardien",
-  "companion.idleTitle": "Objectif du niveau",
-  "tutorial.replay": "Revoir le tuto",
-  "companion.runningTitle": "Exécution en cours...",
-  "companion.runningDesc": "J'observe ton programme étape par étape.",
-  "companion.adviceTitle": "Conseil du Sanctuaire",
-  "companion.winTitle": "Sanctuaire éveillé !",
-  "companion.winDesc": "Toutes les balises brillent. Consulte ton score et ton sceau !",
-  "companion.debug": "Déboguer",
-  "companion.close": "Masquer",
-  "companion.showHint": "Indice",
-  "controls.failTitle": "Oups !",
-  "controls.openVictory": "Score / Sceau",
-  "common.retry": "Réessayer",
-  "debugger.failReason.INVALID_MOVE":
-    "Déplacement impossible : vide, obstacle ou hauteur incompatible.",
-  "debugger.failReason.INVALID_JUMP":
-    "Saut impossible : écart de hauteur trop grand ou cible hors grille.",
-  "debugger.failReason.STEP_LIMIT":
-    "Limite d'étapes atteinte : votre programme boucle trop longtemps.",
-  "debugger.failReason.RECURSION_LIMIT":
-    "Limite de récursion atteinte : la procédure P1 s'appelle trop profondément.",
-  "debugger.failReason.INCOMPLETE_GOALS": "Toutes les balises n'ont pas été allumées.",
-  "dda.nextHint": "Indice suivant",
-  "dda.fallbackInvalidMove":
-    "Vérifie la case devant le robot : évite le vide et assure-toi que la hauteur est identique.",
-  "dda.fallbackInvalidJump":
-    "Le saut ne permet de monter ou descendre que d'un seul niveau de hauteur à la fois.",
-  "dda.fallbackStepLimit":
-    "Réduis le nombre de répétitions ou ajoute une condition Si Rune pour éviter une boucle infinie.",
-  "dda.fallbackRecursionLimit":
-    "Protège l'appel à P1 avec une condition Si Rune pour arrêter la récursion.",
-  "dda.fallbackIncompleteGoals": "Assure-toi d'exécuter ALLUMER (LIGHT) sur chaque balise cible.",
-  "nearMiss.failBeacons": "{lit}/{required} balises allumées (étape {step})",
-  "nearMiss.failBlocked": "Bloqué à l'étape {step}",
-  "nearMiss.failExit": "Sortie non atteinte (étape {step})",
-  "nearMiss.failWrongState": "{lit}/{required} balises dans le bon état (étape {step})",
-  "nearMiss.failWrongSpeech": "Parole incorrecte à l'étape {step}",
-  "nearMiss.failLimit": "Limite atteinte à l'étape {step}",
-  "blackBox.ruleHidden":
-    "Règle masquée — observez le Bot Fantôme (Écho A/B), puis Sondez librement avant de valider.",
-};
-
 const store = useGameStore();
 const engine = useGameEngine();
 const { localize } = useLocalize();
-const { t: tLabel } = useSafeI18n(FR_FALLBACK);
+const { t: tLabel } = useI18n();
 
 const isUserToggledOpen = ref(false);
 const isDismissedForOutcome = ref(false);

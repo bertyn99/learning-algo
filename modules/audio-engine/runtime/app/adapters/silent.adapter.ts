@@ -5,6 +5,8 @@ export class SilentAudioAdapter implements AudioPort {
   private muted = false;
   private ambientMuted = false;
   private volume = 0.45;
+  private sfxVolume = 1;
+  private musicVolume = 1;
 
   play(_sound: SoundId, _opts?: AudioPlayOptions): void {
     // No-op in silent / SSR / headless environments
@@ -16,6 +18,22 @@ export class SilentAudioAdapter implements AudioPort {
 
   getVolume(): number {
     return this.volume;
+  }
+
+  setSfxVolume(volume: number): void {
+    this.sfxVolume = Math.max(0, Math.min(1, volume));
+  }
+
+  getSfxVolume(): number {
+    return this.sfxVolume;
+  }
+
+  setMusicVolume(volume: number): void {
+    this.musicVolume = Math.max(0, Math.min(1, volume));
+  }
+
+  getMusicVolume(): number {
+    return this.musicVolume;
   }
 
   setMuted(muted: boolean): void {

@@ -1,9 +1,9 @@
 import type { TraceFrame } from "#shared/engine/vm";
-import type { AudioPort } from "#shared/ports/audio.port";
 import type { Level, ProgramBlock, Robot } from "#shared/schemas/level.zod";
 import { useTimeoutFn } from "@vueuse/core";
 import { applyOracleCaseToLevel, runProgram } from "#shared/engine/vm";
 import { computed, onBeforeUnmount, shallowRef } from "vue";
+import { useGameAudio } from "~/composables/useGameAudio";
 
 export interface ProbeObservation {
   id: number;
@@ -21,9 +21,7 @@ export interface ProbeObservation {
  * Never mutates `useGameStore()`'s main robot, traceFrames, consecutiveFails, or progress.
  */
 export function useGhostReplay() {
-  const nuxtApp = tryUseNuxtApp();
-  const audio: AudioPort | null =
-    nuxtApp && "$audio" in nuxtApp ? (nuxtApp.$audio as AudioPort) : null;
+  const audio = useGameAudio();
 
   const ghostRobot = shallowRef<Robot | null>(null);
   const ghostLitLampIds = shallowRef<string[]>([]);

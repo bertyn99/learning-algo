@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { PLAYBACK_SPEEDS } from "#shared/engine/constants";
 import { useGameShortcuts } from "~/composables/game/useGameShortcuts";
 import { useGameEngine } from "~/composables/useGameEngine";
-import { useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
 import { useGameStore } from "~/stores/game";
 
 const props = withDefaults(
@@ -19,28 +19,7 @@ const store = useGameStore();
 const engine = useGameEngine();
 useGameShortcuts();
 
-const FR_FALLBACK: Record<string, string> = {
-  "debugger.title": "Débogueur",
-  "debugger.stepBack": "Étape précédente",
-  "debugger.play": "Lecture",
-  "debugger.pause": "Pause",
-  "debugger.stepForward": "Étape suivante",
-  "debugger.stepCounter": "Étape {current} / {total}",
-  "debugger.speedLabel": "Vitesse",
-  "debugger.idleHint": "Lancez l'exécution ou avancez pas à pas pour inspecter la trace.",
-  "debugger.failReason.INVALID_MOVE":
-    "Déplacement impossible : vide, obstacle ou hauteur incompatible.",
-  "debugger.failReason.INVALID_JUMP":
-    "Saut impossible : écart de hauteur trop grand ou cible hors grille.",
-  "debugger.failReason.STEP_LIMIT":
-    "Limite d'étapes atteinte : votre programme boucle trop longtemps.",
-  "debugger.failReason.RECURSION_LIMIT":
-    "Limite de récursion atteinte : la procédure P1 s'appelle trop profondément.",
-  "debugger.failReason.INCOMPLETE_GOALS": "Toutes les balises n'ont pas été allumées.",
-  "common.reset": "Réinitialiser",
-};
-
-const { t: tLabel } = useSafeI18n(FR_FALLBACK);
+const { t: tLabel } = useI18n();
 
 const traceFrames = computed(() => store.traceFrames);
 const traceCursor = computed(() => store.traceCursor);

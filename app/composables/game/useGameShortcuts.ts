@@ -38,10 +38,13 @@ export function useGameShortcuts(options?: GameShortcutOptions) {
       return;
     }
     if (event.key === "Escape") {
+      if (overlayStack.topOverlay.value?.managedByReka) {
+        return;
+      }
       options?.onEscape?.();
       return;
     }
-    if (overlayStack.topOverlay.value !== null) {
+    if (overlayStack.hasBlockingModal.value) {
       return;
     }
     if (isInteractiveOrEditableTarget(event.target)) {

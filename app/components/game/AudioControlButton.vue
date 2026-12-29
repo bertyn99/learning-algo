@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, shallowRef } from "vue";
+import { useI18n } from "vue-i18n";
 import { useAudioSettings } from "~/composables/useAudioSettings";
-import { useSafeI18n } from "~/composables/useLocalize";
 
 const props = withDefaults(
   defineProps<{
@@ -12,21 +12,10 @@ const props = withDefaults(
   },
 );
 
-const FR_FALLBACK: Record<string, string> = {
-  "audio.controlsLabel": "Contrôles audio",
-  "audio.title": "Audio & Musique",
-  "audio.masterMute": "Son principal",
-  "audio.muted": "Muet",
-  "audio.active": "Actif",
-  "audio.volume": "Volume",
-  "audio.ambient": "Ambiance du biome",
-  "audio.ambientDesc": "Boucle sonore douce par monde",
-};
-
-const { t } = useSafeI18n(FR_FALLBACK);
+const { t } = useI18n();
 const audio = useAudioSettings();
 
-const isOpen = ref(false);
+const isOpen = shallowRef(false);
 
 onMounted(() => {
   audio.init();

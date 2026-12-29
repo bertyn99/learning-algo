@@ -5,7 +5,7 @@ import type { LumenMood, OpeningTourStep } from "~/composables/game/useOpeningTu
 import { useWindowSize } from "@vueuse/core";
 import { computed } from "vue";
 import CompanionTourCard from "~/components/game/CompanionTourCard.vue";
-import { useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
 import TourSpotlight from "./TourSpotlight.vue";
 
 const props = defineProps<{
@@ -21,13 +21,7 @@ const emit = defineEmits<{
   (e: "skip"): void;
 }>();
 
-const { t } = useSafeI18n({
-  "tutorial.next": "Suivant",
-  "tutorial.awaken": "Éveiller",
-  "tutorial.finish": "C'est parti !",
-  "tutorial.progressMove": "{current}/{target} Avancer",
-  "tutorial.progressLight": "{current}/{target} Allumer",
-});
+const { t } = useI18n();
 
 const mood = computed<LumenMood>(() => props.step?.mood ?? "idle");
 

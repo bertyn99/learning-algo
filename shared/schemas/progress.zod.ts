@@ -56,6 +56,7 @@ export const EquippedCosmeticsSchema = z.object({
   scarf: z.string().optional(),
   eyes: z.string().optional(),
   crown: z.string().optional(),
+  updatedAt: z.string().optional(),
 });
 
 export const IntroTourProgressSchema = z.object({

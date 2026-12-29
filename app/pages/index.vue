@@ -11,7 +11,12 @@ import { BASE_THICKNESS, HEIGHT_STEP } from "~/components/game/assets/tiles/tile
 import ProficiencySeal from "~/components/game/ProficiencySeal.vue";
 import RuneMedallion from "~/components/game/RuneMedallion.vue";
 import { useLocalize } from "~/composables/useLocalize";
-import levelsData from "~/data/levels.json";
+import { usePreferences } from "~/composables/usePreferences";
+import {
+  CAMPAIGN_LEVEL_COUNT,
+  HERO_SHOWCASE_LEVEL,
+  WORLD_ENTRY_STUBS,
+} from "~/data/landingShowcase";
 import { getWorldTheme } from "~/data/worlds";
 import { useProgressStore } from "~/stores/progress";
 
@@ -32,11 +37,6 @@ const continueLevelId = computed(() => {
 const { locale, t } = useI18n();
 const { localize } = useLocalize();
 const isEn = computed(() => locale.value.startsWith("en"));
-
-function tw(key: string): string {
-  const translated = t(key);
-  return translated === key ? key : translated;
-}
 
 const pageTitle = computed(() =>
   isEn.value
@@ -74,29 +74,15 @@ useSchemaOrg([
   }),
 ]);
 
-const LEVELS = levelsData as unknown as Level[];
-const WORLD_ORDER: WorldId[] = [
-  "abyssal-sanctum",
-  "ember-forge",
-  "astral-observatory",
-  "sunken-jade",
-  "echo-caverns",
-  "runestone-citadel",
-  "masters-sanctum",
-];
+const WORLD_ORDER: WorldId[] = WORLD_ENTRY_STUBS.map((stub) => stub.worldId);
 
 /* --- Live isometric hero preview (renders a real campaign level) --- */
 
 const TILE_W = 64;
 const TILE_H = 32;
-const HERO_LEVEL_ID = 3;
 
-const heroLevel = computed<Level>(() => {
-  const found = LEVELS.find((l) => l.id === HERO_LEVEL_ID);
-  if (!found) throw new Error(`Hero level ${HERO_LEVEL_ID} not found`);
-  return found;
-});
-const heroWorldId = computed<WorldId>(() => heroLevel.value.worldId ?? "astral-observatory");
+const heroLevel: Level = HERO_SHOWCASE_LEVEL;
+const heroWorldId = computed<WorldId>(() => heroLevel.worldId ?? "astral-observatory");
 const heroTheme = computed(() => getWorldTheme(heroWorldId.value));
 const heroTileTheme = computed(() => ({
   accentColor: heroTheme.value.accentColor,
@@ -104,10 +90,10 @@ const heroTileTheme = computed(() => ({
 }));
 
 const heroTiles = computed<Tile[]>(() =>
-  [...heroLevel.value.layout].sort((a, b) => a.y - b.y || a.x - b.x),
+  [...heroLevel.layout].sort((a, b) => a.y - b.y || a.x - b.x),
 );
 const heroMaxHeight = computed(() =>
-  heroLevel.value.layout.reduce((max, tile) => Math.max(max, tile.height || 0), 0),
+  heroLevel.layout.reduce((max, tile) => Math.max(max, tile.height || 0), 0),
 );
 
 function isoPos(x: number, y: number, height = 0) {
@@ -125,15 +111,13 @@ function heroTileStyle(tile: Tile) {
   };
 }
 
-const heroIsGoal = (x: number, y: number) =>
-  heroLevel.value.goals.some((g) => g.x === x && g.y === y);
+const heroIsGoal = (x: number, y: number) => heroLevel.goals.some((g) => g.x === x && g.y === y);
 
-const heroIsStart = (x: number, y: number) =>
-  heroLevel.value.start.x === x && heroLevel.value.start.y === y;
+const heroIsStart = (x: number, y: number) => heroLevel.start.x === x && heroLevel.start.y === y;
 
 const heroRobotStyle = computed(() => {
-  const start = heroLevel.value.start;
-  const tile = heroLevel.value.layout.find((tl) => tl.x === start.x && tl.y === start.y);
+  const start = heroLevel.start;
+  const tile = heroLevel.layout.find((tl) => tl.x === start.x && tl.y === start.y);
   const height = tile?.height || 0;
   const p = isoPos(start.x, start.y, height);
   return {
@@ -149,7 +133,7 @@ const heroContentCenter = computed(() => {
   let minY = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
-  for (const tile of heroLevel.value.layout) {
+  for (const tile of heroLevel.layout) {
     const p = isoPos(tile.x, tile.y);
     const h = tile.height || 0;
     minX = Math.min(minX, p.x);
@@ -157,8 +141,8 @@ const heroContentCenter = computed(() => {
     minY = Math.min(minY, p.y - h * HEIGHT_STEP);
     maxY = Math.max(maxY, p.y + TILE_H + BASE_THICKNESS);
   }
-  const start = heroLevel.value.start;
-  const startTile = heroLevel.value.layout.find((tl) => tl.x === start.x && tl.y === start.y);
+  const start = heroLevel.start;
+  const startTile = heroLevel.layout.find((tl) => tl.x === start.x && tl.y === start.y);
   const sp = isoPos(start.x, start.y, startTile?.height || 0);
   const anchorX = sp.x + TILE_W / 2;
   const anchorY = sp.y + TILE_H / 2;
@@ -170,7 +154,7 @@ const heroContentCenter = computed(() => {
 });
 
 const heroSceneStyle = computed(() => {
-  const size = Math.max(heroLevel.value.topology.gridWidth, heroLevel.value.topology.gridHeight);
+  const size = Math.max(heroLevel.topology.gridWidth, heroLevel.topology.gridHeight);
   const width = size * TILE_W + 28;
   const height = size * TILE_H + heroMaxHeight.value * HEIGHT_STEP + BASE_THICKNESS + 56;
   const center = heroContentCenter.value;
@@ -226,8 +210,7 @@ function onHeroPointerLeave() {
 onMounted(() => {
   void progressStore.load();
   canTilt =
-    window.matchMedia("(pointer: fine)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.matchMedia("(pointer: fine)").matches && !usePreferences().prefersReducedMotion();
 });
 
 onBeforeUnmount(() => {
@@ -240,27 +223,45 @@ const heroTiltStyle = computed(() => ({
 
 /* --- Scroll reveal directive (IntersectionObserver, transform/opacity only) --- */
 
+const revealCleanupMap = new WeakMap<
+  HTMLElement,
+  { observer: IntersectionObserver; timerId?: number }
+>();
+
 const vReveal: Directive<HTMLElement, number | undefined> = {
   mounted(el, binding) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (usePreferences().prefersReducedMotion()) return;
     el.classList.add("reveal-init");
     const delay = binding.value ?? 0;
     if (delay) el.style.transitionDelay = `${delay}ms`;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            el.classList.add("reveal-in");
-            observer.disconnect();
-            window.setTimeout(() => {
-              el.style.transitionDelay = "";
-            }, delay + 1000);
+    const record: { observer: IntersectionObserver; timerId?: number } = {
+      observer: new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              el.classList.add("reveal-in");
+              record.observer.disconnect();
+              record.timerId = window.setTimeout(() => {
+                el.style.transitionDelay = "";
+                record.timerId = undefined;
+              }, delay + 1000);
+            }
           }
-        }
-      },
-      { threshold: 0.15 },
-    );
-    observer.observe(el);
+        },
+        { threshold: 0.15 },
+      ),
+    };
+    revealCleanupMap.set(el, record);
+    record.observer.observe(el);
+  },
+  beforeUnmount(el) {
+    const record = revealCleanupMap.get(el);
+    if (!record) return;
+    record.observer.disconnect();
+    if (record.timerId !== undefined) {
+      window.clearTimeout(record.timerId);
+    }
+    revealCleanupMap.delete(el);
   },
 };
 
@@ -279,14 +280,14 @@ const sealChips = computed(() => [
 const marqueeRunes = computed(() => {
   const names = ["MOVE", "TURN_L", "JUMP", "LIGHT", "LOOP", "IF_RUNE", "PROC_1"] as const;
   const glyphs = ["○", "△", "◇", "⬡"];
-  return names.map((name, i) => ({ name: tw(`editor.blocks.${name}`), glyph: glyphs[i % 4] }));
+  return names.map((name, i) => ({ name: t(`editor.blocks.${name}`), glyph: glyphs[i % 4] }));
 });
 
 const sensorGlyphs = computed(() => [
-  { glyph: "○", label: tw("editor.runes.circle") },
-  { glyph: "△", label: tw("editor.runes.triangle") },
-  { glyph: "◇", label: tw("editor.runes.diamond") },
-  { glyph: "⬡", label: tw("editor.runes.hexagon") },
+  { glyph: "○", label: t("editor.runes.circle") },
+  { glyph: "△", label: t("editor.runes.triangle") },
+  { glyph: "◇", label: t("editor.runes.diamond") },
+  { glyph: "⬡", label: t("editor.runes.hexagon") },
 ]);
 
 const stats = computed(() => [
@@ -295,7 +296,11 @@ const stats = computed(() => [
     label: isEn.value ? "Sanctums" : "Sanctuaires",
     cls: "text-mint-300",
   },
-  { value: String(LEVELS.length), label: isEn.value ? "Levels" : "Niveaux", cls: "text-amber-300" },
+  {
+    value: String(CAMPAIGN_LEVEL_COUNT),
+    label: isEn.value ? "Levels" : "Niveaux",
+    cls: "text-amber-300",
+  },
   { value: "4", label: isEn.value ? "Rune families" : "Familles de runes", cls: "text-violet-300" },
   { value: "3", label: isEn.value ? "Big-O seals" : "Sceaux Big-O", cls: "text-emerald-300" },
 ]);
@@ -380,18 +385,17 @@ const runeFamilies = computed(() => [
 ]);
 
 const worldCards = computed(() =>
-  WORLD_ORDER.map((id) => {
-    const theme = getWorldTheme(id);
-    const level = LEVELS.find((l) => l.worldId === id);
+  WORLD_ENTRY_STUBS.map((stub) => {
+    const theme = getWorldTheme(stub.worldId);
     return {
-      id,
+      id: stub.worldId,
       accent: theme.accentColor,
       secondary: theme.secondaryColor,
-      subtitle: tw(`worlds.${id}.subtitle`),
-      name: tw(`worlds.${id}.name`),
-      description: tw(`worlds.${id}.description`),
-      levelId: level?.id,
-      levelTitle: level ? localize(level.title) : "",
+      subtitle: t(`worlds.${stub.worldId}.subtitle`),
+      name: t(`worlds.${stub.worldId}.name`),
+      description: t(`worlds.${stub.worldId}.description`),
+      levelId: stub.levelId,
+      levelTitle: localize(stub.levelTitle),
     };
   }),
 );
@@ -534,7 +538,7 @@ const pad2 = (n: number | undefined) => String(n ?? 0).padStart(2, "0");
                   class="rounded-full bg-white/5 px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] text-stone-400 ring-1 ring-white/10"
                 >
                   LVL {{ pad2(heroLevel.id) }} //
-                  {{ tw(`worlds.${heroWorldId}.name`).toUpperCase() }}
+                  {{ t(`worlds.${heroWorldId}.name`).toUpperCase() }}
                 </span>
                 <span class="font-mono text-xs tracking-[0.3em] text-violet-300">○ △ ◇ ⬡</span>
               </div>

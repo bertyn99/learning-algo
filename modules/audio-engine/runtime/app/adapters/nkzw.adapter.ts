@@ -1,6 +1,7 @@
 import type { Audio, Sound } from "@nkzw/audio";
 import type { AudioPlayOptions, AudioPort, SoundId } from "#shared/ports/audio.port";
 import type { WorldId } from "#shared/schemas/world.zod";
+import { pitchStepToSemitones, SOUND_THROTTLE_MS } from "#shared/ports/audio.port";
 import { createAudio } from "@nkzw/audio";
 
 interface ToneProfile {
@@ -185,6 +186,9 @@ export class NkzwAudioAdapter implements AudioPort {
   private muted = false;
   private ambientMuted = false;
   private volume = 0.65;
+  private sfxVolume = 1;
+  private musicVolume = 1;
+  private lastPlayedAt = new Map<SoundId, number>();
   private intensity = 0;
   private suspenseEngaged = false;
   private ducked = false;
@@ -209,9 +213,10 @@ export class NkzwAudioAdapter implements AudioPort {
   }
 
   private getTargetGains(): { base: number; suspense: number } {
-    if (this.ambientMuted) {
+    if (this.ambientMuted || this.musicVolume <= 0) {
       return { base: 0, suspense: 0 };
     }
+    const musicBus = this.musicVolume * this.musicVolume;
     const duck = this.ducked ? DUCK_MULTIPLIER : 1;
     // Hysteresis prevents suspense from flickering near threshold boundaries
     if (!this.suspenseEngaged && this.intensity >= 0.25) {
@@ -224,9 +229,9 @@ export class NkzwAudioAdapter implements AudioPort {
       ? Math.max(0, Math.min(1, (this.intensity - 0.15) / 0.85))
       : 0;
     // Slight perceptual curve on suspense fade-in
-    const suspenseGain = suspenseLevel * suspenseLevel * MAX_SUSPENSE_GAIN * duck;
+    const suspenseGain = suspenseLevel * suspenseLevel * MAX_SUSPENSE_GAIN * duck * musicBus;
     return {
-      base: BASE_MUSIC_GAIN * duck,
+      base: BASE_MUSIC_GAIN * duck * musicBus,
       suspense: suspenseGain,
     };
   }
@@ -451,10 +456,10 @@ export class NkzwAudioAdapter implements AudioPort {
     const { context: ctx, destination } = output;
     const release = output.retain();
     const profile = SOUND_PROFILES[sound];
-    // Subtle +/- 1 semitone organic variation, plus optional clamped escalating pitch step
-    const step = Math.max(0, Math.min(8, Math.round(opts?.pitchStep ?? 0)));
-    const semitoneShift = step > 0 ? step * 1.2 : Math.random() * 2 - 1;
+    const semitoneShift = opts?.pitchStep !== undefined ? pitchStepToSemitones(opts.pitchStep) : 0;
     const pitchMultiplier = 2 ** (semitoneShift / 12);
+    const sfxBus = this.sfxVolume * this.sfxVolume;
+    const peakGain = Math.max(0.0002, profile.gainScale * 0.5 * sfxBus);
     const now = ctx.currentTime;
     let remaining = profile.frequencies.length;
 
@@ -468,7 +473,7 @@ export class NkzwAudioAdapter implements AudioPort {
       osc.frequency.setValueAtTime(baseFreq * pitchMultiplier, startTime);
 
       noteGain.gain.setValueAtTime(0.0001, startTime);
-      noteGain.gain.exponentialRampToValueAtTime(profile.gainScale * 0.5, startTime + 0.01);
+      noteGain.gain.exponentialRampToValueAtTime(peakGain, startTime + 0.01);
       noteGain.gain.exponentialRampToValueAtTime(0.0001, endTime);
 
       osc.connect(noteGain);
@@ -488,9 +493,16 @@ export class NkzwAudioAdapter implements AudioPort {
   }
 
   play(sound: SoundId, opts?: AudioPlayOptions): void {
-    if (this.muted || this.volume <= 0) {
+    if (this.muted || this.volume <= 0 || this.sfxVolume <= 0) {
       return;
     }
+
+    const nowMs = Date.now();
+    const prevMs = this.lastPlayedAt.get(sound) ?? 0;
+    if (nowMs - prevMs < SOUND_THROTTLE_MS) {
+      return;
+    }
+    this.lastPlayedAt.set(sound, nowMs);
 
     const audio = this.ensureAudio();
     const output = audio?.getOutput();
@@ -507,7 +519,7 @@ export class NkzwAudioAdapter implements AudioPort {
       void output.context
         .resume()
         .then(() => {
-          if (!this.muted && this.volume > 0) {
+          if (!this.muted && this.volume > 0 && this.sfxVolume > 0) {
             this.scheduleToneProfile(sound, opts);
           }
         })
@@ -522,6 +534,23 @@ export class NkzwAudioAdapter implements AudioPort {
 
   getVolume(): number {
     return this.volume;
+  }
+
+  setSfxVolume(volume: number): void {
+    this.sfxVolume = Math.max(0, Math.min(1, volume));
+  }
+
+  getSfxVolume(): number {
+    return this.sfxVolume;
+  }
+
+  setMusicVolume(volume: number): void {
+    this.musicVolume = Math.max(0, Math.min(1, volume));
+    this.fadeActiveStems(150);
+  }
+
+  getMusicVolume(): number {
+    return this.musicVolume;
   }
 
   setMuted(muted: boolean): void {

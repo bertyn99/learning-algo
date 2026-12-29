@@ -44,6 +44,7 @@
     "clear": "Clear",
     "proc1Hint": "Drag or tap blocks to define P1",
     "targetSlot": "Target",
+    "elseBranch": "ELSE",
     "tapToInsert": "Tap a rune to insert here",
     "recursionWarning": "Direct recursion detected (no If Rune guard)",
     "stepBudget": "Budget: {maxSteps} steps · depth {maxDepth}",
@@ -333,7 +334,7 @@
       "echo_probe": "Echo Probe"
     }
   },
-  "worlds": {
+  "worldsHub": {
     "mastery": {
       "tier": "Tier {tier}/8",
       "levels": "levels",
@@ -389,5 +390,22 @@
         "body": "Your runes are carved. Press Run and watch the bioluminescence return to the Sanctum!"
       }
     }
+  },
+  "settings": {
+    "buttonLabel": "Settings",
+    "title": "Settings",
+    "audioSection": "Audio",
+    "sfx": "Sound effects (SFX)",
+    "music": "Music & ambiance",
+    "voice": "Companion voice",
+    "accessibilitySection": "Accessibility & Display",
+    "motion": "Motion",
+    "motionSystem": "System",
+    "motionReduced": "Reduced",
+    "motionFull": "Full",
+    "highContrast": "High contrast",
+    "highContrastDesc": "Boosts label and border contrast for readability",
+    "textScale": "Text scale",
+    "language": "Language"
   }
 }

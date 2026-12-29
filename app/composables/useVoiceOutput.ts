@@ -92,7 +92,13 @@ export function useVoiceOutput() {
     const controller = new AbortController();
     activeAbort = controller;
     isSpeaking.value = true;
-    const effectiveVolume = Math.max(0, Math.min(1, audioSettings.volume.value));
+    const effectiveVolume = Math.max(
+      0,
+      Math.min(1, audioSettings.volume.value * audioSettings.voiceVolume.value),
+    );
+    if (effectiveVolume <= 0) {
+      return;
+    }
 
     let data: TtsApiResponse | null = null;
     try {

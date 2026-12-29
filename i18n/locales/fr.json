@@ -44,6 +44,7 @@
     "clear": "Effacer",
     "proc1Hint": "Glissez ou touchez des blocs pour définir P1",
     "targetSlot": "Cible",
+    "elseBranch": "SINON",
     "tapToInsert": "Touchez une rune pour insérer ici",
     "recursionWarning": "Récursion directe détectée (sans Si Rune)",
     "stepBudget": "Budget : {maxSteps} étapes · prof. {maxDepth}",
@@ -333,7 +334,7 @@
       "echo_probe": "Écho Sondeur"
     }
   },
-  "worlds": {
+  "worldsHub": {
     "mastery": {
       "tier": "Rang {tier}/8",
       "levels": "niveaux",
@@ -389,5 +390,22 @@
         "body": "La séquence est gravée. Lance l'exécution et regarde la lumière revenir dans le Sanctuaire !"
       }
     }
+  },
+  "settings": {
+    "buttonLabel": "Paramètres",
+    "title": "Paramètres",
+    "audioSection": "Audio",
+    "sfx": "Effets sonores (SFX)",
+    "music": "Musique & ambiance",
+    "voice": "Voix du compagnon",
+    "accessibilitySection": "Accessibilité & Affichage",
+    "motion": "Animations",
+    "motionSystem": "Système",
+    "motionReduced": "Réduites",
+    "motionFull": "Complètes",
+    "highContrast": "Contraste élevé",
+    "highContrastDesc": "Renforce la lisibilité des libellés et bordures",
+    "textScale": "Taille du texte",
+    "language": "Langue"
   }
 }

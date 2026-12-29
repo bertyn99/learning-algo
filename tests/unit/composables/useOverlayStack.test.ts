@@ -106,4 +106,37 @@ describe("useOverlayStack", () => {
     expect(overlay.handleKeydown(preventedEsc)).toBe(false);
     expect(overlay.isOpen("modal-native")).toBe(true);
   });
+
+  it("distinguishes panel vs modal tiers, respects managedByReka, and supports closeAll without focus yank", () => {
+    const overlay = useOverlayStack();
+    const trigger = document.createElement("button");
+    const other = document.createElement("button");
+    document.body.appendChild(trigger);
+    document.body.appendChild(other);
+
+    const onClosePanel = vi.fn();
+    const onCloseReka = vi.fn();
+
+    trigger.focus();
+    overlay.push("live-code-drawer", onClosePanel, { tier: "panel" });
+    expect(overlay.hasBlockingModal.value).toBe(false);
+    expect(overlay.topOverlay.value?.tier).toBe("panel");
+
+    overlay.push("settings-modal", onCloseReka, { tier: "modal", managedByReka: true });
+    expect(overlay.hasBlockingModal.value).toBe(true);
+    expect(overlay.topOverlay.value?.managedByReka).toBe(true);
+
+    // Escape is deferred to Reka UI's DismissableLayer when top overlay is managedByReka
+    const handled = overlay.handleKeydown(new KeyboardEvent("keydown", { key: "Escape" }));
+    expect(handled).toBe(false);
+    expect(onCloseReka).not.toHaveBeenCalled();
+    expect(overlay.isOpen("settings-modal")).toBe(true);
+
+    // closeAll({ restoreFocus: false }) clears stack without stealing focus
+    other.focus();
+    overlay.closeAll({ restoreFocus: false });
+    expect(overlay.stack.value).toEqual([]);
+    expect(overlay.hasBlockingModal.value).toBe(false);
+    expect(document.activeElement).toBe(other);
+  });
 });

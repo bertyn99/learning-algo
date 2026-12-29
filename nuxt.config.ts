@@ -44,23 +44,7 @@ export default defineNuxtConfig({
   ui: {
     fonts: false,
     theme: {
-      colors: [
-        "primary",
-        "secondary",
-        "success",
-        "info",
-        "warning",
-        "error",
-        "neutral",
-        "cyan",
-        "magenta",
-        "cyber",
-        "mint",
-        "amber",
-        "violet",
-        "emerald",
-        "stone",
-      ],
+      colors: ["primary", "secondary", "success", "info", "warning", "error", "neutral"],
     },
   },
 

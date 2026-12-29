@@ -10,7 +10,8 @@ import IsometricRobot from "~/components/game/assets/IsometricRobot.vue";
 import IsometricTile from "~/components/game/assets/IsometricTile.vue";
 import TileGoalBeacon from "~/components/game/assets/tiles/TileGoalBeacon.vue";
 import { getWorldTileVisuals } from "~/components/game/assets/tiles/tileVisuals";
-import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
+import { useLocalize } from "~/composables/useLocalize";
 import { getWorldTheme } from "~/data/worlds";
 
 const props = withDefaults(defineProps<StageProps>(), {
@@ -31,6 +32,8 @@ const props = withDefaults(defineProps<StageProps>(), {
   highlightGlyph: null,
   oracleState: null,
   cosmeticAccent: null,
+  scarfColor: null,
+  eyeColor: null,
   showCrown: false,
   ghostRobot: null,
   ghostLitLampIds: () => [],
@@ -40,17 +43,7 @@ const props = withDefaults(defineProps<StageProps>(), {
 
 const emit = defineEmits<StageEvents>();
 
-const { t } = useSafeI18n({
-  "oracle.verifying": "Vérification Oracle",
-  "oracle.echo": "Écho {current}/{total}",
-  "oracle.passed": "Oracle validé",
-  "oracle.failed": "Écho {failed} échoué",
-  "controls.cameraOverview": "Vue d’ensemble",
-  "controls.cameraFollow": "Suivre le robot",
-  "controls.zoomIn": "Zoom avant",
-  "controls.zoomOut": "Zoom arrière",
-  "controls.zoomReset": "Réinitialiser le zoom (glisser pour ajuster)",
-});
+const { t } = useI18n();
 const { localize } = useLocalize();
 
 const level = computed(() => props.level);
@@ -788,7 +781,9 @@ const stoneGridStyle = computed(() => ({
             :dir="rotatedRobotDir"
             :active-action="props.activeAction"
             :robot-mood="props.robotMood"
-            :accent-color="props.cosmeticAccent || theme.accentColor"
+            :accent-color="props.eyeColor || props.cosmeticAccent || theme.accentColor"
+            :scarf-color="props.scarfColor"
+            :eye-color="props.eyeColor || props.cosmeticAccent"
             :show-crown="Boolean(props.showCrown)"
           />
         </div>

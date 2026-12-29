@@ -3,7 +3,8 @@ import type { BlackBoxMode, Level, OracleCase } from "#shared/schemas/level.zod"
 import type { ProbeObservation } from "~/composables/game/useGhostReplay";
 import { getDdaPolicy } from "#shared/engine/dda";
 import { computed, shallowRef, watch } from "vue";
-import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
+import { useLocalize } from "~/composables/useLocalize";
 
 const props = defineProps<{
   level: Level;
@@ -21,16 +22,7 @@ const emit = defineEmits<{
   (e: "probe", echoId: string | undefined): void;
 }>();
 
-const { t } = useSafeI18n({
-  "blackBox.hiddenEcho": "+{count} caché",
-  "blackBox.ruleHidden":
-    "Règle masquée — observez le Bot Fantôme (Écho A/B), puis Sondez librement avant de valider.",
-  "blackBox.target": "Cible",
-  "blackBox.probe": "Sonder",
-  "blackBox.modes.reverse_replay": "Replay Inversé",
-  "blackBox.modes.veiled_sanctum": "Sanctuaire Voilé",
-  "blackBox.modes.echo_probe": "Écho Sondeur",
-});
+const { t } = useI18n();
 const { localize } = useLocalize();
 
 const blackBox = computed(() => props.level.blackBox);

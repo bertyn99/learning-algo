@@ -298,5 +298,32 @@ body {
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
   }
+}
+
+/* Global accessible focus ring matching Seafoam Mint accent */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-mint-300);
+  outline-offset: 2px;
+}
+
+/* Accessibility preference hooks managed by usePreferences() */
+html[data-text-scale="115"] {
+  font-size: 115%;
+}
+
+html[data-high-contrast="true"] {
+  --color-stone-500: #8fa1c7;
+  --color-stone-400: #b4c2df;
+  --ui-card-border: #485880;
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
 }

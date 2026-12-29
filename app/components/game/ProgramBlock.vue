@@ -13,7 +13,8 @@ import type { RuneGlyph } from "#shared/schemas/world.zod";
 type PrimitiveCommand = Exclude<Command, "P1">;
 import { computed, ref } from "vue";
 import { VueDraggable } from "vue-draggable-plus";
-import { useLocalize, useSafeI18n } from "~/composables/useLocalize";
+import { useI18n } from "vue-i18n";
+import { useLocalize } from "~/composables/useLocalize";
 import { useGameStore } from "~/stores/game";
 import RuneMedallion from "./RuneMedallion.vue";
 
@@ -48,18 +49,7 @@ const emit = defineEmits<{
 const store = useGameStore();
 const { localize } = useLocalize();
 
-const { t } = useSafeI18n({
-  "editor.limitReached": "Limite atteinte",
-  "toasts.limitReachedDesc": "Tu ne peux utiliser que {limit} commandes maximum !",
-  "editor.targetSlot": "Cible",
-  "editor.elseBranch": "SINON",
-  "editor.runes.circle": "Cercle",
-  "editor.runes.triangle": "Triangle",
-  "editor.runes.diamond": "Diamant",
-  "editor.runes.hexagon": "Hexagone",
-  "editor.decreaseLoop": "Réduire les répétitions",
-  "editor.increaseLoop": "Augmenter les répétitions",
-});
+const { t } = useI18n();
 
 const RUNE_ORDER: RuneGlyph[] = ["circle", "triangle", "diamond", "hexagon"];
 const NUMERIC_SLOTS: ("A" | "B")[] = ["A", "B"];
