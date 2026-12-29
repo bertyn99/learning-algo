@@ -16,6 +16,7 @@ import BlackBoxBar from "~/components/game/BlackBoxBar.vue";
 import CompanionTourOverlay from "~/components/game/CompanionTourOverlay.vue";
 import GameUtilityStrip from "~/components/game/GameUtilityStrip.vue";
 import LiveCodeDrawer from "~/components/game/LiveCodeDrawer.vue";
+import LumenPrologueBanner from "~/components/game/LumenPrologueBanner.vue";
 import MemoryCrystalHud from "~/components/game/MemoryCrystalHud.vue";
 import PromptOrb from "~/components/game/PromptOrb.vue";
 import SanctumCompanion from "~/components/game/SanctumCompanion.vue";
@@ -31,12 +32,14 @@ import { useGameEngine } from "~/composables/useGameEngine";
 import { useLocalize } from "~/composables/useLocalize";
 import { getWorldTheme } from "~/data/worlds";
 import { useGameStore } from "~/stores/game";
+import { useNarrativeStore } from "~/stores/narrative";
 import { useProgressStore } from "~/stores/progress";
 
 definePageMeta({ layout: "workspace" });
 
 const store = useGameStore();
 const progressStore = useProgressStore();
+const narrativeStore = useNarrativeStore();
 const engine = useGameEngine();
 const route = useRoute();
 const router = useRouter();
@@ -88,6 +91,10 @@ watch(
       return;
     }
     const unlockedIds = progressStore.consumeRecentBadgeUnlocks();
+    // On WIN, VictorySlabModal displays newly unlocked badges inline (no competing toast storm)
+    if (store.status === "WIN" || isVictoryOpen.value) {
+      return;
+    }
     useGameAudio()?.play("badge");
     for (const badgeId of unlockedIds) {
       const def = getAchievementById(badgeId);
@@ -112,9 +119,12 @@ watch(
     isDebuggerExpanded.value = false;
     isDockCollapsed.value = false;
     stageZoom.value = 1;
+    progressStore.consumeLastCompletionAwards();
     ghost.stopGhost();
     ghost.clearObservations();
     restoreDraftForCurrentLevel();
+    const suppressPrologue = store.sessionMode !== "campaign" || openingTour.tour.open.value;
+    narrativeStore.maybeStartPrologueForLevel(store.currentLevelId, suppressPrologue);
   },
 );
 
@@ -334,6 +344,7 @@ watch(
   () => [store.status, store.consecutiveFails] as const,
   ([status, fails]) => {
     if (status === "RUNNING") {
+      progressStore.consumeLastCompletionAwards();
       ghost.stopGhost();
     }
     if (status === "FAIL" && fails >= ddaPolicy.value.debuggerThreshold) {
@@ -349,7 +360,10 @@ watch(
   () => store.status,
   (status, prevStatus) => {
     if (status === "WIN" && prevStatus !== "WIN" && store.lastRunResult?.score) {
+      narrativeStore.recordRunComplete();
       isVictoryOpen.value = true;
+    } else if (status === "FAIL" && prevStatus !== "FAIL") {
+      narrativeStore.recordRunComplete();
     } else if (status === "IDLE") {
       isVictoryOpen.value = false;
     }
@@ -358,16 +372,19 @@ watch(
 
 function handleVictoryNext(): void {
   isVictoryOpen.value = false;
+  progressStore.consumeLastCompletionAwards();
   store.nextLevel();
 }
 
 function handleVictoryTrail(): void {
   isVictoryOpen.value = false;
+  progressStore.consumeLastCompletionAwards();
   void router.push("/worlds");
 }
 
 function handleVictoryReplay(): void {
   engine.stop();
+  progressStore.consumeLastCompletionAwards();
   isVictoryOpen.value = false;
 }
 
@@ -757,6 +774,9 @@ useHead({
           :revealed-tile-keys="store.revealedTileKeys"
           class="w-full h-full"
         />
+        <LumenPrologueBanner
+          v-if="!openingTour.tour.open.value && store.sessionMode === 'campaign'"
+        />
         <MemoryCrystalHud
           v-if="showMemoryHud"
           :vars="store.vars"
@@ -778,6 +798,7 @@ useHead({
               : 'stage-bottom-left'
           "
           :hide-avatar="openingTour.tour.open.value"
+          :suppress-win-bubble="isVictoryOpen"
           :show-replay-tour="store.sessionMode === 'campaign' && store.currentLevelId === 1"
           @open-victory="isVictoryOpen = true"
           @open-debugger="handleOpenDebugger"
@@ -1279,6 +1300,14 @@ useHead({
       :elapsed-sec="store.lastRunResult?.elapsedSec"
       :has-next-level="store.hasNextLevel"
       :near-miss-hint="store.lastRunResult?.nearMissHint"
+      :awards="progressStore.lastCompletionAwards"
+      :epilogue="
+        store.sessionMode === 'campaign'
+          ? narrativeStore.getBossEpilogueRibbon(store.currentLevelId)
+          : null
+      "
+      :commands-used="store.programLength"
+      :steps-used="store.lastRunResult?.steps"
       @close="isVictoryOpen = false"
       @next="handleVictoryNext"
       @trail="handleVictoryTrail"

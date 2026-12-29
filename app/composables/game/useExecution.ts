@@ -417,6 +417,18 @@ export function useExecution() {
       !usePreferences().prefersReducedMotion();
 
     if (!shouldAnimateOracle || !level.oracleCases) {
+      // Brief 260ms post-win dwell so the robot jump and lit beacons register before VictorySlabModal opens
+      if (
+        simResult.status === "WIN" &&
+        !runtime.hasFinalizedCurrentTrace &&
+        store.executionSpeed > 0 &&
+        !usePreferences().prefersReducedMotion()
+      ) {
+        await wait(260);
+        if (runId !== runtime.activeRunId || epoch !== store.runEpoch) {
+          return;
+        }
+      }
       finalizeRun(level, simResult);
       return;
     }

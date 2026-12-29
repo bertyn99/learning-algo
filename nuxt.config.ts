@@ -56,6 +56,7 @@ export default defineNuxtConfig({
 
   experimental: {
     staticRoutes: true,
+    viewTransition: true,
   },
 
   hooks: {

@@ -149,7 +149,15 @@
     "backToTrail": "Sentier des Sanctuaires",
     "replay": "Rejouer",
     "inspectTrace": "Inspecter la trace",
-    "close": "Fermer"
+    "close": "Fermer",
+    "parBlocks": "Blocs : {used} / {par} par",
+    "parSteps": "Étapes : {used} / {par} par",
+    "awardsTitle": "Récompenses du sanctuaire",
+    "rankUp": "Nouveau rang : {from} → {to}",
+    "chestReady": "Coffre débloqué",
+    "openChest": "Ouvrir sur le Sentier",
+    "freezeSaved": "1 Gel de Série a protégé ta flamme !",
+    "skipHint": "Cliquer ou Espace pour passer"
   },
   "codeDrawer": {
     "button": "Code",
@@ -356,6 +364,24 @@
     "ritual": {
       "complete": "Sanctuaire apaisé pour aujourd’hui — Défi réussi. Belle session quotidienne !",
       "completeWithEcho": "Sanctuaire apaisé pour aujourd’hui — Défi réussi + {count} Rappel d’Écho. Belle session quotidienne !"
+    },
+    "camp": {
+      "title": "Campement du Sanctuaire",
+      "continueFrontier": "Continuer la frontière",
+      "continueLevel": "Niveau {code}",
+      "wardrobe": "Garde-robe",
+      "hideWardrobe": "Masquer",
+      "rotateHint": "Cliquer pour pivoter",
+      "dormantVeil": "Sanctuaire endormi",
+      "exploreAnyway": "Explorer quand même",
+      "hideDormant": "Replier",
+      "jumpRailLabel": "Navigation entre sanctuaires",
+      "openChest": "Desceller le coffre",
+      "chestEquip": "Équiper",
+      "chestEquipped": "Équipé",
+      "chestClose": "Continuer",
+      "chestTitle": "Relique descellée",
+      "chestSkip": "Cliquer pour révéler"
     }
   },
   "tutorial": {
@@ -407,5 +433,25 @@
     "highContrastDesc": "Renforce la lisibilité des libellés et bordures",
     "textScale": "Taille du texte",
     "language": "Langue"
+  },
+  "narrative": {
+    "defaultHubBark": "Bienvenue au camp, archiviste. Ouvre le Journal quand tu veux !",
+    "skip": "Passer",
+    "next": "Suivant",
+    "gotIt": "Compris !"
+  },
+  "codex": {
+    "openButton": "Journal",
+    "title": "Journal de Terrain",
+    "tabs": {
+      "concepts": "Concepts",
+      "sanctums": "Sanctuaires"
+    },
+    "unlocked": "{count}/{total} découverts",
+    "lockedTitle": "Page scellée",
+    "lockedDesc": "Progresse dans les sanctuaires pour déchiffrer cette page du Journal.",
+    "gildedBadge": "Note dorée",
+    "architectLockedTitle": "Note de l'Architecte scellée",
+    "architectLockedHint": "Obtiens un sceau Big-O ou 3★ sur le boss de ce monde pour révéler la note dorée."
   }
 }

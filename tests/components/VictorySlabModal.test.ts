@@ -2,6 +2,7 @@ import type { ScoreEvaluation } from "#shared/engine/scoring";
 import type { Level } from "#shared/schemas/level.zod";
 import { mount } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
+import { MASTERY_RANKS } from "#shared/engine/mastery";
 import { beforeEach, describe, expect, it } from "vitest";
 import VictorySlabModal from "~/components/game/VictorySlabModal.vue";
 import { useOverlayStack } from "~/composables/useOverlayStack";
@@ -63,15 +64,18 @@ const globalStubs = {
 };
 
 describe("victorySlabModal", () => {
+  let pinia = createPinia();
+
   beforeEach(() => {
-    setActivePinia(createPinia());
+    pinia = createPinia();
+    setActivePinia(pinia);
     useOverlayStack().closeAll();
   });
 
   it("does not render dialog when open is false", () => {
     const wrapper = mount(VictorySlabModal, {
       props: { open: false, level: sampleLevel, evaluation: earnedEvaluation },
-      global: { stubs: globalStubs },
+      global: { plugins: [pinia], stubs: globalStubs },
     });
 
     expect(wrapper.find('[role="dialog"]').exists()).toBe(false);
@@ -87,7 +91,7 @@ describe("victorySlabModal", () => {
         elapsedSec: 12,
         hasNextLevel: true,
       },
-      global: { stubs: globalStubs },
+      global: { plugins: [pinia], stubs: globalStubs },
     });
 
     const dialog = wrapper.find('[role="dialog"]');
@@ -107,7 +111,7 @@ describe("victorySlabModal", () => {
   it("renders locked seal state with requirements when earnedSeal is absent", () => {
     const wrapper = mount(VictorySlabModal, {
       props: { open: true, level: sampleLevel, evaluation: lockedEvaluation, hasNextLevel: false },
-      global: { stubs: globalStubs },
+      global: { plugins: [pinia], stubs: globalStubs },
     });
 
     expect(wrapper.findAll('[data-star-earned="true"]')).toHaveLength(2);
@@ -121,7 +125,7 @@ describe("victorySlabModal", () => {
   it("emits next, replay, inspect-trace, and close events from action buttons", async () => {
     const wrapper = mount(VictorySlabModal, {
       props: { open: true, level: sampleLevel, evaluation: earnedEvaluation, hasNextLevel: true },
-      global: { stubs: globalStubs },
+      global: { plugins: [pinia], stubs: globalStubs },
     });
 
     const buttons = wrapper.findAll("button");
@@ -144,7 +148,7 @@ describe("victorySlabModal", () => {
   it("registers with useOverlayStack and closes on Escape keydown", async () => {
     const wrapper = mount(VictorySlabModal, {
       props: { open: true, level: sampleLevel, evaluation: earnedEvaluation },
-      global: { stubs: globalStubs },
+      global: { plugins: [pinia], stubs: globalStubs },
     });
 
     const overlayStack = useOverlayStack();
@@ -156,5 +160,43 @@ describe("victorySlabModal", () => {
 
     await wrapper.setProps({ open: false });
     expect(overlayStack.isOpen("victory-slab")).toBe(false);
+  });
+
+  it("renders par gauge and inline CompletionAwards strip without toast competition", async () => {
+    const fromRank = MASTERY_RANKS[0]!;
+    const toRank = MASTERY_RANKS[1]!;
+    const wrapper = mount(VictorySlabModal, {
+      props: {
+        open: true,
+        level: sampleLevel,
+        evaluation: earnedEvaluation,
+        commandsUsed: 2,
+        stepsUsed: 4,
+        awards: {
+          newlyUnlockedBadges: ["first_spark"],
+          rankPromotion: {
+            from: fromRank,
+            to: toRank,
+          },
+          unlockedChestLevelId: 6,
+          streakFreezeConsumed: true,
+        },
+      },
+      global: { plugins: [pinia], stubs: globalStubs },
+    });
+
+    expect(wrapper.find('[data-testid="victory-par-gauge"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain("Blocs : 2 / 4 par");
+    expect(wrapper.find('[data-testid="victory-awards-strip"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="victory-freeze-notice"]').exists()).toBe(true);
+    expect(wrapper.find('[data-testid="victory-rank-promotion"]').text()).toContain(
+      `${fromRank.title.fr} → ${toRank.title.fr}`,
+    );
+    expect(wrapper.find('[data-testid="victory-badge-first_spark"]').exists()).toBe(true);
+
+    const chestBtn = wrapper.find('[data-testid="victory-chest-ready"] button');
+    expect(chestBtn.exists()).toBe(true);
+    await chestBtn.trigger("click");
+    expect(wrapper.emitted("trail")).toHaveLength(1);
   });
 });

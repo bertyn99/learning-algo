@@ -7,7 +7,9 @@ import LumenAvatar from "~/components/game/LumenAvatar.vue";
 import { useGameEngine } from "~/composables/useGameEngine";
 import { useI18n } from "vue-i18n";
 import { useLocalize } from "~/composables/useLocalize";
+import { useLumenChirp } from "~/composables/useLumenChirp";
 import { useGameStore } from "~/stores/game";
+import { useNarrativeStore } from "~/stores/narrative";
 
 type CompanionExpression = "idle" | "thinking" | "spark" | "swirl" | "curious" | "celebrate";
 
@@ -16,11 +18,13 @@ const props = withDefaults(
     placement?: "bottom-left" | "stage-bottom-left" | "above-dock" | "above-dock-expanded";
     hideAvatar?: boolean;
     showReplayTour?: boolean;
+    suppressWinBubble?: boolean;
   }>(),
   {
     placement: "bottom-left",
     hideAvatar: false,
     showReplayTour: false,
+    suppressWinBubble: false,
   },
 );
 
@@ -32,9 +36,11 @@ const emit = defineEmits<{
 }>();
 
 const store = useGameStore();
+const narrativeStore = useNarrativeStore();
 const engine = useGameEngine();
 const { localize } = useLocalize();
 const { t: tLabel } = useI18n();
+const { chirp } = useLumenChirp();
 
 const isUserToggledOpen = ref(false);
 const isDismissedForOutcome = ref(false);
@@ -70,6 +76,17 @@ watch(
   },
 );
 
+const activeFailBark = computed<string>(() => {
+  if (store.status !== "FAIL") return "";
+  const bark = narrativeStore.pickBark("play_fail", {
+    levelId: store.currentLevelId,
+    worldId: store.currentLevel?.worldId,
+    consecutiveFails: store.consecutiveFails,
+    failReason: failReason.value,
+  });
+  return bark ? localize(bark.text) : "";
+});
+
 watch(
   () => store.status,
   (status, prev) => {
@@ -77,6 +94,19 @@ watch(
       isDismissedForOutcome.value = false;
     } else if ((status === "FAIL" || status === "WIN") && status !== prev) {
       isDismissedForOutcome.value = false;
+      if (status === "FAIL") {
+        const bark = narrativeStore.pickBark(
+          "play_fail",
+          {
+            levelId: store.currentLevelId,
+            worldId: store.currentLevel?.worldId,
+            consecutiveFails: store.consecutiveFails,
+            failReason: failReason.value,
+          },
+          true,
+        );
+        chirp(bark?.mood ?? "worried");
+      }
     }
   },
 );
@@ -101,6 +131,9 @@ const expression = computed<CompanionExpression>(() => {
 });
 
 const isBubbleOpen = computed<boolean>(() => {
+  if (props.suppressWinBubble && store.status === "WIN") {
+    return false;
+  }
   if (isUserToggledOpen.value) {
     return true;
   }
@@ -415,6 +448,13 @@ function handleDebug(): void {
           </p>
           <p data-testid="companion-message" class="text-xs text-stone-200 leading-relaxed">
             {{ failExplanation }}
+          </p>
+          <p
+            v-if="activeFailBark"
+            data-testid="companion-fail-bark"
+            class="text-[11px] italic text-violet-200/85 leading-snug"
+          >
+            {{ activeFailBark }}
           </p>
         </div>
 

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BigOSealSchema, BlackBoxModeSchema, RunicSealKindSchema } from "./level.zod";
+import { NarrativeProgressSchema } from "./narrative.zod";
 import { LEGACY_WORLD_ID_MAP, WorldIdSchema } from "./world.zod";
 
 export const CURRENT_SAVE_VERSION = 2;
@@ -96,6 +97,8 @@ export const ProgressSaveSchema = z.object({
   echoHistory: z.record(z.string(), z.array(ConceptIdSchema)).default({}),
   /** Opening Level 1.1 tutorial state (Lumen) synced across devices */
   introTour: IntroTourProgressSchema.optional(),
+  /** Lumen narrative progress (G-Sets + LWW choices) synced across devices */
+  narrative: NarrativeProgressSchema.optional(),
 });
 
 export type ConceptId = z.infer<typeof ConceptIdSchema>;

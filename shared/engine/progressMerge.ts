@@ -1,4 +1,5 @@
 import type { BigOSeal } from "../schemas/level.zod";
+import type { NarrativeProgress } from "../schemas/narrative.zod";
 import type {
   ConceptId,
   ConceptMasteryEntry,
@@ -10,6 +11,11 @@ import type {
   WorldProgress,
 } from "../schemas/progress.zod";
 import type { WorldId } from "../schemas/world.zod";
+import {
+  MAX_NARRATIVE_CODEX_READ,
+  MAX_NARRATIVE_SEEN_BARKS,
+  MAX_NARRATIVE_SEEN_SCENES,
+} from "../schemas/narrative.zod";
 import { CURRENT_SAVE_VERSION } from "../schemas/progress.zod";
 import { evaluateAchievements, mergeAchievements } from "./achievements";
 
@@ -180,6 +186,52 @@ export function mergeIntroTour(
   };
 }
 
+/**
+ * Commutative, idempotent CRDT merge for NarrativeProgress:
+ * - seenScenes / seenBarks / codexRead: sorted deduplicated G-Set unions capped to schema max
+ * - choices: per-key LWW by ISO `updatedAt` with lexical value tie-break
+ */
+export function mergeNarrative(
+  local: NarrativeProgress | undefined,
+  remote: NarrativeProgress | undefined,
+): NarrativeProgress | undefined {
+  if (!local && !remote) return undefined;
+  const a = local ?? { seenScenes: [], seenBarks: [], codexRead: [], choices: {} };
+  const b = remote ?? { seenScenes: [], seenBarks: [], codexRead: [], choices: {} };
+
+  const unionSorted = (xs: readonly string[], ys: readonly string[], cap: number): string[] =>
+    Array.from(new Set([...xs, ...ys]))
+      .sort()
+      .slice(0, cap);
+
+  const choices: NarrativeProgress["choices"] = {};
+  const choiceKeys = new Set([...Object.keys(a.choices), ...Object.keys(b.choices)]);
+  for (const key of Array.from(choiceKeys).sort()) {
+    const la = a.choices[key];
+    const rb = b.choices[key];
+    if (la && !rb) {
+      choices[key] = { ...la };
+    } else if (!la && rb) {
+      choices[key] = { ...rb };
+    } else if (la && rb) {
+      if (la.updatedAt > rb.updatedAt) {
+        choices[key] = { ...la };
+      } else if (rb.updatedAt > la.updatedAt) {
+        choices[key] = { ...rb };
+      } else {
+        choices[key] = la.value >= rb.value ? { ...la } : { ...rb };
+      }
+    }
+  }
+
+  return {
+    seenScenes: unionSorted(a.seenScenes, b.seenScenes, MAX_NARRATIVE_SEEN_SCENES),
+    seenBarks: unionSorted(a.seenBarks, b.seenBarks, MAX_NARRATIVE_SEEN_BARKS),
+    codexRead: unionSorted(a.codexRead, b.codexRead, MAX_NARRATIVE_CODEX_READ),
+    choices,
+  };
+}
+
 function mergeEquippedCosmetics(
   local: ProgressSave["equippedCosmetics"],
   remote: ProgressSave["equippedCosmetics"],
@@ -266,6 +318,9 @@ export function mergeProgressSaves(local: ProgressSave, remote: ProgressSave): P
     ...(local.introTour || remote.introTour
       ? { introTour: mergeIntroTour(local.introTour, remote.introTour) }
       : {}),
+    ...(local.narrative || remote.narrative
+      ? { narrative: mergeNarrative(local.narrative, remote.narrative) }
+      : {}),
   };
 
   const { achievements } = evaluateAchievements(combined);
@@ -312,6 +367,7 @@ export function hasProgressDiverged(merged: ProgressSave, baseline: ProgressSave
     !canonicalEqual(merged.conceptMastery ?? {}, baseline.conceptMastery ?? {}) ||
     !canonicalEqual(merged.echoHistory ?? {}, baseline.echoHistory ?? {}) ||
     !canonicalEqual(merged.introTour ?? null, baseline.introTour ?? null) ||
+    !canonicalEqual(merged.narrative ?? null, baseline.narrative ?? null) ||
     !canonicalEqual(merged.unlockedCosmetics, baseline.unlockedCosmetics) ||
     !canonicalEqual(merged.equippedCosmetics ?? {}, baseline.equippedCosmetics ?? {}) ||
     !canonicalEqual(merged.claimedChests, baseline.claimedChests) ||

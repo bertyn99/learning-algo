@@ -149,7 +149,15 @@
     "backToTrail": "Back to Trail",
     "replay": "Replay",
     "inspectTrace": "Inspect Trace",
-    "close": "Close"
+    "close": "Close",
+    "parBlocks": "Blocks: {used} / {par} par",
+    "parSteps": "Steps: {used} / {par} par",
+    "awardsTitle": "Sanctum Rewards",
+    "rankUp": "Rank up: {from} → {to}",
+    "chestReady": "Chest unlocked",
+    "openChest": "Open on Trail",
+    "freezeSaved": "1 Streak Freeze protected your flame!",
+    "skipHint": "Click or press Space to skip"
   },
   "codeDrawer": {
     "button": "Code",
@@ -356,6 +364,24 @@
     "ritual": {
       "complete": "Sanctum at peace for today — Daily cleared. Great 5–15 min habit!",
       "completeWithEcho": "Sanctum at peace for today — Daily cleared + {count} Echo review. Great 5–15 min habit!"
+    },
+    "camp": {
+      "title": "Sanctum Camp",
+      "continueFrontier": "Continue Frontier",
+      "continueLevel": "Level {code}",
+      "wardrobe": "Wardrobe",
+      "hideWardrobe": "Hide",
+      "rotateHint": "Click to rotate",
+      "dormantVeil": "Dormant Sanctum",
+      "exploreAnyway": "Explore anyway",
+      "hideDormant": "Collapse",
+      "jumpRailLabel": "Jump between sanctums",
+      "openChest": "Unseal Chest",
+      "chestEquip": "Equip",
+      "chestEquipped": "Equipped",
+      "chestClose": "Continue",
+      "chestTitle": "Relic Unsealed",
+      "chestSkip": "Click to reveal"
     }
   },
   "tutorial": {
@@ -407,5 +433,25 @@
     "highContrastDesc": "Boosts label and border contrast for readability",
     "textScale": "Text scale",
     "language": "Language"
+  },
+  "narrative": {
+    "defaultHubBark": "Welcome back to camp, archivist. Open the Field Journal anytime!",
+    "skip": "Skip",
+    "next": "Next",
+    "gotIt": "Got it!"
+  },
+  "codex": {
+    "openButton": "Journal",
+    "title": "Field Journal",
+    "tabs": {
+      "concepts": "Concepts",
+      "sanctums": "Sanctums"
+    },
+    "unlocked": "{count}/{total} discovered",
+    "lockedTitle": "Sealed page",
+    "lockedDesc": "Advance through the sanctums to decipher this Journal page.",
+    "gildedBadge": "Gilded note",
+    "architectLockedTitle": "Architect's Note sealed",
+    "architectLockedHint": "Earn a Big-O seal or 3★ on this world's boss to reveal the gilded note."
   }
 }

@@ -327,3 +327,42 @@ html[data-motion="reduced"] *::after {
   transition-duration: 0.01ms !important;
   scroll-behavior: auto !important;
 }
+
+/* Native View Transition: crisp 140ms opacity-only root crossfade */
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root) {
+  animation: vt-fade-out 140ms ease-out both;
+}
+
+::view-transition-new(root) {
+  animation: vt-fade-in 140ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-motion="full"])::view-transition-old(root),
+  html:not([data-motion="full"])::view-transition-new(root) {
+    animation: none !important;
+  }
+}
+
+html[data-motion="reduced"]::view-transition-old(root),
+html[data-motion="reduced"]::view-transition-new(root) {
+  animation: none !important;
+}

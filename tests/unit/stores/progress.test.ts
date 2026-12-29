@@ -182,4 +182,38 @@ describe("progress store", () => {
     await progress.save();
     expect(saveSpy).not.toHaveBeenCalled();
   });
+
+  it("snapshots CompletionAwards including badges, unlocked chest, and freeze consumption", async () => {
+    const progress = useProgressStore();
+    await progress.load();
+
+    progress.saveData.streak = {
+      count: 3,
+      longestStreak: 3,
+      freezes: 1,
+      lastPlayedDate: "2026-11-10",
+    };
+
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-12T10:00:00.000Z"));
+    await progress.recordCompletion({
+      levelId: 6,
+      worldId: "abyssal-sanctum",
+      stars: 3,
+      score: 1200,
+      commands: 5,
+      steps: 8,
+      timeSec: 18,
+    });
+
+    const awards = progress.lastCompletionAwards;
+    expect(awards).not.toBeNull();
+    expect(awards?.newlyUnlockedBadges).toContain("first_spark");
+    expect(awards?.unlockedChestLevelId).toBe(6);
+    expect(awards?.streakFreezeConsumed).toBe(true);
+
+    const consumed = progress.consumeLastCompletionAwards();
+    expect(consumed?.unlockedChestLevelId).toBe(6);
+    expect(progress.lastCompletionAwards).toBeNull();
+  });
 });

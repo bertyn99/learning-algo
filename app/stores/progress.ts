@@ -38,6 +38,16 @@ import { createDefaultProgressSave } from "#shared/schemas/progress.zod";
 import { TelemetryEventSchema } from "#shared/schemas/telemetry.zod";
 import { WORLD_LIST } from "~/data/worlds";
 
+export interface CompletionAwards {
+  newlyUnlockedBadges: AchievementId[];
+  rankPromotion: {
+    from: MasteryRankSummary["current"];
+    to: MasteryRankSummary["current"];
+  } | null;
+  unlockedChestLevelId: number | null;
+  streakFreezeConsumed: boolean;
+}
+
 export interface RecordCompletionInput {
   levelId: number;
   worldId?: WorldId;
@@ -205,6 +215,7 @@ export const useProgressStore = defineStore("progress", {
     cloudChecked: false,
     pendingCloudSync: false,
     recentBadgeUnlocks: [] as AchievementId[],
+    lastCompletionAwards: null as CompletionAwards | null,
   }),
 
   getters: {
@@ -283,11 +294,19 @@ export const useProgressStore = defineStore("progress", {
       return generated;
     },
 
-    async finalizeCompletion(now: Date, nowIso: string): Promise<void> {
+    async finalizeCompletion(
+      now: Date,
+      nowIso: string,
+      context?: {
+        prevRank?: MasteryRankSummary["current"];
+        unlockedChestLevelId?: number | null;
+      },
+    ): Promise<CompletionAwards> {
       const today = toLocalDateKey(now);
       const prevStreak = this.saveData.streak;
       const prevLongest = prevStreak.longestStreak ?? prevStreak.count;
       const lastPlayed = prevStreak.lastPlayedDate;
+      let streakFreezeConsumed = false;
       if (!lastPlayed) {
         const nextCount = prevStreak.count + 1;
         this.saveData.streak = {
@@ -307,6 +326,7 @@ export const useProgressStore = defineStore("progress", {
             lastPlayedDate: today,
           };
         } else if (diff === 2 && prevStreak.freezes > 0) {
+          streakFreezeConsumed = true;
           const nextCount = prevStreak.count + 1;
           this.saveData.streak = {
             ...prevStreak,
@@ -331,7 +351,22 @@ export const useProgressStore = defineStore("progress", {
         this.recentBadgeUnlocks = [...this.recentBadgeUnlocks, ...newlyUnlocked];
       }
 
+      const nextRank = computeMasteryRank(this.saveData).current;
+      const rankPromotion =
+        context?.prevRank && nextRank.tier > context.prevRank.tier
+          ? { from: context.prevRank, to: nextRank }
+          : null;
+
+      const awards: CompletionAwards = {
+        newlyUnlockedBadges: newlyUnlocked,
+        rankPromotion,
+        unlockedChestLevelId: context?.unlockedChestLevelId ?? null,
+        streakFreezeConsumed,
+      };
+      this.lastCompletionAwards = awards;
+
       await this.persistAndSync();
+      return awards;
     },
 
     async persistAndSync(): Promise<void> {
@@ -370,6 +405,7 @@ export const useProgressStore = defineStore("progress", {
       if (!this.loaded) {
         await this.load();
       }
+      const prevRank = computeMasteryRank(this.saveData).current;
       const now = new Date();
       const nowIso = now.toISOString();
       const prev = this.saveData.dailyHistory?.[input.dateKey];
@@ -393,7 +429,7 @@ export const useProgressStore = defineStore("progress", {
       const conceptId = inferConceptForLevel({ blackBoxMode: input.mode });
       this.applyConceptOutcome(conceptId, "win", toLocalDateKey(now));
 
-      await this.finalizeCompletion(now, nowIso);
+      await this.finalizeCompletion(now, nowIso, { prevRank });
       return entry;
     },
 
@@ -401,6 +437,7 @@ export const useProgressStore = defineStore("progress", {
       if (!this.loaded) {
         await this.load();
       }
+      const prevRank = computeMasteryRank(this.saveData).current;
       const now = new Date();
       const nowIso = now.toISOString();
       const todayKey = toLocalDateKey(now);
@@ -410,7 +447,7 @@ export const useProgressStore = defineStore("progress", {
         [todayKey]: Array.from(new Set([...prevCleared, input.conceptId])),
       };
       this.applyConceptOutcome(input.conceptId, "win", todayKey);
-      await this.finalizeCompletion(now, nowIso);
+      await this.finalizeCompletion(now, nowIso, { prevRank });
     },
 
     async recordConceptOutcome(conceptId: ConceptId, outcome: "win" | "fail"): Promise<void> {
@@ -448,6 +485,7 @@ export const useProgressStore = defineStore("progress", {
         await this.load();
       }
 
+      const prevRank = computeMasteryRank(this.saveData).current;
       const key = String(input.levelId);
       const prev = this.saveData.levels[key];
       const now = new Date();
@@ -504,13 +542,22 @@ export const useProgressStore = defineStore("progress", {
       });
       this.applyConceptOutcome(conceptId, "win", toLocalDateKey(now));
 
-      await this.finalizeCompletion(now, nowIso);
+      const chest = getMilestoneChestForLevel(input.levelId);
+      const unlockedChestLevelId =
+        chest && !this.saveData.claimedChests.includes(chest.levelId) ? chest.levelId : null;
+      await this.finalizeCompletion(now, nowIso, { prevRank, unlockedChestLevelId });
       return nextProgress;
     },
 
     consumeRecentBadgeUnlocks(): AchievementId[] {
       const copy = [...this.recentBadgeUnlocks];
       this.recentBadgeUnlocks = [];
+      return copy;
+    },
+
+    consumeLastCompletionAwards(): CompletionAwards | null {
+      const copy = this.lastCompletionAwards;
+      this.lastCompletionAwards = null;
       return copy;
     },
 
@@ -748,6 +795,8 @@ export const useProgressStore = defineStore("progress", {
       this.attemptsByLevel = {};
       this.loaded = false;
       this.newerVersionBlocked = false;
+      this.recentBadgeUnlocks = [];
+      this.lastCompletionAwards = null;
       await getProgressRepo().clear();
       await getTelemetryRepo().clear();
     },
